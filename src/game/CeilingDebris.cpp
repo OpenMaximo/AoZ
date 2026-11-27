@@ -27,8 +27,7 @@ void CeilingDebris::SetEditableVars(char *pSrc) {
     memcpy((char *)this + 0x1B0, pSrc, 0x8);
 }
 
-// DRAFT: 0x0020F840 Execute__13CeilingDebrisFv
-// note: 16 words differ; the default-arm assert (CDS_ASSERT, 0x41) tests the switch value with sltu/xori in the original but loads the message address in ours. Tried: switch with cases -1,0,-2 (54), <= -1 for slti/bnez (34), nested switch on m_unk1B0 (16, kept), direct CdsAssert with a variable cond (31).
+// FUNCTION: 0x0020F840 Execute__13CeilingDebrisFv
 void CeilingDebris::Execute() {
     switch (m_unk20) {
     case -1: {
@@ -56,10 +55,10 @@ void CeilingDebris::Execute() {
                 PlaySequence__15EntityBaseClassFPUi(this, DeadseaCeilingDebris_FallSeq);
                 break;
             default:
-                CDS_ASSERT(0x41, !"!mEVars.m_iDebrisType");
+                ((!m_unk1B0) ? (void)0 : CdsAssert("CeilingDebris.cpp", 0x41, "!mEVars.m_iDebrisType"));
                 break;
             }
-        } else if (m_unk160 == 0) {
+        } else if ((m_unk160 != 0) ^ 1) {
             SetState__15EntityBaseClassFi(this, -2);
         }
         break;

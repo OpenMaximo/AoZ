@@ -653,7 +653,7 @@ void PCutScenePlayer::Render(PLightManager *pLightMgr) {
 }
 
 // DRAFT: 0x001BCCF0 CullTest__15PCutScenePlayerFP9PFrustrum
-// note: 17 words differ, all register permutation: original this=s4, frustum=s3, element/node=s2; ours this=s3, frustum=s2, element/node=s4. The box read is the inline PArray read at node+0x14. Tried all 24 declaration orders of nCount/i/pElem/pNode (17), both reads as if-blocks (23).
+// note: 17 words differ, all register permutation: original this=s4, frustum=s3, element/node=s2; ours this=s3, frustum=s2, element/node=s4. The box read is the inline PArray read at node+0x14. Tried all 24 declaration orders of nCount/i/pElem/pNode (17), both reads as if-blocks (23); single shared pNode var (17), frustum copy local (17), static inline element accessor (17), int-arithmetic element read (19), nCount re-read in loop test (69).
 void PCutScenePlayer::CullTest(PFrustrum *pFrustrum) {
     if (m_unk40 != 0) {
         ((PMeshNode *)m_unk40)->TestMeshNodeInFrustum(pFrustrum);
