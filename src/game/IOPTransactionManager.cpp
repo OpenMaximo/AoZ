@@ -77,15 +77,14 @@ int IOPTransactionManager::TranProcess(IOP_Tran *o_pTran, unsigned int nId) {
     return 1;
 }
 
-// DRAFT: 0x001DA840 TranAdd__21IOPTransactionManagerFPC8IOP_Tran
-// note: 24 differing words; bnez at 0x2C targets one insn late, state write computes this+0x20 then adds index in other order (orig addiu/addu/sw, ours addu/sw 0x20(v0)); tried pState base and separate off variable, both still 24.
+// FUNCTION: 0x001DA840 TranAdd__21IOPTransactionManagerFPC8IOP_Tran
 int IOPTransactionManager::TranAdd(const IOP_Tran *pTran) {
     unsigned int i = 0;
     do {
         if (m_unk8[i].m_unk0 == 0) {
             memcpy(&m_unk8[i], pTran, 0x28);
             unsigned int off = i * 0x28;
-            *(int *)((char *)this + 0x20 + off) = 1;
+            *(int *)((unsigned int)this + 0x20 + off) = 1;
             SOUND_TranAdd(pTran->m_unk0, pTran->m_unk4, pTran->m_unk8, pTran->m_unkC, pTran->m_unk10, pTran->m_unk14);
             return 1;
         }
