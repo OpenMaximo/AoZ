@@ -166,7 +166,7 @@ void PParticleTexture::Update(float fStep) {
 }
 
 // DRAFT: 0x001F0060 Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb
-// note: 15 words differ. Tried: ternary scale (76), if/else scale (59), switch ascending (23), switch descending (15). Left: MakeScreenMatrix float-constant load order near 0x1E8 and the return-0 branch target at 0x28 (0x78 vs 0x77).
+// note: 7 words differ. Tried ternary scale, if/else scale, switch asc/desc, float locals per literal (best fFar only). Left: 5000.0f via ori v1 not v0, nop slot near 0x1DC, return-0 branch 0x28.
 int PParticleTexture::Init(int nIndex, PParticleSystem *pSystemA, PParticleSystem *pSystemB, bool bFlag) {
     if (nIndex == 0 || (pSystemA == 0 && pSystemB == 0)) {
         return 0;
@@ -215,7 +215,8 @@ int PParticleTexture::Init(int nIndex, PParticleSystem *pSystemA, PParticleSyste
     float aEye[4] = {0.0f, 0.0f, 0.0f, 1.0f};
     aEye[2] = fScale;
     MakeViewMatrix__5PMat4FPfPfPf(&m_unk4D0, aEye, aView, aUp);
-    MakeScreenMatrix__5PMat4Ffffffffff(&m_unk510, 360.0f, 1.0f, 1.0f, 2048.0f, 2048.0f, 128.0f, 16777216.0f, 1.0f, 5000.0f);
+    float fFar = 5000.0f;
+    MakeScreenMatrix__5PMat4Ffffffffff(&m_unk510, 360.0f, 1.0f, 1.0f, 2048.0f, 2048.0f, 128.0f, 16777216.0f, 1.0f, fFar);
     return 1;
 }
 

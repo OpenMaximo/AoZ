@@ -155,26 +155,49 @@ void CameraCutManager::ShowText() {
     }
 }
 
-// DRAFT: 0x0017AC60 ActivateInstances__16CameraCutManagerFUiUiUiUi
-// note: 20 differing lines; only register allocation differs (arg2 and p swapped between s0 and s1). Tried char*/void* p per block or at function scope, compound and truthiness guards, and p = 0 init; none dropped below 20.
+// EntityBaseClass as far as vtable slot 0x44 (tools/vtable.py EntityBaseClass); EntityBaseClass.h
+// does not declare its virtuals yet, so this file-local shell carries the call layout.
+class CutEnt {
+public:
+    virtual ~CutEnt();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual int IsArenaApparition();
+    char _pad[0x16];
+    unsigned char m_unk1A;
+};
+
+// FUNCTION: 0x0017AC60 ActivateInstances__16CameraCutManagerFUiUiUiUi
 void CameraCutManager::ActivateInstances(unsigned int arg0, unsigned int arg1, unsigned int arg2, unsigned int arg3) {
-    void *p = 0;
+    CutEnt *p;
     if (arg0) {
-        p = (void *)InstanceIsValid__15EntityBaseClassFUi(arg0);
-        if (p != 0 && ((int (*)(void *))((void **)*(void ***)p)[0x11])(p) == 0) {
-            ((char *)p)[0x1A] = 1;
+        p = (CutEnt *)InstanceIsValid__15EntityBaseClassFUi(arg0);
+        if (p != 0 && p->IsArenaApparition() == 0) {
+            p->m_unk1A = 1;
         }
     }
     if (arg1) {
-        p = (void *)InstanceIsValid__15EntityBaseClassFUi(arg1);
-        if (p != 0 && ((int (*)(void *))((void **)*(void ***)p)[0x11])(p) == 0) {
-            ((char *)p)[0x1A] = 1;
+        p = (CutEnt *)InstanceIsValid__15EntityBaseClassFUi(arg1);
+        if (p != 0 && p->IsArenaApparition() == 0) {
+            p->m_unk1A = 1;
         }
     }
     if (arg2) {
-        p = (void *)InstanceIsValid__15EntityBaseClassFUi(arg2);
-        if (p != 0 && ((int (*)(void *))((void **)*(void ***)p)[0x11])(p) == 0) {
-            ((char *)p)[0x1A] = 1;
+        p = (CutEnt *)InstanceIsValid__15EntityBaseClassFUi(arg2);
+        if (p != 0 && p->IsArenaApparition() == 0) {
+            p->m_unk1A = 1;
         }
     }
 }

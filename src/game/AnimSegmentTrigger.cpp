@@ -60,25 +60,28 @@ const char *AnimSegmentTrigger::GetClassName() {
 }
 
 // DRAFT: 0x0020F0B0 PlayerInsideTriggerVolume__18AnimSegmentTriggerFv
-// note: 20 words differ. The global base register is reversed (orig lw v1,-0x7930(gp) then lw v0,0x3C(v1)), the true-path beqz is 2 words long, and the ?: returns emit movz where the original branches. Tried: if/return on second return (21), swapped local decl order (20), both ?: (20, kept).
+// note: 16 words differ. Original ends both paths in one shared epilogue (first path: bc1f slot zero, b slot li 1; second path beqz/nop/b branches) and loads the global into v1 then 0x3C(v1) into v0; ours has movn in the second return and swapped v0/v1. Tried: ?: returns, if/return, swapped decls, r=0 presets, else-nesting, int r if/else with ==0 second test (16, kept), >/<= compare swaps.
 int AnimSegmentTrigger::PlayerInsideTriggerVolume()
 {
     char *pAlt;
     char *pPlayer;
     char *pTarget;
     char *pOrigin;
+    int r;
 
     if (m_unk1E4 != 0) {
         pTarget = (m_unk3C != 0) ? (m_unk3C + 0x80) : (char *)m_unk190;
         pPlayer = mPlayerAPI__13EntityManager;
         pAlt = *(char **)(pPlayer + 0x3C);
         pOrigin = (pAlt != 0) ? (pAlt + 0x80) : (pPlayer + 0x190);
-        return (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pOrigin, (float (*)[4])pTarget) < m_unk1B0) ? 1 : 0;
+        if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pOrigin, (float (*)[4])pTarget) < m_unk1B0) { r = 1; } else { r = 0; }
+        return r;
     }
     pPlayer = mPlayerAPI__13EntityManager;
     pAlt = *(char **)(pPlayer + 0x3C);
     pOrigin = (pAlt != 0) ? (pAlt + 0x80) : (pPlayer + 0x190);
-    return (PointInBoundBox__7MathAPIFPA4_f6tagBOX((float (*)[4])pOrigin, m_unk1B4) != 0) ? 1 : 0;
+    if (PointInBoundBox__7MathAPIFPA4_f6tagBOX((float (*)[4])pOrigin, m_unk1B4) == 0) { r = 0; } else { r = 1; }
+    return r;
 }
 
 // FUNCTION: 0x0020F150 SetEditableVars__18AnimSegmentTriggerFPc
