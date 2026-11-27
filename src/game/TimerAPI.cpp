@@ -44,7 +44,7 @@ void TimerAPI::KillAllApparitionTimers(unsigned int nId, bool bFlag) {
 }
 
 // DRAFT: 0x00158890 ProcessTimers__8TimerAPIFP13EntityManager
-// note: 10 words differ; register map is this=s1 EM=s0 nNow=s2 vs original this=s2 EM=s1 nNow=s0; tried nNow/pNode/nId/nSeq declaration orders (14 to 36 words).
+// note: 10 words differ; register map is this=s1 EM=s0 nNow=s2 vs original this=s2 EM=s1 nNow=s0; tried nNow/pNode/nId/nSeq declaration orders (14 to 36 words), u64/ulong nNow (23), for-header cursor (35), reversed compare (13), if-break (29), nNow before cursor init (35).
 void TimerAPI::ProcessTimers(EntityManager *pEntityManager) {
     m_unk10 = m_unk8;
     TimerNode *pNode = m_unk8 ? (TimerNode *)m_unk8->pData : 0;
