@@ -39,6 +39,6 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ninja                                                      # build/SLUS_207.22: OK
 ```
 
-`tools/setup.py` only reads the disc image. A `.chd` is converted to `build/disc/<name>.iso`. The disc's files go to `original/extracted/`. The script stops unless `SLUS_207.22` matches `config/SLUS_207.22.sha1`, then writes the symbol and relocation tables to `build/info/` and generates `build.ninja`. The first compile downloads the pinned compiler package into `tools/compilers/`.
+`tools/setup.py` only reads the disc image. A `.chd` is converted to `build/disc/<name>.iso`. The disc's files go to `original/extracted/`. The script stops unless `SLUS_207.22` matches `config/SLUS_207.22.sha1`, then writes the symbol and relocation tables to `build/info/` and generates `build.ninja`. The first compile downloads the pinned compiler package into `tools/compilers/`: a dropped connection resumes where it stopped, and only an archive matching its SHA-256 in `tools/compilers.sha256` is installed.
 
 Progress: `.venv/bin/python tools/progress.py` reports game and SDK separately. A function counts as matched only when the linker placed compiled bytes equal to the original. SDK functions verified against original SCE library objects (`ext/sce/`, supplied separately, never decompiled) count as `library-object`. `tools/live.py` serves the live treemap on port 8722.

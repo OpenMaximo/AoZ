@@ -30,6 +30,11 @@ import urllib.request
 import uuid
 from pathlib import Path
 
+try:
+    import fcntl
+except ImportError:  # Windows: no flock; parallel first-use installs are not serialised
+    fcntl = None
+
 ROOT = Path(__file__).resolve().parent.parent
 URL = "https://github.com/decompme/compilers/releases/download/compilers/{}.tar.gz"
 PINNED: dict[str, str] = {}  # filled from tools/compilers.sha256 when present
@@ -45,23 +50,75 @@ def pins() -> dict[str, str]:
     return dict(reversed(line.split()) for line in p.read_text().splitlines() if line.strip())
 
 
+def download(url: str, dest: Path, want: str | None, tries: int = 8) -> None:
+    """Fetch url into dest through a temporary file, so dest only ever holds a whole, verified archive.
+
+    Connections that drop mid-transfer are resumed with a Range request from the bytes
+    already received; a server that ignores Range (status 200) restarts the file."""
+    part = dest.with_name(dest.name + f".{os.getpid()}.part")
+    part.unlink(missing_ok=True)
+    total = None
+    for attempt in range(1, tries + 1):
+        have = part.stat().st_size if part.exists() else 0
+        req = urllib.request.Request(url, headers={"Range": f"bytes={have}-"} if have else {})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                if r.status == 206:
+                    total = int(r.headers["Content-Range"].rsplit("/", 1)[1])
+                    mode = "ab"
+                else:
+                    total = int(r.headers["Content-Length"]) if r.headers.get("Content-Length") else None
+                    mode = "wb"
+                with open(part, mode) as f:
+                    shutil.copyfileobj(r, f)
+        except (OSError, ValueError, KeyError) as e:
+            print(f"mwcc: download {attempt}/{tries} of {url} interrupted: {e}", file=sys.stderr)
+            if total is None:  # no size known yet, so nothing received can be trusted as whole
+                time.sleep(min(2 * attempt, 10))
+                continue
+        size = part.stat().st_size if part.exists() else 0
+        if total is not None and size < total:
+            print(f"mwcc: have {size} of {total} bytes, resuming", file=sys.stderr)
+            time.sleep(min(2 * attempt, 10))
+            continue
+        digest = hashlib.sha256(part.read_bytes()).hexdigest() if part.exists() else ""
+        if want and digest != want:
+            part.unlink(missing_ok=True)
+            print(f"mwcc: SHA-256 {digest}, expected {want}; restarting", file=sys.stderr)
+            continue
+        os.replace(part, dest)
+        return
+    part.unlink(missing_ok=True)
+    raise SystemExit(f"mwcc: could not download {url}")
+
+
 def ensure_toolchain(name: str) -> Path:
     home = ROOT / "tools/compilers" / name
     if (home / "mwccps2.exe").exists():
         return home
     archive = home.parent / f"{name}.tar.gz"
     home.parent.mkdir(parents=True, exist_ok=True)
-    if not archive.exists():
-        print(f"mwcc: downloading {URL.format(name)}", file=sys.stderr)
-        urllib.request.urlretrieve(URL.format(name), archive)
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    want = pins().get(f"{name}.tar.gz")
-    if want and digest != want:
-        archive.unlink()
-        raise SystemExit(f"mwcc: {archive.name} SHA-256 {digest}, expected {want}")
-    home.mkdir(exist_ok=True)
-    with tarfile.open(archive) as tar:
-        tar.extractall(home, filter="tar")
+    # Parallel ninja compiles race to install the same package: one process installs
+    # it under the lock while the others wait, then find it installed.
+    with open(home.parent / f"{name}.lock", "w") as lock:
+        if fcntl:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        if (home / "mwccps2.exe").exists():
+            return home
+        want = pins().get(f"{name}.tar.gz")
+        if archive.exists() and want and hashlib.sha256(archive.read_bytes()).hexdigest() != want:
+            archive.unlink()  # a partial or corrupt archive from an earlier run
+        if not archive.exists():
+            print(f"mwcc: downloading {URL.format(name)}", file=sys.stderr)
+            download(URL.format(name), archive, want)
+        # Extract beside the target and rename, so an interrupted extraction never
+        # leaves a home directory that looks installed.
+        tmp = home.with_name(f"{name}.{os.getpid()}.tmp")
+        shutil.rmtree(tmp, ignore_errors=True)
+        with tarfile.open(archive) as tar:
+            tar.extractall(tmp, filter="tar")
+        shutil.rmtree(home, ignore_errors=True)
+        os.replace(tmp, home)
     return home
 
 
