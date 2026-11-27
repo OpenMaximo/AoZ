@@ -1,6 +1,7 @@
 #include "types.h"
 #include "PRandom.h"
 #include "PParticleTrail.h"
+#include "MinMax.h"
 #include "PMat4.h"
 
 // TODO(header): foreign declarations
@@ -406,8 +407,7 @@ block_66:
     }
 }
 
-// DRAFT: 0x001C69F0 Create__14PParticleTrailFP22tagParticleTrailParamsfff
-// note: 10 words differ: clamp fMax and m_unkA0 ternaries match in shape; the post-clamp store order and sqrt tail (0x2B8-0x2C0) still differ. Tried fLo<=fMid vs fLo>fMid spellings, per-store reloads, nested-if clamp.
+// FUNCTION: 0x001C69F0 Create__14PParticleTrailFP22tagParticleTrailParamsfff
 int PParticleTrail::Create(tagParticleTrailParams *pParams, float fA, float fB, float fC) {
     if (PParticleSystem::Create(pParams->m_unk50, true) == 0) {
         return 0;
@@ -461,10 +461,7 @@ int PParticleTrail::Create(tagParticleTrailParams *pParams, float fA, float fB, 
             off += 0x20;
         }
     }
-    float fLo = m_unk134;
-    float fMid = m_unk138;
-    float fMax = (fLo > fMid) ? fLo : fMid;
-    m_unkA0 = (fMax <= m_unk13C) ? m_unk13C : ((fLo <= fMid) ? fMid : fLo);
+    m_unkA0 = MAX(MAX(m_unk134, m_unk138), m_unk13C);
     m_unk80 = m_unk190[0];
     m_unk84 = m_unk190[1];
     m_unk88 = m_unk190[2];

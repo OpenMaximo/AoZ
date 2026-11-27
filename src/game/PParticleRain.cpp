@@ -52,13 +52,12 @@ void PParticleRain::FrustrumTest(PFrustrum *, float *, float, float) {
     *(int *)((char *)this + 0xA4) = 1;
 }
 
-// DRAFT: 0x001CC110 RenderQuadrant__13PParticleRainFUi
-// note: 14 words differ; this+0x140 is folded into the load offset (original keeps the 0x140 pointer in a register), the a3=1 and float-constant lui/mtc1 are scheduled after the loads, and gGfxEng lui/addiu order differs.
+// FUNCTION: 0x001CC110 RenderQuadrant__13PParticleRainFUi
 void PParticleRain::RenderQuadrant(unsigned int nIndex) {
     unsigned int nOff = nIndex * 0x50;
-    unsigned int nStart = *(unsigned int *)((char *)this + 0x140 + nOff);
+    unsigned int nStart = *(unsigned int *)(((unsigned int)this + 0x140) + nOff);
     void *pBuf = m_unk248;
-    unsigned int nCount = *(unsigned int *)((char *)this + 0x148 + nOff);
+    unsigned int nCount = *(unsigned int *)(((unsigned int)this + 0x148) + nOff);
     DrawFxLines__10PGfxEngineFP11tagVuFxLineiffb(gGfxEng, (char *)pBuf + (nStart << 5), nCount, 0.0f, 128.0f, 1);
 }
 
