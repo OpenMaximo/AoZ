@@ -16,21 +16,16 @@ extern "C" void sceVu0OuterProduct(u_long128 *pOut, u_long128 *pA, u_long128 *pB
 extern "C" void sceVu0Normalize(u_long128 *pOut, u_long128 *pIn);
 extern "C" float tanf(float fX);
 
-// DRAFT: 0x0018DE90 GetPlaneEquation__9PFrustrumFQ29PFrustrum13eFrustumPlaneRfRfRfRf
-// note: 26 words differ. Frame, saves and assert branch match; the compiler folds +0x80..+0x8C into load displacements, and the original recomputes this+N before each add. Tried: separate char* base pointers (same 26). Size 0xA4 vs 0xC0.
+// FUNCTION: 0x0018DE90 GetPlaneEquation__9PFrustrumFQ29PFrustrum13eFrustumPlaneRfRfRfRf
 void PFrustrum::GetPlaneEquation(eFrustumPlane ePlane, float &fA, float &fB, float &fC, float &fD) {
     if (!(ePlane < FRUSTUM_MAX_PLANES)) {
         CdsAssert((char *)"PFrustrum.cpp", 0x133, (char *)"ePlane < FRUSTUM_MAX_PLANES");
     }
     int nOff = (int)ePlane << 4;
-    char *p0 = (char *)this + 0x80;
-    char *p1 = (char *)this + 0x84;
-    char *p2 = (char *)this + 0x88;
-    char *p3 = (char *)this + 0x8C;
-    fA = *(float *)(p0 + nOff);
-    fB = *(float *)(p1 + nOff);
-    fC = *(float *)(p2 + nOff);
-    fD = *(float *)(p3 + nOff);
+    fA = *(float *)(((unsigned int)this + 0x80) + nOff);
+    fB = *(float *)(((unsigned int)this + 0x84) + nOff);
+    fC = *(float *)(((unsigned int)this + 0x88) + nOff);
+    fD = *(float *)(((unsigned int)this + 0x8C) + nOff);
 }
 
 // DRAFT: 0x0018DF50 IntersectBox__9PFrustrumFPA2_A4_fP5PMat4

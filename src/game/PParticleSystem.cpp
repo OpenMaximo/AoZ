@@ -58,15 +58,13 @@ void PParticleSystem::UpdateLoopCounter() {
     m_unk18 = 0;
 }
 
-// DRAFT: 0x001B4B50 ComputeBoundingBox__15PParticleSystemFv
-// note: 26 words differ; min/max accumulator registers and loop temporaries are allocated differently. Tried: load reorder, min/max declaration order, function-scope temps, forward and reversed chained init (26 best).
+// FUNCTION: 0x001B4B50 ComputeBoundingBox__15PParticleSystemFv
 void PParticleSystem::ComputeBoundingBox() {
     unsigned int i = 0;
     int nOffset = 0;
-    float fMinX, fMinY, fMinZ;
-    float fMaxX, fMaxY, fMaxZ;
-    fMinZ = fMinY = fMinX = 32767.0f;
-    fMaxZ = fMaxX = fMaxY = -32767.0f;
+    float fMinZ, fMinY, fMinX, fMaxZ, fMaxY, fMaxX;
+    fMinX = fMinY = fMinZ = 32767.0f;
+    fMaxX = fMaxY = fMaxZ = -32767.0f;
 
     float fX;
     float fY;

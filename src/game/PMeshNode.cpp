@@ -61,7 +61,7 @@ extern "C" void __dla__FPv(void *pMem);
 extern "C" void __dl__FPv(void *pMem);
 extern "C" void sceVu0UnitMatrix(float *pMatrix);
 extern "C" void *__nwa__FUi(unsigned int size);
-extern "C" void FlushCache(int mode, unsigned int addr, void *pTable, int count);
+extern "C" void FlushCache(int mode);
 extern "C" void sceVu0AddVector(float *pDst, float *pA, float *pB);
 extern "C" void PBoundBoxToBoundBox__FPA2_A4_fPA2_A4_f(float (*pSrc)[2][4], float (*pDst)[2][4]);
 extern "C" void MakePBoundBox__FPfPfPA2_A4_f(float *pMin, float *pMax, float (*pBox)[2][4]);
@@ -225,9 +225,10 @@ bool PMeshNode::BuildCollisionArray(PArray *pArr, unsigned int flag) {
 }
 
 // DRAFT: 0x001906F0 LoadCollision__9PMeshNodeFP8PPakFile
-// note: 26 words differ; goto-entered loop gives right size/branches; remaining: constant 0x20000000 should live in a1 (reused as FlushCache arg), -4 mask in v1, tbase in t0; ours puts tag in v1, tbase in a1, and re-emits lui for FlushCache. Tried tag local at 5 positions, operand order, literal in FlushCache.
+// note: 12 words differ; FlushCache(int) one arg and tbase built then |= tag fixed 14; remaining: tag should be in a1 (we use v1), -4 mask in v1 (ours a0), count+6 in a0 (ours a1), loop value in v1 (ours a1). Tried tag at 5 positions/literal/int, count unsigned, -4 spelling, count before table.
 void PMeshNode::LoadCollision(PPakFile *pPak) {
     unsigned int size;
+    unsigned int tag = 0x20000000;
     if (((PCDFile *)pPak)->Read(&size, 4) == 4) {
         int *block = (int *)__nwa__FUi(size);
         if (block == 0) {
@@ -239,11 +240,11 @@ void PMeshNode::LoadCollision(PPakFile *pPak) {
         }
         m_unk104 = (void *)((unsigned int)block | 0x30000000);
         m_unk103 = 1;
-        unsigned int tag = 0x20000000;
         int *table = (int *)((char *)block + 0xC);
         int count = block[2];
         int *entry = (int *)((char *)block + (((count + 6) & ~3) * 4));
-        unsigned int tbase = ((unsigned int)entry + (count << 5)) | tag;
+        unsigned int tbase = (unsigned int)entry + (count << 5);
+        tbase |= tag;
         goto test;
     loop:
         {
@@ -260,7 +261,7 @@ void PMeshNode::LoadCollision(PPakFile *pPak) {
         }
     test:
         if (count != 0) goto loop;
-        FlushCache(0, tag, table, count);
+        FlushCache(0);
     }
 }
 
