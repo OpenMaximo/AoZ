@@ -186,19 +186,22 @@ void PParticleRain::SetLightningDensity(float fDensity) {
     }
 }
 
-// DRAFT: 0x001CC850 SetDensity__13PParticleRainFfb
-// note: 23 words differ; the zero clamp is laid out before the 1.0 body and the inner empty then-branch has no second jump (sd_a to sd_i: ternary, single if, outer-first and fMin-else forms; best 23).
+static inline float ClampTop1(float f) {
+    if (f < 1.0f) {
+        return f;
+    }
+    return 1.0f;
+}
+
+// FUNCTION: 0x001CC850 SetDensity__13PParticleRainFfb
 void PParticleRain::SetDensity(float fDensity, bool bFlag) {
     float fMin = 1.0f;
 
     if (fDensity < 1.0f) {
         fMin = fDensity;
     }
-    if (!(fMin <= 0.0f)) {
-        if (fDensity < 1.0f) {
-        } else {
-            fDensity = 1.0f;
-        }
+    if (fMin > 0.0f) {
+        fDensity = ClampTop1(fDensity);
     } else {
         fDensity = 0.0f;
     }
