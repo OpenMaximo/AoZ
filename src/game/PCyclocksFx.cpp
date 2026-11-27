@@ -32,13 +32,6 @@ struct tagParticleSplineTrailParams {
 };
 
 
-// Three handle IDs (12 bytes) in .rodata at 0x24DD10; the last word is a float-typed slot.
-struct tagEyeBeamHandles {
-    long long m_unk00;
-    float m_unk08;
-};
-extern tagEyeBeamHandles lit_0024DD10;
-
 class PParticleSplineTrail {
 public:
     PParticleSplineTrail();
@@ -174,13 +167,12 @@ void PCyclocksFx::CreateEyeBeamForAchille() {
     m_unk0C = 0;
 }
 
-// DRAFT: 0x001F7DA0 CreateEyeBeam__11PCyclocksFxFv
-// note: pending; compiling first draft.
+// FUNCTION: 0x001F7DA0 CreateEyeBeam__11PCyclocksFxFv
 void PCyclocksFx::CreateEyeBeam() {
-    tagEyeBeamHandles sp = lit_0024DD10;
+    unsigned int handles[3] = {0x830001AB, 0x830001AE, 0x830001AD};
     PParticleManager *pMgr = (PParticleManager *)(gGfxEng + 0x154F00);
     for (int i = 0; i < 3; i++) {
-        m_unk00[i] = (int)pMgr->Create(*(unsigned int *)((char *)&sp + i * 4), 0.0f, 0.0f, 0.0f, 0, true);
+        m_unk00[i] = (int)pMgr->Create(*(unsigned int *)((unsigned int)handles + i * 4), 0.0f, 0.0f, 0.0f, 0, true);
     }
     m_unk0C = (int)pMgr->Create(0x830001AC, 0.0f, 0.0f, 0.0f, 0, true);
 }

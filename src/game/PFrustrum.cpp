@@ -28,19 +28,18 @@ void PFrustrum::GetPlaneEquation(eFrustumPlane ePlane, float &fA, float &fB, flo
     fD = *(float *)(((unsigned int)this + 0x8C) + nOff);
 }
 
-// DRAFT: 0x0018DF50 IntersectBox__9PFrustrumFPA2_A4_fP5PMat4
-// note: 44 words differ. Prologue saves order and float saves (f20/f21) differ, and the loop/switch shape does not match the asm (original 0x1A4 bytes). Tried: one draft, not reconstructed from asm.
+// FUNCTION: 0x0018DF50 IntersectBox__9PFrustrumFPA2_A4_fP5PMat4
 int PFrustrum::IntersectBox(float (*pBox)[2][4], PMat4 *pMat) {
     u_long128 sp90;
     u_long128 spA0;
     float fExtent;
     float fRadius;
     float fDist;
-    int bPartial = 0;
-    int bHitE0 = 0;
-    int nOutside = 0;
-    int nPlane = 0;
-    int nOff = 0;
+    bool bHitE0;
+    bool bPartial;
+    int nOutside;
+    int nPlane;
+    int nOff;
 
     fExtent = pBox[0][1][3];
     if (pMat != 0) {
@@ -53,7 +52,11 @@ int PFrustrum::IntersectBox(float (*pBox)[2][4], PMat4 *pMat) {
     if (!(sceVu0InnerProduct(&spA0, &spA0) <= fRadius * fRadius)) {
         return 0;
     }
-    bHitE0 = 0;
+    bHitE0 = false;
+    bPartial = false;
+    nOutside = 0;
+    nPlane = 0;
+    nOff = 0;
     do {
         fDist = *(float *)((char *)this + nOff + 0x8C) + sceVu0InnerProduct(&sp90, (u_long128 *)((char *)this + nOff + 0x80));
         if (!(fDist <= fExtent)) {
@@ -64,12 +67,12 @@ int PFrustrum::IntersectBox(float (*pBox)[2][4], PMat4 *pMat) {
         } else {
             switch (nPlane) {
             case 0:
-                bHitE0 = 1;
+                bHitE0 = true;
                 *(float *)((char *)this + 0xE0) = fDist;
                 break;
-            case 4:
             case 3:
-                bPartial = 1;
+            case 4:
+                bPartial = true;
                 break;
             }
         }
@@ -80,7 +83,7 @@ int PFrustrum::IntersectBox(float (*pBox)[2][4], PMat4 *pMat) {
     if (nOutside == 5) {
         return 1;
     }
-    if (bHitE0 != 0) {
+    if (bHitE0) {
         return 4;
     }
     return bPartial ? 3 : 2;

@@ -1,4 +1,5 @@
 #include "PParticleSystem.h"
+#include "MinMax.h"
 #include "Debug.h"
 #include "PGfxEngine.h"
 #include "types.h"
@@ -137,8 +138,7 @@ void PParticleSystem::FadeAndDie(unsigned int nUnused) {
     }
 }
 
-// DRAFT: 0x001B4D80 FrustrumTest__15PParticleSystemFP9PFrustrumPfff
-// note: 55 words differ; this/pVec are swapped between $s0/$s1 (original keeps this in $s0), clamp 1.0f literal lands in $f3 instead of $f2. Tried: pVec local alias (55), fNear/fFar mapping, comparison swap (59), inverted distance branch (55, kept), fRatio split (55, reverted).
+// FUNCTION: 0x001B4D80 FrustrumTest__15PParticleSystemFP9PFrustrumPfff
 void PParticleSystem::FrustrumTest(PFrustrum *pFrustrum, float *pVec, float fNear, float fFar) {
     float vTmp[4];
     float fDist;
@@ -153,11 +153,7 @@ void PParticleSystem::FrustrumTest(PFrustrum *pFrustrum, float *pVec, float fNea
                 if (fDist > fFar) {
                     fT = 1.0f - (fDist - fFar) / (fNear - fFar);
                     m_unkCC = fT;
-                    if (fT <= 0.0f) {
-                        fT = 0.0f;
-                    } else if (!(fT < 1.0f)) {
-                        fT = 1.0f;
-                    }
+                    fT = MAX(MIN(fT, 1.0f), 0.0f);
                     m_unkCC = fT;
                     if (fT == 0.0f) {
                         m_unkA4 = 0;

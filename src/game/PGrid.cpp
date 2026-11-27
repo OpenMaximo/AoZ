@@ -1,5 +1,6 @@
 // FLAGS: -str readonly
 #include "PGrid.h"
+#include "MinMax.h"
 #include "PDisplayList.h"
 
 // TODO(header): foreign declarations
@@ -194,17 +195,9 @@ void PGrid::Enable(bool bEnable) {
     m_201C = -1.0f / m_2028;
 }
 
-static inline float ClampTop1(float f) {
-    if (f < 1.0f) {
-        return f;
-    }
-    return 1.0f;
-}
-
 // FUNCTION: 0x001F24A0 Animate__5PGridFf
 unsigned char PGrid::Animate(float fStep) {
     float fAlpha;
-    float fClamp;
 
     if (m_bEnabled == 0) {
         return;
@@ -221,15 +214,7 @@ unsigned char PGrid::Animate(float fStep) {
     if (m_2018 <= 0.0f || !(m_2018 < 1.0f)) {
         m_201C = 0.0f;
         fAlpha = m_2018;
-        fClamp = 1.0f;
-        if (fAlpha < 1.0f) {
-            fClamp = fAlpha;
-        }
-        if (fClamp > 0.0f) {
-            fAlpha = ClampTop1(fAlpha);
-        } else {
-            fAlpha = 0.0f;
-        }
+        fAlpha = MAX(MIN(fAlpha, 1.0f), 0.0f);
         m_2018 = fAlpha;
     }
     m_2030 = m_2030 + 1.5f * fStep;

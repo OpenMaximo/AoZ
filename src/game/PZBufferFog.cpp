@@ -2,6 +2,7 @@
 #include "types.h"
 #include "Debug.h"
 #include "PZBufferFog.h"
+#include "MinMax.h"
 
 // TODO(header): foreign declarations
 extern "C" void memcpy(void *pDst, const void *pSrc, unsigned int nSize);
@@ -142,24 +143,9 @@ void PZBufferFog::SetClutFogTable(GsRGBA *pClut) {
     GsSwizzleClut((tagGsClut256 *)m_unk12F0);
 }
 
-static inline float ClampTop1(float f) {
-    if (f < 1.0f) {
-        return f;
-    }
-    return 1.0f;
-}
-
 // FUNCTION: 0x1CE2E0 SetClutFogAlpha__11PZBufferFogFf
 void PZBufferFog::SetClutFogAlpha(float fAlpha) {
-    float fMin = 1.0f;
-    if (fAlpha < 1.0f) {
-        fMin = fAlpha;
-    }
-    if (fMin > 0.0f) {
-        fAlpha = ClampTop1(fAlpha);
-    } else {
-        fAlpha = 0.0f;
-    }
+    fAlpha = MAX(MIN(fAlpha, 1.0f), 0.0f);
     float fScaled = 128.0f * fAlpha;
     int nAlpha;
     nAlpha = (unsigned int)fScaled;
@@ -170,15 +156,7 @@ void PZBufferFog::SetClutFogAlpha(float fAlpha) {
 void PZBufferFog::SetDensity(float fDensity, bool bFlag, float fTime) {
     fDensity *= 0.9f;
     float fTarget = fDensity / 100.0f;
-    float fMin = 1.0f;
-    if (fTarget < 1.0f) {
-        fMin = fTarget;
-    }
-    if (fMin > 0.0f) {
-        fTarget = ClampTop1(fTarget);
-    } else {
-        fTarget = 0.0f;
-    }
+    fTarget = MAX(MIN(fTarget, 1.0f), 0.0f);
     if (bFlag) {
         m_unk1758 = fTarget;
         float fRate = (fTarget - m_unk1754) * (1.0f / (fTime * GAME_FPS));
@@ -277,17 +255,9 @@ void PZBufferFog::Animate(float fDelta) {
     char sp20[0x50];
     if (m_unk17A9 != 0) {
         if (m_unk17A4 > 0) {
-            float fMin = 1.0f;
             float fNext = m_unk1754 + m_unk175C;
             m_unk1754 = fNext;
-            if (fNext < 1.0f) {
-                fMin = fNext;
-            }
-            if (fMin > 0.0f) {
-                fNext = ClampTop1(fNext);
-            } else {
-                fNext = 0.0f;
-            }
+            fNext = MAX(MIN(fNext, 1.0f), 0.0f);
             m_unk1754 = fNext;
             m_unk17A4 -= 1;
         }

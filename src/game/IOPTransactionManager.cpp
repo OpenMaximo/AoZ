@@ -9,39 +9,38 @@
 // TODO(header): foreign declarations
 extern "C" void __ct__8IOP_TranFv(IOP_Tran *pThis);
 extern "C" void __dl__FPv(void *pBlock);
-extern char gSndRecentTransaction_IOPImageArray[0x30];
+struct SndRecentTran {
+    int m_unk0;
+    int m_unk4[3];
+    int m_unk10;
+    int m_unk14;
+};
+extern SndRecentTran gSndRecentTransaction_IOPImageArray[2];
 extern "C" void SOUND_TranAcks(int nId, void *pBuf);
 extern "C" void SOUND_TranCancels(int nId, void *pBuf);
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" void SOUND_TranAdd(int a0, int a1, int a2, int a3, int a4, int a5);
 
-// DRAFT: 0x001DA610 FrameMaintenacePartB__21IOPTransactionManagerFv
-// note: 46 differing words; original keeps global base in a2 and uses i*5*8 index multiplies, ours uses running offsets; tried multiplied indices, running char pointers, running offsets with this base.
+// FUNCTION: 0x001DA610 FrameMaintenacePartB__21IOPTransactionManagerFv
 int IOPTransactionManager::FrameMaintenacePartB() {
-    unsigned int i = 0;
-    unsigned int offG = 0;
-    unsigned int offO = 0;
-    char *pThis = (char *)this;
-    do {
-        int id = *(int *)((char *)gSndRecentTransaction_IOPImageArray + offG);
+    unsigned int i;
+    unsigned int j;
+    for (i = 0; i < 2; i++) {
+        int id = gSndRecentTransaction_IOPImageArray[i].m_unk0;
         if (id != 0) {
-            unsigned int j = 0;
-            unsigned int offJ = 0;
+            j = 0;
             do {
-                if (id == *(int *)(pThis + offJ + 0x8) && *(int *)(pThis + offO + 0x20) == 1) {
-                    *(int *)(pThis + offO + 0x20) = 2;
-                    *(int *)(pThis + offO + 0x28) = *(int *)(gSndRecentTransaction_IOPImageArray + offG + 0x10);
+                if (id == *(int *)((char *)this + 0x8 + j * 0x28) && *(int *)((char *)this + 0x20 + i * 0x28) == 1) {
+                    unsigned int off = i * 0x28;
+                    *(int *)((unsigned int)this + 0x20 + off) = 2;
+                    *(int *)((unsigned int)this + 0x28 + off) = gSndRecentTransaction_IOPImageArray[i].m_unk10;
                     return 1;
                 }
                 j++;
-                offJ += 0x28;
             } while (j < 4);
         }
-        i++;
-        offG += 0x18;
-        offO += 0x28;
-    } while (i < 2);
+    }
     return 1;
 }
 

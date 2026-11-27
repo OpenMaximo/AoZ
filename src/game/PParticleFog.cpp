@@ -2,6 +2,7 @@
 #include "types.h"
 #include "Debug.h"
 #include "PParticleFog.h"
+#include "MinMax.h"
 
 // TODO(header): foreign declarations
 class PFrustrum;
@@ -24,8 +25,7 @@ extern "C" void sceVu0ScaleVectorXYZ(float *pDst, float *pA, float fScale);
 extern "C" void *__nwa__FUi(unsigned int nSize);
 extern "C" int rand(void);
 
-// DRAFT: 0x001BDDA0 FrustrumTest__12PParticleFogFP9PFrustrumPfffP5PMat4
-// note: 60 words differ; register map is the cause (original saves pPos in s2, pMat in s1, this in s0; ours this=s2, pPos=s1, pMat=s0). Flipping the fDist arm to test fDist > fFar first gave 60 (was 64); pFrustum-first, ternary pMat, and !(fDist<=fFar) variants gave 60-92.
+// FUNCTION: 0x001BDDA0 FrustrumTest__12PParticleFogFP9PFrustrumPfffP5PMat4
 void PParticleFog::FrustrumTest(PFrustrum *pFrustum, float *pPos, float fNear, float fFar, PMat4 *pMat) {
     if (pFrustum != 0) {
         float vec[4];
@@ -45,11 +45,7 @@ void PParticleFog::FrustrumTest(PFrustrum *pFrustum, float *pPos, float fNear, f
             if (fDist > fFar) {
                 float fAlpha = 1.0f - ((fDist - fFar) / (fNear - fFar));
                 m_unk20 = fAlpha;
-                if (fAlpha <= 0.0f) {
-                    fAlpha = 0.0f;
-                } else if (!(fAlpha < 1.0f)) {
-                    fAlpha = 1.0f;
-                }
+                fAlpha = MAX(MIN(fAlpha, 1.0f), 0.0f);
                 m_unk20 = fAlpha;
                 if (fAlpha == 0.0f) {
                     m_unk50 = 0;

@@ -1,5 +1,6 @@
 #include "types.h"
 #include "PParticleRain.h"
+#include "MinMax.h"
 #include "PSound.h"
 #include "PMat4.h"
 #include "PRandom.h"
@@ -186,25 +187,10 @@ void PParticleRain::SetLightningDensity(float fDensity) {
     }
 }
 
-static inline float ClampTop1(float f) {
-    if (f < 1.0f) {
-        return f;
-    }
-    return 1.0f;
-}
-
 // FUNCTION: 0x001CC850 SetDensity__13PParticleRainFfb
 void PParticleRain::SetDensity(float fDensity, bool bFlag) {
-    float fMin = 1.0f;
 
-    if (fDensity < 1.0f) {
-        fMin = fDensity;
-    }
-    if (fMin > 0.0f) {
-        fDensity = ClampTop1(fDensity);
-    } else {
-        fDensity = 0.0f;
-    }
+    fDensity = MAX(MIN(fDensity, 1.0f), 0.0f);
     if (bFlag) {
         m_unk254 = fDensity;
         m_unk258 = (fDensity - m_unk250) / 600.0f;
