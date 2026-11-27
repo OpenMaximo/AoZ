@@ -36,7 +36,7 @@ void PParticleShockwaveRing::Render() {
 }
 
 // DRAFT: 0x001F9890 Animate__22PParticleShockwaveRingFf
-// note: 13 words differ, all in `m_unk1E0 += m_unk1E4 * fDelta`: the original loads m_unk1E4 into f2 and m_unk1E0 into f1 and schedules the mul without a nop; ours swaps the registers. Tried +=, operand orders, fStep/fCur/fRate locals, an fT local for the compare.
+// note: 13 words differ, all in `m_unk1E0 += m_unk1E4 * fDelta`: the original loads m_unk1E4 into f2 and m_unk1E0 into f1 and schedules the mul without a nop; ours swaps the registers. Tried +=, operand orders, fStep/fCur/fRate locals, an fT local for the compare, product-first sum, fR/fC locals, fDelta-first mul, a hoisted fInc (86 words), the update written in both arms of the 0.5 test (+=, either mul order: 87).
 void PParticleShockwaveRing::Animate(float fDelta) {
     u_long128 vTmp30;
     u_long128 vTmp40;

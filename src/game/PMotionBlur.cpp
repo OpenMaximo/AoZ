@@ -252,7 +252,7 @@ bool PMotionBlur::Create(PMNode *poSourceObj, PMNode *poBlurObj, int nCount) {
 }
 
 // DRAFT: 0x001C9340 SetData__11PMotionBlurFP19tagMotionBlurParams
-// note: 12 words differ, all register allocation (original i=t0 j=t1 k=t2 pSrc=a3 pEntry=a2; ours i=a2 pEntry=t2 k=t0 j=t1). Best order: nCount, i, pEntry, pSrc, k, j, pDst with pEntry/pSrc hoisted. Tried ~14 variants: declaration orders (14, 15, 20 words), block scoping, pDst placement, and a file-local GetMotionBlurEntry inline accessor (45 words, worse).
+// note: 12 words differ, all register allocation (original i=t0 j=t1 k=t2 pSrc=a3 pEntry=a2; ours i=a2 pEntry=t2 k=t0 j=t1). Best order: nCount, i, pEntry, pSrc, k, j, pDst with pEntry/pSrc hoisted. Tried ~14 variants + 120 declaration permutations (best 12), block-scoped j/k/pDst (15), k as j*0x40 (18), pre-increment i (12), i init hoisted (12), nCount inline (22): declaration orders (14, 15, 20 words), block scoping, pDst placement, and a file-local GetMotionBlurEntry inline accessor (45 words, worse).
 void PMotionBlur::SetData(tagMotionBlurParams *pParams) {
     int nCount;
     int i;

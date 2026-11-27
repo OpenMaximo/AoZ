@@ -105,7 +105,7 @@ void PArray::InsertBefore(void *pItem) {
 }
 
 // DRAFT: 0x0012EEF0 Add__6PArrayFPv
-// note: 31 words, size 0xe0 vs 0xe8; original keeps old pointer in s3 as copy source and copies it to a0 for __dla before the loop, mine keeps pOld in s3 and copies src to v1; tried swapping src to loop cursor (45 words, reverted)
+// note: 12 words; original has sw m_unk8 before the beqz pOld with a0 copy in its delay slot, ours puts the sw in the slot; tried src as cursor + separate pFree (kept), while/for loop, pFree early (59), store in if/else (24)
 void PArray::Add(void *pItem) {
     if (m_unk0 >= m_unkC) {
         unsigned int nCap = m_unkC;
@@ -118,17 +118,17 @@ void PArray::Add(void *pItem) {
         m_unk8 = pNew;
         if (pOld != 0) {
             unsigned int n = nCap;
-            void **src = pOld;
+            void *pFree = pOld;
             void **dst = pNew;
             if (n != 0) {
                 do {
                     n--;
-                    *dst = *src;
-                    src++;
+                    *dst = *pOld;
+                    pOld++;
                     dst++;
                 } while (n != 0);
             }
-            __dla__FPv(pOld);
+            __dla__FPv(pFree);
         }
     }
     m_unk8[m_unk0] = pItem;
