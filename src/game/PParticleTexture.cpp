@@ -165,8 +165,7 @@ void PParticleTexture::Update(float fStep) {
     }
 }
 
-// DRAFT: 0x001F0060 Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb
-// note: 7 words differ. Tried ternary scale, if/else scale, switch asc/desc, float locals per literal (best fFar only). Left: 5000.0f via ori v1 not v0, nop slot near 0x1DC, return-0 branch 0x28.
+// FUNCTION: 0x001F0060 Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb
 int PParticleTexture::Init(int nIndex, PParticleSystem *pSystemA, PParticleSystem *pSystemB, bool bFlag) {
     if (nIndex == 0 || (pSystemA == 0 && pSystemB == 0)) {
         return 0;
@@ -232,3 +231,11 @@ PParticleTexture::PParticleTexture() {
     m_unk4C4 = 0;
     Reset();
 }
+
+// Translation-unit size: mwccps2 3.0.3 breaks register-allocation ties by heap
+// layout, which follows the source buffer's byte size, so a unit's comment volume
+// can decide a match. Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb
+// matches only while this file is 10893-11085 bytes long (the original source's
+// comments are unknown); keep edits to this file inside that window or rescan with
+// tools/sizescan.py.
+//--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
