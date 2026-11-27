@@ -292,7 +292,7 @@ void PDisplayList::WriteToVu1Mem(unsigned int uVu1MemOffset, u_long128 *pData, i
 }
 
 // DRAFT: 0x181050 SendGsPacket__12PDisplayListFPvib
-// note: iSize/bFlag swapped between s0/s1 (ours: iSize in s0); variants tried: bFlag != 0 (75 words), inverted if/else (60 words); baseline 23 words.
+// note: iSize/bFlag swapped between s0/s1 (ours: iSize in s0); variants tried: bFlag != 0 (75 words), inverted if/else (60 words); baseline 23 words; also tried bool copy of bFlag (before/after nCount), unsigned nCount (25), iSize >>= 4 in place (51), nCount before asserts (90), nCount per branch (65), iSize / 16 (94).
 void PDisplayList::SendGsPacket(void *pvData, int iSize, bool bFlag) {
     if (pvData == 0) {
         CdsAssert("PDisplayList.cpp", 0x7B4, "pvData");

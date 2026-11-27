@@ -3447,7 +3447,7 @@ void Player::GrimJumpMove() {
 }
 
 // DRAFT: 0x0015EF90 GrimMove__6PlayerFv
-// note: 21 words differ; tail float regs swapped (0.5f in f3/zero in f2 vs original f2/f3), branch layout one word. Tried: zero/half locals in both orders, step hoisting.
+// note: 14 words differ; float regs now match (v uninit, v = 0.0f in the m_unk268 arm); remaining: original tail-duplicates `lw v1,0x38` into the b delay slot of the last arm and puts sb after it. Tried: zero/half locals in both orders, step hoisting, literal 0.5f, store through local/raw cast, reordered arms (worse, 23).
 void Player::GrimMove() {
     int tier;
     if (m_unk1BC < 0x32) {
@@ -3474,7 +3474,7 @@ void Player::GrimMove() {
     Physics *ph = (Physics *)m_unk38;
     float fHalf = 0.5f;
     float f = ph->m_unkF8 - fHalf;
-    float v = 0.0f;
+    float v;
     if (f < 0.0f) {
         v = GRIM_G;
     } else if (!(f <= fHalf)) {
@@ -3485,6 +3485,7 @@ void Player::GrimMove() {
         }
     } else {
         m_unk268 = 0;
+        v = 0.0f;
     }
     ((Physics *)m_unk38)->m_unk4 = v;
 }
