@@ -373,8 +373,7 @@ done:
     return result;
 }
 
-// DRAFT: 0x0019FBD0 IsEnemyReady__8InnocentFPUi
-// note: size 0xa8 vs 0xbc, loop-join branch layout and xori/sltiu return differ (23 words); tried byte-offset do-while, counter/offset swap, branchy return (no gain).
+// FUNCTION: 0x0019FBD0 IsEnemyReady__8InnocentFPUi
 int Innocent::IsEnemyReady(unsigned int *pOut) {
     int nCleared = 0;
     int nIndex = 0;
@@ -398,7 +397,13 @@ int Innocent::IsEnemyReady(unsigned int *pOut) {
         nIndex++;
         nOff += 4;
     } while (nIndex < 3);
-    return nCleared == 3;
+    int r;
+    if (nCleared == 3) {
+        r = 1;
+    } else {
+        r = 0;
+    }
+    return r;
 }
 
 // FUNCTION: 0x0019FC90 ActivateAttackingEnemies__8InnocentFv

@@ -56,15 +56,15 @@ void PGrimBarAura::Animate(float fDelta) {
 }
 
 // DRAFT: 0x00213F50 EnableParticle__12PGrimBarAuraFib
-// note: original keeps addiu +0x10/+0x14 before the index addu and reloads m_unkE0 per block; MW folds the constant into sw/sb immediates (14 words). Tried: inline offsets, locals, char* base; none reduced the count.
+// note: original keeps addiu +0x10/+0x14 before the index addu and reloads m_unkE0 per block;  Now 6 words via (unsigned int) integer add, index first; remaining diff is v1/a3 swap of base/index regs. Tried: inline offsets, locals, char* base, nOff local either order, single-expression add (worse).
 void PGrimBarAura::EnableParticle(int nIndex, bool bEnable) {
     if (nIndex < (int)m_unk04) {
         if (bEnable) {
             char *pBase = m_unkE0 + 0x10;
-            *(float *)(pBase + (nIndex << 5)) = 1.0f;
+            *(float *)((nIndex << 5) + (unsigned int)pBase) = 1.0f;
         }
         char *pByte = m_unkE0 + 0x14;
-        *(pByte + (nIndex << 5)) = bEnable;
+        *(char *)((nIndex << 5) + (unsigned int)pByte) = bEnable;
     }
 }
 

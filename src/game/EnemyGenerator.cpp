@@ -104,8 +104,7 @@ void EnemyGenerator::OnTimerEvent(unsigned int arg0) {
     }
 }
 
-// DRAFT: 0x0020DE60 CheckGeneratedEnemies__14EnemyGeneratorFv
-// note: 14 words differ; entry b lands on an extra nop at 0x9C (orig b goes straight to test), dead-block decrement temp is v1 not a0. Tried goto-entered loop with pArr, (char*)this+0x1DC base before/after decrement, block-scoped pF store, ++i, i = i + 1, swapped compare: all 14.
+// FUNCTION: 0x0020DE60 CheckGeneratedEnemies__14EnemyGeneratorFv
 void EnemyGenerator::CheckGeneratedEnemies() {
     for (int i = 0; i < m_unk1D8; i++) {
         if (m_unk1E8 != -1) {
@@ -119,7 +118,7 @@ void EnemyGenerator::CheckGeneratedEnemies() {
         if (bDead) {
             m_unk1D8--;
             m_unk1E8 = i;
-            m_unk1DC[m_unk1E8] = 0;
+            *(int *)((unsigned int)m_unk1DC + m_unk1E8 * 4) = 0;
             return;
         }
     }
