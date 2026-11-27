@@ -219,27 +219,27 @@ int Innocent::TrappedEntityRemoved() {
     return 1;
 }
 
-// DRAFT: 0x0019F630 ActivatedEnemiesDead__8InnocentFv
-// note: 45 words differ, size 0x9c vs 0xc0; original has frame 0x50 with sq s3..s0 and a pointer walk over m_unk294. Tried: index loop (47 words), pointer walk with counter (45 words).
+// FUNCTION: 0x0019F630 ActivatedEnemiesDead__8InnocentFv
 int Innocent::ActivatedEnemiesDead() {
     if (m_unk25C != 0) {
-        if (m_unk270 == 0) {
-            return 0;
-        }
-        EntityBaseClass **pEnt = m_unk294;
-        int i = 0;
-        do {
-            if (*pEnt != 0) {
-                EntityBaseClass *pValid = InstanceIsValid__15EntityBaseClassFUi(*pEnt);
-                if (pValid != 0 && ((EntityBaseClassVirtuals *)pValid)->GetHealth() > 0) {
-                    return 0;
+        if (m_unk270 != 0) {
+            int i = 0;
+            int nOff = 0;
+            do {
+                EntityBaseClass **pEnt = (EntityBaseClass **)(((unsigned int)this + nOff) + 0x294);
+                if (*pEnt != 0) {
+                    EntityBaseClass *pValid = InstanceIsValid__15EntityBaseClassFUi(*pEnt);
+                    if (pValid != 0 && ((EntityBaseClassVirtuals *)pValid)->GetHealth() > 0) {
+                        return 0;
+                    }
+                    *pEnt = 0;
                 }
-                *pEnt = 0;
-            }
-            i++;
-            pEnt++;
-        } while (i < 3);
-        return 1;
+                i++;
+                nOff += 4;
+            } while (i < 3);
+            return 1;
+        }
+        return 0;
     }
     return 1;
 }

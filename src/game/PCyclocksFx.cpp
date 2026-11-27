@@ -141,21 +141,24 @@ void PCyclocksFx::StartEyeBeam() {
     }
 }
 
-// DRAFT: 0x001F7C10 DestroyEyeBeam__11PCyclocksFxFv
-// note: frame 0x60 and gGfxEng relocation match; loop puts element in s2 and offset in s1 where original has offset s1, element s2, address s3 (44 words). Tried pointer walk (54), slot pointer &m_unk00[i] (45), nested if (44).
+// FUNCTION: 0x001F7C10 DestroyEyeBeam__11PCyclocksFxFv
 void PCyclocksFx::DestroyEyeBeam() {
-    for (int i = 0; i < 3; i++) {
-        PParticleSystemView *pSys = (PParticleSystemView *)m_unk00[i];
+    int i;
+    int nOff;
+    for (i = 0, nOff = 0; i < 3; i++, nOff += 4) {
+        PParticleSystemView *pSys = *(PParticleSystemView **)((unsigned int)this + nOff);
         if (pSys != 0) {
-            if (((PParticleManager *)(gGfxEng + 0x154F00))->IsValid((PParticleSystem *)pSys)) {
+            PParticleManager *pMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+            if (pSys != 0 && pMgr->IsValid((PParticleSystem *)pSys)) {
                 pSys->FadeAndDie(0);
             }
-            m_unk00[i] = 0;
+            *(int *)((unsigned int)this + nOff) = 0;
         }
     }
     PParticleSystemView *pSys = (PParticleSystemView *)m_unk0C;
     if (pSys != 0) {
-        if (((PParticleManager *)(gGfxEng + 0x154F00))->IsValid((PParticleSystem *)pSys)) {
+        PParticleManager *pMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+        if (pSys != 0 && pMgr->IsValid((PParticleSystem *)pSys)) {
             pSys->FadeAndDie(0);
         }
     }

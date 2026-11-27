@@ -549,8 +549,7 @@ void ClockworkMaximo::FaceHit(EntityBaseClass *arg0) {
     st->m_unk11C = Round180__Ff(sel[1]);
 }
 
-// DRAFT: 0x00210FC0 Stalled__15ClockworkMaximoFfRUi
-// note: DIFF 32; counter reg v1 vs v0, GetTarget call delay slot nop, float-compare reg v1 vs v0 with bc1t, tail sltu; tried delay-slot defaults, inverted counter, explicit tail.
+// FUNCTION: 0x00210FC0 Stalled__15ClockworkMaximoFfRUi
 bool ClockworkMaximo::Stalled(float arg0, unsigned int &arg1) {
     char *sel;
     arg1 = 0;
@@ -562,11 +561,10 @@ bool ClockworkMaximo::Stalled(float arg0, unsigned int &arg1) {
         sel = (char *)(m_unk3C + 0x80);
     }
     if (DistanceXZ__7MathAPIFPA4_fPA4_f((float (*)[4])&m_unk230, (float (*)[4])sel) <= arg0) {
-        if (m_unk288 < 3) {
-            m_unk288 = m_unk288 + 1;
-        } else {
+        if (m_unk288 > 2) {
             return true;
         }
+        m_unk288 = m_unk288 + 1;
     } else {
         m_unk288 = 0;
     }
@@ -585,9 +583,10 @@ bool ClockworkMaximo::Stalled(float arg0, unsigned int &arg1) {
             sel2 = (char *)&target->m_unk190;
         }
         float rel = GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, sel2);
-        return rel < 15.0f;
-    }
-    if (arg1 & 0x80) {
+        if (rel < 15.0f) {
+            return true;
+        }
+    } else if (arg1 & 0x80) {
         return true;
     }
     return false;

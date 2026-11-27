@@ -27,7 +27,7 @@ public:
     void Render();
     int Init(float fA, float fB, int nA, int nB, float *pSrc, unsigned int uA, unsigned int uB, unsigned int uC, unsigned int uD);
     void Destroy();
-    void Animate(float fStep);
+    unsigned char Animate(float fStep);
     void AnimateAlphaGrid(float fAngle);
     void SetGridVertexAlpha();
     void InitStrip(tagGridStripVertex *pVerts, short sA, short sB, short sC, short sD,

@@ -194,16 +194,22 @@ void PGrid::Enable(bool bEnable) {
     m_201C = -1.0f / m_2028;
 }
 
-// DRAFT: 0x001F24A0 Animate__5PGridFf
-// note: 67 words differ: f-register load order at 0x5C-0x64, clamp branch layout (bc1f/mov.s delay slot), beqz target, lbu readback after tail sb, SetGridVertexAlpha unclaimed.
-void PGrid::Animate(float fStep) {
+static inline float ClampTop1(float f) {
+    if (f < 1.0f) {
+        return f;
+    }
+    return 1.0f;
+}
+
+// FUNCTION: 0x001F24A0 Animate__5PGridFf
+unsigned char PGrid::Animate(float fStep) {
     float fAlpha;
     float fClamp;
 
     if (m_bEnabled == 0) {
         return;
     }
-    if (m_202C != 0.0f) {
+    if (m_202C) {
         m_202C = m_202C - fStep;
         if (m_202C <= 0.0f) {
             Enable(false);
@@ -219,10 +225,8 @@ void PGrid::Animate(float fStep) {
         if (fAlpha < 1.0f) {
             fClamp = fAlpha;
         }
-        if (!(fClamp <= 0.0f)) {
-            if (!(fAlpha < 1.0f)) {
-                fAlpha = 1.0f;
-            }
+        if (fClamp > 0.0f) {
+            fAlpha = ClampTop1(fAlpha);
         } else {
             fAlpha = 0.0f;
         }
@@ -232,11 +236,12 @@ void PGrid::Animate(float fStep) {
     if (!(m_2030 <= 360.0f)) {
         m_2030 = m_2030 - 360.0f;
     }
-    if (m_pData != 0 && m_2018 != 0.0f) {
+    if (m_pData != 0 && m_2018) {
         AnimateAlphaGrid(m_2030);
         SetGridVertexAlpha();
     }
     m_bEnabled = m_2018 > 0.0f;
+    return m_bEnabled;
 }
 
 // FUNCTION: 0x001F2670 Render__5PGridFv
