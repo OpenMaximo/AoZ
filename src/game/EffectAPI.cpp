@@ -643,8 +643,7 @@ void EffectAPI::EnableParticleFx(bool arg0) {
     }
 }
 
-// DRAFT: 0x00156E00 Animate__9EffectAPIFf
-// note: 28 words (was 34): pre-increment m_unk4 ternary, (&aDead[0])[nOff / 4] store, no nDead>0 guard on the second loop (original tests 0 < nDead in the for header). Remaining: the dead-entry store still folds sp+0x60 (original computes the array base then adds the offset) and the GetNext reload order. A goto-entered loop is wrong here: the original tests pNode at the loop top (beqz at 0x44).
+// FUNCTION: 0x00156E00 Animate__9EffectAPIFf
 void EffectAPI::Animate(float arg0) {
     EffectAnimNode *aDead[64];
     int nDead = 0;
@@ -659,17 +658,22 @@ void EffectAPI::Animate(float arg0) {
     while (pNode != 0) {
         if (pNode->Slot1(arg0) == 0) {
             nDead++;
-            (&aDead[0])[nOff / 4] = pNode;
-            RemoveCurrent__6PArrayFv(this);
+            *(EffectAnimNode **)((unsigned int)aDead + nOff) = pNode;
             nOff += 4;
+            RemoveCurrent__6PArrayFv(this);
         }
         pNode = (++m_unk4 < m_unk0) ? (EffectAnimNode *)m_ppEntries[m_unk4] : 0;
     }
-    for (int i = 0; i < nDead; i++) {
-        EffectAnimNode *pDead = aDead[i];
-        if (pDead != 0) {
-            pDead->Slot0(1);
-        }
+    int i = 0;
+    if (i < nDead) {
+        int nOff2 = 0;
+        do {
+            EffectAnimNode *pDead = *(EffectAnimNode **)((unsigned int)aDead + nOff2);
+            if (pDead != 0) {
+                pDead->Slot0(1);
+            }
+            nOff2 += 4;
+        } while (++i < nDead);
     }
 }
 

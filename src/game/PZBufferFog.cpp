@@ -142,17 +142,21 @@ void PZBufferFog::SetClutFogTable(GsRGBA *pClut) {
     GsSwizzleClut((tagGsClut256 *)m_unk12F0);
 }
 
-// DRAFT: 0x1CE2E0 SetClutFogAlpha__11PZBufferFogFf
-// note: 30 words differ; bc1t target and polarity at 0x30/0x48, mul.s lands in f0 not f1; ternary clamp 33, operand swap 30, flipped outer test 32.
+static inline float ClampTop1(float f) {
+    if (f < 1.0f) {
+        return f;
+    }
+    return 1.0f;
+}
+
+// FUNCTION: 0x1CE2E0 SetClutFogAlpha__11PZBufferFogFf
 void PZBufferFog::SetClutFogAlpha(float fAlpha) {
     float fMin = 1.0f;
     if (fAlpha < 1.0f) {
         fMin = fAlpha;
     }
-    if (!(fMin <= 0.0f)) {
-        if (fAlpha >= 1.0f) {
-            fAlpha = 1.0f;
-        }
+    if (fMin > 0.0f) {
+        fAlpha = ClampTop1(fAlpha);
     } else {
         fAlpha = 0.0f;
     }
@@ -162,19 +166,16 @@ void PZBufferFog::SetClutFogAlpha(float fAlpha) {
     m_unk17AB = (unsigned char)nAlpha;
 }
 
-// DRAFT: 0x1CE3B0 SetDensity__11PZBufferFogFfbf
-// note: 80 words differ; mul.s/div.s land in f1 not f12, outer fMin branch polarity and bc1t target differ; bFlag arms compile; tried outer restructure (82) and fMin > 0 form (80)
+// FUNCTION: 0x1CE3B0 SetDensity__11PZBufferFogFfbf
 void PZBufferFog::SetDensity(float fDensity, bool bFlag, float fTime) {
-    float fTarget = (fDensity * 0.9f) / 100.0f;
+    fDensity *= 0.9f;
+    float fTarget = fDensity / 100.0f;
     float fMin = 1.0f;
     if (fTarget < 1.0f) {
         fMin = fTarget;
     }
-    if (!(fMin <= 0.0f)) {
-        if (fTarget < 1.0f) {
-        } else {
-            fTarget = 1.0f;
-        }
+    if (fMin > 0.0f) {
+        fTarget = ClampTop1(fTarget);
     } else {
         fTarget = 0.0f;
     }
@@ -271,8 +272,7 @@ void PZBufferFog::Render() {
     }
 }
 
-// DRAFT: 0x1CEA10 Animate__11PZBufferFogFf
-// note: 95 words differ; our body is 3 instructions short; beqz/blez targets and bc1t/bc1f polarity at 0x5C/0x74 differ; tried ladder store placement (98), ladder ternary (95), else-arm inline (95), direct m_unk1850 read (95)
+// FUNCTION: 0x1CEA10 Animate__11PZBufferFogFf
 void PZBufferFog::Animate(float fDelta) {
     char sp20[0x50];
     if (m_unk17A9 != 0) {
@@ -283,11 +283,8 @@ void PZBufferFog::Animate(float fDelta) {
             if (fNext < 1.0f) {
                 fMin = fNext;
             }
-            if (!(fMin <= 0.0f)) {
-                if (fNext < 1.0f) {
-                } else {
-                    fNext = 1.0f;
-                }
+            if (fMin > 0.0f) {
+                fNext = ClampTop1(fNext);
             } else {
                 fNext = 0.0f;
             }
@@ -300,8 +297,7 @@ void PZBufferFog::Animate(float fDelta) {
             m_unk17A4 = 0;
             m_unk17A0 = 0;
         } else {
-            float fHi = *(float *)&m_unk1764;
-            *(float *)&m_unk1750 = fHi + m_unk1754 * (*(float *)&m_unk1760 - fHi);
+            *(float *)&m_unk1750 = *(float *)&m_unk1764 + m_unk1754 * (*(float *)&m_unk1760 - *(float *)&m_unk1764);
             if (m_unk17A0 > 0) {
                 sceVu0AddVector((float *)m_unk1770, (float *)m_unk1770, (float *)m_unk1790);
                 sceVu0ClampVector((float *)m_unk1770, (float *)m_unk1770, 0.0f, 255.0f);
