@@ -33,16 +33,22 @@ for f in sys.argv[3:]:
     alt.parent.mkdir(parents=True, exist_ok=True)
     base = None
     wins = []
+    drafts = [t for t in tags if t[0] == 'DRAFT']
     for k in range(0, mx + 1, step):
         alt.write_text(text + ('/' * (k - 1) + '\n' if k else ''))
         try:
-            s = score(fncmp.compile_as(alt, rel), tags)
+            obj = fncmp.compile_as(alt, rel)
         except SystemExit:
             print(f'{f}: +{k} compile failed', flush=True); continue
         if base is None:
-            base = s
+            base = s = score(obj, tags)
             print(f'{f}: {len(tags)} tags, {sum(v == 0 for v in s.values())} match at +0', flush=True)
             continue
+        # Score the drafts first; the FUNCTION tags are only rescored at a size that gains one.
+        s = score(obj, drafts)
+        if not any(v == 0 for v in s.values()):
+            continue
+        s = score(obj, tags)
         lost = [a for a in s if base[a] == 0 and s[a] != 0]
         gained = [a for a in s if base[a] != 0 and s[a] == 0]
         if gained and not lost:
