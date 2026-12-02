@@ -96,7 +96,6 @@ public:
     unsigned char m_unk23D2;
 };
 
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(MathAPI *, float (*)[4]);
 extern PlayerShell *mPlayerAPI__13EntityManager;
 
 extern "C" int SequenceViewer__15EntityBaseClassFPPUii(void *, unsigned int **, int);
@@ -314,7 +313,7 @@ int ClockworkReaper::PlayerInAttackRadius() {
     } else {
         target = (char *)player + 0x190;
     }
-    dist = Distance__7MathAPIFPA4_fPA4_f((MathAPI *)target, (float (*)[4])m_unk290);
+    dist = MathAPI::Distance((float (*)[4])target, (float (*)[4])m_unk290);
     if (dist <= m_unk1D4) {
         return 1;
     }
@@ -343,7 +342,7 @@ int ClockworkReaper::CheckBlockAttack() {
         InBlockableState() != 0) {
         char *selfTarget = m_unk3C ? (char *)m_unk3C + 0x80 : (char *)this + 0x190;
         char *playerTarget = pPlayer->m_unk3C ? pPlayer->m_unk3C + 0x80 : (char *)pPlayer + 0x190;
-        float dist = Distance__7MathAPIFPA4_fPA4_f((MathAPI *)playerTarget, (float (*)[4])selfTarget);
+        float dist = MathAPI::Distance((float (*)[4])playerTarget, (float (*)[4])selfTarget);
         if (dist <= 20.0f) {
             int roll = RandomIntRange__7MathAPIFii(1, 100);
             switch (m_iType) {
@@ -504,8 +503,8 @@ int ClockworkReaper::CheckAttackPlayer() {
     goto fail;
 
 mode0:
-    dist = Distance__7MathAPIFPA4_fPA4_f(
-        (MathAPI *)(m_unk3C ? (char *)m_unk3C + 0x80 : (char *)this + 0x190),
+    dist = MathAPI::Distance(
+        (float (*)[4])(m_unk3C ? (char *)m_unk3C + 0x80 : (char *)this + 0x190),
         (float (*)[4])(mPlayerAPI__13EntityManager->m_unk3C ? (char *)mPlayerAPI__13EntityManager->m_unk3C + 0x80 : (char *)mPlayerAPI__13EntityManager + 0x190));
     pick = RandomIntRange__7MathAPIFii(0, 2);
     if (dist <= 7.0f) {
@@ -537,8 +536,8 @@ mode0_a7:
     return 0x1C;
 
 mode1:
-    dist = Distance__7MathAPIFPA4_fPA4_f(
-        (MathAPI *)(m_unk3C ? (char *)m_unk3C + 0x80 : (char *)this + 0x190),
+    dist = MathAPI::Distance(
+        (float (*)[4])(m_unk3C ? (char *)m_unk3C + 0x80 : (char *)this + 0x190),
         (float (*)[4])(mPlayerAPI__13EntityManager->m_unk3C ? (char *)mPlayerAPI__13EntityManager->m_unk3C + 0x80 : (char *)mPlayerAPI__13EntityManager + 0x190));
     pick = RandomIntRange__7MathAPIFii(0, 2);
     if (dist <= 7.0f) {
@@ -576,8 +575,8 @@ mode1_a7:
     return 0x1D;
 
 mode2:
-    dist = Distance__7MathAPIFPA4_fPA4_f(
-        (MathAPI *)(m_unk3C ? (char *)m_unk3C + 0x80 : (char *)this + 0x190),
+    dist = MathAPI::Distance(
+        (float (*)[4])(m_unk3C ? (char *)m_unk3C + 0x80 : (char *)this + 0x190),
         (float (*)[4])(mPlayerAPI__13EntityManager->m_unk3C ? (char *)mPlayerAPI__13EntityManager->m_unk3C + 0x80 : (char *)mPlayerAPI__13EntityManager + 0x190));
     pick = RandomIntRange__7MathAPIFii(0, 2);
     if (dist <= 15.0f) {
@@ -1124,7 +1123,7 @@ void ClockworkReaper::Execute() {
     case -1:
         if (*((unsigned char *)this + 0xE9) != 0) {
             Copy128(m_unk290, m_unk1C8);
-            if (!(Distance__7MathAPIFPA4_fPA4_f((MathAPI *)PosOf(m_unk3C, &m_unk190), (float (*)[4])m_unk290) <= m_unk1D4)) {
+            if (!(MathAPI::Distance((float (*)[4])PosOf(m_unk3C, &m_unk190), (float (*)[4])m_unk290) <= m_unk1D4)) {
                 printf("ERROR - Clockwork Reaper shutdown as initial position wasn't inside attack radius\n");
                 SetState(-2);
                 return;
@@ -1162,7 +1161,7 @@ void ClockworkReaper::Execute() {
             m_unk280[2] = m_unk1B8[2];
             sceVu0SubVector(m_unk2D0, m_unk2D0, m_unk2D0);
         }
-        if (m_unk2FC == 0 && !(Distance__7MathAPIFPA4_fPA4_f((MathAPI *)m_unk280, (float (*)[4])PlayerPos()) <= m_unk1C4)) {
+        if (m_unk2FC == 0 && !(MathAPI::Distance((float (*)[4])m_unk280, (float (*)[4])PlayerPos()) <= m_unk1C4)) {
         } else {
             if (m_unk38 == 0) {
                 m_unk38 = new Physics;
@@ -1220,11 +1219,11 @@ void ClockworkReaper::Execute() {
         break;
     case 0x15:
         if (PlayerInAttackRadius() != 0) {
-            float fDist = Distance__7MathAPIFPA4_fPA4_f((MathAPI *)PosOf(m_unk3C, &m_unk190), (float (*)[4])PlayerPos());
+            float fDist = MathAPI::Distance((float (*)[4])PosOf(m_unk3C, &m_unk190), (float (*)[4])PlayerPos());
             if (m_unk304 != 0) {
                 EntityBaseClass *pTarget = (EntityBaseClass *)InstanceIsValid(m_unk304);
                 if (pTarget != 0 && EntVirt3C(pTarget) != 0) {
-                    if (Distance__7MathAPIFPA4_fPA4_f((MathAPI *)PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190)) < 2.0f * fDist) {
+                    if (MathAPI::Distance((float (*)[4])PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190)) < 2.0f * fDist) {
                         SetState(5);
                         return;
                     }
@@ -1337,7 +1336,7 @@ void ClockworkReaper::Execute() {
             }
             m_unk25C += 1;
             if (m_unk25C == m_unk264) {
-                if (!(Distance__7MathAPIFPA4_fPA4_f((MathAPI *)PosOf(m_unk3C, &m_unk190), (float (*)[4])PlayerPos()) <= 15.0f)) {
+                if (!(MathAPI::Distance((float (*)[4])PosOf(m_unk3C, &m_unk190), (float (*)[4])PlayerPos()) <= 15.0f)) {
                     SetState(0x19);
                 } else if (RandomIntRange__7MathAPIFii(1, 0x64) < 0x1F) {
                     SetState(0x16);
@@ -1354,12 +1353,12 @@ void ClockworkReaper::Execute() {
             sceVu0ScaleVector(vScaled, vFwd, 10.0f);
             sceVu0AddVector(vTarget, vScaled, pPos);
             if (m_unk2E7 != 0) {
-                if (m_unk2FC == 0 && Distance__7MathAPIFPA4_fPA4_f((MathAPI *)vTarget, (float (*)[4])m_unk290) <= m_unk1D4) {
+                if (m_unk2FC == 0 && MathAPI::Distance((float (*)[4])vTarget, (float (*)[4])m_unk290) <= m_unk1D4) {
                     vTarget[1] += 10.0f;
                     if (GetGroundPos__7MathAPIFPA4_f(vTarget) != 0) {
                         if (!(vTarget[1] <= 1.0f + pPos[1])) {
                             m_unk2C0 = vTarget[1] - pPos[1];
-                            if (!(Distance__7MathAPIFPA4_fPA4_f((MathAPI *)m_unk2D0, (float (*)[4])PosOf(m_unk3C, &m_unk190)) <= 3.0f)) {
+                            if (!(MathAPI::Distance((float (*)[4])m_unk2D0, (float (*)[4])PosOf(m_unk3C, &m_unk190)) <= 3.0f)) {
                                 SetState(0x27);
                                 return;
                             }
@@ -1606,7 +1605,7 @@ void ClockworkReaper::Execute() {
         PlaySoundOnFrame(0x4E2AU, 0x1AU);
         PlaySoundOnFrame(0x4E2AU, 0x27U);
         PlaySoundOnFrame(0x4E2AU, 0x34U);
-        if (Distance__7MathAPIFPA4_fPA4_f((MathAPI *)PosOf(m_unk3C, &m_unk190), (float (*)[4])PlayerPos()) <= 15.0f) {
+        if (MathAPI::Distance((float (*)[4])PosOf(m_unk3C, &m_unk190), (float (*)[4])PlayerPos()) <= 15.0f) {
             SetState(0x15);
             return;
         }
@@ -1802,7 +1801,7 @@ void ClockworkReaper::Execute() {
             m_unk2BC = RandomIntRange__7MathAPIFii(0x78, 0xB4);
             EntityBaseClass *pTgt = (EntityBaseClass *)InstanceIsValid(m_unk304);
             if (pTgt != 0) {
-                if (!(Distance__7MathAPIFPA4_fPA4_f((MathAPI *)PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTgt->m_unk3C, (char *)pTgt + 0x190)) <= 15.0f)) {
+                if (!(MathAPI::Distance((float (*)[4])PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTgt->m_unk3C, (char *)pTgt + 0x190)) <= 15.0f)) {
                     Play(this, ClockworkReaper_RunSeq);
                 } else {
                     Play(this, ClockworkReaper_WalkForwardsSeq);
@@ -1835,17 +1834,17 @@ void ClockworkReaper::Execute() {
                 SetState(0);
                 return;
             }
-            if (!(Distance__7MathAPIFPA4_fPA4_f((MathAPI *)PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190)) <= 15.0f)) {
+            if (!(MathAPI::Distance((float (*)[4])PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190)) <= 15.0f)) {
                 if ((unsigned int *)m_unk140 != ClockworkReaper_RunSeq) {
                     Play(this, ClockworkReaper_RunSeq);
                 }
             } else {
-                if (Distance__7MathAPIFPA4_fPA4_f((MathAPI *)PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190)) < 10.0f && (unsigned int *)m_unk140 != ClockworkReaper_WalkForwardsSeq) {
+                if (MathAPI::Distance((float (*)[4])PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190)) < 10.0f && (unsigned int *)m_unk140 != ClockworkReaper_WalkForwardsSeq) {
                     Play(this, ClockworkReaper_WalkForwardsSeq);
                 }
             }
             RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190)), 0.04f);
-            float fD = Distance__7MathAPIFPA4_fPA4_f((MathAPI *)PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190));
+            float fD = MathAPI::Distance((float (*)[4])PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190));
             m_unk214 = fD;
             if (fD <= 5.0f) {
                 if (m_unk2BC != 0) {
@@ -1878,7 +1877,7 @@ void ClockworkReaper::Execute() {
         PlaySoundOnFrame(0x2B9U, 0x19U);
         if (m_unk160 == 0) {
             Play(this, ClockworkReaper_Idle1Seq);
-            float fD = Distance__7MathAPIFPA4_fPA4_f((MathAPI *)PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190));
+            float fD = MathAPI::Distance((float (*)[4])PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190));
             m_unk214 = fD;
             if (fD <= 5.0f) {
                 if ((int)pTarget->m_unk163 < 2) {
