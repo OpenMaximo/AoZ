@@ -5,6 +5,8 @@
 
 struct tagVuMatrixBox;
 
+float FastMath_Fabs(float f);
+void InversMatrix(float (*pOut)[4][4], float (*pIn)[4][4]);
 void FastMath_PointInMatrixBox(tagVuMatrixBox *pBoxTable, int nBoxes, float *pPoint, int *piResultTable);
 
 #endif
