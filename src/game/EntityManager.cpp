@@ -1378,18 +1378,13 @@ void EntityManager::SpawnEditedInstances(char *pPsxFilename, bool arg1) {
     int i;
     char *pVar;
     char *pDst;
-    CEifFile *pNewFile;
 
     var_fp = arg1;
     if ((var_fp != 0) || (mpEifFile == 0)) {
         if (mpEifFile != 0) {
-            __dt__8CEifFileFv(mpEifFile, 1);
+            delete mpEifFile;
         }
-        pNewFile = (CEifFile *)__nw__FUi(0x330);
-        if (pNewFile != 0) {
-            pNewFile = __ct__8CEifFileFv(pNewFile);
-        }
-        mpEifFile = pNewFile;
+        mpEifFile = new CEifFile;
         if (mpEifFile == 0) {
             CdsAssert("EntityManager.cpp", 0x2D0, "mpEifFile");
         }
@@ -1403,7 +1398,7 @@ void EntityManager::SpawnEditedInstances(char *pPsxFilename, bool arg1) {
             CdsAssert("EntityManager.cpp", 0x2D7, "strlen( pFileName ) < 256");
         }
         if (mpEifFile->Load(sFile) == 0) {
-            __dt__8CEifFileFv(mpEifFile, 1);
+            delete mpEifFile;
             mpEifFile = 0;
             return;
         }
@@ -2018,7 +2013,7 @@ void EntityManager::Reset(bool arg0) {
         }
         CEifFile *pEif = mpEifFile;
         if (pEif != 0) {
-            __dt__8CEifFileFv(pEif, 1);
+            delete pEif;
             mpEifFile = 0;
         }
     } else {
