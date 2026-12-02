@@ -40,7 +40,7 @@ public:
     char _pad1EC[0x137A0 - 0x1EC];
     /* 0x137A0 */ int m_unk137A0;
     /* 0x137A4 */ int m_unk137A4;
-    /* 0x137A8 */ MaxEngineSlot *m_unk137A8;
+    /* 0x137A8 */ MaxEngineSlot *mpSkybox;
     /* 0x137AC */ char m_unk137AC;
     char _pad137AD[0x137CC - 0x137AD];
     /* 0x137CC */ int m_unk137CC;
@@ -48,7 +48,7 @@ public:
     /* 0x137D4 */ int m_unk137D4;
     /* 0x137D8 */ char m_unk137D8;
     char _pad137D9[0x137DC - 0x137D9];
-    /* 0x137DC */ PScrollingTrees *m_unk137DC;
+    /* 0x137DC */ PScrollingTrees *mpScrollingTrees;
     char _pad137E0[0x19784 - 0x137E0];
     /* 0x19784 */ float m_unk19784;
     char _pad19788[0x19B50 - 0x19788];

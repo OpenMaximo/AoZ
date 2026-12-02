@@ -183,7 +183,7 @@ extern "C" void vu1SetViewMatrix__FP5PMat4(void *pMat);
 extern "C" void vu1SetClipMatrix__FP5PMat4(void *pMat);
 extern "C" void vu1ClearZBuffer__Fv(void);
 extern float gUnitMatrix[16];
-// Pointee of m_unk137A8; the virtual destructor is slot 0 (0x08), VFunc1 slot 0x0C and VFunc4 slot 0x18.
+// Pointee of mpSkybox; the virtual destructor is slot 0 (0x08), VFunc1 slot 0x0C and VFunc4 slot 0x18.
 class MaxEngineSlot {
 public:
     virtual ~MaxEngineSlot();
@@ -269,7 +269,7 @@ void MaxEngine::RenderWorld(int nFrame, bool bFlag) {
 // MaxEngine.h has no RenderSkybox member, so the mangled name is defined as a free function; the bytes match a member with this in a0.
 extern "C" int RenderSkybox__9MaxEngineFi(MaxEngine *pThis, int nFlag) {
     int nRet = 0;
-    if (pThis->m_unk137A8 != 0) {
+    if (pThis->mpSkybox != 0) {
         gDebug.StartTimer(12);
         float aMat[16];
         sceVu0CopyMatrix((float (*)[4])aMat, (float (*)[4])((char *)pThis + 0x90));
@@ -277,14 +277,14 @@ extern "C" int RenderSkybox__9MaxEngineFi(MaxEngine *pThis, int nFlag) {
         vu1SetViewMatrix__FP5PMat4(aMat);
         vu1SetClipMatrix__FP5PMat4((char *)pThis + 0x50);
         if ((nFlag & 7) == 0) {
-            pThis->m_unk137A8->VFunc4(0, 0, 0, 0.0f, pThis->m_unk1E8);
+            pThis->mpSkybox->VFunc4(0, 0, 0, 0.0f, pThis->m_unk1E8);
         }
-        nRet += pThis->m_unk137A8->VFunc1(0, 0x80, 0);
-        if (pThis->m_unk137DC != 0) {
+        nRet += pThis->mpSkybox->VFunc1(0, 0x80, 0);
+        if (pThis->mpScrollingTrees != 0) {
             if ((nFlag & 7) == 0) {
-                pThis->m_unk137DC->Animate(pThis->m_unk1E8);
+                pThis->mpScrollingTrees->Animate(pThis->m_unk1E8);
             }
-            nRet += pThis->m_unk137DC->Render();
+            nRet += pThis->mpScrollingTrees->Render();
         }
         gGfxEng.RenderBlendedFragments(&gUnitMatrix[12]);
         if (*((unsigned char *)pThis + 0x9EF9) == 0 || *((unsigned char *)pThis + 0x9EFA) != 0) {
@@ -297,9 +297,9 @@ extern "C" int RenderSkybox__9MaxEngineFi(MaxEngine *pThis, int nFlag) {
 
 // FUNCTION: 0x001322B0 DestroyScrollingTrees__9MaxEngineFv
 void MaxEngine::DestroyScrollingTrees() {
-    if (m_unk137DC != 0) {
-        __dt__15PScrollingTreesFv(m_unk137DC, 1);
-        m_unk137DC = 0;
+    if (mpScrollingTrees != 0) {
+        __dt__15PScrollingTreesFv(mpScrollingTrees, 1);
+        mpScrollingTrees = 0;
     }
 }
 
@@ -307,32 +307,32 @@ void MaxEngine::DestroyScrollingTrees() {
 void MaxEngine::CreateScrollingTrees() {
     PScrollingTrees *pTrees;
 
-    if (m_unk137DC == 0) {
+    if (mpScrollingTrees == 0) {
         pTrees = (PScrollingTrees *)__nw__FUi(0x680);
         if (pTrees != 0) {
             pTrees = __ct__15PScrollingTreesFv(pTrees);
         }
-        m_unk137DC = pTrees;
-        if (m_unk137DC == 0) {
+        mpScrollingTrees = pTrees;
+        if (mpScrollingTrees == 0) {
             CdsAssert("MaxEngine.cpp", 0x1B6, "mpScrollingTrees");
         }
         {
             float afA[4] = {-300.0f, -135.0f, -600.0f, 1.0f};
             float afB[4] = {300.0f, -135.0f, 220.0f, 1.0f};
-            m_unk137DC->Init(afA, afB, 3.4166667f, (PResourceManager *)((char *)&gEng + 0x188A4));
+            mpScrollingTrees->Init(afA, afB, 3.4166667f, (PResourceManager *)((char *)&gEng + 0x188A4));
         }
-        m_unk137DC->Create(6, 5, 0);
-        m_unk137DC->Create(3, 5, 1);
-        m_unk137DC->Create(4, 7, 2);
-        m_unk137DC->CreateFloor();
+        mpScrollingTrees->Create(6, 5, 0);
+        mpScrollingTrees->Create(3, 5, 1);
+        mpScrollingTrees->Create(4, 7, 2);
+        mpScrollingTrees->CreateFloor();
     }
 }
 
 // FUNCTION: 0x00132430 Destroy__9MaxEngineFv
 void MaxEngine::Destroy() {
-    if (m_unk137A8 != 0) {
-        delete m_unk137A8;
-        m_unk137A8 = 0;
+    if (mpSkybox != 0) {
+        delete mpSkybox;
+        mpSkybox = 0;
         m_unk137AC = 0;
     }
     ((PWorld *)this)->Destroy();
@@ -373,11 +373,11 @@ void MaxEngine::InitWorld(void *arg0, PResourceManager *arg1) {
     InitRenderFrame(false, 0);
     scePcStop();
     InitWorldArg *pArg = (InitWorldArg *)arg0;
-    if (m_unk137A8 != 0) {
+    if (mpSkybox != 0) {
         char *pName = pArg->m_unk4;
         if (pName == 0 || (pName != 0 && strcmp(pName, &m_unk137AC) != 0)) {
-            delete m_unk137A8;
-            m_unk137A8 = 0;
+            delete mpSkybox;
+            mpSkybox = 0;
             ((PTextureManager *)((char *)&gGfxEng + 0x154C90))->UnloadDynamicTextures((eTextureGroup)0x66);
         }
     }
@@ -394,13 +394,13 @@ void MaxEngine::InitWorld(void *arg0, PResourceManager *arg1) {
     pPart->m_unk6A0 = fA * fA;
     pPart->m_unk6A4 = fB * fB;
     gSound.PSoundDestroyLevel();
-    if (m_unk137A8 == 0) {
+    if (mpSkybox == 0) {
         char *pName = pArg->m_unk4;
         if (pName != 0) {
             strcpy(&m_unk137AC, pName);
-            m_unk137A8 = (MaxEngineSlot *)((PWorld *)this)->Load(pArg->m_unk4, false, (eTextureGroup)0x66);
-            ((m_unk137A8 != 0) ? (void)0 : CdsAssert("MaxEngine.cpp", 0x16B, "mpSkybox"));
-            ((PMNode *)m_unk137A8)->SetAllFrustrumTest((eBoxIntersect)4);
+            mpSkybox = (MaxEngineSlot *)((PWorld *)this)->Load(pArg->m_unk4, false, (eTextureGroup)0x66);
+            ((mpSkybox != 0) ? (void)0 : CdsAssert("MaxEngine.cpp", 0x16B, "mpSkybox"));
+            ((PMNode *)mpSkybox)->SetAllFrustrumTest((eBoxIntersect)4);
         }
     }
     if (pArg->m_unk0 != 0) {
@@ -574,9 +574,9 @@ void MaxEngine::EngineInit() {
 
 // FUNCTION: 0x00132D10 __dt__9MaxEngineFv
 MaxEngine::~MaxEngine() {
-    if (m_unk137A8 != 0) {
-        delete m_unk137A8;
-        m_unk137A8 = 0;
+    if (mpSkybox != 0) {
+        delete mpSkybox;
+        mpSkybox = 0;
     }
     DestroyScrollingTrees();
     __dt__6PWorldFv(this, 0);
@@ -590,5 +590,5 @@ MaxEngine::MaxEngine() {
     m_unk137AC = 0;
     m_unk137D4 = 1;
     m_unk137D8 = 0;
-    m_unk137DC = 0;
+    mpScrollingTrees = 0;
 }
