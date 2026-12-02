@@ -2,13 +2,17 @@
 #include "types.h"
 #include "Debug.h"
 #include "WoodenChest.h"
+#include "EntityManager.h"
+#include "MathAPI.h"
+#include "Physics.h"
+#include "Player.h"
+#include "Pickup.h"
+#include "Shadow.h"
+#include "PMNode.h"
+#include "BGCollision.h"
+#include "PParticleManager.h"
 
 // TODO(header): foreign declarations
-extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int eLoadClass, unsigned int nFlags);
-extern "C" void *ApparitionIsValid__15EntityBaseClassFUi(unsigned int nId);
-extern "C" void EnableSleep__15EntityBaseClassFbb(void *pThis, bool bA, bool bB);
-extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
-extern "C" void GetGroundPos__7MathAPIFPA4_f(void *pVec);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" int printf(const char *pFmt, ...);
 extern "C" void PlaySound__15EntityBaseClassFUi(void *pThis, unsigned int nSound);
@@ -16,14 +20,11 @@ extern "C" void RotateTo__15EntityBaseClassFff(void *pThis, float fA, float fB);
 extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pThis, void *pEnt, float (*pVec)[4]);
 extern "C" int RandomIntRange__7MathAPIFii(void *pThis, int nMin, int nMax);
 extern "C" signed char ReadApparitionData__15EntityBaseClassFiUi(void *pThis, int nIndex, unsigned int nFlag);
-extern "C" void *GetPtrToApparition__13EntityManagerFUi(void *pThis, unsigned int nId);
 extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *pThis, unsigned int nType, float (*pVec)[4]);
 extern "C" void *__ct__7PhysicsFv(void *pThis);
 extern "C" void *__nw__FUi(unsigned int nSize);
-extern void *mpEntMgr__15EntityBaseClass;
 extern unsigned char __vt__11WoodenChest[];
 extern "C" void CheckVariable__15EntityBaseClassFii(void *pThis, int nVar, int nValue);
-extern "C" void *Spawn__13EntityManagerFUibi(void *pThis, unsigned int nId, bool bA, int nB);
 extern "C" void *SpawnPickups__15EntityBaseClassFiiPA4_fb(void *pThis, int nA, int nB, float (*pVec)[4], bool bC);
 extern "C" int GetVarType__6PickupFi(void *pThis, int nVar);
 extern "C" int PlaySequence__15EntityBaseClassFPUi(void *pThis, unsigned int *pSeq);
@@ -108,7 +109,7 @@ void WoodenChest::SetEditableVars(char *pSrc)
     memcpy(&m_unk1B0, pSrc, 0x30);
     m_unk1E0 = 0x96;
     *(u_long128 *)vec = *(u_long128 *)_pad190;
-    GetGroundPos__7MathAPIFPA4_f(vec);
+    MathAPI::GetGroundPos((float (*)[4])vec);
     m_unk214 = vec[1];
     if (m_unk1CC != 0 && m_unk1D8 != 0) {
         printf("m_bHidden & m_bOnMovingGround cannot be set together\n");
@@ -121,8 +122,8 @@ void WoodenChest::SetEditableVars(char *pSrc)
 // FUNCTION: 0x001A1740 OnSleepEvent__11WoodenChestFv
 void WoodenChest::OnSleepEvent()
 {
-    if (ApparitionIsValid__15EntityBaseClassFUi(m_unk210)) {
-        EnableSleep__15EntityBaseClassFbb(ApparitionIsValid__15EntityBaseClassFUi(m_unk210), true, false);
+    if (EntityBaseClass::ApparitionIsValid(m_unk210)) {
+        ((EntityBaseClass *)EntityBaseClass::ApparitionIsValid(m_unk210))->EnableSleep(true, false);
     }
 }
 
@@ -167,9 +168,9 @@ int WoodenChest::HaveKeys()
     SetPhysicsType__7PhysicsFUiPA4_f(*(void **)((char *)this + 0x38), 0x1A, 0); \
     *(unsigned int *)(*(char **)((char *)this + 0x38) + 0x10C) = 0x3E4CCCCD; \
     *(unsigned char *)((char *)this + 0x103) = 0x20; \
-    pApp = GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, m_unk210); \
+    pApp = EntityBaseClass::mpEntMgr->GetPtrToApparition(m_unk210); \
     if (pApp != 0) { \
-        SetState__15EntityBaseClassFi(pApp, 1); \
+        ((EntityBaseClass *)pApp)->SetState(1); \
     }
 
 // DRAFT: 0x001A17F0 OnHitEvent__11WoodenChestFP15EntityBaseClassiUiUi
@@ -192,22 +193,22 @@ int WoodenChest::OnHitEvent(EntityBaseClass *pEntity, int nEvent, unsigned int n
         }
         switch (nA) {
         case 0x1FD:
-            PlaySound__15EntityBaseClassFUi(this, 0x27D);
+            PlaySound(0x27D);
             if (m_unk1C8 == 2) {
-                SetState__15EntityBaseClassFi(this, 6);
-            } else if (HaveKeys() == 0 && (signed char)ReadApparitionData__15EntityBaseClassFiUi(this, 3, 0) == 2) {
+                SetState(6);
+            } else if (HaveKeys() == 0 && (signed char)ReadApparitionData(3, 0) == 2) {
                 if (RandomIntRange__7MathAPIFii(0, 1, 20) < 15) {
-                    SetState__15EntityBaseClassFi(this, 3);
+                    SetState(3);
                 } else {
-                    SetState__15EntityBaseClassFi(this, 6);
+                    SetState(6);
                 }
             } else {
-                SetState__15EntityBaseClassFi(this, 3);
+                SetState(3);
             }
             return 1;
         case 0x1FF:
             if (m_unk1C8 == 1) {
-                SetState__15EntityBaseClassFi(this, 0xD);
+                SetState(0xD);
                 return 0;
             }
             goto block_49;
@@ -220,13 +221,13 @@ int WoodenChest::OnHitEvent(EntityBaseClass *pEntity, int nEvent, unsigned int n
 block_49:
         if (m_unk20 == 6 || (unsigned int)(m_unk20 - 7) < 3U || m_unk20 == 0xC || m_unk20 == 0xA) {
             pTarget = (m_unk3C != 0) ? m_unk3C + 0x80 : (char *)pEntity + 0x190;
-            RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pTarget, 0), 1.0f);
+            RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pTarget, 0), 1.0f);
             m_unk1E0 -= nB;
             if (m_unk1E0 > 0) {
-                SetState__15EntityBaseClassFi(this, 9);
+                SetState(9);
                 return 1;
             }
-            SetState__15EntityBaseClassFi(this, 0xB);
+            SetState(0xB);
             return 2;
         }
     }
@@ -237,7 +238,7 @@ block_49:
 void WoodenChest::OnAttackEvent(class EntityBaseClass *pEntity, int nEvent)
 {
     if (*(int *)((char *)pEntity + 8) == 3 && m_unk20 == 7) {
-        SetState__15EntityBaseClassFi(this, 12);
+        SetState(12);
     }
 }
 
@@ -259,7 +260,7 @@ void WoodenChest::Execute()
         int i;
         for (i = 0; i < 3; i++) {
             if (pVar[0] > 0) {
-                CheckVariable__15EntityBaseClassFii((EntityBaseClass *)this, pVar[0], 0x27);
+                CheckVariable(pVar[0], 0x27);
             }
             pVar += 2;
         }
@@ -284,20 +285,20 @@ void WoodenChest::Execute()
         }
         WCX_U8(this, 0x103) = 0xFF;
         if (this->m_unk1CC != 0) {
-            if (ReadApparitionData__15EntityBaseClassFiUi((EntityBaseClass *)this, 3, 0U) == 0) {
+            if (ReadApparitionData(3, 0U) == 0) {
                 float f0 = this->m_unk1D0;
                 WCX_F32(this, 0x1E4) = f0;
                 WCX_F32(this, 0x1E4) = f0 * f0;
-                SetState__15EntityBaseClassFi((EntityBaseClass *)this, 1);
+                SetState(1);
                 return;
             }
         }
-        SetState__15EntityBaseClassFi((EntityBaseClass *)this, 0);
+        SetState(0);
         return;
     }
     case 1: {
         char *pSrc = (char *)this->m_unk3C;
-        char *pPlayer = *(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+        char *pPlayer = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
         float *pPos = (pSrc != 0) ? (float *)(pSrc + 0x80) : (float *)((char *)this + 0x190);
         float sp70[4];
         NotifyTreasure__6PlayerFPA4_ff(pPlayer, (float (*)[4])pPos, this->m_unk1D0);
@@ -306,7 +307,7 @@ void WoodenChest::Execute()
             float *pA1 = (pA != 0) ? (float *)(pA + 0x80) : (float *)(pPlayer + 0x190);
             sceVu0SubVector(sp70, pA1, (float *)pPos);
             if (sceVu0InnerProduct(sp70, sp70) < WCX_F32(this, 0x1E4)) {
-                SetState__15EntityBaseClassFi((EntityBaseClass *)this, 2);
+                SetState(2);
                 return;
             }
         } else {
@@ -319,13 +320,13 @@ void WoodenChest::Execute()
         float *pPos = (pSrc != 0) ? (float *)(pSrc + 0x80) : (float *)((char *)this + 0x190);
         float sp80[4];
         if (WCX_U8(this, 0xE9) != 0) {
-            WriteApparitionData__15EntityBaseClassFicUi((EntityBaseClass *)this, 3, 1, 0U);
-            WriteApparitionData__15EntityBaseClassFicUi((EntityBaseClass *)this, 2, 1, 0U);
-            PlaySound__15EntityBaseClassFUi((EntityBaseClass *)this, 0x93U);
+            WriteApparitionData(3, 1, 0U);
+            WriteApparitionData(2, 1, 0U);
+            PlaySound(0x93U);
             if (this->m_unk1C8 == 1) {
-                PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, LockedChest_RiseSeq);
+                PlaySequence(LockedChest_RiseSeq);
             } else {
-                PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, WoodenChest_RiseSeq);
+                PlaySequence(WoodenChest_RiseSeq);
             }
             pSrc = (char *)this->m_unk3C;
             pPos = (pSrc != 0) ? (float *)(pSrc + 0x80) : (float *)((char *)this + 0x190);
@@ -362,7 +363,7 @@ void WoodenChest::Execute()
             }
         }
         if (this->m_unk160 == 0) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, 0);
+            SetState(0);
             return;
         }
         break;
@@ -370,12 +371,12 @@ void WoodenChest::Execute()
     case 0: {
         if (WCX_U8(this, 0xE9) != 0) {
             if (this->m_unk1C8 == 1) {
-                PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, LockedChest_IdleSeq);
+                PlaySequence(LockedChest_IdleSeq);
             } else {
-                PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, WoodenChest_IdleSeq);
+                PlaySequence(WoodenChest_IdleSeq);
             }
-            if ((this->m_unk1DC != 0) && (ApparitionIsValid__15EntityBaseClassFUi(this->m_unk210) == 0)) {
-                void *pSpawn = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0x23U, 0, 0);
+            if ((this->m_unk1DC != 0) && (EntityBaseClass::ApparitionIsValid(this->m_unk210) == 0)) {
+                void *pSpawn = EntityBaseClass::mpEntMgr->Spawn(0x23U, 0, 0);
                 if (pSpawn == 0) {
                     CdsAssert("WoodenChest.cpp", 0x12B, "pNet");
                 }
@@ -411,7 +412,7 @@ void WoodenChest::Execute()
                 float fRaise = 1.5f;
                 *(u_long128 *)sp90 = *(u_long128 *)pPos;
                 sp90[1] += fRaise;
-                GetGroundPos__7MathAPIFPA4_f(sp90);
+                MathAPI::GetGroundPos((float (*)[4])sp90);
                 pSrc = (char *)this->m_unk3C;
                 pPos = (pSrc != 0) ? (float *)(pSrc + 0x80) : (float *)((char *)this + 0x190);
                 if (FastMath_Fabs__Ff(pPos[1] - sp90[1]) < 0.5f) {
@@ -425,9 +426,9 @@ void WoodenChest::Execute()
                 }
             } else if (pPhys != 0 && (WCX_U32(pPhys, 0x108) & 2)) {
                 if (this->m_unk1C8 == 1) {
-                    PlaySound__15EntityBaseClassFUi((EntityBaseClass *)this, 0x26FU);
+                    PlaySound(0x26FU);
                 } else {
-                    PlaySound__15EntityBaseClassFUi((EntityBaseClass *)this, 0x2B0U);
+                    PlaySound(0x2B0U);
                 }
                 WCX_U8(this, 0x103) = 0xFF;
                 char *pCC = (char *)WCX_PTR(pPhys, 0xCC);
@@ -444,7 +445,7 @@ void WoodenChest::Execute()
             }
         }
         if (this->m_unk1C8 == 1) {
-            char *pPl = *(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+            char *pPl = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
             char *pPlCC = (char *)WCX_PTR(WCX_PTR(pPl, 0x38), 0xCC);
             if (pPlCC == 0 || WCX_U32(this, 4) != WCX_U32(pPlCC, 0x100)) {
                 char *pSrc = (char *)this->m_unk3C;
@@ -467,7 +468,7 @@ void WoodenChest::Execute()
                 }
             }
         } else {
-            char *pPl2 = *(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+            char *pPl2 = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
             char *pPl2CC = (char *)WCX_PTR(WCX_PTR(pPl2, 0x38), 0xCC);
             if (pPl2CC == 0 || WCX_U32(this, 4) != WCX_U32(pPl2CC, 0x100)) {
                 char *pSrc = (char *)this->m_unk3C;
@@ -492,12 +493,12 @@ void WoodenChest::Execute()
     case 3: {
         if (WCX_U8(this, 0xE9) != 0) {
             WCX_U32(this, 0x10C) &= 0xFDFFFFFF;
-            PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, WoodenChest_OpenSeq);
-            PlaySound__15EntityBaseClassFUi((EntityBaseClass *)this, 0x94U);
-            WriteApparitionData__15EntityBaseClassFicUi((EntityBaseClass *)this, 0, (char)WCX_VCALL(this, 0xC), 0U);
+            PlaySequence(WoodenChest_OpenSeq);
+            PlaySound(0x94U);
+            WriteApparitionData(0, (char)WCX_VCALL(this, 0xC), 0U);
         }
         if (WCX_S32(this, 0x160) == 0) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, 4);
+            SetState(4);
             return;
         }
         break;
@@ -512,10 +513,10 @@ void WoodenChest::Execute()
             WCX_S32(this, 0x1F4) = this->m_unk1BC;
             WCX_S32(this, 0x1F8) = this->m_unk1C4;
             nAny = 0;
-            if (ReadApparitionData__15EntityBaseClassFiUi((EntityBaseClass *)this, 3, 0U) < 2) {
-                WriteApparitionData__15EntityBaseClassFicUi((EntityBaseClass *)this, 3, 2, 0U);
+            if (ReadApparitionData(3, 0U) < 2) {
+                WriteApparitionData(3, 2, 0U);
                 if (this->m_unk1CC != 0) {
-                    WriteApparitionData__15EntityBaseClassFicUi((EntityBaseClass *)this, 1, -3, 0U);
+                    WriteApparitionData(1, -3, 0U);
                 }
             } else {
                 pCnt = &this->m_unk1B0;
@@ -532,7 +533,7 @@ void WoodenChest::Execute()
                     pCnt += 2;
                 }
                 if (nAny != 0) {
-                    SpawnPickups__15EntityBaseClassFiiPA4_fb((EntityBaseClass *)this, 0, 1, 0, 0);
+                    SpawnPickups(0, 1, 0, 0);
                 }
             }
         }
@@ -541,10 +542,10 @@ void WoodenChest::Execute()
             if (nCount > 0) {
                 int nId = pEnt[0];
                 if (nId == 0 && pEnt[1] >= 9) {
-                    SpawnPickups__15EntityBaseClassFiiPA4_fb((EntityBaseClass *)this, 0, 1, 0, 0);
+                    SpawnPickups(0, 1, 0, 0);
                     WCX_S32(this, 0x1F0 + i * 4) -= 1;
                 } else {
-                    void *pPickup = SpawnPickups__15EntityBaseClassFiiPA4_fb((EntityBaseClass *)this, nId, nCount, 0, 0);
+                    void *pPickup = SpawnPickups(nId, nCount, 0, 0);
                     WCX_S32(this, 0x1F0 + i * 4) = 0;
                     if (pEnt[0] == 8 || pEnt[0] == 7) {
                         if (pPickup == 0) {
@@ -558,35 +559,35 @@ void WoodenChest::Execute()
             pEnt += 2;
         }
         if (this->m_unk1C8 != 2) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, 5);
+            SetState(5);
             return;
         }
         if (WCX_S32(this, 0x160) == 0) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, -2);
+            SetState(-2);
             return;
         }
         break;
     }
     case 5: {
         if (WCX_U8(this, 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, WoodenChest_FadeSeq);
-            RemoveFromBGAnimList__15EntityBaseClassFv((EntityBaseClass *)this);
+            PlaySequence(WoodenChest_FadeSeq);
+            RemoveFromBGAnimList();
         }
         if (WCX_S32(this, 0x160) == 0) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, -2);
+            SetState(-2);
             return;
         }
         break;
     }
     case 13: {
         if (WCX_U8(this, 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, LockedChest_OpenSeq);
-            PlaySound__15EntityBaseClassFUi((EntityBaseClass *)this, 0x92U);
-            WriteApparitionData__15EntityBaseClassFicUi((EntityBaseClass *)this, 1, -3, 0U);
-            WriteApparitionData__15EntityBaseClassFicUi((EntityBaseClass *)this, 0, (char)WCX_VCALL(this, 0xC), 0U);
+            PlaySequence(LockedChest_OpenSeq);
+            PlaySound(0x92U);
+            WriteApparitionData(1, -3, 0U);
+            WriteApparitionData(0, (char)WCX_VCALL(this, 0xC), 0U);
         }
         if (WCX_S32(this, 0x160) == 0) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, 4);
+            SetState(4);
             return;
         }
         break;
@@ -635,10 +636,10 @@ void WoodenChest::Execute()
             WCX_U32(this, 0x108) = 0x40000000;
             *(short *)((char *)this + 0x15C) = 0x32;
             *(short *)((char *)this + 0x15E) = 0;
-            ModifyLoadClass__15EntityBaseClassFQ215EntityBaseClass9LoadClass((EntityBaseClass *)this, 3);
+            ModifyLoadClass((EntityBaseClass::LoadClass)3);
             WCX_U8(this, 0xEA) = 1;
             WCX_U8(this, 0x1F) = 1;
-            PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, Mimic_Wakeup_Seq);
+            PlaySequence(Mimic_Wakeup_Seq);
             {
                 char *pB = this->m_unk3C;
                 char *pV = (pB != 0) ? (pB + 0x80) : ((char *)this + 0x190);
@@ -646,19 +647,19 @@ void WoodenChest::Execute()
             }
             WCX_U8(this, 0xE8) |= 8;
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi((EntityBaseClass *)this, 0x56U, 0x1AU);
+        PlaySoundOnFrame(0x56U, 0x1AU);
         if (WCX_S32(this, 0x160) == 0) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, 7);
+            SetState(7);
             return;
         }
         break;
     }
     case 7: {
         if (WCX_U8(this, 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, Mimic_Attack_Seq);
+            PlaySequence(Mimic_Attack_Seq);
         }
-        FacePlayer__15EntityBaseClassFf((EntityBaseClass *)this, 0.04f);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi((EntityBaseClass *)this, 0x54U, 0x18U);
+        FacePlayer(0.04f);
+        PlaySoundOnFrame(0x54U, 0x18U);
         Physics *pPh = this->m_unk38;
         if (pPh != 0 && (WCX_U32(pPh, 0x108) & 0x400)) {
             if (pPh != 0) {
@@ -666,101 +667,101 @@ void WoodenChest::Execute()
             }
             this->m_unk38 = 0;
             WCX_U32(this, 0x10C) &= 0xFDFFFFFF;
-            EnableSleep__15EntityBaseClassFbb((EntityBaseClass *)this, 0, 0);
+            EnableSleep(0, 0);
             this->m_unk1E0 = 0;
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, 0xB);
+            SetState(0xB);
             return;
         }
-        char *pPl = *(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+        char *pPl = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
         char *pPlA = *(char **)(pPl + 0x3C);
         float *pPlPos = (pPlA != 0) ? (float *)(pPlA + 0x80) : (float *)(pPl + 0x190);
         if (!(Distance__7MathAPIFPA4_fPA4_f((float (*)[4])((char *)this + 0x200), (float (*)[4])pPlPos) <= this->m_unk1D4)) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, 0xA);
+            SetState(0xA);
         }
         if (WCX_S32(this, 0x160) == 0) {
-            PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, Mimic_Attack_Seq);
+            PlaySequence(Mimic_Attack_Seq);
             return;
         }
         break;
     }
     case 10: {
         if (WCX_U8(this, 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, Mimic_Attack_Seq);
+            PlaySequence(Mimic_Attack_Seq);
         }
         if ((unsigned int *)this->m_unk140 == Mimic_Attack_Seq) {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi((EntityBaseClass *)this, 0x54U, 0x18U);
+            PlaySoundOnFrame(0x54U, 0x18U);
         } else if ((unsigned int *)this->m_unk140 == Mimic_Idle_Seq) {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi((EntityBaseClass *)this, 0x339U, 0x23U);
+            PlaySoundOnFrame(0x339U, 0x23U);
         }
-        RotateTo__15EntityBaseClassFff((EntityBaseClass *)this,
+        RotateTo(
             GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f((void *)this, (void *)((char *)this + 0x200), 0),
             0.04f);
         char *pA = this->m_unk3C;
         float *pTgt = (pA != 0) ? (float *)(pA + 0x80) : (float *)((char *)this + 0x190);
         if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])((char *)this + 0x200), (float (*)[4])pTgt) < 2.0f) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, 8);
+            SetState(8);
         }
-        char *pPl = *(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+        char *pPl = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
         char *pPlA = *(char **)(pPl + 0x3C);
         float *pPlPos = (pPlA != 0) ? (float *)(pPlA + 0x80) : (float *)(pPl + 0x190);
         if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])((char *)this + 0x200), (float (*)[4])pPlPos) < this->m_unk1D4) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, 7);
+            SetState(7);
         }
         if (WCX_S32(this, 0x160) == 0) {
-            PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, Mimic_Idle_Seq);
+            PlaySequence(Mimic_Idle_Seq);
             return;
         }
         break;
     }
     case 8: {
         if (WCX_U8(this, 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, Mimic_Idle_Seq);
+            PlaySequence(Mimic_Idle_Seq);
         }
-        FacePlayer__15EntityBaseClassFf((EntityBaseClass *)this, 0.04f);
-        char *pPl = *(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+        FacePlayer(0.04f);
+        char *pPl = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
         char *pPlA = *(char **)(pPl + 0x3C);
         float *pPlPos = (pPlA != 0) ? (float *)(pPlA + 0x80) : (float *)(pPl + 0x190);
         if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])((char *)this + 0x200), (float (*)[4])pPlPos) < this->m_unk1D4) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, 7);
+            SetState(7);
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi((EntityBaseClass *)this, 0x339U, 0x23U);
+        PlaySoundOnFrame(0x339U, 0x23U);
         if (WCX_S32(this, 0x160) == 0) {
-            PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, Mimic_Idle_Seq);
+            PlaySequence(Mimic_Idle_Seq);
             return;
         }
         break;
     }
     case 12: {
         if (WCX_U8(this, 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, Mimic_Idle_Seq);
+            PlaySequence(Mimic_Idle_Seq);
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi((EntityBaseClass *)this, 0x339U, 0x23U);
+        PlaySoundOnFrame(0x339U, 0x23U);
         if (WCX_S32(this, 0x160) == 0) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, 8);
+            SetState(8);
             return;
         }
         break;
     }
     case 9: {
         if (WCX_U8(this, 0xE9) != 0) {
-            char *pPl = *(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+            char *pPl = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
             char *pPlA = *(char **)(pPl + 0x3C);
             float *pPlPos = (pPlA != 0) ? (float *)(pPlA + 0x80) : (float *)(pPl + 0x190);
             Physics *pPh = this->m_unk38;
             WCX_F32(pPh, 0x11C) = Round180__Ff(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f((void *)this, (void *)pPlPos, 0));
-            PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, Mimic_Damaged_Seq);
-            PlaySound__15EntityBaseClassFUi((EntityBaseClass *)this, 0x55U);
+            PlaySequence(Mimic_Damaged_Seq);
+            PlaySound(0x55U);
         }
         if (WCX_S32(this, 0x160) == 0) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, 7);
+            SetState(7);
             return;
         }
         break;
     }
     case 11: {
         if (WCX_U8(this, 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi((EntityBaseClass *)this, Mimic_Death_Seq);
-            PlaySound__15EntityBaseClassFUi((EntityBaseClass *)this, 0x53U);
+            PlaySequence(Mimic_Death_Seq);
+            PlaySound(0x53U);
             WCX_U32(this, 0x10C) &= 0xF8FFFFFF;
             char *pSh = this->m_unkD4;
             if (pSh != 0) {
@@ -770,10 +771,10 @@ void WoodenChest::Execute()
                     WCX_S32(pSh2, 0x18) = 0;
                 }
             }
-            WriteApparitionData__15EntityBaseClassFicUi((EntityBaseClass *)this, 0, (char)WCX_VCALL(this, 0xC), 0U);
+            WriteApparitionData(0, (char)WCX_VCALL(this, 0xC), 0U);
         }
         if (!(GetFrameTime__6PMNodeFv(this->m_unk3C) <= 30.0f)) {
-            SetState__15EntityBaseClassFi((EntityBaseClass *)this, 4);
+            SetState(4);
         }
         break;
     }
