@@ -10,8 +10,8 @@
 // TODO(header): foreign declarations
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" void *memcpy(void *pDst, void *pSrc, unsigned int nSize);
-extern "C" void __dt__5PMeshFv(void *pThis, short nFlag);
 extern "C" void __destroy_new_array(void *pArray, void *pDtor);
+extern "C" void __dt__5PMeshFv(void *pThis, short nFlag); // why: PMesh has no declared dtor; delete changes bytes
 extern "C" void *__dt__20PStaticInstanceGroupFv(void *pThis, short nFlag);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" void sceVu0AddVector(float *pDst, float *pA, float *pB);
