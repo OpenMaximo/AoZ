@@ -57,7 +57,6 @@ extern "C" void Mul__5PMat4F5PMat4(float *pOut, float *pA, float *pB);
 extern "C" void SetPosAndRot__6CameraFPA4_fPA4_f(void *pThis, float (*pPos)[4], float (*pRot)[4]);
 extern "C" int _dpfge(long long a, long long b);
 extern "C" int IsHanging__6PlayerFv(void *pPlayer);
-extern "C" void QuatSlerp__7MathAPIFP9tag_EQuatP9tag_EQuatfP9tag_EQuat(void *pA, void *pB, float t, void *pOut);
 
 struct PodVec3 {
     float m_v[4];
@@ -1158,7 +1157,7 @@ block_37:
                 if (!(m_unk6384 <= 1.0f)) {
                     m_unk6384 = 1.0f;
                 }
-                QuatSlerp__7MathAPIFP9tag_EQuatP9tag_EQuatfP9tag_EQuat((char *)this + 0x6388, &m_unk6374, m_unk6384, (char *)this + 0x6388);
+                MathAPI::QuatSlerp((tag_EQuat *)((char *)this + 0x6388), (tag_EQuat *)&m_unk6374, m_unk6384, (tag_EQuat *)((char *)this + 0x6388));
             } else {
                 m_unk6398 = 0.05f;
             }

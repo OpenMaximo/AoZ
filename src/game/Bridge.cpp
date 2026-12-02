@@ -40,7 +40,6 @@ extern "C" float sceVu0InnerProduct(float *a, float *b);
 extern "C" int CreateTimer__8TimerAPIFUiUib(void *pThis, unsigned int nId, unsigned int nTime, bool bPal);
 extern "C" PMNode *IsPlayerOnNode__6PlayerFP9PMeshNodeb(void *pThis, PMeshNode *pMesh, bool bFlag);
 extern "C" int printf(const char *fmt, ...);
-extern "C" int RandomIntRange__7MathAPIFii(int nLo, int nHi);
 extern void *BridgeTable[2];
 extern void *mpEntMgr__15EntityBaseClass;
 extern unsigned char mTempArray__15EntityBaseClass[0x249C];
@@ -502,7 +501,7 @@ void Bridge::Execute() {
                 m_unk33C -= 1;
                 if (m_unk33C < 0) {
                     PlaySound__15EntityBaseClassFUi(this, 0x4E58);
-                    m_unk33C = RandomIntRange__7MathAPIFii(0xA, 0x78);
+                    m_unk33C = MathAPI::RandomIntRange(0xA, 0x78);
                 }
                 m_unk340 = 1;
             } else {
@@ -565,7 +564,7 @@ void Bridge::Execute() {
                         m_unk33C -= 1;
                         if (m_unk33C < 0) {
                             PlaySound__15EntityBaseClassFUi(this, 0x4E58);
-                            m_unk33C = RandomIntRange__7MathAPIFii(0xA, 0x78);
+                            m_unk33C = MathAPI::RandomIntRange(0xA, 0x78);
                         }
                         m_unk340 = 1;
                     }

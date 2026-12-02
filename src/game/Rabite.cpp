@@ -53,7 +53,6 @@ extern unsigned int Rabite_Mean_HopAttack[4];
 extern unsigned int Rabite_BurrowDown[4];
 extern unsigned int Rabite_Mean_BurrowDown[4];
 extern "C" void RotateTo__15EntityBaseClassFff(void *pThis, float fAngle, float fRate);
-extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pThis, float (*pPoint)[4]);
 extern "C" void LoadMesh__15EntityBaseClassFUibb(void *pThis, unsigned int nMesh, bool bA, bool bB);
 extern "C" void SpawnBonus__15EntityBaseClassFPfii(void *pThis, float *pPos, int nA, int nB);
 extern "C" void WriteApparitionData__15EntityBaseClassFicUi(void *pThis, int nA, char nB, unsigned int nC);
@@ -447,7 +446,7 @@ void Rabite::Execute() {
                 PlaySound__15EntityBaseClassFUi(this, 0xEU);
             }
         }
-        RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])m_unk1F0), 0.4f);
+        RotateTo__15EntityBaseClassFff(this, MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])m_unk1F0), 0.4f);
         if (m_unk218 != 0) {
             void *pPlayer = EntityManager::mPlayerAPI;
             float *pPlayerPos = (float *)((char *)pPlayer + 0x190);
@@ -530,7 +529,7 @@ void Rabite::Execute() {
                 PlaySound__15EntityBaseClassFUi(this, 0xEU);
             }
         }
-        RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])&m_unk200), 0.04f);
+        RotateTo__15EntityBaseClassFff(this, MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])&m_unk200), 0.04f);
         {
             float *pThisPos = &m_unk190;
             if (m_unk3C != 0) {

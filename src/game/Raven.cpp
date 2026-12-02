@@ -66,7 +66,6 @@ extern unsigned int BlueRaven_Init[5];
 extern unsigned int SeaGull_Init[5];
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" int printf(const char *pFmt, ...);
-extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pThis, float *pPos);
 extern "C" void sceVu0SubVector(float *pOut, float *pA, float *pB);
 extern "C" void sceVu0Normalize(float *pOut, float *pIn);
 extern float mHitPos__15EntityBaseClass[4];
@@ -231,7 +230,7 @@ void Raven::FlyToFlyToPos(int nMode) {
         sceVu0SubVector(m_unk210, tgt1, pBase);
         sceVu0Normalize(m_unk210, m_unk210);
         vec[1] = m_unk210[1] * 0.1f;
-        vec[1] = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, m_unk1E0);
+        vec[1] = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])m_unk1E0);
         ((EntityBaseClass *)this)->RotateTo(vec[1], m_unk248);
     } else if (nMode == 0) {
         float *pSrc = mPlayerAPI__13EntityManager->m_unk3C ? (float *)((char *)mPlayerAPI__13EntityManager->m_unk3C + 0x80) : mPlayerAPI__13EntityManager->m_unk190;
@@ -240,7 +239,7 @@ void Raven::FlyToFlyToPos(int nMode) {
         sceVu0SubVector(m_unk210, tgt0, pBase);
         sceVu0Normalize(m_unk210, m_unk210);
         vec[1] = m_unk210[1] * 0.2f;
-        vec[1] = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, tgt0);
+        vec[1] = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])tgt0);
         ((EntityBaseClass *)this)->RotateTo(vec[1], m_unk248);
     }
     float keep = vec[1];
@@ -595,7 +594,7 @@ void Raven::Execute() {
             }
             m_unk1C5 = 0;
             m_unk1C8 = EntityManager::mTimerAPI.CreateTimer(m_unk4, 1U, false);
-            ((EntityBaseClass *)this)->RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float *)pPos), m_unk248);
+            ((EntityBaseClass *)this)->RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, pPos), m_unk248);
             ((EntityBaseClass *)this)->SetState(1);
             return;
         }

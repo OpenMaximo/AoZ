@@ -11,7 +11,6 @@ extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
 // TODO(header): foreign declarations
 // PointInBoundBox stays raw: it takes tagBOX by value while the caller passes a float row.
-extern "C" int PointInBoundBox__7MathAPIFPA4_f6tagBOX(float (*pM)[4], void *pBox);
 extern char *mPlayerAPI__13EntityManager; // static member not declared in EntityManager.h
 extern "C" int printf(const char *fmt, ...); // libc/SDK, no game owner
 extern unsigned char gEng[0x19B90]; // data symbol, no owning header
@@ -59,7 +58,7 @@ int AnimSegmentTrigger::PlayerInsideTriggerVolume()
     pPlayer = mPlayerAPI__13EntityManager;
     pAlt = *(char **)(pPlayer + 0x3C);
     pOrigin = (pAlt != 0) ? (pAlt + 0x80) : (pPlayer + 0x190);
-    if (PointInBoundBox__7MathAPIFPA4_f6tagBOX((float (*)[4])pOrigin, m_unk1B4) == 0) { r = 0; } else { r = 1; }
+    if (MathAPI::PointInBoundBox((float (*)[4])pOrigin, *(tagBOX *)m_unk1B4) == 0) { r = 0; } else { r = 1; }
     return r;
 }
 
