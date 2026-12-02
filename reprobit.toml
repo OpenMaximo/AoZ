@@ -25,7 +25,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.AnimSegmentTrigger"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/AnimSegmentTrigger.o", "${SOURCE}/src/game/AnimSegmentTrigger.cpp"]
-inputs = ["source/src/game/AnimSegmentTrigger.cpp", "source/include/types.h", "source/src/game/AnimSegmentTrigger.h", "source/src/game/Camera.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/PDynamicSplinePatch.h", "source/src/game/PGrimReaperCape.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/Player.h", "source/src/game/Psx2FileVersion.h"]
+inputs = ["source/src/game/AnimSegmentTrigger.cpp", "source/include/types.h", "source/src/game/AnimSegmentTrigger.h", "source/src/game/Camera.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/MathAPI.h", "source/src/game/PDynamicSplinePatch.h", "source/src/game/PGrimReaperCape.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/Player.h", "source/src/game/Psx2FileVersion.h"]
 outputs = ["obj/src/game/AnimSegmentTrigger.o"]
 env = { MWCIncludes = "." }
 
@@ -81,7 +81,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.BlowingLeavesTrigger"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/BlowingLeavesTrigger.o", "${SOURCE}/src/game/BlowingLeavesTrigger.cpp"]
-inputs = ["source/src/game/BlowingLeavesTrigger.cpp", "source/include/types.h", "source/src/game/BlowingLeavesTrigger.h", "source/src/game/EntityBaseClass.h", "source/src/game/PParticleManager.h", "source/src/game/Psx2FileVersion.h"]
+inputs = ["source/src/game/BlowingLeavesTrigger.cpp", "source/include/types.h", "source/src/game/BlowingLeavesTrigger.h", "source/src/game/EntityBaseClass.h", "source/src/game/MathAPI.h", "source/src/game/PParticleManager.h", "source/src/game/Psx2FileVersion.h"]
 outputs = ["obj/src/game/BlowingLeavesTrigger.o"]
 env = { MWCIncludes = "." }
 
@@ -89,7 +89,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.BreakableItem"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/BreakableItem.o", "${SOURCE}/src/game/BreakableItem.cpp"]
-inputs = ["source/src/game/BreakableItem.cpp", "source/include/types.h", "source/src/game/BreakableItem.h", "source/src/game/CameraAPI.h", "source/src/game/EffectAPI.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/Psx2FileVersion.h", "source/src/game/pad.h"]
+inputs = ["source/src/game/BreakableItem.cpp", "source/include/types.h", "source/src/game/BreakableItem.h", "source/src/game/CameraAPI.h", "source/src/game/EffectAPI.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/MathAPI.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/Psx2FileVersion.h", "source/src/game/pad.h"]
 outputs = ["obj/src/game/BreakableItem.o"]
 env = { MWCIncludes = "." }
 
@@ -193,7 +193,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.CameraFollow"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/CameraFollow.o", "${SOURCE}/src/game/CameraFollow.cpp"]
-inputs = ["source/src/game/CameraFollow.cpp", "source/include/types.h", "source/src/game/CameraFollow.h", "source/src/game/Debug.h", "source/src/game/PFrustrum.h"]
+inputs = ["source/src/game/CameraFollow.cpp", "source/include/types.h", "source/src/game/CameraFollow.h", "source/src/game/Debug.h", "source/src/game/MathAPI.h", "source/src/game/PFrustrum.h"]
 outputs = ["obj/src/game/CameraFollow.o"]
 env = { MWCIncludes = "." }
 
@@ -233,7 +233,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.ClockworkReaper"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/ClockworkReaper.o", "${SOURCE}/src/game/ClockworkReaper.cpp"]
-inputs = ["source/src/game/ClockworkReaper.cpp", "source/include/types.h", "source/src/game/ClockworkReaper.h", "source/src/game/Debug.h", "source/src/game/EffectAPI.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/PArray.h", "source/src/game/PList.h", "source/src/game/PMNode.h", "source/src/game/PMat4.h", "source/src/game/PMesh.h", "source/src/game/PSkeleton.h", "source/src/game/Physics.h", "source/src/game/Psx2FileVersion.h", "source/src/game/Shadow.h", "source/src/game/TimerAPI.h"]
+inputs = ["source/src/game/ClockworkReaper.cpp", "source/include/types.h", "source/src/game/ClockworkReaper.h", "source/src/game/Debug.h", "source/src/game/EffectAPI.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/MathAPI.h", "source/src/game/PArray.h", "source/src/game/PList.h", "source/src/game/PMNode.h", "source/src/game/PMat4.h", "source/src/game/PMesh.h", "source/src/game/PSkeleton.h", "source/src/game/Physics.h", "source/src/game/Psx2FileVersion.h", "source/src/game/Shadow.h", "source/src/game/TimerAPI.h"]
 outputs = ["obj/src/game/ClockworkReaper.o"]
 env = { MWCIncludes = "." }
 
@@ -241,7 +241,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.ClockworkReaperSpear"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/ClockworkReaperSpear.o", "${SOURCE}/src/game/ClockworkReaperSpear.cpp"]
-inputs = ["source/src/game/ClockworkReaperSpear.cpp", "source/include/types.h", "source/src/game/ClockworkReaperSpear.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/PArray.h", "source/src/game/PList.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/PParticleManager.h", "source/src/game/Physics.h", "source/src/game/Psx2FileVersion.h", "source/src/game/TimerAPI.h"]
+inputs = ["source/src/game/ClockworkReaperSpear.cpp", "source/include/types.h", "source/src/game/ClockworkReaperSpear.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/MathAPI.h", "source/src/game/PArray.h", "source/src/game/PList.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/PParticleManager.h", "source/src/game/Physics.h", "source/src/game/Psx2FileVersion.h", "source/src/game/TimerAPI.h"]
 outputs = ["obj/src/game/ClockworkReaperSpear.o"]
 env = { MWCIncludes = "." }
 
@@ -257,7 +257,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.ClockworkStalker"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/ClockworkStalker.o", "${SOURCE}/src/game/ClockworkStalker.cpp"]
-inputs = ["source/src/game/ClockworkStalker.cpp", "source/include/types.h", "source/src/game/ClockworkStalker.h", "source/src/game/Debug.h"]
+inputs = ["source/src/game/ClockworkStalker.cpp", "source/include/types.h", "source/src/game/ClockworkStalker.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/MathAPI.h"]
 outputs = ["obj/src/game/ClockworkStalker.o"]
 env = { MWCIncludes = "." }
 
@@ -345,7 +345,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.EntityTrigger"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/EntityTrigger.o", "${SOURCE}/src/game/EntityTrigger.cpp"]
-inputs = ["source/src/game/EntityTrigger.cpp", "source/include/types.h", "source/src/game/Camera.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/EntityTrigger.h"]
+inputs = ["source/src/game/EntityTrigger.cpp", "source/include/types.h", "source/src/game/Camera.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/EntityTrigger.h", "source/src/game/MathAPI.h"]
 outputs = ["obj/src/game/EntityTrigger.o"]
 env = { MWCIncludes = "." }
 
@@ -361,7 +361,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.FarPlaneTrigger"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/FarPlaneTrigger.o", "${SOURCE}/src/game/FarPlaneTrigger.cpp"]
-inputs = ["source/src/game/FarPlaneTrigger.cpp", "source/include/types.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/FarPlaneTrigger.h"]
+inputs = ["source/src/game/FarPlaneTrigger.cpp", "source/include/types.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/FarPlaneTrigger.h", "source/src/game/MathAPI.h"]
 outputs = ["obj/src/game/FarPlaneTrigger.o"]
 env = { MWCIncludes = "." }
 
@@ -409,7 +409,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.FogTrigger"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/FogTrigger.o", "${SOURCE}/src/game/FogTrigger.cpp"]
-inputs = ["source/src/game/FogTrigger.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/FogTrigger.h"]
+inputs = ["source/src/game/FogTrigger.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/FogTrigger.h", "source/src/game/MathAPI.h"]
 outputs = ["obj/src/game/FogTrigger.o"]
 env = { MWCIncludes = "." }
 
@@ -433,7 +433,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.HolyGround"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/HolyGround.o", "${SOURCE}/src/game/HolyGround.cpp"]
-inputs = ["source/src/game/HolyGround.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/HolyGround.h", "source/src/game/PList.h", "source/src/game/PMNode.h", "source/src/game/PMat4.h", "source/src/game/PMesh.h", "source/src/game/PParticleManager.h", "source/src/game/PParticleRipples.h", "source/src/game/PParticleSystem.h", "source/src/game/Psx2FileVersion.h", "source/src/game/TimerAPI.h"]
+inputs = ["source/src/game/HolyGround.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/HolyGround.h", "source/src/game/MathAPI.h", "source/src/game/PList.h", "source/src/game/PMNode.h", "source/src/game/PMat4.h", "source/src/game/PMesh.h", "source/src/game/PParticleManager.h", "source/src/game/PParticleRipples.h", "source/src/game/PParticleSystem.h", "source/src/game/Psx2FileVersion.h", "source/src/game/TimerAPI.h"]
 outputs = ["obj/src/game/HolyGround.o"]
 env = { MWCIncludes = "." }
 
@@ -1393,7 +1393,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.RainTrigger"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/RainTrigger.o", "${SOURCE}/src/game/RainTrigger.cpp"]
-inputs = ["source/src/game/RainTrigger.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/PParticleManager.h", "source/src/game/Psx2FileVersion.h", "source/src/game/RainTrigger.h"]
+inputs = ["source/src/game/RainTrigger.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/MathAPI.h", "source/src/game/PParticleManager.h", "source/src/game/Psx2FileVersion.h", "source/src/game/RainTrigger.h"]
 outputs = ["obj/src/game/RainTrigger.o"]
 env = { MWCIncludes = "." }
 
@@ -1529,7 +1529,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.ZinShell"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/ZinShell.o", "${SOURCE}/src/game/ZinShell.cpp"]
-inputs = ["source/src/game/ZinShell.cpp", "source/include/types.h", "source/src/game/CameraAPI.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/PArray.h", "source/src/game/PMNode.h", "source/src/game/PMat4.h", "source/src/game/PMesh.h", "source/src/game/Psx2FileVersion.h", "source/src/game/TriggerSystem.h", "source/src/game/ZinShell.h", "source/src/game/ZinShellShadow.h"]
+inputs = ["source/src/game/ZinShell.cpp", "source/include/types.h", "source/src/game/CameraAPI.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/MathAPI.h", "source/src/game/PArray.h", "source/src/game/PMNode.h", "source/src/game/PMat4.h", "source/src/game/PMesh.h", "source/src/game/Psx2FileVersion.h", "source/src/game/TriggerSystem.h", "source/src/game/ZinShell.h", "source/src/game/ZinShellShadow.h"]
 outputs = ["obj/src/game/ZinShell.o"]
 env = { MWCIncludes = "." }
 
