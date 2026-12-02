@@ -1,8 +1,10 @@
 // FLAGS: -str readonly
 #include "types.h"
 #define PGFXENGINE_EMBED_DISPLAYLIST
+#include "PParticleManager.h"
 
 // TODO(header): foreign declarations
+// why: the real PGrid.h/PTextureManager.h/PTextureDmaChain.h and member calls change the DRAFT score of RenderFullScreenMotionBlur (92 -> 89 words), so those stand-ins and externs stay; the SDK, data symbols, __ct__/__dt__ array helpers and the embedded PDisplayList calls also have no clean owner here
 extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float fScale);
 extern "C" void sceVu0MulVector(float *pDst, float *pSrc, float *pW);
 extern "C" void sceVu0UnitMatrix(void *pMat);
@@ -23,9 +25,7 @@ extern "C" void sceDevVu0Reset();
 extern "C" void SetupExceptionHandlers__Fv();
 extern "C" int AddIntcHandler(int nLine, int (*pHandler)(int), int nArg);
 extern "C" void EnableIntc(int nLine);
-extern "C" int Init__16PParticleManagerFv(void *pThis);
 extern "C" void GsSetFullScreenSprites__FP22tagGsFullScreenSpritesccccbbb(void *pSprites, char cA, char cB, char cC, char cD, bool bA, bool bB, bool bC);
-extern "C" int Animate__5PGridFf(void *pThis, float fStep);
 extern "C" void sceGsResetGraph(int nA, int nB, short nC, int nD);
 void GsClearVRAM(unsigned char nA, unsigned char nB, unsigned char nC, unsigned char nD, short nE, short nF, short nG);
 extern char vu_clip_microcode_dma_packet[];
@@ -63,7 +63,6 @@ extern char fx_instance_screen_st_mesh_init[];
 extern char noclip_static_instance_cull_mesh_init[];
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern int gCDSVBlankCount[1];
-extern "C" void Kick__16PTextureDmaChainFb(void *pThis, bool bFlag);
 void DmaWaitForCompletion(int nArg, bool bFlag);
 void GsDumpFrameBuffersAsBmp(int nFrame, int nFlag);
 #include "Debug.h"
@@ -82,6 +81,11 @@ extern "C" void __dl__FPv(void *pMem);
 extern "C" void __dt__5PGridFv(void *pThis, short nFlag);
 extern "C" void *__dt__5PMat4Fv(void *pThis, short nFlag);
 extern "C" void *__dt__Q210PGfxEngine22tagBlendedFragmentInfoFv(void *pThis, short nFlag);
+extern "C" int Create__13PShadowBufferFiiiisf(void *pThis, int nA, int nB, int nC, int nD, short nE, float fA);
+extern "C" void Kick__16PTextureDmaChainFb(void *pThis, bool bFlag);
+extern "C" int Animate__5PGridFf(void *pThis, float fStep);
+extern "C" int Init__15PTextureManagerFiii(void *pThis, int nA, int nB, int nC);
+extern "C" int Init__5PGridFffiiPfUiUiUiUi(void *pThis, float fA, float fB, int nA, int nB, float *pAlpha, unsigned int nC, unsigned int nD, unsigned int nE, unsigned int nF);
 extern "C" void __dt__13PShadowBufferFv(void *pThis, short nFlag);
 extern "C" void __dt__16PParticleManagerFv(void *pThis, short nFlag);
 extern "C" void __dt__15PTextureManagerFv(void *pThis, short nFlag);
@@ -97,10 +101,6 @@ extern "C" void *__ct__Q210PGfxEngine22tagBlendedFragmentInfoFv(void *pThis);
 extern "C" void __construct_array(void *pBlock, void *(*pCtor)(void *), void *(*pDtor)(void *, short), int nSize, int nCount);
 extern "C" int Init__12PDisplayListFv(void *pThis);
 extern "C" void sceGsSetDefDBuff(void *pBuf, short nA, short nB, short nC, short nD, short nE, short nF);
-extern "C" int Init__15PTextureManagerFiii(void *pThis, int nA, int nB, int nC);
-extern "C" int Init__5PGridFffiiPfUiUiUiUi(void *pThis, float fA, float fB, int nA, int nB, float *pAlpha, unsigned int nC, unsigned int nD, unsigned int nE, unsigned int nF);
-extern "C" int Create__13PShadowBufferFiiiisf(void *pThis, int nA, int nB, int nC, int nD, short nE, float fA);
-extern "C" void InitHeatHazeBuffer__16PParticleManagerFv(void *pThis);
 extern "C" void InitExceptionDisplay__Fv();
 extern unsigned char g8x16GridAlpha[612];
 class PMat4;
@@ -162,18 +162,13 @@ public:
     void Render(bool bFlag, int nIdx, bool *pOut);
 };
 
-// TODO(header): foreign declarations for PZBufferFog and PParticleManager, which belong to their own headers.
+// TODO(header): foreign declarations for PZBufferFog, which belongs to its own header.
 class PZBufferFog {
 public:
     void Animate(float fDelta);
     void Render();
     char _pad0000[0x17A8];
     unsigned char m_unk17A8;            // 0x17A8
-};
-
-class PParticleManager {
-public:
-    int Render(ePSLayer eLayer, bool bFlag);
 };
 
 // FUNCTION: 0x00184640 ComputeDistanceSq__FPfPfPA4_A4_fPA4_A4_fPfPf
@@ -1602,7 +1597,7 @@ void PGfxEngine::ResetDisplay(short nA, short nB, short nC, short nD, short nE, 
     Init__15PTextureManagerFiii((char *)this + 0x154C90, nTex * (3 * (m_unk158E08 * m_unk158E0A)), nG, nH);
     Init__5PGridFffiiPfUiUiUiUi((char *)this + 0x16D410, 0.0f, 0.0f, 8, 0x10, (float *)g8x16GridAlpha, 0x8C, 0x5A, 0x46, 0x73);
     Create__13PShadowBufferFiiiisf((char *)this + 0x157000, SCREEN_WIDTH, SCREEN_HEIGHT, 10, 8, 10, 95.0f);
-    InitHeatHazeBuffer__16PParticleManagerFv((char *)this + 0x154F00);
+    ((PParticleManager *)((char *)this + 0x154F00))->InitHeatHazeBuffer();
     for (int i = 0; i < 20; i++) {
         sceGsSyncV(0);
     }
@@ -1646,7 +1641,7 @@ int PGfxEngine::Init(short nA, short nB, short nC, short nD, short nE, short nF,
     EnableIntc(3);
     ResetDisplay(nA, nB, nC, nD, nE, nF, nG, nH);
     SetTvOffset(0, 0);
-    if (Init__16PParticleManagerFv((char *)this + 0x154F00)) {
+    if (((PParticleManager *)((char *)this + 0x154F00))->Init()) {
         return 1;
     }
     return 0;
