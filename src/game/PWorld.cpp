@@ -439,7 +439,7 @@ void PWorld::RenderWorld() {
 }
 
 // DRAFT: 0x19AF70 Render__6PWorldFv
-// note: DIFF 2; only a1/a2 (0xC0/0xD0) setup order before SetPosAndRot swapped; pos/rot locals, struct members, int arithmetic, pRot-1 all tried.
+// note: DIFF 2; only a1/a2 (0xC0/0xD0) setup order before SetPosAndRot swapped; also tried typed pos/rot locals in either order, Camera local, byte-offset casts, hoisted PlView pointer (worse).
 void PWorld::Render() {
     float sp20[4][4];
     float sp60[4][4];
@@ -805,12 +805,11 @@ void PWorld::InitRenderFrame() {
     ((PShadowBuffer *)((char *)&gGfxEng + 0x157000))->SetZBufferRange(128.0f, m_9EA0);
 }
 
-// DRAFT: 0x19C060 InitMatrices__6PWorldFv
-// note: DIFF 4 words; float constants 128.0f and 1000.0f are loaded in swapped order (original 128 into v1 first, 1000 into v0). Holding FOV_Y in a local fixed the early order; 128.0f or 1000.0f as locals gave 16 and 10; a 0.1f local gives 6 alone and with any second local (1000, 128, 16777216, 2048); both 128 and 1000 locals give 10-16. Also tried: local for XY_ASPECT (21, 54 with fFov passed), FOV_Y read back from member (4), locals for 1000 (10), 128 (16), 2048 shared (10), 0.1f before store (6), 128+16777216 (15).
+// FUNCTION: 0x19C060 InitMatrices__6PWorldFv
 void PWorld::InitMatrices() {
-    float fFov = FOV_Y;
-    m_13794 = fFov;
-    ((PMat4 *)m_Screen)->MakeScreenMatrix2(m_13794, XY_ASPECT, 2048.0f, 2048.0f, 128.0f, 16777216.0f, 0.1f, 1000.0f);
+    m_13794 = FOV_Y;
+    float a = 128.0f;
+    ((PMat4 *)m_Screen)->MakeScreenMatrix2(m_13794, XY_ASPECT, 2048.0f, 2048.0f, a, 16777216.0f, 0.1f, 1000.0f);
     m_50 = 0xC5000000;
     m_54 = 0xC5000000;
     m_58 = 0xC3FA4000;
