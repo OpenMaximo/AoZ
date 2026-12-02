@@ -50,7 +50,6 @@ extern float fst_PSWP_fDistCheckRadSq;
 extern int fst_ADSR_Msecs_Attack[16];
 extern "C" int CheckOneChannelMatch__6PSoundFPQ26PSound19AmbientChannelState(PSound *pThis, void *pState);
 extern "C" void FadeMsecFloatUpdate__14PFadeMsecFloatFUi(void *pThis, unsigned int nArg);
-extern "C" void PlayEffect__6PSoundFUiUi(PSound *, unsigned int, unsigned int);
 extern "C" void SOUND_GetStatusPatient();
 extern "C" void SOUND_ResumeMultipleSounds(unsigned int, unsigned int);
 extern "C" void SOUND_PauseMultipleSounds(unsigned int, unsigned int);
@@ -1156,7 +1155,7 @@ int PSound::OneFrameHasElapsed_R(float *pElapsed, float fFrame, int &rA, int &rB
     FrameMaintenacePartB__7FileSysFv();
     int a1 = m_unk18080;
     if (a1) {
-        PlayEffect__6PSoundFUiUi(this, a1, m_unk18084);
+        PlayEffect(a1, m_unk18084);
         m_unk18080 = 0;
     }
     rA = SOUND_CD_TRAY_OPEN;
