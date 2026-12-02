@@ -3,12 +3,11 @@
 #include "Debug.h"
 #include "PCyclocksFx.h"
 #include "PParticleManager.h"
+#include "PParticleSplineTrail.h"
 
 // TODO(header): foreign declarations
 extern char gGfxEng[1504384];
-extern "C" void __dl__FPv(void *);
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
-extern "C" void *__nw__FUi(unsigned int nSize);
 
 struct tagParticleSplineTrailParams {
     char m_unk00[0x0C];
@@ -31,18 +30,6 @@ struct tagParticleSplineTrailParams {
     char m_unk4C[0x14];
 };
 
-
-class PParticleSplineTrail {
-public:
-    PParticleSplineTrail();
-    void Create(tagParticleSplineTrailParams *pParams, float fA, float fB, float fC);
-
-    char m_unk00[0x10];
-    int m_unk10;
-    char m_unk14[0x1C];
-    long long m_unk30;
-    char m_unk38[0x170 - 0x38];
-};
 
 // Virtual view of PParticleSystem; slot 0x08 + 4 * index.
 class PParticleSystemView {

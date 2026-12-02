@@ -14,6 +14,7 @@ struct tagParticleSplineTrailParams;
 // the members below start at 0xE0.
 class PParticleSplineTrail : public PParticleSystem {
 public:
+    PParticleSplineTrail();
     void Start();
     void ComputeVuSplineKeys(struct tagVuParticle *pParticles, int nUnused, struct tagVuSplineKey *pKeys, int nCount);
     void SetPosition(float *pFrom, float *pTo);
