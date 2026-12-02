@@ -8,6 +8,10 @@
 #include "PGrimBarAura.h"
 #include "PSound.h"
 #include "Font.h"
+#include "PParticleManager.h"
+#include "PDisplayList.h"
+#include "MaxEngine.h"
+#include "MaximoMain.h"
 
 // TODO(header): foreign declarations
 extern "C" void *__nw__FUi(unsigned int nSize);
@@ -25,29 +29,14 @@ extern "C" void __dt__6PArrayFv(void *pThis, short nFlag);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern PSound gSound;
 extern float GAME_FPS;
-extern "C" void InitRenderFrame__9MaxEngineFbUi(void *pThis, bool bFlag, unsigned int nFlags);
-extern "C" void InitStaticDemo__10MaximoMainFv(void *pThis);
-extern "C" void ResetWarning__11FontManagerFv(void *pThis);
 
 class FileUtils {
 public:
     void LoadingHangCheckInit();
 };
 
-class PParticleManager {
-public:
-    void Remove(PParticleSystem *pSystem);
-    int IsValid(PParticleSystem *pSystem);
-    void Add(PParticleSystem *pSystem);
-};
 extern char gGfxEng[1504384];
 
-// PDisplayList is declared in PDisplayList.h without ClearFrameBuffer; only the two members used here are listed.
-class PDisplayList {
-public:
-    void SetGsRegisters(u_long128 *pRegData, int nNumRegs);
-    void ClearFrameBuffer(short x0, short x1, short x2, short x3, char r, char g, char b, char a, unsigned int z);
-};
 
 extern unsigned char fst_bUseOldLoadingDisplay;
 // TODO(header): LoadingDisplayNew frame statistics and the VBlank counter (all gp-relative).
@@ -2397,7 +2386,7 @@ int Interface::StaticDemo(const char *name, unsigned int a2, unsigned int sid, i
     int state = 0;
     PMNode *node;
     for (;;) {
-        InitRenderFrame__9MaxEngineFbUi(gEng, false, 0);
+        ((MaxEngine *)gEng)->InitRenderFrame(false, 0);
         if (state == 3) {
             if (m_unk425 == 0) {
                 if (soundRef != 0) {
@@ -2430,7 +2419,7 @@ int Interface::StaticDemo(const char *name, unsigned int a2, unsigned int sid, i
                 soundRef = gSound.PlaySoundUbiquitous(sid);
             }
             ((FontManager *)((char *)this + 0x80))->ResetWarning();
-            InitStaticDemo__10MaximoMainFv(gEng);
+            ((MaximoMain *)gEng)->InitStaticDemo();
             state = 1;
         }
     tail:
