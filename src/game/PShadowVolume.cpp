@@ -51,7 +51,7 @@ void PShadowVolume::Render(float *arg0, float *arg1, float *arg2, float *arg3, f
         Mul__5PMat4FP5PMat4(mA, mProj, (float (*)[4])(gGfxEng + 0x3A00));
         sceVu0CopyMatrix(mWorld, mA);
         sceVu0CopyVector(vCam, (float *)(gGfxEng + 0x39B0));
-        int count = (int)m_array.m_unk0;
+        int count = (int)moShadowVolumeNodes.m_unk0;
         if (count != 1) {
             *(u_long128 *)vPos = *(u_long128 *)arg2;
             vPos[2] += 1500.0f;
@@ -60,7 +60,7 @@ void PShadowVolume::Render(float *arg0, float *arg1, float *arg2, float *arg3, f
             unsigned int i = 0;
             unsigned int off = 0;
             do {
-                PShadowVolumeNode *pNode = (i < m_array.m_unk0) ? (PShadowVolumeNode *)*(void **)((char *)m_array.m_unk8 + off) : 0;
+                PShadowVolumeNode *pNode = (i < moShadowVolumeNodes.m_unk0) ? (PShadowVolumeNode *)*(void **)((char *)moShadowVolumeNodes.m_unk8 + off) : 0;
                 if (pNode != 0 && pNode->m_unk1C != 0 && pNode->m_unk20 != 0) {
                     if (pNode->m_unk0 == 0x2AF72F02) {
                         if (*(int *)((char *)pNode->m_unk20 + 4) == 0) {
@@ -89,7 +89,7 @@ void PShadowVolume::Render(float *arg0, float *arg1, float *arg2, float *arg3, f
                                 Mul__5PMat4FP5PMat4(mB, mWorld, mView);
                                 sceVu0CopyMatrix(mView, mB);
                                 BeginShadowVolume__12PDisplayListFP5PMat4PfPfPfPfPf(*(void **)(gGfxEng + 0x154C80), mView, vLight, arg1, vPos, arg3, arg4);
-                                RenderShadowVolume__12PDisplayListFPvi(*(void **)(gGfxEng + 0x154C80), pNode->m_unk4, (int)pNode->m_unk8);
+                                RenderShadowVolume__12PDisplayListFPvi(*(void **)(gGfxEng + 0x154C80), pNode->pvVertexData, (int)pNode->m_unk8);
                             }
                         }
                     } else {
@@ -105,7 +105,7 @@ void PShadowVolume::Render(float *arg0, float *arg1, float *arg2, float *arg3, f
                         Mul__5PMat4FP5PMat4(mC, mWorld, mView);
                         sceVu0CopyMatrix(mView, mC);
                         BeginShadowVolume__12PDisplayListFP5PMat4PfPfPfPfPf(*(void **)(gGfxEng + 0x154C80), mView, vLight, arg1, vPos, arg3, arg4);
-                        RenderShadowVolume__12PDisplayListFPvi(*(void **)(gGfxEng + 0x154C80), pNode->m_unk4, (int)pNode->m_unk8);
+                        RenderShadowVolume__12PDisplayListFPvi(*(void **)(gGfxEng + 0x154C80), pNode->pvVertexData, (int)pNode->m_unk8);
                     }
                 }
                 i++;
@@ -120,10 +120,10 @@ void PShadowVolume::SetShadowCaster(PMNode *pNode) {
     if (pNode != 0) {
         unsigned int i;
         unsigned int off;
-        int count = (int)m_array.m_unk0;
+        int count = (int)moShadowVolumeNodes.m_unk0;
         if (count == 1) {
             unsigned int first = 0;
-            PShadowVolumeNode *pFirst = (first < m_array.m_unk0) ? (PShadowVolumeNode *)m_array.m_unk8[first] : 0;
+            PShadowVolumeNode *pFirst = (first < moShadowVolumeNodes.m_unk0) ? (PShadowVolumeNode *)moShadowVolumeNodes.m_unk8[first] : 0;
             pFirst->m_unk1C = (char *)pNode + 0x40;
             pFirst->m_unk20 = pNode;
             return;
@@ -132,7 +132,7 @@ void PShadowVolume::SetShadowCaster(PMNode *pNode) {
             i = 0;
             off = 0;
             do {
-                PShadowVolumeNode *pEntry = (i < m_array.m_unk0) ? (PShadowVolumeNode *)*(void **)((char *)m_array.m_unk8 + off) : 0;
+                PShadowVolumeNode *pEntry = (i < moShadowVolumeNodes.m_unk0) ? (PShadowVolumeNode *)*(void **)((char *)moShadowVolumeNodes.m_unk8 + off) : 0;
                 if (pEntry != 0) {
                     PMNode *pFound = pNode->Find(pEntry->m_unk0);
                     if (pFound != 0) {
@@ -149,11 +149,11 @@ void PShadowVolume::SetShadowCaster(PMNode *pNode) {
         }
     } else {
         m_unk18 = 0;
-        int count = (int)m_array.m_unk0;
+        int count = (int)moShadowVolumeNodes.m_unk0;
         if (0 < count) {
             unsigned int i = 0;
             do {
-                PShadowVolumeNode *pEntry = (i < m_array.m_unk0) ? (PShadowVolumeNode *)m_array.m_unk8[i] : 0;
+                PShadowVolumeNode *pEntry = (i < moShadowVolumeNodes.m_unk0) ? (PShadowVolumeNode *)moShadowVolumeNodes.m_unk8[i] : 0;
                 pEntry->m_unk1C = 0;
                 i++;
                 pEntry->m_unk20 = 0;
@@ -164,15 +164,15 @@ void PShadowVolume::SetShadowCaster(PMNode *pNode) {
 
 // DRAFT: 0x001D8FF0 Load__13PShadowVolumeFP8PPakFile
 // note: 68 words differ: size and node pointer swap registers (original keeps &size in s2, node in s1). Tried pointer locals for size/count (121 words), block-scope and function-scope size locals (68).
-int PShadowVolume::Load(PPakFile *pFile) {
+int PShadowVolume::Load(PPakFile *poFile) {
     char header[0x20];
     char entry[0x38];
     unsigned int size;
     unsigned int i;
-    if (pFile == 0) {
+    if (poFile == 0) {
         CdsAssert("PShadowVolume.cpp", 0x5C, "poFile");
     }
-    if (((PCDFile *)pFile)->Read(header, 0x20) != 0x20) {
+    if (((PCDFile *)poFile)->Read(header, 0x20) != 0x20) {
         return 0;
     }
     if (*(unsigned int *)header != 0xD00BD00B) {
@@ -183,32 +183,32 @@ int PShadowVolume::Load(PPakFile *pFile) {
     }
     i = 0;
     while ((int)i < *(int *)(header + 8)) {
-        if (((PCDFile *)pFile)->Read(entry, 0x38) != 0x38) {
+        if (((PCDFile *)poFile)->Read(entry, 0x38) != 0x38) {
             return 0;
         }
         size = *(unsigned int *)(entry + 0x14);
         if (size == 0) {
             return 0;
         }
-        PShadowVolumeNode *pNode = (PShadowVolumeNode *)__nw__FUi(0x28);
-        if (pNode == 0) {
+        PShadowVolumeNode *apNode = (PShadowVolumeNode *)__nw__FUi(0x28);
+        if (apNode == 0) {
             CdsAssert("PShadowVolume.cpp", 0x78, "apNode");
         }
-        pNode->m_unk0 = *(int *)entry;
-        memcpy(pNode->m_unkC, entry + 4, 0x10);
-        pNode->m_unk8 = size;
-        pNode->m_unk1C = 0;
-        pNode->m_unk4 = __nwa__FUi(size);
-        if (pNode->m_unk4 == 0) {
+        apNode->m_unk0 = *(int *)entry;
+        memcpy(apNode->m_unkC, entry + 4, 0x10);
+        apNode->m_unk8 = size;
+        apNode->m_unk1C = 0;
+        apNode->pvVertexData = __nwa__FUi(size);
+        if (apNode->pvVertexData == 0) {
             CdsAssert("PShadowVolume.cpp", 0x7F, "apNode->pvVertexData");
         }
-        if (((PCDFile *)pFile)->Read(pNode->m_unk4, size) != size) {
-            operator delete[](pNode->m_unk4);
-            operator delete(pNode);
+        if (((PCDFile *)poFile)->Read(apNode->pvVertexData, size) != size) {
+            operator delete[](apNode->pvVertexData);
+            operator delete(apNode);
             return 0;
         }
-        pNode->m_unk24 = 1;
-        m_array.Add(pNode);
+        apNode->m_unk24 = 1;
+        moShadowVolumeNodes.Add(apNode);
         i++;
     }
     return 1;
@@ -216,55 +216,55 @@ int PShadowVolume::Load(PPakFile *pFile) {
 
 // FUNCTION: 0x001D91D0 __dt__13PShadowVolumeFv
 PShadowVolume::~PShadowVolume() {
-    int count = (int)m_array.m_unk0;
+    int count = (int)moShadowVolumeNodes.m_unk0;
     if (0 < count) {
         unsigned int i = 0;
         do {
-            PShadowVolumeNode *pNode = (i < m_array.m_unk0) ? (PShadowVolumeNode *)m_array.m_unk8[i] : 0;
+            PShadowVolumeNode *pNode = (i < moShadowVolumeNodes.m_unk0) ? (PShadowVolumeNode *)moShadowVolumeNodes.m_unk8[i] : 0;
             if (pNode != 0) {
-                if (pNode->m_unk4 != 0 && pNode->m_unk24 != 0) {
-                    operator delete[](pNode->m_unk4);
+                if (pNode->pvVertexData != 0 && pNode->m_unk24 != 0) {
+                    operator delete[](pNode->pvVertexData);
                 }
                 operator delete(pNode);
             }
             i++;
         } while ((int)i < count);
     }
-    if (m_array.m_unk8 != 0) {
-        m_array.m_unk0 = 0;
-        m_array.m_unk4 = 0;
+    if (moShadowVolumeNodes.m_unk8 != 0) {
+        moShadowVolumeNodes.m_unk0 = 0;
+        moShadowVolumeNodes.m_unk4 = 0;
     }
     m_unk14 = 0;
 }
 
 // FUNCTION: 0x001D92D0 __ct__13PShadowVolumeFP13PShadowVolume
-PShadowVolume::PShadowVolume(PShadowVolume *pSource) {
-    if (pSource == 0) {
+PShadowVolume::PShadowVolume(PShadowVolume *apNodeArray) {
+    if (apNodeArray == 0) {
         CdsAssert("PShadowVolume.cpp", 0x19, "apNodeArray");
     }
-    int count = (int)pSource->m_array.m_unk0;
+    int count = (int)apNodeArray->moShadowVolumeNodes.m_unk0;
     if (0 < count) {
         unsigned int i = 0;
         do {
             PShadowVolumeNode *pNode = 0;
-            if (i < pSource->m_array.m_unk0) {
-                pNode = (PShadowVolumeNode *)pSource->m_array.m_unk8[i];
+            if (i < apNodeArray->moShadowVolumeNodes.m_unk0) {
+                pNode = (PShadowVolumeNode *)apNodeArray->moShadowVolumeNodes.m_unk8[i];
             }
             if (pNode != 0) {
-                PShadowVolumeNode *pCopy = (PShadowVolumeNode *)__nw__FUi(0x28);
-                if (pCopy == 0) {
+                PShadowVolumeNode *apNewNode = (PShadowVolumeNode *)__nw__FUi(0x28);
+                if (apNewNode == 0) {
                     CdsAssert("PShadowVolume.cpp", 0x22, "apNewNode");
                 }
-                memcpy(pCopy, pNode, 0x28);
-                pCopy->m_unk24 = 0;
-                pCopy->m_unk1C = 0;
-                pCopy->m_unk20 = 0;
-                m_array.Add(pCopy);
+                memcpy(apNewNode, pNode, 0x28);
+                apNewNode->m_unk24 = 0;
+                apNewNode->m_unk1C = 0;
+                apNewNode->m_unk20 = 0;
+                moShadowVolumeNodes.Add(apNewNode);
             }
             i++;
         } while ((int)i < count);
     }
-    if (m_array.m_unk0 != pSource->m_array.m_unk0) {
+    if (moShadowVolumeNodes.m_unk0 != apNodeArray->moShadowVolumeNodes.m_unk0) {
         CdsAssert("PShadowVolume.cpp", 0x2B, "moShadowVolumeNodes.GetCount() == apNodeArray->GetCount()");
     }
     m_unk18 = 0;
