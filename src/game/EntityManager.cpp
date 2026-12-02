@@ -5,6 +5,7 @@
 #include "PArray.h"
 #include "PHashTable.h"
 #include "PList.h"
+#include "WaypointManager.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -25,11 +26,6 @@ extern int TypeSizeTable[17];
 class SleepEntity {
 public:
     virtual void Sleep(int arg0);
-};
-
-class WaypointManager {
-public:
-    ~WaypointManager();
 };
 
 class AnimData;
