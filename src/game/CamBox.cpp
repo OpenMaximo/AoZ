@@ -4,19 +4,13 @@
 #include "CamBox.h"
 #include "Camera.h"
 #include "PMat4.h"
+#include "MathAPI.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
 
 // TODO(header): foreign declarations
-// MathAPI/CVector3 stand-ins stay: MathAPI.h declares Distance non-static and PointInBoundBox by value,
-// and CVector3 has no header (Camera.h only forward-declares it).
+// CVector3 stand-in stays: CVector3 has no header (Camera.h only forward-declares it).
 extern unsigned char gEng[0x1A000]; // data symbol, no owning header
 extern unsigned char gCamTarget[0x10]; // data symbol, no owning header
-struct tagBOX;
-class MathAPI {
-public:
-    static int PointInBoundBox(float (*pPoint)[4], tagBOX *pBox);
-    static float Distance(float (*pA)[4], float (*pB)[4]);
-};
 class CVector3 {
 public:
     float m_unk0;
@@ -47,7 +41,7 @@ int CamBox::PointInsideTriggerArea(float (*pPoint)[4], float (*pOther)[4]) {
     CVector3 seg0;
     CVector3 seg1;
     if (m_unk298 == 0) {
-        if (MathAPI::PointInBoundBox(pPoint, (tagBOX *)m_unk1B0)) {
+        if (MathAPI::PointInBoundBox(pPoint, *(tagBOX *)m_unk1B0)) {
             return 1;
         }
         return 0;
