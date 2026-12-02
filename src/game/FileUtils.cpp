@@ -1,7 +1,7 @@
 #include "types.h"
 #include "FileUtils.h"
 
-// TODO(header): gCDSVBlankCount belongs to the vblank handler's header.
+// TODO(header): gCDSVBlankCount is a data symbol in main (config/symbols.tsv, 0x2C4670); tus.tsv covers code only, so no owning header.
 extern unsigned int gCDSVBlankCount;
 
 int FileUtils::mst_bGameHung;
