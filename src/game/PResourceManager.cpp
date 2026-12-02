@@ -6,28 +6,34 @@
 #include "PStaticInstanceMesh.h"
 #include "PArray.h"
 #include "MemoryManager.h"
+#include "Debug.h"
+#include "PTextureManager.h"
 
-// TODO(header): foreign declarations
-void CdsAssert(char *pFile, int nLine, char *pExpr);
-extern "C" void __dla__FPv(void *pMem);
-extern "C" void __dl__FPv(void *pMem);
-extern "C" void *__dt__13PShadowVolumeFv(void *pThis, short nFlag);
-extern "C" void *__dt__19PStaticInstanceMeshFv(void *pThis, short nFlag);
-extern "C" void UnloadDynamicTextures__15PTextureManagerF13eTextureGroup(void *pThis, int eGroup);
-extern "C" void UnloadDynamicTexture__15PTextureManagerFi(void *pThis, int nHandle);
 extern char gGfxEng[1504384];
 extern MemoryManager MemMgr;
+extern int guGlobalShaderIDOffset;
+extern int guNumShadersInCurModel;
+extern PPakFile gPFile;
+extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
+extern "C" int printf(const char *pFmt, ...);
+extern "C" int strcasecmp(const char *pA, const char *pB);
+extern "C" unsigned int strlen(const char *pStr);
+extern "C" char *strcpy(char *pDst, const char *pSrc);
+
+// TODO(header): foreign declarations
+// why: PMeshNode.h and PMeshNodeAnimDataTable.h each define a conflicting PMeshNodeAnimDataTable, PSkeleton has no ctors, and the virtual stand-ins below drive the polymorphic deletes
 class PResourceElem {
 public:
     virtual void Release(short nFlag);
     int m_unk4;
 };
-extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
-extern "C" void *__nwa__FUi(unsigned int nSize);
+class PMeshNodeAnimDataTable {
+public:
+    virtual ~PMeshNodeAnimDataTable();
+};
 extern "C" void *__nw__FUi(unsigned int nSize);
 extern "C" void *__ct__22PMeshNodeAnimDataTableFv(void *pThis);
 extern "C" int Load__22PMeshNodeAnimDataTableFP8PPakFile16ePsx2FileVersion(void *pThis, PPakFile *pFile, ePsx2FileVersion eVersion);
-extern "C" int printf(const char *pFmt, ...);
 extern "C" void *__ct__9PMeshNodeFQ29PResource11eResObjType(void *pThis, int eType);
 extern "C" int Load__9PMeshNodeFP8PPakFileP6PArray16ePsx2FileVersion(void *pThis, PPakFile *pFile, PArray *pArray, ePsx2FileVersion eVersion);
 extern "C" void *__ct__9PSkeletonFQ29PResource11eResObjType(void *pThis, int eType);
@@ -35,17 +41,6 @@ extern "C" int Load__9PSkeletonFP8PPakFileP6PArray16ePsx2FileVersion(void *pThis
 extern "C" void *__ct__9PMeshNodeFR9PMeshNode(void *pThis, void *pSrc);
 extern "C" void *__ct__9PSkeletonFR9PSkeleton(void *pThis, void *pSrc);
 extern "C" void *__ct__13PShadowVolumeFP13PShadowVolume(void *pThis, void *pSrc);
-extern int guGlobalShaderIDOffset;
-extern int guNumShadersInCurModel;
-extern PPakFile gPFile;
-extern "C" int LoadDynamicTextures__15PTextureManagerFP8PPakFile13eTextureGroupP6PArray(void *pThis, PPakFile *pFile, int eGroup, PArray *pArray);
-extern "C" int strcasecmp(const char *pA, const char *pB);
-extern "C" unsigned int strlen(const char *pStr);
-extern "C" char *strcpy(char *pDst, const char *pSrc);
-class PMeshNodeAnimDataTable {
-public:
-    virtual ~PMeshNodeAnimDataTable();
-};
 
 // DRAFT: 0x00152990 GetResourceFromIndex__16PResourceManagerFPQ216PResourceManager15tagResourceDatai14eResourceTypesUib
 // note: DIFF 141 words; eType 1 out-of-range branch lands near (orig jumps to shared epilogue), bnez/printf/assert layout differs. Tried if-chain (161) and single-exit pResult (210).
@@ -222,7 +217,7 @@ void PResourceManager::Unload(tagResourceData *pData) {
         CdsAssert("PResourceManager.cpp", 0x3A2, "pResData");
     }
     if (pData->m_unk67 != 0) {
-        UnloadDynamicTextures__15PTextureManagerF13eTextureGroup(gGfxEng + 0x154C90, 0x68);
+        ((PTextureManager *)(gGfxEng + 0x154C90))->UnloadDynamicTextures((eTextureGroup)0x68);
         MemMgr.DeletePoolContents(2);
         memset(pData, 0, 0x68);
         return;
@@ -241,12 +236,12 @@ void PResourceManager::Unload(tagResourceData *pData) {
             }
             pData->m_unk4[i] = 0;
         }
-        __dla__FPv(pData->m_unk4);
+        delete[] pData->m_unk4;
         pData->m_unk4 = 0;
         pData->m_unk0 = 0;
     }
     if (pData->m_unk8 != 0) {
-        __dla__FPv(pData->m_unk8);
+        delete[] pData->m_unk8;
         pData->m_unk8 = 0;
     }
     if (pData->m_unk10 != 0) {
@@ -261,28 +256,28 @@ void PResourceManager::Unload(tagResourceData *pData) {
             }
             pData->m_unk10[i] = 0;
         }
-        __dla__FPv(pData->m_unk10);
+        delete[] pData->m_unk10;
         pData->m_unk10 = 0;
         pData->m_unkC = 0;
     }
     if (pData->m_unk14 != 0) {
-        __dla__FPv(pData->m_unk14);
+        delete[] pData->m_unk14;
         pData->m_unk14 = 0;
     }
     if (pData->m_unk28 != 0) {
         for (i = 0; i < (unsigned int)pData->m_unk24; i++) {
             unsigned int nHandle = (unsigned int)pData->m_unk28[i];
             if (nHandle != 0) {
-                UnloadDynamicTexture__15PTextureManagerFi(gGfxEng + 0x154C90, (int)nHandle);
+                ((PTextureManager *)(gGfxEng + 0x154C90))->UnloadDynamicTexture((int)nHandle);
             }
             pData->m_unk28[i] = 0;
         }
-        __dla__FPv(pData->m_unk28);
+        delete[] pData->m_unk28;
         pData->m_unk28 = 0;
         pData->m_unk24 = 0;
     }
     if (pData->m_unk2C != 0) {
-        __dla__FPv(pData->m_unk2C);
+        delete[] pData->m_unk2C;
     }
     pData->m_unk2C = 0;
     if (pData->m_unk1C != 0) {
@@ -294,46 +289,46 @@ void PResourceManager::Unload(tagResourceData *pData) {
                 CdsAssert("PResourceManager.cpp", 0x41B, "apFxData");
             }
             if (pFx->m_unk38 != 0) {
-                __dl__FPv(pFx->m_unk38);
+                delete (char *)pFx->m_unk38;
             }
             nOff += 0x3C;
         }
-        __dla__FPv(pData->m_unk1C);
+        delete[] pData->m_unk1C;
         pData->m_unk1C = 0;
         pData->m_unk18 = 0;
     }
     if (pData->m_unk20 != 0) {
-        __dla__FPv(pData->m_unk20);
+        delete[] pData->m_unk20;
     }
     pData->m_unk20 = 0;
     if (pData->m_unk34 != 0) {
         for (i = 0; i < (unsigned int)pData->m_unk30; i++) {
             void *pElem = (void *)pData->m_unk34[i];
             if (pElem != 0) {
-                __dt__13PShadowVolumeFv(pElem, 1);
+                delete (PShadowVolume *)pElem;
             }
         }
-        __dla__FPv(pData->m_unk34);
+        delete[] pData->m_unk34;
         pData->m_unk34 = 0;
         pData->m_unk30 = 0;
     }
     if (pData->m_unk38 != 0) {
-        __dla__FPv(pData->m_unk38);
+        delete[] pData->m_unk38;
     }
     pData->m_unk38 = 0;
     if (pData->m_unk40 != 0) {
         for (i = 0; i < (unsigned int)pData->m_unk3C; i++) {
             void *pElem = (void *)pData->m_unk40[i];
             if (pElem != 0) {
-                __dt__19PStaticInstanceMeshFv(pElem, 1);
+                delete (PStaticInstanceMesh *)pElem;
             }
         }
-        __dla__FPv(pData->m_unk40);
+        delete[] pData->m_unk40;
         pData->m_unk40 = 0;
         pData->m_unk3C = 0;
     }
     if (pData->m_unk44 != 0) {
-        __dla__FPv(pData->m_unk44);
+        delete[] pData->m_unk44;
         pData->m_unk44 = 0;
     }
     memset(pData, 0, 0x68);
@@ -370,14 +365,14 @@ bool PResourceManager::Load(const char *pszResDataFile, bool bLocal, tagResource
     }
     pFile = gPFile.GetData(pszResDataFile);
     pFile->IsValidFileType(5);
-    if (LoadDynamicTextures__15PTextureManagerFP8PPakFile13eTextureGroupP6PArray(gGfxEng + 0x154C90, pFile, nGroup, &aTables) == 0) {
+    if (((PTextureManager *)(gGfxEng + 0x154C90))->LoadDynamicTextures(pFile, (eTextureGroup)nGroup, &aTables) == 0) {
         printf("\n**** Error loading resource texture file **** \n");
         ((PCDFile *)pFile)->Close();
         CdsAssert("PResourceManager.cpp", 0x302, "0");
         return false;
     }
     pFile->IsValidFileType(6);
-    if (((PCDFile *)pFile)->Read(uHeader, 0x1C) != 0x1C) {
+    if (pFile->Read(uHeader, 0x1C) != 0x1C) {
         ((PCDFile *)pFile)->Close();
         CdsAssert("PResourceManager.cpp", 0x311, "0");
         return false;
@@ -400,7 +395,7 @@ bool PResourceManager::Load(const char *pszResDataFile, bool bLocal, tagResource
     }
     for (nLoop = 0; nLoop < uHeader[2]; nLoop++) {
         uId = 0;
-        if (((PCDFile *)pFile)->Read(&uId, 4U) != 4) {
+        if (pFile->Read(&uId, 4U) != 4) {
             CdsAssert("PResourceManager.cpp", 0x33D, "0");
             return false;
         }
@@ -460,7 +455,7 @@ bool PResourceManager::Load(const char *pszResDataFile, bool bLocal, tagResource
             }
             break;
         default:
-            if (((PCDFile *)pFile)->Read(&uSize, 4U) != 4) {
+            if (pFile->Read(&uSize, 4U) != 4) {
                 CdsAssert("PResourceManager.cpp", 0x382, "0");
                 return false;
             }
@@ -490,7 +485,7 @@ int PResourceManager::LoadInstanceMeshTable(PPakFile *pFile, tagResourceData *pD
     if (pData == 0) {
         CdsAssert("PResourceManager.cpp", 0x27C, "pTheResData");
     }
-    if (((PCDFile *)pFile)->Read(&nCount, 4) != 4) {
+    if (pFile->Read(&nCount, 4) != 4) {
         return 0;
     }
     pData->m_unk3C = nCount;
@@ -500,15 +495,15 @@ int PResourceManager::LoadInstanceMeshTable(PPakFile *pFile, tagResourceData *pD
         return 1;
     }
     if (uId >= 0x20009) {
-        pData->m_unk44 = (unsigned int *)__nwa__FUi(nCount * 4);
+        pData->m_unk44 = new unsigned int[nCount];
         if (pData->m_unk44 == 0) {
             return 0;
         }
-        if (((PCDFile *)pFile)->Read(pData->m_unk44, nCount * 4) != (int)(nCount * 4)) {
+        if (pFile->Read(pData->m_unk44, nCount * 4) != (int)(nCount * 4)) {
             return 0;
         }
     }
-    pData->m_unk40 = (void **)__nwa__FUi(nCount * 4);
+    pData->m_unk40 = new void *[nCount];
     if (pData->m_unk40 == 0) {
         return 0;
     }
@@ -518,7 +513,7 @@ int PResourceManager::LoadInstanceMeshTable(PPakFile *pFile, tagResourceData *pD
             return 0;
         }
         char buf[0x18];
-        if (((PCDFile *)pFile)->Read(buf, 0x18) != 0x18) {
+        if (pFile->Read(buf, 0x18) != 0x18) {
             return 0;
         }
         if (p->Load(pFile, pArray, eVersion) == 0) {
@@ -539,7 +534,7 @@ int PResourceManager::LoadShadowVolumeTable(PPakFile *pFile, tagResourceData *pD
     if (pData == 0) {
         CdsAssert("PResourceManager.cpp", 0x235, "pTheResData");
     }
-    if (((PCDFile *)pFile)->Read(&nCount, 4) != 4) {
+    if (pFile->Read(&nCount, 4) != 4) {
         return 0;
     }
     pData->m_unk30 = nCount;
@@ -549,15 +544,15 @@ int PResourceManager::LoadShadowVolumeTable(PPakFile *pFile, tagResourceData *pD
         return 1;
     }
     if (uId >= 0x20009) {
-        pData->m_unk38 = (unsigned int *)__nwa__FUi(nCount * 4);
+        pData->m_unk38 = new unsigned int[nCount];
         if (pData->m_unk38 == 0) {
             return 0;
         }
-        if (((PCDFile *)pFile)->Read(pData->m_unk38, nCount * 4) != (int)(nCount * 4)) {
+        if (pFile->Read(pData->m_unk38, nCount * 4) != (int)(nCount * 4)) {
             return 0;
         }
     }
-    pData->m_unk34 = (unsigned int *)__nwa__FUi(nCount * 4);
+    pData->m_unk34 = new unsigned int[nCount];
     if (pData->m_unk34 == 0) {
         return 0;
     }
@@ -584,7 +579,7 @@ int PResourceManager::LoadAnimResTable(PPakFile *pFile, ePsx2FileVersion eVersio
     if (pData == 0) {
         CdsAssert("PResourceManager.cpp", 0x1BF, "pTheResData");
     }
-    if (((PCDFile *)pFile)->Read(&nCount, 4) != 4) {
+    if (pFile->Read(&nCount, 4) != 4) {
         return 0;
     }
     pData->m_unkC = nCount;
@@ -594,21 +589,21 @@ int PResourceManager::LoadAnimResTable(PPakFile *pFile, ePsx2FileVersion eVersio
         return 1;
     }
     if (uId >= 0x20009) {
-        pData->m_unk14 = (unsigned int *)__nwa__FUi(nCount * 4);
+        pData->m_unk14 = new unsigned int[nCount];
         if (pData->m_unk14 == 0) {
             return 0;
         }
-        if (((PCDFile *)pFile)->Read(pData->m_unk14, nCount * 4) != (int)(nCount * 4)) {
+        if (pFile->Read(pData->m_unk14, nCount * 4) != (int)(nCount * 4)) {
             return 0;
         }
     }
-    pData->m_unk10 = (void **)__nwa__FUi(nCount * 4);
+    pData->m_unk10 = new void *[nCount];
     if (pData->m_unk10 == 0) {
         return 0;
     }
     for (unsigned int i = 0; i < nCount; i++) {
         unsigned int nRecord = 0;
-        if (((PCDFile *)pFile)->Read(&nRecord, 4) != 4) {
+        if (pFile->Read(&nRecord, 4) != 4) {
             return 0;
         }
         if (nRecord == 0xA) {
@@ -642,7 +637,7 @@ int PResourceManager::LoadMeshResTable(PPakFile *pFile, PArray *pArray, ePsx2Fil
     if (pData == 0) {
         CdsAssert("PResourceManager.cpp", 0x144, "pTheResData");
     }
-    if (((PCDFile *)pFile)->Read(&nCount, 4) != 4) {
+    if (pFile->Read(&nCount, 4) != 4) {
         return 0;
     }
     pData->m_unk0 = nCount;
@@ -652,21 +647,21 @@ int PResourceManager::LoadMeshResTable(PPakFile *pFile, PArray *pArray, ePsx2Fil
         return 1;
     }
     if (uId >= 0x20009) {
-        pData->m_unk8 = (unsigned int *)__nwa__FUi(nCount * 4);
+        pData->m_unk8 = new unsigned int[nCount];
         if (pData->m_unk8 == 0) {
             return 0;
         }
-        if (((PCDFile *)pFile)->Read(pData->m_unk8, nCount * 4) != (int)(nCount * 4)) {
+        if (pFile->Read(pData->m_unk8, nCount * 4) != (int)(nCount * 4)) {
             return 0;
         }
     }
-    pData->m_unk4 = (void **)__nwa__FUi(nCount * 4);
+    pData->m_unk4 = new void *[nCount];
     if (pData->m_unk4 == 0) {
         return 0;
     }
     for (unsigned int i = 0; i < nCount; i++) {
         int nType = 0;
-        if (((PCDFile *)pFile)->Read(&nType, 4) != 4) {
+        if (pFile->Read(&nType, 4) != 4) {
             return 0;
         }
         if (nType == 1) {
@@ -720,7 +715,7 @@ int PResourceManager::LoadTextureResTable(PPakFile *pFile, PArray *pArray, tagRe
     if (pData == 0) {
         CdsAssert("PResourceManager.cpp", 0xF4, "pTheResData");
     }
-    if (((PCDFile *)pFile)->Read(&nCount, 4) != 4) {
+    if (pFile->Read(&nCount, 4) != 4) {
         return 0;
     }
     pData->m_unk24 = nCount;
@@ -730,20 +725,20 @@ int PResourceManager::LoadTextureResTable(PPakFile *pFile, PArray *pArray, tagRe
         return 1;
     }
     if (uId >= 0x20009) {
-        pData->m_unk2C = (unsigned int *)__nwa__FUi(nCount * 4);
+        pData->m_unk2C = new unsigned int[nCount];
         if (pData->m_unk2C == 0) {
             return 0;
         }
-        if (((PCDFile *)pFile)->Read(pData->m_unk2C, nCount * 4) != (int)(nCount * 4)) {
+        if (pFile->Read(pData->m_unk2C, nCount * 4) != (int)(nCount * 4)) {
             return 0;
         }
     }
-    pData->m_unk28 = (void **)__nwa__FUi(nCount * 4);
+    pData->m_unk28 = new void *[nCount];
     if (pData->m_unk28 == 0) {
         return 0;
     }
     for (unsigned int i = 0; i < nCount; i++) {
-        if (((PCDFile *)pFile)->Read(&nIndex, 4) != 4) {
+        if (pFile->Read(&nIndex, 4) != 4) {
             return 0;
         }
         if (nIndex < 0) {
@@ -775,7 +770,7 @@ int PResourceManager::LoadFxResTable(PPakFile *pFile, PArray *pArray, tagResourc
     if (pData == 0) {
         CdsAssert("PResourceManager.cpp", 0x9E, "pTheResData");
     }
-    if (((PCDFile *)pFile)->Read(&nCount, 4) != 4) {
+    if (pFile->Read(&nCount, 4) != 4) {
         return 0;
     }
     pData->m_unk18 = nCount;
@@ -785,32 +780,32 @@ int PResourceManager::LoadFxResTable(PPakFile *pFile, PArray *pArray, tagResourc
         return 1;
     }
     if (uId >= 0x20009) {
-        pData->m_unk20 = (unsigned int *)__nwa__FUi(nCount * 4);
+        pData->m_unk20 = new unsigned int[nCount];
         if (pData->m_unk20 == 0) {
             return 0;
         }
-        if (((PCDFile *)pFile)->Read(pData->m_unk20, nCount * 4) != (int)(nCount * 4)) {
+        if (pFile->Read(pData->m_unk20, nCount * 4) != (int)(nCount * 4)) {
             return 0;
         }
     }
-    pData->m_unk1C = (tagFxData *)__nwa__FUi(nCount * 0x3C);
+    pData->m_unk1C = new tagFxData[nCount];
     if (pData->m_unk1C == 0) {
         return 0;
     }
     i = 0;
     while (i < nCount) {
         pFx = &pData->m_unk1C[i];
-        if (((PCDFile *)pFile)->Read(pFx, 0x38) != 0x38) {
+        if (pFile->Read(pFx, 0x38) != 0x38) {
             return 0;
         }
         if (pFx->m_unk24 == 0) {
             return 0;
         }
-        pFx->m_unk38 = __nwa__FUi(pFx->m_unk24);
+        pFx->m_unk38 = new char[pFx->m_unk24];
         if (pFx->m_unk38 == 0) {
             CdsAssert("PResourceManager.cpp", 0xD6, "apFxData->pvFxParams");
         }
-        if (((PCDFile *)pFile)->Read(pFx->m_unk38, pFx->m_unk24) != (int)pFx->m_unk24) {
+        if (pFile->Read(pFx->m_unk38, pFx->m_unk24) != (int)pFx->m_unk24) {
             return 0;
         }
         nIdx = pFx->m_unk20;
