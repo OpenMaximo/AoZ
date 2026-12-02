@@ -103,7 +103,7 @@ public:
     float m_unk100[4];      // 0x100
     unsigned char m_unk110; // 0x110
     char _pad111[0x114 - 0x111];
-    void *m_unk114;         // 0x114
+    void *m_pPlayer;        // 0x114
     int m_unk118;           // 0x118
     int m_unk11C;           // 0x11C
     unsigned char m_unk120; // 0x120

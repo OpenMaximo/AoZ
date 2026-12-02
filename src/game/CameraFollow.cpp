@@ -942,7 +942,7 @@ void CameraFollow::KeepUpWithPlayer() {
         }
     }
     {
-        void *p = *(void **)((char *)m_unk114 + 0x38);
+        void *p = *(void **)((char *)m_pPlayer + 0x38);
         GetGroundPos__7PhysicsFv((float *)&gp, p);
     }
     f21 = gp.y;
@@ -1110,7 +1110,7 @@ int CameraFollow::UpdateCameraPos() {
         spA0.m_v[3] = m_unk30[3];
         if (((BGCollision *)mBGCollision__15EntityBaseClass)->CameraBGIntersect(*(PVec3 *)m_unk10, spA0, 1.0f, 2U, m_unk6280, 0) != 0) {
             sceVu0CopyVector(sp20.m_v, m_unk10);
-            if (IsHanging__6PlayerFv(m_unk114) != 0) {
+            if (IsHanging__6PlayerFv(m_pPlayer) != 0) {
                 m_unk62F1 = 1;
                 sceVu0SubVector(m_unk10, m_unk10, m_unk30);
                 sceVu0AddVector(m_unk20, m_unk30, m_unk10);
@@ -1165,7 +1165,7 @@ block_37:
             } else {
                 m_unk6398 = 0.05f;
             }
-            if (*(unsigned char *)((char *)m_unk114 + 0x33A) != 0) {
+            if (*(unsigned char *)((char *)m_pPlayer + 0x33A) != 0) {
                 m_unk20[1] = 5.0f + m_unk180[1];
                 m_unk40[1] = 2.0f + m_unk180[1];
                 spE0.m_v[0] = m_unk20[0];
@@ -1224,7 +1224,7 @@ void CameraFollow::UpdateTargetPos() {
     flag1 = 0;
     flag2 = 0;
     sceVu0CopyVector(tgt, m_unk180);
-    GetGroundPos__7PhysicsFv(raw, *(void **)((char *)m_unk114 + 0x38));
+    GetGroundPos__7PhysicsFv(raw, *(void **)((char *)m_pPlayer + 0x38));
     *(u_long128 *)gpc = *(u_long128 *)raw;
 
     if (m_unk180[1] - gpc[1] < 0.1f) {
@@ -1261,7 +1261,7 @@ void CameraFollow::UpdateTargetPos() {
         m_unk14C = 0.0f;
     }
 
-    if (m_unk120 != 0 || ((unsigned char *)m_unk114)[0x26A] != 0) {
+    if (m_unk120 != 0 || ((unsigned char *)m_pPlayer)[0x26A] != 0) {
         sceVu0CopyVector(m_unk40, tgt);
         m_unk40[1] = 5.0f + m_unk180[1];
     } else if (m_unk140 > 5.0f) {
@@ -1280,22 +1280,22 @@ void CameraFollow::UpdateTargetPos() {
 // FUNCTION: 0x00176D20 GetPlayerDetails__12CameraFollowFv
 void CameraFollow::GetPlayerDetails() {
     {
-        char *pPlay = (char *)m_unk114;
+        char *pPlay = (char *)m_pPlayer;
         char *pSub = *(char **)(pPlay + 0x3C);
         m_unk180 = (float *)(pSub ? pSub + 0x80 : pPlay + 0x190);
     }
     sceVu0SubVector(m_unk130, m_unk180, m_unk190);
     {
-        char *pPlay = (char *)m_unk114;
+        char *pPlay = (char *)m_pPlayer;
         char *pSub = *(char **)(pPlay + 0x3C);
         m_unk184 = (float *)(pSub ? pSub + 0x90 : pPlay + 0x1A0);
     }
-    float *pDetail = *(float **)((char *)m_unk114 + 0x38);
+    float *pDetail = *(float **)((char *)m_pPlayer + 0x38);
     if (pDetail == 0) {
         CdsAssert("CameraFollow.cpp", 0x240, "pPlayerPhysics");
     }
     m_unk188 = pDetail;
-    sceVu0CopyMatrix((float (*)[4])m_unkA0, (float (*)[4])(*(char **)((char *)m_unk114 + 0x3C) + 0x40));
+    sceVu0CopyMatrix((float (*)[4])m_unkA0, (float (*)[4])(*(char **)((char *)m_pPlayer + 0x3C) + 0x40));
     if (m_unk188[0] == 0.0f && m_unk188[1] == 0.0f && m_unk188[2] == 0.0f) {
         float diff[4];
         sceVu0SubVector(diff, m_unk180, m_unk190);
@@ -1308,7 +1308,7 @@ void CameraFollow::GetPlayerDetails() {
         m_unk170 = sqrtf(m_unk188[0] * m_unk188[0] + m_unk188[2] * m_unk188[2]);
         sceVu0CopyVector(m_unk190, m_unk180);
     }
-    m_unk6250 = *(float *)(*(char **)((char *)m_unk114 + 0x38) + 0xC8);
+    m_unk6250 = *(float *)(*(char **)((char *)m_pPlayer + 0x38) + 0xC8);
 }
 
 // FUNCTION: 0x00176ED0 ProcessPlayerIO__12CameraFollowFv
@@ -1320,7 +1320,7 @@ void CameraFollow::ProcessPlayerIO() {
         m_unk1A5 = 0;
         m_unk1A4 = 0;
     } else {
-        char *pPlay = (char *)m_unk114;
+        char *pPlay = (char *)m_pPlayer;
         m_unk1A4 = *(signed char *)(pPlay + 0x1B6);
         m_unk1A5 = *(signed char *)(pPlay + 0x1B7);
     }
@@ -1343,7 +1343,7 @@ void CameraFollow::ProcessPlayerIO() {
     m_unk1AC = (m_unk1A5 < 0) ? -m_unk1AC : m_unk1AC;
     if (m_unk118 != 1) {
         if ((*(int *)((char *)m_pCamera + 0x2C0) & 2) == 0 &&
-            (*(unsigned short *)((char *)m_unk114 + 0x1B0) & 0x400) != 0) {
+            (*(unsigned short *)((char *)m_pPlayer + 0x1B0) & 0x400) != 0) {
             if (m_unk1BB == 0) {
                 m_unk1BB = 1;
                 m_unk1BC = 1;
@@ -1370,7 +1370,7 @@ int CameraFollow::PlayerMovedSinceLastSwing() {
 
 // FUNCTION: 0x001771D0 PlayerExitingLevel__12CameraFollowFv
 int CameraFollow::PlayerExitingLevel() {
-    return *(int *)((char *)m_unk114 + 0x20) == 2;
+    return *(int *)((char *)m_pPlayer + 0x20) == 2;
 }
 
 // DRAFT: 0x001771F0 Update__12CameraFollowFv
@@ -1386,7 +1386,7 @@ void CameraFollow::Update() {
     sceVu0CopyVector(m_unk10, m_unk40);
     m_unk62F0 = ((BGCollision *)((char *)mBGCollision__15EntityBaseClass + 0x2270))->CameraBGIntersect(*(PVec3 *)m_unk10, *(PVec3 *)m_unk10, 2.0f, 2, *(float *)((char *)m_unk6240 + 0x40), 0) != 0;
 
-    if (*(unsigned char *)((char *)m_unk114 + 0x33A) == 0 && m_unk218 == 0 && m_unk6318 == 0) {
+    if (*(unsigned char *)((char *)m_pPlayer + 0x33A) == 0 && m_unk218 == 0 && m_unk6318 == 0) {
         sceVu0CopyVector(m_unk10, m_unk20);
         if (((BGCollision *)((char *)mBGCollision__15EntityBaseClass + 0x2270))->FindIntersect(*(PVec3 *)m_unk40, *(PVec3 *)m_unk10, 2, 0)) {
             sceVu0CopyVector(m_unk62E0, m_unk10);
@@ -1551,7 +1551,7 @@ int CameraFollow::SetHeadCam(bool arg0) {
     sceVu0CopyVector(m_unk40, m_unk100);
     m_unk11C = m_unk118;
     m_unk118 = 0;
-    ReleaseHeadCamera__6PlayerFv(m_unk114);
+    ReleaseHeadCamera__6PlayerFv(m_pPlayer);
 
     float tmp20[4];
     float tmp30[4];
@@ -1586,14 +1586,14 @@ void CameraFollow::Init(bool arg0) {
     if (pMgr == 0) {
         CdsAssert("CameraFollow.cpp", 0x8D, "pEntityMgr");
     }
-    m_unk114 = *(void **)(pMgr + 0x505C);
-    if (m_unk114 == 0) {
+    m_pPlayer = *(void **)(pMgr + 0x505C);
+    if (m_pPlayer == 0) {
         CdsAssert("CameraFollow.cpp", 0x8F, "m_pPlayer");
     }
-    char *pSub = *(char **)((char *)m_unk114 + 0x3C);
-    m_unk180 = (float *)(pSub ? pSub + 0x80 : (char *)m_unk114 + 0x190);
-    pSub = *(char **)((char *)m_unk114 + 0x3C);
-    m_unk184 = (float *)(pSub ? pSub + 0x90 : (char *)m_unk114 + 0x1A0);
+    char *pSub = *(char **)((char *)m_pPlayer + 0x3C);
+    m_unk180 = (float *)(pSub ? pSub + 0x80 : (char *)m_pPlayer + 0x190);
+    pSub = *(char **)((char *)m_pPlayer + 0x3C);
+    m_unk184 = (float *)(pSub ? pSub + 0x90 : (char *)m_pPlayer + 0x1A0);
     sceVu0UnitMatrix(m_unkA0);
     if (m_unk184[0] != 0.0f) {
         RotateX__5PMat4Ff(m_unkA0, m_unk184[0]);
