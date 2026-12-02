@@ -9,5 +9,4 @@ Byte-for-byte matching decompilation of Maximo: The Army of Zin (PS2, SLUS-20722
 - `.venv/bin/python tools/fncmp.py [-q] FILE 0xADDR` compiles and compares one function (exit 0 = MATCH). `tools/draft.py 0xADDR` prints an m2c draft plus literal values; `tools/disasm.py 0xADDR` prints annotated asm. `tools/claimed.py [0xADDR]` names an address's owner or lists duplicate claims.
 - Compiling runs in Docker. Sandboxed sessions compile through `tools/ccd.py` (a daemon outside the sandbox serving `build/ccq/`); `tools/mwcc.py` uses it automatically, so `fncmp.py` needs no sandbox bypass.
 - Live progress: `tools/live.py` (port 8722, all interfaces). Worker queue: `tools/queue.py take N | done ID`; per-address results in `build/results/<job>.tsv`.
-- Subagents run Haiku at effort high (`decomp-writer`); a worker owns exactly the files its job names and stays under 100k context. Sonnet at effort medium only for a task that needs more context and cannot be split.
 - `wc`, `cat`, `xargs`, `grep PATTERN` with no file list wait on stdin; pass `< /dev/null`. `$TMPDIR` differs inside and outside the sandbox; shared scratch goes in `src/scratch/` (gitignored).
