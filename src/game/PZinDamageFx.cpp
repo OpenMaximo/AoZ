@@ -7,14 +7,10 @@
 #include "PArray.h"
 
 // TODO(header): foreign declarations
-class PMat4;
-class PFrustrum;
-extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dl__FPv(void *);
-extern "C" int rand(void);
-extern "C" void sceVu0CopyVector(float *pDst, float *pSrc);
-extern unsigned char __vt__12PZinDamageFx[];
-extern char gGfxEng[1504384];
+extern "C" int rand(void); // libc
+extern "C" void sceVu0CopyVector(float *pDst, float *pSrc); // SDK
+extern unsigned char __vt__12PZinDamageFx[]; // data symbol, no owning header
+extern char gGfxEng[1504384]; // data symbol, no owning header
 
 // Virtual view of a PParticleSystem subobject. Slot 0x08 is the virtual
 // destructor, 0x0C an unnamed slot, then Render, ModifyPosition,
