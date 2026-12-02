@@ -4,12 +4,12 @@
 #include "PShadowVolume.h"
 #include "PMNode.h"
 #include "PCDFile.h"
+#include "PMat4.h"
+#include "PParticleManager.h"
+#include "PGfxEngine.h"
+#include "PDisplayList.h"
 
-// TODO(header): foreign declarations
-void operator delete(void *pMem);
-void operator delete[](void *pMem);
-extern "C" void *__nw__FUi(unsigned int);
-extern "C" void *__nwa__FUi(unsigned int);
+// TODO(header): SDK/libc and data stay as declarations; CreatePerspectiveMatrix is an undecompiled function of this file; PMat4.h declares Mul with another signature and has too many includers to edit
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void sceVu0UnitMatrix(float (*)[4]);
 extern "C" void sceVu0CopyVector(float *, float *);
@@ -17,13 +17,9 @@ extern "C" void sceVu0ScaleVectorXYZ(float *, float *, float);
 extern "C" void sceVu0Normalize(float *, float *);
 extern "C" void CreatePerspectiveMatrix__FPA4_fffff(float (*)[4], float, float, float, float);
 extern "C" void Mul__5PMat4FP5PMat4(float (*)[4], float (*)[4], float (*)[4]);
-extern "C" void Inverse__5PMat4FP5PMat4(void *, float (*)[4]);
-extern "C" void MulVector__5PMat4FPfPf(void *, float *, float *);
-extern "C" void BeginShadowVolume__12PDisplayListFP5PMat4PfPfPfPfPf(void *, float (*)[4], float *, float *, float *, float *, float *);
-extern "C" void RenderShadowVolume__12PDisplayListFPvi(void *, void *, int);
 extern float FOV_Y;
 extern float XY_ASPECT;
-extern char gGfxEng[1504384];
+extern PGfxEngine gGfxEng; // data symbol; PGfxEngine.h does not declare it
 
 // DRAFT: 0x001D89C0 Render__13PShadowVolumeFPfPfPfPfPff
 // note: 267 words differ: frame size 0x4BC vs 0x4D4, matrix block 0x10 low (mWorld 0xB0 vs 0xC0), prologue sq/daddu scheduling differs; a placeholder-local variant gave the same count.
@@ -48,9 +44,9 @@ void PShadowVolume::Render(float *arg0, float *arg1, float *arg2, float *arg3, f
         sceVu0UnitMatrix(mView);
         sceVu0UnitMatrix(mTmp);
         CreatePerspectiveMatrix__FPA4_fffff(mProj, FOV_Y, XY_ASPECT, 0.1f, 1000.0f);
-        Mul__5PMat4FP5PMat4(mA, mProj, (float (*)[4])(gGfxEng + 0x3A00));
+        Mul__5PMat4FP5PMat4(mA, mProj, (float (*)[4])((char *)&gGfxEng + 0x3A00));
         sceVu0CopyMatrix(mWorld, mA);
-        sceVu0CopyVector(vCam, (float *)(gGfxEng + 0x39B0));
+        sceVu0CopyVector(vCam, (float *)((char *)&gGfxEng + 0x39B0));
         int count = (int)moShadowVolumeNodes.m_unk0;
         if (count != 1) {
             *(u_long128 *)vPos = *(u_long128 *)arg2;
@@ -88,24 +84,24 @@ void PShadowVolume::Render(float *arg0, float *arg1, float *arg2, float *arg3, f
                                 vLight[3] = arg0[3];
                                 Mul__5PMat4FP5PMat4(mB, mWorld, mView);
                                 sceVu0CopyMatrix(mView, mB);
-                                BeginShadowVolume__12PDisplayListFP5PMat4PfPfPfPfPf(*(void **)(gGfxEng + 0x154C80), mView, vLight, arg1, vPos, arg3, arg4);
-                                RenderShadowVolume__12PDisplayListFPvi(*(void **)(gGfxEng + 0x154C80), pNode->pvVertexData, (int)pNode->m_unk8);
+                                gGfxEng.m_unk154C80->BeginShadowVolume((PMat4 *)mView, vLight, arg1, vPos, arg3, arg4);
+                                gGfxEng.m_unk154C80->RenderShadowVolume(pNode->pvVertexData, (int)pNode->m_unk8);
                             }
                         }
                     } else {
-                        Inverse__5PMat4FP5PMat4(pNode->m_unk1C, mTmp);
+                        ((PMat4 *)pNode->m_unk1C)->Inverse((PMat4 *)mTmp);
                         vLight[0] = arg0[0];
                         vLight[1] = arg0[1];
                         vLight[2] = arg0[2];
                         vLight[3] = arg0[3];
-                        MulVector__5PMat4FPfPf(mTmp, vLight, vLight);
+                        ((PMat4 *)mTmp)->MulVector(vLight, vLight);
                         sceVu0Normalize(vLight, vLight);
                         sceVu0ScaleVectorXYZ(vLight, vLight, -(255.0f - arg5));
                         vLight[3] = arg0[3];
                         Mul__5PMat4FP5PMat4(mC, mWorld, mView);
                         sceVu0CopyMatrix(mView, mC);
-                        BeginShadowVolume__12PDisplayListFP5PMat4PfPfPfPfPf(*(void **)(gGfxEng + 0x154C80), mView, vLight, arg1, vPos, arg3, arg4);
-                        RenderShadowVolume__12PDisplayListFPvi(*(void **)(gGfxEng + 0x154C80), pNode->pvVertexData, (int)pNode->m_unk8);
+                        gGfxEng.m_unk154C80->BeginShadowVolume((PMat4 *)mView, vLight, arg1, vPos, arg3, arg4);
+                        gGfxEng.m_unk154C80->RenderShadowVolume(pNode->pvVertexData, (int)pNode->m_unk8);
                     }
                 }
                 i++;
@@ -190,7 +186,7 @@ int PShadowVolume::Load(PPakFile *poFile) {
         if (size == 0) {
             return 0;
         }
-        PShadowVolumeNode *apNode = (PShadowVolumeNode *)__nw__FUi(0x28);
+        PShadowVolumeNode *apNode = new PShadowVolumeNode;
         if (apNode == 0) {
             CdsAssert("PShadowVolume.cpp", 0x78, "apNode");
         }
@@ -198,13 +194,13 @@ int PShadowVolume::Load(PPakFile *poFile) {
         memcpy(apNode->m_unkC, entry + 4, 0x10);
         apNode->m_unk8 = size;
         apNode->m_unk1C = 0;
-        apNode->pvVertexData = __nwa__FUi(size);
+        apNode->pvVertexData = new char[size];
         if (apNode->pvVertexData == 0) {
             CdsAssert("PShadowVolume.cpp", 0x7F, "apNode->pvVertexData");
         }
         if (((PCDFile *)poFile)->Read(apNode->pvVertexData, size) != size) {
-            operator delete[](apNode->pvVertexData);
-            operator delete(apNode);
+            delete[] (char *)apNode->pvVertexData;
+            delete apNode;
             return 0;
         }
         apNode->m_unk24 = 1;
@@ -223,9 +219,9 @@ PShadowVolume::~PShadowVolume() {
             PShadowVolumeNode *pNode = (i < moShadowVolumeNodes.m_unk0) ? (PShadowVolumeNode *)moShadowVolumeNodes.m_unk8[i] : 0;
             if (pNode != 0) {
                 if (pNode->pvVertexData != 0 && pNode->m_unk24 != 0) {
-                    operator delete[](pNode->pvVertexData);
+                    delete[] (char *)pNode->pvVertexData;
                 }
-                operator delete(pNode);
+                delete pNode;
             }
             i++;
         } while ((int)i < count);
@@ -251,7 +247,7 @@ PShadowVolume::PShadowVolume(PShadowVolume *apNodeArray) {
                 pNode = (PShadowVolumeNode *)apNodeArray->moShadowVolumeNodes.m_unk8[i];
             }
             if (pNode != 0) {
-                PShadowVolumeNode *apNewNode = (PShadowVolumeNode *)__nw__FUi(0x28);
+                PShadowVolumeNode *apNewNode = new PShadowVolumeNode;
                 if (apNewNode == 0) {
                     CdsAssert("PShadowVolume.cpp", 0x22, "apNewNode");
                 }
