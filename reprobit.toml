@@ -3,6 +3,7 @@ name = "AoZ-mwcps2-3.0.3-020716"
 
 [toolchain]
 compiler = "decompme/ps2/mwcps2-3.0.3-020716"
+tools = ["decompme/ps2/mwcps2-3.0-011126"]
 
 [[step]]
 id = "compile.src.game.ActionPling"
@@ -437,6 +438,14 @@ outputs = ["obj/src/game/HolyGround.o"]
 env = { MWCIncludes = "." }
 
 [[step]]
+id = "compile.src.game.IOPTransactionManager"
+program = "decompme/ps2/mwcps2-3.0-011126:mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/IOPTransactionManager.o", "${SOURCE}/src/game/IOPTransactionManager.cpp"]
+inputs = ["source/src/game/IOPTransactionManager.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/IOPTransactionManager.h", "source/src/game/IOP_Tran.h"]
+outputs = ["obj/src/game/IOPTransactionManager.o"]
+env = { MWCIncludes = "." }
+
+[[step]]
 id = "compile.src.game.IOP_Tran"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/IOP_Tran.o", "${SOURCE}/src/game/IOP_Tran.cpp"]
@@ -517,6 +526,14 @@ outputs = ["obj/src/game/MemoryCard.o"]
 env = { MWCIncludes = "." }
 
 [[step]]
+id = "compile.src.game.MemoryManager"
+program = "decompme/ps2/mwcps2-3.0-011126:mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/MemoryManager.o", "${SOURCE}/src/game/MemoryManager.cpp"]
+inputs = ["source/src/game/MemoryManager.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/MemoryManager.h", "source/src/game/MemoryPool.h", "source/src/game/PHashTable.h"]
+outputs = ["obj/src/game/MemoryManager.o"]
+env = { MWCIncludes = "." }
+
+[[step]]
 id = "compile.src.game.MemoryPool"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/MemoryPool.o", "${SOURCE}/src/game/MemoryPool.cpp"]
@@ -570,6 +587,14 @@ program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/PAnimFrame.o", "${SOURCE}/src/game/PAnimFrame.cpp"]
 inputs = ["source/src/game/PAnimFrame.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PAnim.h", "source/src/game/PAnimFrame.h"]
 outputs = ["obj/src/game/PAnimFrame.o"]
+env = { MWCIncludes = "." }
+
+[[step]]
+id = "compile.src.game.PArray"
+program = "decompme/ps2/mwcps2-3.0-011126:mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PArray.o", "${SOURCE}/src/game/PArray.cpp"]
+inputs = ["source/src/game/PArray.cpp", "source/src/game/Debug.h", "source/src/game/PArray.h"]
+outputs = ["obj/src/game/PArray.o"]
 env = { MWCIncludes = "." }
 
 [[step]]
@@ -642,6 +667,14 @@ program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PDynamicBuffer.o", "${SOURCE}/src/game/PDynamicBuffer.cpp"]
 inputs = ["source/src/game/PDynamicBuffer.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PDynamicBuffer.h", "source/src/game/PShader.h"]
 outputs = ["obj/src/game/PDynamicBuffer.o"]
+env = { MWCIncludes = "." }
+
+[[step]]
+id = "compile.src.game.PDynamicSplinePatch"
+program = "decompme/ps2/mwcps2-3.0-011126:mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/PDynamicSplinePatch.o", "${SOURCE}/src/game/PDynamicSplinePatch.cpp"]
+inputs = ["source/src/game/PDynamicSplinePatch.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PDisplayList.h", "source/src/game/PDynamicSplinePatch.h", "source/src/game/PGfxEngine.h"]
+outputs = ["obj/src/game/PDynamicSplinePatch.o"]
 env = { MWCIncludes = "." }
 
 [[step]]
@@ -757,6 +790,14 @@ outputs = ["obj/src/game/PHashTable.o"]
 env = { MWCIncludes = "." }
 
 [[step]]
+id = "compile.src.game.PIOPFile"
+program = "decompme/ps2/mwcps2-3.0-011126:mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PIOPFile.o", "${SOURCE}/src/game/PIOPFile.cpp"]
+inputs = ["source/src/game/PIOPFile.cpp", "source/include/types.h", "source/src/game/IOPTransactionManager.h", "source/src/game/IOP_Tran.h", "source/src/game/Interface.h", "source/src/game/PDynamicSplinePatch.h", "source/src/game/PGrimReaperCape.h", "source/src/game/PIOPFile.h", "source/src/game/Player.h"]
+outputs = ["obj/src/game/PIOPFile.o"]
+env = { MWCIncludes = "." }
+
+[[step]]
 id = "compile.src.game.PLight"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PLight.o", "${SOURCE}/src/game/PLight.cpp"]
@@ -770,6 +811,14 @@ program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PLightManager.o", "${SOURCE}/src/game/PLightManager.cpp"]
 inputs = ["source/src/game/PLightManager.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PArray.h", "source/src/game/PLightManager.h", "source/src/game/PList.h"]
 outputs = ["obj/src/game/PLightManager.o"]
+env = { MWCIncludes = "." }
+
+[[step]]
+id = "compile.src.game.PList"
+program = "decompme/ps2/mwcps2-3.0-011126:mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PList.o", "${SOURCE}/src/game/PList.cpp"]
+inputs = ["source/src/game/PList.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PList.h"]
+outputs = ["obj/src/game/PList.o"]
 env = { MWCIncludes = "." }
 
 [[step]]
@@ -1434,6 +1483,14 @@ program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/TimerAPI.o", "${SOURCE}/src/game/TimerAPI.cpp"]
 inputs = ["source/src/game/TimerAPI.cpp", "source/include/types.h", "source/src/game/TimerAPI.h"]
 outputs = ["obj/src/game/TimerAPI.o"]
+env = { MWCIncludes = "." }
+
+[[step]]
+id = "compile.src.game.Timing"
+program = "decompme/ps2/mwcps2-3.0-011126:mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/Timing.o", "${SOURCE}/src/game/Timing.cpp"]
+inputs = ["source/src/game/Timing.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/Timing.h"]
+outputs = ["obj/src/game/Timing.o"]
 env = { MWCIncludes = "." }
 
 [[step]]

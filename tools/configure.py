@@ -3,8 +3,8 @@
 
 Sources are src/**/*.cpp and src/**/*.c. Each compiles with the compiler and
 flags srcmeta.py selects (MW CodeWarrior PS2 at -O4 unless the source's
-header says otherwise), as a step of the ReproBit project rbitproj.py writes
-for that compiler; ninja runs `rbit build` per project. The final step prints `build/SLUS_207.22: OK` only
+header says otherwise), as a step of the one ReproBit project rbitproj.py writes;
+ninja runs `rbit build` on it. The final step prints `build/SLUS_207.22: OK` only
 when the rebuilt executable's SHA-1 equals config/SLUS_207.22.sha1.
 """
 
@@ -41,25 +41,22 @@ def main() -> int:
     ]
     objs, pairs = [], []
     allhdrs: set[str] = set()
-    projects: dict[str, tuple[list[str], list[str], list[str]]] = {}  # compiler: steps, objects, inputs
+    steps: list[str] = []
+    ins: list[str] = []
+    tools: set[str] = set()
     for s in srcs:
         rel = s.relative_to(ROOT)
         hdrs = sorted(h.relative_to(ROOT) for h in srcmeta.headers(s))
         allhdrs.update(map(str, hdrs))
-        steps, outs, ins = projects.setdefault(srcmeta.compiler(s), ([], [], []))
+        tools.add(srcmeta.compiler(s))
         o = str(rbitproj.obj(s).relative_to(ROOT))
         steps.append(rbitproj.step(s, rel, hdrs))
-        outs.append(o)
         ins += [str(rel), *map(str, hdrs)]
         objs.append(o)
         pairs.append(f"{o}:{rel}")
-    for compiler, (steps, outs, ins) in sorted(projects.items()):
-        home = rbitproj.project(compiler)
-        links = {} if home == ROOT else {"src": ROOT / "src", "include": ROOT / "include"}
-        rbitproj.write(home, compiler, steps, links)
-        toml = (home / "reprobit.toml").relative_to(ROOT)
-        lines += [f"build {' '.join(outs)}: rbit {toml} | {' '.join(sorted(set(ins)))}",
-                  f"  home = {home.relative_to(ROOT)}"]
+    rbitproj.write(ROOT, tools - {srcmeta.DEFAULT_COMPILER}, steps, {})
+    lines += [f"build {' '.join(objs)}: rbit reprobit.toml | {' '.join(sorted(set(ins)))}",
+              "  home = ."]
     # Unmatched units keep the original bytes, read from the executable tools/setup.py extracts.
     deps = "original/extracted/SLUS_207.22 config/units.tsv config/symbols.tsv config/relocs.tsv tools/link.py"
     lines += [

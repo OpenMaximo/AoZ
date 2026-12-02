@@ -1,6 +1,0 @@
-# Written by `rbit setup`. Pins the exact installed content of each tool.
-
-[tool."decompme/ps2/mwcps2-3.0-011126"]
-version = "latest"
-tree = "f2bb012d779549383d736432c290410f676c1479d17fdc9f0f410909fe57b55c"
-pins = ["ghcr.io/decompme/compilers/ps2/mwcps2-3.0-011126@sha256:38fd23fbebd1bc66674c2d88d8af01d68db326a0fe0061c1b0c83cfb424fb2a2"]
