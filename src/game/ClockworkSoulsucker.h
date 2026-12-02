@@ -2,8 +2,9 @@
 #define CLOCKWORKSOULSUCKER_H
 
 #include "types.h"
+#include "EntityBaseClass.h"
 
-class ClockworkSoulsucker {
+class ClockworkSoulsucker : public EntityBaseClass {
 public:
     ClockworkSoulsucker();
     void AttachDamageEffect(class PMNode *pNode, unsigned int nId, float fA, float fB, float fC);
@@ -48,36 +49,13 @@ public:
     void SetEditableVars(char *);
 
     void EndGrab();
-    void *m_unk0;           // 0x000 vtable pointer
-    unsigned int m_unk4;    // 0x004 owner id, compared with m_SuckerRef
-    char _pad008[0x20 - 0x08];
-    int m_unk20;            // 0x020
-    char _pad024[0x38 - 0x24];
-    class Physics *mpPhysics; // 0x038 physics object, first argument of SetPhysicsType
-    int m_unk3C;            // 0x03C target entity pointer; +0x80 used when non-null
-    char _pad040[0xD4 - 0x40];
-    class Physics *mpShadow; // 0x0D4 inferred Physics pointer
-    float m_unkD8;          // 0x0D8
-    int m_unkDC;            // 0x0DC cleared by OnTimerEvent
-    char _pad0E0[0xE9 - 0xE0];
-    unsigned char m_unkE9;  // 0x0E9
-    char _padEA[0xF4 - 0xEA];
-    int m_unkF4;            // 0x0F4 first gate read by OnHitEvent
-    char _padF8[0x103 - 0xF8];
-    unsigned char m_unk103; // 0x103 flag byte set by SetupType
-    int m_unk104;           // 0x104 float bits set by SetupType
-    int m_unk108;           // 0x108 float bits set by SetupType
-    int m_unk10C;           // 0x10C bitfield, bits 24-26 cleared by SetDrainHit
-    char _pad110[0x140 - 0x110];
-    void *m_unk140;         // 0x140 current sequence, compared against sequence globals
-    char _pad144[0x15C - 0x144];
-    short m_unk15C;         // 0x15C
-    short m_unk15E;         // 0x15E
-    unsigned char m_unk160; // 0x160
-    char _pad161[0x166 - 0x161];
-    unsigned char m_unk166; // 0x166 set to 1 by the constructor
-    char _pad167[0x18C - 0x167];
-    float m_unk18C;         // 0x18C
+    virtual ~ClockworkSoulsucker();
+
+    static unsigned char m_bSuckingActive;
+    static unsigned char m_bSuckingSemaphoreBusy;
+    static int m_SuckerRef;
+
+    // EntityBaseClass occupies 0x000..0x18F; ClockworkSoulsucker adds its fields from 0x190 on.
     char m_unk190[0x1A0 - 0x190]; // 0x190 embedded object, address taken by PlayerFacingUs
     float m_unk1A0[4];      // 0x1A0
     int m_iType;            // 0x1B0 read by DetermineIdleState
