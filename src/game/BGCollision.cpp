@@ -1,22 +1,23 @@
 // FLAGS: -sdatathreshold 0
 #include "BGCollision.h"
 #include "Debug.h"
+#include "FastMath.h"
 
 // TODO(header): foreign declarations
+// PVec3 stand-in: owned by PMat4.cpp, PMat4.h does not declare it yet (batch 03).
 class PVec3 {
 public:
     float m_v[4];
 };
-extern "C" void __dl__FPv(void *);
-extern float vGDown[4];
-extern "C" void sceVu0SubVector(float *, float *, float *);
-extern "C" float sceVu0InnerProduct(float *, float *);
-extern "C" float sqrtf(float);
-extern "C" void sceVu0ScaleVectorXYZ(float *, float *, float);
-extern "C" void sceVu0AddVector(float *, float *, float *);
-extern "C" void sceVu0ScaleVector(float *, float *, float);
-extern "C" void sceVu0Normalize(float *, float *);
-float FastMath_Fabs(float f);
+extern float vGDown[4]; // data symbol, no owning header
+extern "C" void FlushCache(int); // SDK, no game owner
+extern "C" void sceVu0SubVector(float *, float *, float *); // SDK/libc, no game owner
+extern "C" float sceVu0InnerProduct(float *, float *); // SDK/libc, no game owner
+extern "C" float sqrtf(float); // SDK/libc, no game owner
+extern "C" void sceVu0ScaleVectorXYZ(float *, float *, float); // SDK/libc, no game owner
+extern "C" void sceVu0AddVector(float *, float *, float *); // SDK/libc, no game owner
+extern "C" void sceVu0ScaleVector(float *, float *, float); // SDK/libc, no game owner
+extern "C" void sceVu0Normalize(float *, float *); // SDK/libc, no game owner
 static float Fabs(float f);
 struct STCollisionPoly {
     u_long128 *m_unk0;
@@ -29,17 +30,14 @@ struct STCollisionNode;
 static float SphereIntersect(STCollisionPoly *pPoly, float (*pSph)[4], float fRadius);
 static int FindGroundPos(STCollisionPoly *pPoly, float (*pOut)[4]);
 static int BoxLineCheck(float (*pBox)[2][4]);
-extern "C" void sceVu0ApplyMatrix(float *, float *, float *);
-extern "C" void sceVu0InversMatrix(float *, float *);
-void InversMatrix(float (*)[4][4], float (*)[4][4]);
+extern "C" void sceVu0ApplyMatrix(float *, float *, float *); // SDK/libc, no game owner
+extern "C" void sceVu0InversMatrix(float *, float *); // SDK/libc, no game owner
 #include "PCDFile.h"
 #include "PMeshNode.h"
-extern PCDFile gPFile;
-extern "C" char *strcpy(char *, const char *);
-extern "C" char *strcat(char *, const char *);
-extern "C" unsigned int strlen(const char *);
-extern "C" void *__nwa__FUi(unsigned int);
-extern "C" void FlushCache(int);
+extern PCDFile gPFile; // data symbol, no owning header
+extern "C" char *strcpy(char *, const char *); // SDK/libc, no game owner
+extern "C" char *strcat(char *, const char *); // SDK/libc, no game owner
+extern "C" unsigned int strlen(const char *); // SDK/libc, no game owner
 
 // The game's assert evaluates the condition at runtime, so assert(!"msg") keeps the literal-address test.
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("BGCollision.cpp", line, #cond))
@@ -1555,7 +1553,7 @@ int BGCollision::ReadCollisionData(char *pName, PMeshNode *pMesh)
         pMesh->BuildCollisionArray(&m_unk70, 0);
     }
     if (m_unk4C != 0) {
-        __dl__FPv(m_unk4C);
+        delete (char *)m_unk4C;
         m_unk4C = 0;
     }
     strcpy(aPath, pName);
@@ -1571,7 +1569,7 @@ int BGCollision::ReadCollisionData(char *pName, PMeshNode *pMesh)
         return 0;
     }
     aHeader[11] -= 0x30;
-    m_unk4C = __nwa__FUi(aHeader[11]);
+    m_unk4C = new char[aHeader[11]];
     void *mpData = m_unk4C;
     CDS_ASSERT(0x68, mpData);
     *(u_long128 *)&m_unk0 = *(u_long128 *)aHeader;
@@ -1587,7 +1585,7 @@ int BGCollision::ReadCollisionData(char *pName, PMeshNode *pMesh)
     int nSize = aHeader[11];
     if (gPFile.Read(m_unk4C, nSize) != nSize) {
         CDS_ASSERT(0x76, !"CMP read error\n");
-        __dl__FPv(m_unk4C);
+        delete (char *)m_unk4C;
         return 0;
     }
     gPFile.Read(aTrailer, 0x10);
@@ -1625,7 +1623,7 @@ void BGCollision::Destroy()
 {
     void *p = m_unk4C;
     if (p != 0) {
-        __dl__FPv(p);
+        delete (char *)p;
         m_unk4C = 0;
         m_unk40 = 0;
     }
