@@ -1,12 +1,10 @@
 // FLAGS: -str readonly
-#define PMAT4_UNIT_CTOR
 #include "PMat4.h"
 #include "Debug.h"
 #include "FastMath.h"
 extern "C" void sceVu0ApplyMatrix(float *pDst, float (*pMat)[4], float *pSrc);
 
 // SDK/libc and data symbol declarations (no owning header)
-extern "C" void sceVu0UnitMatrix(float *pMatrix);
 extern "C" void sceVu0InversMatrix(float (*)[4], float (*)[4]);
 extern "C" void sceVu0MulMatrix(float (*)[4], float (*)[4], float (*)[4]);
 extern "C" void sceVu0TransMatrix(PMat4 *m0, PMat4 *m1, float *trans);
@@ -26,6 +24,7 @@ public:
     float m_v[4];
 };
 
+// FUNCTION: 0x0026E920 __sinit_PMat4.cpp
 PMat4 gUnitMatrix;
 
 // DRAFT: 0x001305F0 Round180__Ff

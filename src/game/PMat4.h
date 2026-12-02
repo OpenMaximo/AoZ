@@ -2,20 +2,14 @@
 #define PMAT4_H
 
 #include "types.h"
+#include "libvu0.h"
 
 float Round180(float arg0);
 void ShellSort(bool (*pCmp)(void *, void *), void **pArray, int nCount);
 
-#ifdef PMAT4_UNIT_CTOR
-// Only PMat4.cpp sees the ctor: other files declare sceVu0UnitMatrix with their own types.
-extern "C" void sceVu0UnitMatrix(float *pMatrix);
-#endif
-
 class PMat4 {
 public:
-#ifdef PMAT4_UNIT_CTOR
     PMat4() { sceVu0UnitMatrix(&m_unk00[0][0]); }
-#endif
     void MakeViewMatrix(float *pEye, float *pAt, float *pUp);
     ~PMat4();
     void Inverse(PMat4 *arg0);
