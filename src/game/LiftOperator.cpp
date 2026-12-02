@@ -4,23 +4,21 @@
 #include "PArray.h"
 #include "LiftOperator.h"
 #include "PMNode.h"
+#include "EntityManager.h"
+#include "MathAPI.h"
+#include "ClockworkReaper.h"
 
 // TODO(header): foreign declarations
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
-extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
-extern "C" void __dl__FPv(void *pMem);
-extern int miSpawnLevel__12LiftOperator;
-extern unsigned char gEng[];
-extern "C" int RandomIntRange__7MathAPIFii(int nLo, int nHi);
-extern void *mpEntMgr__15EntityBaseClass;
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
+extern unsigned char gEng[]; // data symbol, no owning header
+// EntityBaseClass::mTempArray and EntityManager::GetAllActiveApparitionsInRadius are not declared in
+// EntityBaseClass.h / EntityManager.h, which other workers have modified and many files include.
 extern PArray mTempArray__15EntityBaseClass;
 extern "C" void GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(void *pThis, int nLoadClass, PArray *pList, float (*pBox)[4], float fRadius, int nFilter, bool bA, bool bB);
-extern "C" void *ApparitionIsValid__15EntityBaseClassFUi(unsigned int nId);
-extern "C" void *Spawn__13EntityManagerFUibi(void *pThis, unsigned int nType, bool bFlag, int nArg);
-extern "C" float RandomFloatRange__7MathAPIFff(float fLo, float fHi);
-extern "C" void SetSpawnedFromLift__15ClockworkReaperFv(void *pThis);
+// MathAPI.h declares Distance non-static; the original passes both vectors as arguments (static).
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(void *pA, void *pB);
-extern void *mPlayerAPI__13EntityManager;
+
+int LiftOperator::miSpawnLevel;
 
 // MinSpawnCount is indexed by miSpawnLevel; the values come from the original .data at 0x251630.
 static int MinSpawnCount[7] = {0, 5, 5, 5, 4, 4, 3};
@@ -79,12 +77,12 @@ const char *LiftOperator::GetClassName() {
 void LiftOperator::SpawnEnemy() {
     int nState = *(int *)(gEng + 0x19A78);
     if (nState == 8) {
-        if (miSpawnLevel__12LiftOperator != 0) {
+        if (miSpawnLevel != 0) {
             if (m_unk1C0 == 8) {
                 SpawnEnemyType(3, 1);
                 return;
             }
-            if (RandomIntRange__7MathAPIFii(0, 4) == 0) {
+            if (MathAPI::RandomIntRange(0, 4) == 0) {
                 SpawnEnemyType(1, 1);
                 return;
             }
@@ -153,19 +151,19 @@ void LiftOperator::SpawnEnemyType(unsigned int nApparitionId, int nType) {
     int i = 0;
     if (0 < nType) {
         do {
-            void *pEnt = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, nApparitionId, false, 0);
+            void *pEnt = mpEntMgr->Spawn(nApparitionId, false, 0);
             if (pEnt == 0) {
                 CdsAssert("LiftOperator.cpp", 0x14C, "pEnt");
             }
             float vec[4];
             *(u_long128 *)vec = *(u_long128 *)(m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190);
             float fOff = 1e-8f * (float)i;
-            vec[0] += fOff + RandomFloatRange__7MathAPIFff(-0.1f, 0.1f);
-            vec[2] += fOff + RandomFloatRange__7MathAPIFff(-0.1f, 0.1f);
+            vec[0] += fOff + MathAPI::RandomFloatRange(-0.1f, 0.1f);
+            vec[2] += fOff + MathAPI::RandomFloatRange(-0.1f, 0.1f);
             float *pDst = (float *)(m_unk3C ? m_unk3C + 0x90 : (char *)this + 0x1A0);
             ((SpawnedEntityVirtView *)pEnt)->SetSpawnedFromEntity(vec, pDst, nVariant);
             if (nApparitionId == 0x17) {
-                SetSpawnedFromLift__15ClockworkReaperFv(pEnt);
+                ((ClockworkReaper *)pEnt)->SetSpawnedFromLift();
             }
             ((EntityBaseClass *)pEnt)->EnableSleep(false, false);
             i++;
@@ -180,12 +178,12 @@ int LiftOperator::EnemiesInRadius(float (*pBox)[4], float fRadius, bool bFlag) {
         mTempArray__15EntityBaseClass.m_unk0 = 0;
         mTempArray__15EntityBaseClass.m_unk4 = 0;
     }
-    GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(mpEntMgr__15EntityBaseClass, 3, &mTempArray__15EntityBaseClass, pBox, fRadius, -1, false, false);
+    GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(mpEntMgr, 3, &mTempArray__15EntityBaseClass, pBox, fRadius, -1, false, false);
     unsigned int i;
     int nCount = 0;
     if (bFlag) {
         for (i = 0; i < mTempArray__15EntityBaseClass.m_unk0; i++) {
-            void *pEnt = ApparitionIsValid__15EntityBaseClassFUi((i < mTempArray__15EntityBaseClass.m_unk0) ? (unsigned int)mTempArray__15EntityBaseClass.m_unk8[i] : 0U);
+            void *pEnt = EntityBaseClass::ApparitionIsValid((i < mTempArray__15EntityBaseClass.m_unk0) ? (unsigned int)mTempArray__15EntityBaseClass.m_unk8[i] : 0U);
             if (pEnt != 0 && *(int *)((char *)pEnt + 0x20) >= 0) {
                 nCount++;
             }
@@ -235,8 +233,8 @@ void LiftOperator::Execute() {
             memcpy(m_unk210, m_unk1E8, 0xC);
         }
         if (*(int *)(gEng + 0x19A78) == 0x12) {
-            char *pPlayer = (char *)mPlayerAPI__13EntityManager;
-            miSpawnLevel__12LiftOperator = 4;
+            char *pPlayer = (char *)EntityManager::mPlayerAPI;
+            miSpawnLevel = 4;
             char *pT = *(char **)(pPlayer + 0x3C);
             char *pTarget = pT ? pT + 0x80 : pPlayer + 0x190;
             if (Distance__7MathAPIFPA4_fPA4_f(m_unk210, pTarget) <= m_unk1F4) {
@@ -249,9 +247,9 @@ void LiftOperator::Execute() {
     case 0:
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
             if (*(int *)(gEng + 0x19A78) == 8) {
-                m_unk1FC = RandomIntRange__7MathAPIFii(0, 0x190);
+                m_unk1FC = MathAPI::RandomIntRange(0, 0x190);
             } else {
-                m_unk1FC = RandomIntRange__7MathAPIFii(0, 0x3C);
+                m_unk1FC = MathAPI::RandomIntRange(0, 0x3C);
             }
             return;
         }
@@ -263,10 +261,10 @@ void LiftOperator::Execute() {
             init = 1;
         }
         cnt = EnemiesInRadius((float (*)[4])m_unk230, m_unk1E4, acheckwake);
-        if (cnt < MinSpawnCount[miSpawnLevel__12LiftOperator]) {
+        if (cnt < MinSpawnCount[miSpawnLevel]) {
             SetState(4);
         } else {
-            m_unk1FC = RandomIntRange__7MathAPIFii(0, 0x190);
+            m_unk1FC = MathAPI::RandomIntRange(0, 0x190);
         }
         return;
     case 4:
@@ -347,5 +345,5 @@ void LiftOperator::Execute() {
 // FUNCTION: 0x00210440 __ct__12LiftOperatorFv
 LiftOperator::LiftOperator() : EntityBaseClass((LoadClass)2, 0) {
     m_unk1F8 = 0;
-    miSpawnLevel__12LiftOperator = 6;
+    miSpawnLevel = 6;
 }

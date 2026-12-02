@@ -18,6 +18,8 @@ public:
     void Execute();
     const char *GetClassName();
 
+    static int miSpawnLevel;
+
     char _pad190[0x20];
     char m_unk1B0[0xC];         // 0x1B0 editable-vars block; SetEditableVars memcpys 0x48 bytes from here
     float m_unk1BC;             // 0x1BC
