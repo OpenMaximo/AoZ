@@ -118,8 +118,8 @@ public:
     PTextureBuffer m_aBuf0;     // 0x014
     PTextureBuffer m_aBuf1;     // 0x0F0
     PTextureBuffer *mpCurDynamicBuffer; // 0x1CC
-    void *m_unk1D0;             // 0x1D0
-    int m_unk1D4;               // 0x1D4
+    void *mpStaticTexEnvTable;           // 0x1D0
+    int miNumStaticTextures;             // 0x1D4
     int m_unk1D8;               // 0x1D8
     int m_nDynCount;            // 0x1DC PArray element count
     int m_unk1E0;               // 0x1E0 PArray unknown
