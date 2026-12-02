@@ -79,22 +79,22 @@ void PParticleTracers::ComputeTracerAxes() {
 // note: 105 words differ. VU0 block is asm over pT/pA/pB and matches the original ops. Remaining diff: frame 0x60 vs 0x40 and `this` copied to s4 with a 0xD0 pointer in s3, because the compiler strength-reduces i<<5 into a running offset (s2). Tried: m_unkD0 member seed (106), i*32 (106), while loop (106), local loop bound n (115), local seed pointer (124).
 void PParticleTracers::InitTracers() {
     for (int i = 0; i < m_unk120; i++) {
-        float *pT = (float *)((char *)m_unk174 + (i << 5));
-        if (pT == 0) {
+        float *apTracer = (float *)((char *)m_unk174 + (i << 5));
+        if (apTracer == 0) {
             CdsAssert("PParticleTracers.cpp", 0x135, "apTracer");
         }
         *(int *)((char *)this + 0xD0) = *(int *)((char *)this + 0xD0) * 0x343FD + 0x269EC3;
-        pT[0] = (float)((*(int *)((char *)this + 0xD0) >> 16) & 0x7FFF);
+        apTracer[0] = (float)((*(int *)((char *)this + 0xD0) >> 16) & 0x7FFF);
         *(int *)((char *)this + 0xD0) = *(int *)((char *)this + 0xD0) * 0x343FD + 0x269EC3;
-        pT[1] = (float)((*(int *)((char *)this + 0xD0) >> 16) & 0x7FFF);
+        apTracer[1] = (float)((*(int *)((char *)this + 0xD0) >> 16) & 0x7FFF);
         *(int *)((char *)this + 0xD0) = *(int *)((char *)this + 0xD0) * 0x343FD + 0x269EC3;
-        pT[2] = (float)((*(int *)((char *)this + 0xD0) >> 16) & 0x7FFF);
-        sceVu0ScaleVectorXYZ(pT, pT, 0.000030517578f);
+        apTracer[2] = (float)((*(int *)((char *)this + 0xD0) >> 16) & 0x7FFF);
+        sceVu0ScaleVectorXYZ(apTracer, apTracer, 0.000030517578f);
         {
             float *pA = m_unk100;
             float *pB = m_unk160;
             asm {
-                lqc2 vf1, 0x0(pT)
+                lqc2 vf1, 0x0(apTracer)
                 lqc2 vf2, 0x0(pA)
                 lqc2 vf3, 0x0(pB)
                 vsub.xyz vf4, vf2, vf2
@@ -103,11 +103,11 @@ void PParticleTracers::InitTracers() {
                 vmul.xyz vf6, vf5, vf1
                 vadd.xyz vf7, vf6, vf4
                 vadd.xyz vf1, vf7, vf3
-                sqc2 vf1, 0x0(pT)
+                sqc2 vf1, 0x0(apTracer)
             }
         }
-        pT[3] = 0.0f + ((m_unk170 - 0.0f) * ParticleRand01(*(int *)((char *)this + 0xD0)));
-        *(u_long128 *)(pT + 4) = *(u_long128 *)m_unkF0;
+        apTracer[3] = 0.0f + ((m_unk170 - 0.0f) * ParticleRand01(*(int *)((char *)this + 0xD0)));
+        *(u_long128 *)(apTracer + 4) = *(u_long128 *)m_unkF0;
     }
 }
 
