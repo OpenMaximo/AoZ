@@ -119,7 +119,7 @@ void Spitter::OnTimerEvent(unsigned int) {
 }
 
 // DRAFT: 0x001DA2B0 Execute__7SpitterFv
-// note: 150 words differ. Original keeps this in s0 with a 0x40 frame; ours spills this to s1 (0x50 frame) and tests case 1 before -2. Tried: label orders (-2,0,-1) 159, (-2,-1,0) 175, case 1 first 167; pUnused as Distance arg 150 (kept); pUnused at top, typed mpEntMgr decl, inline pPlayer, mpEntMgr loaded into a local pMgr before the 0x5058 test: no change.
+// note: 159 words differ. Original keeps this in s0 with a 0x40 frame; ours spills this to s1 (0x50 frame) and tests case 1 before -2. Tried: label orders (-2,0,-1) 159, (-2,-1,0) 175, case 1 first 167; static MathAPI::Distance(&aPos, playerPos) as the original passes them 159 (the old `((MathAPI *)aPos)->Distance` cast scored 150 as a member call); pUnused at top, typed mpEntMgr decl, inline pPlayer, mpEntMgr loaded into a local pMgr before the 0x5058 test: no change.
 void Spitter::Execute() {
     float aPos[4];
     float fDist;
@@ -149,9 +149,7 @@ void Spitter::Execute() {
         aPos[2] = m_unk1B8;
         {
             EntityBaseClass *pPlayer = (EntityBaseClass *)EntityManager::mPlayerAPI;
-            float *pPos = pPlayer->m_unk3C ? (float *)(pPlayer->m_unk3C + 0x80) : (float *)((char *)pPlayer + 0x190);
-            float (*pUnused)[4];
-            fDist = ((MathAPI *)aPos)->Distance((float (*)[4])pPos, pUnused);
+            fDist = MathAPI::Distance(&aPos, pPlayer->m_unk3C ? (float (*)[4])(pPlayer->m_unk3C + 0x80) : (float (*)[4])((char *)pPlayer + 0x190));
         }
         if (fDist <= m_unk1BC) {
             if (*(unsigned char *)((char *)this + 0x1B) == 0) {

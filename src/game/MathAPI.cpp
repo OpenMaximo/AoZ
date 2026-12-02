@@ -224,10 +224,10 @@ int MathAPI::GetGroundPos(float (*pPos)[4]) {
 void MathAPI::GetForwardVector(EntityBaseClass *arg0, float (&arg1)[4]) {
     float sp30[4][4];
     float *angles;
-    if (m_unk3C != 0) {
-        angles = (float *)(m_unk3C + 0x90);
+    if (arg0->m_unk3C != 0) {
+        angles = (float *)(arg0->m_unk3C + 0x90);
     } else {
-        angles = m_unk1A0;
+        angles = (float *)((char *)arg0 + 0x1A0);
     }
     sceVu0UnitMatrix((PMat4 *)sp30);
     if (angles[0] != 0.0f) {
@@ -239,11 +239,10 @@ void MathAPI::GetForwardVector(EntityBaseClass *arg0, float (&arg1)[4]) {
     if (angles[2] != 0.0f) {
         ((PMat4 *)sp30)->RotateZ(angles[2]);
     }
-    float *out = (float *)arg0;
-    out[0] = -sp30[2][0];
-    out[1] = -sp30[2][1];
-    out[2] = -sp30[2][2];
-    *(int *)&out[3] = 0x3F800000;
+    arg1[0] = -sp30[2][0];
+    arg1[1] = -sp30[2][1];
+    arg1[2] = -sp30[2][2];
+    *(int *)&arg1[3] = 0x3F800000;
 }
 
 // DRAFT: 0x157CA0 VectorRotateY__7MathAPIFPA4_ff
@@ -378,14 +377,14 @@ int MathAPI::PointInBoundBox(float (*arg0)[4], tagBOX arg1) {
 // FUNCTION: 0x1580F0 DistanceSquared__7MathAPIFPA4_fPA4_f
 float MathAPI::DistanceSquared(float (*arg0)[4], float (*arg1)[4]) {
     float sp10[4];
-    sceVu0SubVector(sp10, m_unk00, *arg0);
+    sceVu0SubVector(sp10, *arg0, *arg1);
     return sceVu0InnerProduct(sp10, sp10);
 }
 
 // FUNCTION: 0x158130 DistanceXZ__7MathAPIFPA4_fPA4_f
 float MathAPI::DistanceXZ(float (*arg0)[4], float (*arg1)[4]) {
     float sp10[4];
-    sceVu0SubVector(sp10, m_unk00, *arg0);
+    sceVu0SubVector(sp10, *arg0, *arg1);
     sp10[1] = 0.0f;
     return sqrtf(sceVu0InnerProduct(sp10, sp10));
 }
@@ -393,7 +392,7 @@ float MathAPI::DistanceXZ(float (*arg0)[4], float (*arg1)[4]) {
 // FUNCTION: 0x158180 Distance__7MathAPIFPA4_fPA4_f
 float MathAPI::Distance(float (*arg0)[4], float (*arg1)[4]) {
     float sp10[4];
-    sceVu0SubVector(sp10, m_unk00, *arg0);
+    sceVu0SubVector(sp10, *arg0, *arg1);
     return sqrtf(sceVu0InnerProduct(sp10, sp10));
 }
 
@@ -437,7 +436,7 @@ float MathAPI::GetRelAngleYToPoint(float (*arg0)[4], float arg1, float (*arg2)[4
 }
 
 // DRAFT: 0x158330 GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f
-// note: 25 differing words. Same duplicated tail as the float overload (48 -> 25). Original is static-style (entity in a0, array in a1); a `static` here breaks FacingPoint 0x157D10 (DIFF 17), so it stays a member. Remaining: obj in v0 not v1, early-return branch offset, f4 vs f3 angle reg.
+// note: 22 differing words. Same duplicated tail as the float overload (48 -> 25); static as in the original (25 -> 22). Remaining: obj in v0 not v1, early-return branch offset, f4 vs f3 angle reg.
 float MathAPI::GetRelAngleYToPoint(EntityBaseClass *arg0, float (*arg1)[4]) {
     char *self = (char *)arg0;
     char *obj = *(char **)(self + 0x3C);
