@@ -209,7 +209,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.ClockworkFlyer"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/ClockworkFlyer.o", "${SOURCE}/src/game/ClockworkFlyer.cpp"]
-inputs = ["source/src/game/ClockworkFlyer.cpp", "source/include/types.h", "source/src/game/ClockworkFlyer.h", "source/src/game/Debug.h", "source/src/game/MathAPI.h"]
+inputs = ["source/src/game/ClockworkFlyer.cpp", "source/include/types.h", "source/src/game/ClockworkFlyer.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/MathAPI.h"]
 outputs = ["obj/src/game/ClockworkFlyer.o"]
 env = { MWCIncludes = "." }
 
