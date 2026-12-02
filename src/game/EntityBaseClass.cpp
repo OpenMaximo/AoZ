@@ -476,7 +476,7 @@ void EntityBaseClass::SetupInnocentCamera() {
             fSide = 60.0f;
         }
     } else {
-        fCam = *(float *)((char *)mCameraAPI__13EntityManager.m_unk0 + 0x24);
+        fCam = *(float *)((char *)mCameraAPI__13EntityManager.m_pCamera + 0x24);
         if ((fCam - (57.295776f * atan2f(sp70[0], sp70[2]))) < 0.0f) {
             fSide = -60.0f;
         } else {
