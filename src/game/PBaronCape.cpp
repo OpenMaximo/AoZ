@@ -2,10 +2,11 @@
 #include "PBaronCape.h"
 #include "PAnim.h"
 #include "PMNode.h"
+#include "FastMath.h"
 
-// TODO(header): foreign declarations
+// TODO(header): PDynamicSplinePatch has no destructor declaration; its .cpp defines __dt__ as an extern "C" function, and declaring ~ would change its includers.
 extern "C" void *__dt__19PDynamicSplinePatchFv(PDynamicSplinePatch *pThis, short nFlag);
-float FastMath_Sin180(float fAngle);
+// SDK, libc and data with no owning file
 extern float gfBaronPosBlendValues[18];
 extern float gfBaronRotBlendValues[18];
 extern int giBaronLagControlMatrixIndices[18];
