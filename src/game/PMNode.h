@@ -18,6 +18,8 @@ enum eBoxIntersect { eBoxIntersect_Placeholder = 0 };
 
 class PMNode {
 public:
+    static int mst_NextPMNodeRef;
+    static float mvTrans[4];
     virtual ~PMNode();
     virtual int Render(PLightManager *pLM, int nArg1, int nArg2);
     int PlaySound(unsigned int arg0);

@@ -19,7 +19,6 @@ extern "C" void vu1SetWorldMatrix__FP5PMat4(PMat4 *);
 extern "C" void sceVu0ApplyMatrix(float *, float (*)[4], float *);
 extern "C" void sceVu0CopyVector(float *dst, float *src);
 extern "C" void sceVu0SubVector(float *, float *, float *);
-extern "C" float mvTrans__6PMNode[4];
 extern "C" void __dt__5PMeshFv(void *, short);
 extern "C" void *__nw__FUi(unsigned int);
 extern "C" void memcpy(void *, const void *, unsigned int);
@@ -102,8 +101,6 @@ public:
     char _pad000[0x10];
 };
 extern PSound gSound;
-// TODO(header): mst_NextPMNodeRef__6PMNode is a static PMNode counter; a 4-byte int keeps it gp-relative as the original does.
-extern "C" int mst_NextPMNodeRef__6PMNode;
 class PPakFile;
 
 class AnimData;
@@ -868,12 +865,12 @@ int PMNode::GetDeltaMove(PAnimFrame *pFrame, float (*pOut)[4]) {
     pChan->EvaluateAnim((float)sStart, vEnd, 3, 0.0f);
     sceVu0SubVector(*pOut, vEnd, vStart);
     pChan->EvaluateAnim((float)sEnd, vStart, 3, 0.0f);
-    (*pOut)[0] = (*pOut)[0] + (mvTrans__6PMNode[0] - vStart[0]);
-    (*pOut)[2] = (*pOut)[2] + (mvTrans__6PMNode[2] - vStart[2]);
+    (*pOut)[0] = (*pOut)[0] + (mvTrans[0] - vStart[0]);
+    (*pOut)[2] = (*pOut)[2] + (mvTrans[2] - vStart[2]);
     if (m_unk3D & 2) {
         (*pOut)[1] = 0.0f;
     } else {
-        (*pOut)[1] = (*pOut)[1] + (mvTrans__6PMNode[1] - vStart[1]);
+        (*pOut)[1] = (*pOut)[1] + (mvTrans[1] - vStart[1]);
     }
     (*pOut)[3] = 1.0f;
     return 1;
@@ -1272,7 +1269,7 @@ int PMNode::Animate(float fA, float fB, PMat4 *pMat, int nMode, bool bFlag) {
             if (bAnim & 1) {
                 if (m_unk04 == 3) {
                     if (!(m_unk3D & 1)) {
-                        *(u_long128 *)mvTrans__6PMNode = *(u_long128 *)spA0;
+                        *(u_long128 *)mvTrans = *(u_long128 *)spA0;
                         spA0[0] = 0.0f;
                         spA0[2] = 0.0f;
                     }
@@ -2254,8 +2251,8 @@ void PMNode::InitMembers() {
     m_unkD7 = 1;
     m_unkD0 = -1;
     mpObjDisplayList = 0;
-    m_unkE8 = mst_NextPMNodeRef__6PMNode;
-    mst_NextPMNodeRef__6PMNode = mst_NextPMNodeRef__6PMNode + 1;
+    m_unkE8 = mst_NextPMNodeRef;
+    mst_NextPMNodeRef = mst_NextPMNodeRef + 1;
     m_unkEC = 0;
     m_unkF0 = 0;
     m_unkF4 = 0;
