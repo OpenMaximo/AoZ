@@ -139,7 +139,7 @@ void HolyGround::Execute() {
         }
         break;
     case 0:
-        if (*((unsigned char *)this + 0xE9)) {
+        if (m_unkE9) {
             PlaySequence(HolyGround_IdleSeq);
             CreateRipplesFx();
             m_unk1B4 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 120, true);
@@ -151,7 +151,7 @@ void HolyGround::Execute() {
         }
         break;
     case 1:
-        if (*((unsigned char *)this + 0xE9)) {
+        if (m_unkE9) {
             WriteApparitionData(3, 1, 0);
             mpEntMgr->SetHolyGround(&m_unk190, m_unk1A4, true);
             PlaySequence(HolyGround_ShatterSeq);
@@ -167,7 +167,7 @@ void HolyGround::Execute() {
         }
         break;
     case 2:
-        if (*((unsigned char *)this + 0xE9)) {
+        if (m_unkE9) {
             PlaySequence(HolyGround_ActiveSeq);
             m_unk1C0 = ((PMNode *)m_unk3C)->Find(0x6A25E855);
             if (m_unk1C5) {
