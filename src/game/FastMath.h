@@ -8,6 +8,7 @@ struct tagVuMatrixBox;
 void FTOI4(float *pDst, float *pSrc);
 float FastMath_Fabs(float f);
 float FastMath_Sin180(float fAngle);
+void FastMath_ComputeMatrix(float (*pMat)[4][4], float (*pA)[4], float (*pB)[4], float (*pC)[4], float (*pD)[4], float (*pE)[4], float (*pF)[4][4]);
 void FastMath_ComputeMatrixLite(float (*pOut)[4][4], float (*pA)[4], float (*pB)[4], float (*pC)[4], float (*pD)[4][4]);
 void FastMath_RotateMatrix(float (*pOut)[4][4], float (*pIn)[4][4], float (*pAxis)[4], float (*pMat)[4][4]);
 void FastMath_MatRotateX(float (*pOut)[4], float (*pIn)[4], float fAngle);

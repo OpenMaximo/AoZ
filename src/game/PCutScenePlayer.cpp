@@ -3,6 +3,33 @@
 #include "types.h"
 #include "PCutScenePlayer.h"
 #include "PMat4.h"
+#include "Debug.h"
+#include "PArray.h"
+#include "PFrustrum.h"
+#include "PLightManager.h"
+#include "PCDFile.h"
+#include "PPakFile.h"
+#include "PResourceManager.h"
+#include "Font.h"
+class Player {
+public:
+    void FinishCutScene(PMeshNode *pNode, PMat4 *pMat, int nFlag);
+    void RenderCutScene();
+    void UpdatePlayerFx();
+};
+class PDynamicSplinePatch {
+public:
+    void Render();
+    void Animate(float fTime);
+};
+class PAnim;
+class PGrimReaperCape {
+public:
+    void Enable(bool bFlag, PMNode *pNode);
+    void Init(float *pBuf);
+    void AnimateControlNode(void *pAnim, float fTime);
+};
+#include "FastMath.h"
 
 // TODO(header): foreign declarations
 extern "C" void sceVu0CopyVector(void *pDst, float *pSrc);
@@ -19,22 +46,7 @@ extern "C" float sqrtf(float fVal);
 extern "C" float atan2f(float fY, float fX);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
 extern "C" float Round180__Ff(float fAngle);
-class PFrustrum {
-public:
-    int IntersectBox(float (*pBox)[2][4], PMat4 *pMat);
-};
 enum eBoxIntersect { eBoxIntersect_Unused };
-class PLightManager;
-struct tagComputedLightCache;
-class PLightManager {
-public:
-    void ComputeLights(float *pPos, bool bA, bool bB, bool bC, tagComputedLightCache *pCache, float (*pMtx)[4], float fScale);
-};
-class PDynamicSplinePatch {
-public:
-    void Render();
-    void Animate(float fTime);
-};
 class PArray;
 class PResource {
 public:
@@ -43,19 +55,6 @@ public:
     int m_unk4;
 };
 class PMNode;
-class PArray {
-public:
-    void Add(void *pItem);
-    void Remove(void *pItem);
-    void RemoveCurrent();
-    void Allocate(unsigned int nSize);
-    PArray();
-
-    unsigned int m_unk0;
-    int m_unk4;
-    void **m_unk8;
-    unsigned int m_unkC;
-};
 extern "C" void sceVu0UnitMatrix(void *pMat);
 // The identity matrix PMNode's inline ctor builds at 0x40.
 struct PMNodeMatrix {
@@ -93,46 +92,18 @@ public:
     char _pad100[0x130 - 0x100];
     PArray m_unk130;
 };
-class PCDFile {
-public:
-    int Read(void *pBuf, unsigned int nSize);
-};
-void CdsAssert(char *pFile, int nLine, char *pExpr);
-class PGrimReaperCape {
-public:
-    void Enable(bool bFlag, PMNode *pNode);
-    void Init(float *pBuf);
-    void AnimateControlNode(void *pAnim, float fTime);
-};
-class Player {
-public:
-    void FinishCutScene(PMeshNode *pNode, PMat4 *pMat, int nFlag);
-    void RenderCutScene();
-    void UpdatePlayerFx();
-};
-class FontManager {
-public:
-    void RemoveAll(bool bFlag);
-    void InitSubTitle(int nArg);
-    void RemoveText(int nId);
-    void RemoveText(unsigned short nId);
-    void DisplayString(int nStr, int nX, int nY, bool bFlag);
-    int GetTextCount(int nStr);
-    void ProcessSubtitle(int nArg);
-};
-
 extern unsigned char gInterface[];
 extern char gGfxEng[1504384];
-extern "C" void __dt__6PArrayFv(void *pThis, short nFlag);
 extern "C" void __dt__15PGrimReaperCapeFv(void *pThis, short nFlag);
+extern "C" void *__nw__FUi(unsigned int nSize);
+// TODO(header): the real PMeshNodeAnimDataTable.h has no virtual destructor (its vtable is stored by hand); `delete` here goes through the virtual slot, so this view stays.
 class PMeshNodeAnimDataTable {
 public:
     virtual ~PMeshNodeAnimDataTable();
     char _pad[0x30];
 };
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" PMeshNodeAnimDataTable *__ct__22PMeshNodeAnimDataTableFv(PMeshNodeAnimDataTable *pThis);
 extern "C" int Load__22PMeshNodeAnimDataTableFP8PPakFile16ePsx2FileVersion(PMeshNodeAnimDataTable *pThis, PPakFile *pFile, int nVersion);
+extern "C" PMeshNodeAnimDataTable *__ct__22PMeshNodeAnimDataTableFv(PMeshNodeAnimDataTable *pThis);
 extern "C" void *__ct__6PArrayFv(PArray *pThis);
 extern "C" void *__ct__15PGrimReaperCapeFv(PGrimReaperCape *pThis);
 extern "C" void sceVu0UnitMatrix(void *pMat);
@@ -142,7 +113,6 @@ extern "C" void __dl__FPv(void *pMem);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" void *__ct__5PAnimFv(void *pThis);
 extern "C" void *__ct__10PAnimFrameFs(void *pThis, short nFrame);
-void FastMath_ComputeMatrix(float (*pMat)[4][4], float (*pA)[4], float (*pB)[4], float (*pC)[4], float (*pD)[4], float (*pE)[4], float (*pF)[4][4]);
 // PAnim virtual layout as seen through a PAnim pointer; PAnim.h stops at Animate.
 // Slot 0x38 is EnableAnim (virtual 12).
 class PAnimSlots {
@@ -160,10 +130,6 @@ public:
     virtual void SetAnimLoopCount(int nCount);
     virtual float GetFrameTime();
     virtual void EnableAnim(bool bEnable);
-};
-class PResourceManager {
-public:
-    int GetResource(unsigned int nId, bool bFlag);
 };
 class PCutSceneAnim {
 public:
@@ -515,7 +481,7 @@ bool PCutScenePlayer::LoadActors(PPakFile *pFile, unsigned int nFlag) {
             if ((unsigned long long)*(unsigned int *)((char *)pObj + 0xD0) == 0x81000162ULL) {
                 float fBuf[4] = {128.0f, 128.0f, 128.0f, 128.0f};
                 ((PGrimReaperCape *)m_unk100)->Init(fBuf);
-                m_unk20E0 = ((PResourceManager *)m_unk44)->GetResource(0x84000010, false);
+                m_unk20E0 = (int)((PResourceManager *)m_unk44)->GetResource(0x84000010, false);
             }
             i++;
         } while (i < nFlag);
@@ -1046,12 +1012,12 @@ int PCutScenePlayer::Load(PPakFile *pFile, PResourceManager *pResMgr, PMeshNode 
 PCutScenePlayer::~PCutScenePlayer() {
     Unload(true);
     __dt__15PGrimReaperCapeFv((char *)this + 0x100, -1);
-    __dt__6PArrayFv((char *)this + 0xB0, -1);
-    __dt__6PArrayFv((char *)this + 0xA0, -1);
-    __dt__6PArrayFv((char *)this + 0x90, -1);
-    __dt__6PArrayFv((char *)this + 0x80, -1);
-    __dt__6PArrayFv((char *)this + 0x70, -1);
-    __dt__6PArrayFv((char *)this + 0x60, -1);
+    ((PArray *)((char *)this + 0xB0))->~PArray();
+    ((PArray *)((char *)this + 0xA0))->~PArray();
+    ((PArray *)((char *)this + 0x90))->~PArray();
+    ((PArray *)((char *)this + 0x80))->~PArray();
+    ((PArray *)((char *)this + 0x70))->~PArray();
+    ((PArray *)((char *)this + 0x60))->~PArray();
 }
 
 // FUNCTION: 0x001BDC80 __ct__15PCutScenePlayerFv
