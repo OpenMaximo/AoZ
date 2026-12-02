@@ -89,7 +89,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.BreakableItem"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/BreakableItem.o", "${SOURCE}/src/game/BreakableItem.cpp"]
-inputs = ["source/src/game/BreakableItem.cpp", "source/include/types.h", "source/src/game/BreakableItem.h", "source/src/game/EffectAPI.h", "source/src/game/EntityBaseClass.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/Psx2FileVersion.h", "source/src/game/pad.h"]
+inputs = ["source/src/game/BreakableItem.cpp", "source/include/types.h", "source/src/game/BreakableItem.h", "source/src/game/CameraAPI.h", "source/src/game/EffectAPI.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/Psx2FileVersion.h", "source/src/game/pad.h"]
 outputs = ["obj/src/game/BreakableItem.o"]
 env = { MWCIncludes = "." }
 
@@ -225,7 +225,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.ClockworkPuncher"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/ClockworkPuncher.o", "${SOURCE}/src/game/ClockworkPuncher.cpp"]
-inputs = ["source/src/game/ClockworkPuncher.cpp", "source/include/types.h", "source/src/game/ClockworkPuncher.h", "source/src/game/Debug.h"]
+inputs = ["source/src/game/ClockworkPuncher.cpp", "source/include/types.h", "source/src/game/ClockworkPuncher.h", "source/src/game/Debug.h", "source/src/game/EffectAPI.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/MathAPI.h", "source/src/game/PArray.h", "source/src/game/PList.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/Physics.h", "source/src/game/Psx2FileVersion.h", "source/src/game/Shadow.h", "source/src/game/TimerAPI.h"]
 outputs = ["obj/src/game/ClockworkPuncher.o"]
 env = { MWCIncludes = "." }
 
@@ -825,7 +825,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.PMNode"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PMNode.o", "${SOURCE}/src/game/PMNode.cpp"]
-inputs = ["source/src/game/PMNode.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PArray.h", "source/src/game/PLightManager.h", "source/src/game/PList.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/Psx2FileVersion.h"]
+inputs = ["source/src/game/PMNode.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PAnim.h", "source/src/game/PAnimFrame.h", "source/src/game/PArray.h", "source/src/game/PChannel.h", "source/src/game/PLightManager.h", "source/src/game/PList.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/Psx2FileVersion.h"]
 outputs = ["obj/src/game/PMNode.o"]
 env = { MWCIncludes = "." }
 
@@ -889,7 +889,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.PMotionBlur"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PMotionBlur.o", "${SOURCE}/src/game/PMotionBlur.cpp"]
-inputs = ["source/src/game/PMotionBlur.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PArray.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/PMotionBlur.h", "source/src/game/Psx2FileVersion.h"]
+inputs = ["source/src/game/PMotionBlur.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PArray.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PMNode.h", "source/src/game/PMat4.h", "source/src/game/PMesh.h", "source/src/game/PMotionBlur.h", "source/src/game/PParticleManager.h", "source/src/game/Psx2FileVersion.h"]
 outputs = ["obj/src/game/PMotionBlur.o"]
 env = { MWCIncludes = "." }
 
@@ -961,7 +961,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.PParticleExplosion"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PParticleExplosion.o", "${SOURCE}/src/game/PParticleExplosion.cpp"]
-inputs = ["source/src/game/PParticleExplosion.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PDisplayList.h", "source/src/game/PMat4.h", "source/src/game/PParticleExplosion.h", "source/src/game/PParticleSystem.h"]
+inputs = ["source/src/game/PParticleExplosion.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/FastMath.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PMat4.h", "source/src/game/PParticleExplosion.h", "source/src/game/PParticleManager.h", "source/src/game/PParticleSystem.h", "source/src/game/Psx2FileVersion.h"]
 outputs = ["obj/src/game/PParticleExplosion.o"]
 env = { MWCIncludes = "." }
 
@@ -1089,7 +1089,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.PParticleTracers"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PParticleTracers.o", "${SOURCE}/src/game/PParticleTracers.cpp"]
-inputs = ["source/src/game/PParticleTracers.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PMat4.h", "source/src/game/PParticleSystem.h", "source/src/game/PParticleTracers.h", "source/src/game/PRandom.h"]
+inputs = ["source/src/game/PParticleTracers.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/FastMath.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PMat4.h", "source/src/game/PParticleManager.h", "source/src/game/PParticleSystem.h", "source/src/game/PParticleTracers.h", "source/src/game/PRandom.h", "source/src/game/PShader.h", "source/src/game/Psx2FileVersion.h"]
 outputs = ["obj/src/game/PParticleTracers.o"]
 env = { MWCIncludes = "." }
 
@@ -1209,7 +1209,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.PShadowVolume"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PShadowVolume.o", "${SOURCE}/src/game/PShadowVolume.cpp"]
-inputs = ["source/src/game/PShadowVolume.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PArray.h", "source/src/game/PCDFile.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/PShadowVolume.h", "source/src/game/Psx2FileVersion.h"]
+inputs = ["source/src/game/PShadowVolume.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PArray.h", "source/src/game/PCDFile.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PMNode.h", "source/src/game/PMat4.h", "source/src/game/PMesh.h", "source/src/game/PParticleManager.h", "source/src/game/PShadowVolume.h", "source/src/game/Psx2FileVersion.h"]
 outputs = ["obj/src/game/PShadowVolume.o"]
 env = { MWCIncludes = "." }
 
@@ -1217,7 +1217,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.PSkeleton"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PSkeleton.o", "${SOURCE}/src/game/PSkeleton.cpp"]
-inputs = ["source/src/game/PSkeleton.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PMesh.h", "source/src/game/PSkeleton.h", "source/src/game/Psx2FileVersion.h"]
+inputs = ["source/src/game/PSkeleton.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PAnim.h", "source/src/game/PAnimFrame.h", "source/src/game/PArray.h", "source/src/game/PCDFile.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PLightManager.h", "source/src/game/PList.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/PObjectDisplayList.h", "source/src/game/PPakFile.h", "source/src/game/PSkeleton.h", "source/src/game/Psx2FileVersion.h", "source/src/game/Vu1Engine.h"]
 outputs = ["obj/src/game/PSkeleton.o"]
 env = { MWCIncludes = "." }
 
@@ -1225,7 +1225,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.PSlideShow"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PSlideShow.o", "${SOURCE}/src/game/PSlideShow.cpp"]
-inputs = ["source/src/game/PSlideShow.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PRandom.h", "source/src/game/PSlideShow.h"]
+inputs = ["source/src/game/PSlideShow.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/FastMath.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PRandom.h", "source/src/game/PSlideShow.h"]
 outputs = ["obj/src/game/PSlideShow.o"]
 env = { MWCIncludes = "." }
 
@@ -1281,7 +1281,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.PTextureManager"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PTextureManager.o", "${SOURCE}/src/game/PTextureManager.cpp"]
-inputs = ["source/src/game/PTextureManager.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/MemoryManager.h", "source/src/game/MemoryPool.h", "source/src/game/PCDFile.h", "source/src/game/PHashTable.h", "source/src/game/PPakFile.h", "source/src/game/PTextureDmaChain.h", "source/src/game/PTextureManager.h"]
+inputs = ["source/src/game/PTextureManager.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/MemoryManager.h", "source/src/game/MemoryPool.h", "source/src/game/PArray.h", "source/src/game/PCDFile.h", "source/src/game/PHashTable.h", "source/src/game/PPakFile.h", "source/src/game/PTextureDmaChain.h", "source/src/game/PTextureManager.h"]
 outputs = ["obj/src/game/PTextureManager.o"]
 env = { MWCIncludes = "." }
 
@@ -1305,7 +1305,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.PWorld"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PWorld.o", "${SOURCE}/src/game/PWorld.cpp"]
-inputs = ["source/src/game/PWorld.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PArray.h", "source/src/game/PFrustrum.h", "source/src/game/PTextureManager.h", "source/src/game/PWorld.h", "source/src/game/Psx2FileVersion.h"]
+inputs = ["source/src/game/PWorld.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PArray.h", "source/src/game/PCDFile.h", "source/src/game/PFireTexture.h", "source/src/game/PFogTexture.h", "source/src/game/PFrustrum.h", "source/src/game/PGasTexture.h", "source/src/game/PLightManager.h", "source/src/game/PList.h", "source/src/game/PMesh.h", "source/src/game/PParticleTexture.h", "source/src/game/PSpacePartitionNode.h", "source/src/game/PSpacePartitionTree.h", "source/src/game/PStaticInstanceMesh.h", "source/src/game/PTextureManager.h", "source/src/game/PWaterTexture.h", "source/src/game/PWorld.h", "source/src/game/PZBufferFog.h", "source/src/game/Psx2FileVersion.h"]
 outputs = ["obj/src/game/PWorld.o"]
 env = { MWCIncludes = "." }
 
@@ -1353,7 +1353,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.Player"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/Player.o", "${SOURCE}/src/game/Player.cpp"]
-inputs = ["source/src/game/Player.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PAnim.h", "source/src/game/PAnimFrame.h", "source/src/game/PArray.h", "source/src/game/PDynamicSplinePatch.h", "source/src/game/PGrimReaperCape.h", "source/src/game/PMesh.h", "source/src/game/PResourceManager.h", "source/src/game/Player.h", "source/src/game/Psx2FileVersion.h"]
+inputs = ["source/src/game/Player.cpp", "source/include/types.h", "source/src/game/Camera.h", "source/src/game/CameraAPI.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/Interface.h", "source/src/game/MaximoMain.h", "source/src/game/PAnim.h", "source/src/game/PAnimFrame.h", "source/src/game/PArray.h", "source/src/game/PDynamicSplinePatch.h", "source/src/game/PGrimReaperCape.h", "source/src/game/PMat4.h", "source/src/game/PMesh.h", "source/src/game/PParticleManager.h", "source/src/game/PResourceManager.h", "source/src/game/PShadowVolume.h", "source/src/game/PSound.h", "source/src/game/Player.h", "source/src/game/Projectile.h", "source/src/game/Psx2FileVersion.h", "source/src/game/Shadow.h", "source/src/game/Shield.h"]
 outputs = ["obj/src/game/Player.o"]
 env = { MWCIncludes = "." }
 
@@ -1361,7 +1361,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.Projectile"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/Projectile.o", "${SOURCE}/src/game/Projectile.cpp"]
-inputs = ["source/src/game/Projectile.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/Projectile.h"]
+inputs = ["source/src/game/Projectile.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/EffectAPI.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/PArray.h", "source/src/game/PDynamicSplinePatch.h", "source/src/game/PGrimReaperCape.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/Physics.h", "source/src/game/Player.h", "source/src/game/Projectile.h", "source/src/game/Psx2FileVersion.h", "source/src/game/Shadow.h"]
 outputs = ["obj/src/game/Projectile.o"]
 env = { MWCIncludes = "." }
 
@@ -1377,7 +1377,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.Rabite"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/Rabite.o", "${SOURCE}/src/game/Rabite.cpp"]
-inputs = ["source/src/game/Rabite.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/Rabite.h"]
+inputs = ["source/src/game/Rabite.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/MathAPI.h", "source/src/game/PArray.h", "source/src/game/PDynamicSplinePatch.h", "source/src/game/PGrimReaperCape.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/Physics.h", "source/src/game/Player.h", "source/src/game/Psx2FileVersion.h", "source/src/game/Rabite.h", "source/src/game/Shadow.h"]
 outputs = ["obj/src/game/Rabite.o"]
 env = { MWCIncludes = "." }
 
@@ -1401,7 +1401,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.Raven"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/Raven.o", "${SOURCE}/src/game/Raven.cpp"]
-inputs = ["source/src/game/Raven.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/Raven.h"]
+inputs = ["source/src/game/Raven.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/EffectAPI.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/MathAPI.h", "source/src/game/PArray.h", "source/src/game/PDynamicSplinePatch.h", "source/src/game/PGrimReaperCape.h", "source/src/game/PList.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/Physics.h", "source/src/game/Player.h", "source/src/game/Psx2FileVersion.h", "source/src/game/Raven.h", "source/src/game/TimerAPI.h"]
 outputs = ["obj/src/game/Raven.o"]
 env = { MWCIncludes = "." }
 
@@ -1489,7 +1489,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.Timing"
 program = "decompme/ps2/mwcps2-3.0-011126:mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/Timing.o", "${SOURCE}/src/game/Timing.cpp"]
-inputs = ["source/src/game/Timing.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/Timing.h"]
+inputs = ["source/src/game/Timing.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PProgressBar.h", "source/src/game/Timing.h"]
 outputs = ["obj/src/game/Timing.o"]
 env = { MWCIncludes = "." }
 
@@ -1497,7 +1497,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.Tinker"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/Tinker.o", "${SOURCE}/src/game/Tinker.cpp"]
-inputs = ["source/src/game/Tinker.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/PArray.h", "source/src/game/Tinker.h"]
+inputs = ["source/src/game/Tinker.cpp", "source/include/types.h", "source/src/game/Camera.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/MathAPI.h", "source/src/game/PArray.h", "source/src/game/PCDFile.h", "source/src/game/PDynamicSplinePatch.h", "source/src/game/PGrimReaperCape.h", "source/src/game/PList.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/PPakFile.h", "source/src/game/Physics.h", "source/src/game/Pickup.h", "source/src/game/Player.h", "source/src/game/Psx2FileVersion.h", "source/src/game/Shadow.h", "source/src/game/TimerAPI.h", "source/src/game/Tinker.h", "source/src/game/WaypointManager.h"]
 outputs = ["obj/src/game/Tinker.o"]
 env = { MWCIncludes = "." }
 
@@ -1505,7 +1505,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.TriggerSystem"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/TriggerSystem.o", "${SOURCE}/src/game/TriggerSystem.cpp"]
-inputs = ["source/src/game/TriggerSystem.cpp", "source/include/types.h", "source/src/game/TriggerSystem.h"]
+inputs = ["source/src/game/TriggerSystem.cpp", "source/include/types.h", "source/src/game/Camera.h", "source/src/game/CameraAPI.h", "source/src/game/EntityManager.h", "source/src/game/MaximoMain.h", "source/src/game/PCutScenePlayer.h", "source/src/game/PDynamicSplinePatch.h", "source/src/game/PGrimReaperCape.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/PSound.h", "source/src/game/Player.h", "source/src/game/Psx2FileVersion.h", "source/src/game/TriggerSystem.h"]
 outputs = ["obj/src/game/TriggerSystem.o"]
 env = { MWCIncludes = "." }
 
@@ -1529,7 +1529,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.ZinShell"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/ZinShell.o", "${SOURCE}/src/game/ZinShell.cpp"]
-inputs = ["source/src/game/ZinShell.cpp", "source/include/types.h", "source/src/game/CameraAPI.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/PArray.h", "source/src/game/PMNode.h", "source/src/game/PMesh.h", "source/src/game/Psx2FileVersion.h", "source/src/game/ZinShell.h", "source/src/game/ZinShellShadow.h"]
+inputs = ["source/src/game/ZinShell.cpp", "source/include/types.h", "source/src/game/CameraAPI.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/PArray.h", "source/src/game/PMNode.h", "source/src/game/PMat4.h", "source/src/game/PMesh.h", "source/src/game/Psx2FileVersion.h", "source/src/game/TriggerSystem.h", "source/src/game/ZinShell.h", "source/src/game/ZinShellShadow.h"]
 outputs = ["obj/src/game/ZinShell.o"]
 env = { MWCIncludes = "." }
 
