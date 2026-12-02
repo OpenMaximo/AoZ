@@ -1,7 +1,7 @@
 #include "types.h"
 #include "IOP_Tran.h"
 
-// TODO(header): foreign declarations
+// libc declarations
 extern "C" void *memset(void *pDst, int nValue, unsigned int nBytes);
 
 // FUNCTION: 0x001DA9C0 IOP_TranSet__8IOP_TranFUiUiUiUiUiUiUi
