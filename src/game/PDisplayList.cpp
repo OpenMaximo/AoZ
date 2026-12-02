@@ -87,8 +87,8 @@ void PDisplayList::RenderShadowVolume(void *pvData, int iSize) {
 }
 
 // FUNCTION: 0x180630 BeginShadowVolume__12PDisplayListFP5PMat4PfPfPfPfPf
-void PDisplayList::BeginShadowVolume(PMat4 *pMat, float *pA, float *pB, float *pC, float *pD, float *pE) {
-    if (pMat == 0) {
+void PDisplayList::BeginShadowVolume(PMat4 *pWorldMat, float *pA, float *pB, float *pC, float *pD, float *pE) {
+    if (pWorldMat == 0) {
         CdsAssert("PDisplayList.cpp", 0x8C2, "pWorldMat");
     }
     int nPacket = AllocEntries(0xD);
@@ -98,10 +98,10 @@ void PDisplayList::BeginShadowVolume(PMat4 *pMat, float *pA, float *pB, float *p
     *(long long *)nPacket = 0x1000000CLL;
     ((unsigned int *)nPacket)[2] = 0x11000000;
     ((unsigned int *)nPacket)[3] = 0x6C0C8000;
-    *(u_long128 *)(nPacket + 0x10) = *(u_long128 *)pMat;
-    *(u_long128 *)(nPacket + 0x20) = *(u_long128 *)((char *)pMat + 0x10);
-    *(u_long128 *)(nPacket + 0x30) = *(u_long128 *)((char *)pMat + 0x20);
-    *(u_long128 *)(nPacket + 0x40) = *(u_long128 *)((char *)pMat + 0x30);
+    *(u_long128 *)(nPacket + 0x10) = *(u_long128 *)pWorldMat;
+    *(u_long128 *)(nPacket + 0x20) = *(u_long128 *)((char *)pWorldMat + 0x10);
+    *(u_long128 *)(nPacket + 0x30) = *(u_long128 *)((char *)pWorldMat + 0x20);
+    *(u_long128 *)(nPacket + 0x40) = *(u_long128 *)((char *)pWorldMat + 0x30);
     *(u_long128 *)(nPacket + 0x50) = *(u_long128 *)pA;
     *(u_long128 *)(nPacket + 0x60) = *(u_long128 *)pB;
     *(u_long128 *)(nPacket + 0x70) = *(u_long128 *)pC;
@@ -117,23 +117,23 @@ void PDisplayList::BeginShadowVolume(PMat4 *pMat, float *pA, float *pB, float *p
 }
 
 // DRAFT: 0x1807A0 DrawLines__12PDisplayListFP9tagVuLinei
-// note: 106 differing lines (was 108). Ternary batch count and loop pointer write-back with nCount as the running count. Still differs: the register map (nCount, nIdx and pPacket assignments) and the loop-bottom layout. Tried: goto-entered loop (108), pData/nQw sharing one int (108), opt_strength_reduction off (110), data pointer inlined (109), for loop (106), scaled index (109).
-void PDisplayList::DrawLines(struct tagVuLine *pLines, int nCount) {
+// note: 106 differing lines (was 108). Ternary batch count and loop pointer write-back with iNumLines as the running count. Still differs: the register map (iNumLines, nIdx and pPacket assignments) and the loop-bottom layout. Tried: goto-entered loop (108), pData/nQw sharing one int (108), opt_strength_reduction off (110), data pointer inlined (109), for loop (106), scaled index (109).
+void PDisplayList::DrawLines(struct tagVuLine *pLines, int iNumLines) {
     int nBatch;
     int nRem;
     int nIdx;
     if (pLines == 0) {
         CdsAssert("PDisplayList.cpp", 0x886, "pLines");
     }
-    nBatch = nCount >> 4;
-    if (nCount == 0) {
+    nBatch = iNumLines >> 4;
+    if (iNumLines == 0) {
         CdsAssert("PDisplayList.cpp", 0x887, "iNumLines");
-        nBatch = nCount >> 4;
+        nBatch = iNumLines >> 4;
     }
-    nRem = nCount & 0xF;
-    if (nCount < 0) {
-        nBatch = (nCount + 0xF) >> 4;
-        nRem = nCount & 0xF;
+    nRem = iNumLines & 0xF;
+    if (iNumLines < 0) {
+        nBatch = (iNumLines + 0xF) >> 4;
+        nRem = iNumLines & 0xF;
         if (nRem != 0) {
             nRem -= 0x10;
         }
@@ -143,9 +143,9 @@ void PDisplayList::DrawLines(struct tagVuLine *pLines, int nCount) {
     }
     nIdx = 0;
     while (nIdx < nBatch) {
-        int nNum = (nCount < 0x10) ? nCount : 0x10;
+        int nNum = (iNumLines < 0x10) ? iNumLines : 0x10;
         u_long128 *pData = (u_long128 *)((char *)pLines + (nIdx << 10));
-        nCount -= nNum;
+        iNumLines -= nNum;
         u_long128 *pPacket = (u_long128 *)AllocEntries(nNum * 4 + 3);
         if (pPacket == 0) {
             CdsAssert("PDisplayList.cpp", 0x89D, "0");
@@ -170,19 +170,19 @@ void PDisplayList::DrawLines(struct tagVuLine *pLines, int nCount) {
 }
 
 // DRAFT: 0x180960 EndMatrixList__12PDisplayListFv
-// note: 39 lines differ; first m_unkA334C load uses lui v1/ori/addu/lw 0(v1) where original uses lui at/addu at/lw 0x334C(at), shifting the rest by one word; 64-bit arithmetic matches; tried void* member, !ptr test, local copy (void* and int), = int local (41 lines)
+// note: 39 lines differ; first mpMatrixListDmaTag load uses lui v1/ori/addu/lw 0(v1) where original uses lui at/addu at/lw 0x334C(at), shifting the rest by one word; 64-bit arithmetic matches; tried void* member, !ptr test, local copy (void* and int), = int local (41 lines)
 void PDisplayList::EndMatrixList() {
-    if (m_unkA334C == 0) {
+    if (mpMatrixListDmaTag == 0) {
         CdsAssert("PDisplayList.cpp", 0x871, "mpMatrixListDmaTag");
     }
     int nCount = m_unkA3350;
-    *(long long *)m_unkA334C = ((long long)nCount * 4 + nCount) | 0x10000000;
-    ((unsigned int *)m_unkA334C)[2] = 0x10000000;
-    ((unsigned int *)m_unkA334C)[3] = 0;
+    *(long long *)mpMatrixListDmaTag = ((long long)nCount * 4 + nCount) | 0x10000000;
+    ((unsigned int *)mpMatrixListDmaTag)[2] = 0x10000000;
+    ((unsigned int *)mpMatrixListDmaTag)[3] = 0;
     asm {
         sync
     }
-    m_unkA334C = 0;
+    mpMatrixListDmaTag = 0;
 }
 
 // FUNCTION: 0x180A10 AddMatrix__12PDisplayListFP5PMat4Ui
@@ -190,7 +190,7 @@ void PDisplayList::AddMatrix(PMat4 *pMat, unsigned int nTag) {
     if (pMat == 0) {
         CdsAssert("PDisplayList.cpp", 0x851, "pMat");
     }
-    if (m_unkA334C == 0) {
+    if (mpMatrixListDmaTag == 0) {
         CdsAssert("PDisplayList.cpp", 0x852, "mpMatrixListDmaTag");
     }
     int nPacket = AllocEntries(5);
@@ -213,8 +213,8 @@ void PDisplayList::AddMatrix(PMat4 *pMat, unsigned int nTag) {
 
 // FUNCTION: 0x180B20 BeginMatrixList__12PDisplayListFv
 void PDisplayList::BeginMatrixList() {
-    m_unkA334C = AllocEntries(1);
-    if (m_unkA334C == 0) {
+    mpMatrixListDmaTag = AllocEntries(1);
+    if (mpMatrixListDmaTag == 0) {
         CdsAssert("PDisplayList.cpp",0x844, "0");
     }
     m_unkA3350 = 0;
@@ -271,21 +271,21 @@ void PDisplayList::ClearZBuffer(short nW, short nH, short nZTest, unsigned int n
 }
 
 // FUNCTION: 0x180F50 WriteToVu1Mem__12PDisplayListFUiP1i
-void PDisplayList::WriteToVu1Mem(unsigned int uVu1MemOffset, u_long128 *pData, int nQwords) {
+void PDisplayList::WriteToVu1Mem(unsigned int uVu1MemOffset, u_long128 *pData, int iNumQW) {
     if (pData == 0) {
         CdsAssert("PDisplayList.cpp", 0x7DF, "pData");
     }
-    if (nQwords == 0) {
+    if (iNumQW == 0) {
         CdsAssert("PDisplayList.cpp", 0x7E0, "iNumQW");
     }
-    int nPacket = AllocEntries(nQwords + 1);
+    int nPacket = AllocEntries(iNumQW + 1);
     if (nPacket == 0) {
         CdsAssert("PDisplayList.cpp", 0x7E5, "0");
     }
-    *(long long *)nPacket = (long long)nQwords | 0x10000000LL;
+    *(long long *)nPacket = (long long)iNumQW | 0x10000000LL;
     ((unsigned int *)nPacket)[2] = 0x11000000;
-    ((unsigned int *)nPacket)[3] = uVu1MemOffset | (nQwords << 16) | 0x6C000000;
-    QwordCopy((u_long128 *)(nPacket + 0x10), pData, nQwords);
+    ((unsigned int *)nPacket)[3] = uVu1MemOffset | (iNumQW << 16) | 0x6C000000;
+    QwordCopy((u_long128 *)(nPacket + 0x10), pData, iNumQW);
     asm {
         sync
     }
@@ -323,27 +323,27 @@ void PDisplayList::SendGsPacket(void *pvData, int iSize, bool bFlag) {
 }
 
 // FUNCTION: 0x1811B0 SetGsRegisters__12PDisplayListFP1i
-void PDisplayList::SetGsRegisters(u_long128 *pRegData, int nNumRegs) {
+void PDisplayList::SetGsRegisters(u_long128 *pRegData, int iNumRegs) {
     if (pRegData == 0) {
         CdsAssert("PDisplayList.cpp", 0x790, "pRegData");
     }
-    if (nNumRegs == 0) {
+    if (iNumRegs == 0) {
         CdsAssert("PDisplayList.cpp", 0x791, "iNumRegs");
     }
-    int nPacket = AllocEntries(nNumRegs + 2);
+    int nPacket = AllocEntries(iNumRegs + 2);
     if (nPacket == 0) {
         CdsAssert("PDisplayList.cpp", 0x797, "0");
     }
-    *(long long *)nPacket = ((long long)nNumRegs + 1) | 0x10000000LL;
+    *(long long *)nPacket = ((long long)iNumRegs + 1) | 0x10000000LL;
     ((unsigned int *)nPacket)[2] = 0x11000000;
-    ((unsigned int *)nPacket)[3] = (nNumRegs + 1) | 0x50000000;
+    ((unsigned int *)nPacket)[3] = (iNumRegs + 1) | 0x50000000;
     GifTag *pTag = (GifTag *)(nPacket + 0x10);
     *(u_long128 *)pTag = 0;
-    pTag->NLOOP = nNumRegs;
+    pTag->NLOOP = iNumRegs;
     pTag->EOP = 1;
     pTag->NREG = 1;
     pTag->REGS0 = 0xE;
-    QwordCopy((u_long128 *)(nPacket + 0x20), pRegData, nNumRegs);
+    QwordCopy((u_long128 *)(nPacket + 0x20), pRegData, iNumRegs);
     asm {
         sync
     }
@@ -369,8 +369,8 @@ void PDisplayList::SetTexSyncPacket() {
 
 #define CDS_ASSERT(line, cond, text) ((cond) ? (void)0 : CdsAssert("PDisplayList.cpp", line, text))
 // DRAFT: 0x00181380 SetMaterials__12PDisplayListFP13tagGsMaterialibbPfPUlPUlPb
-// note: DIFF 229 words; frame 0xC0 vs 0xD0, this kept in s6 not spilled to 0xC8(sp), bA/bB spilled to stack; tried count-before-copy (kept), aFlags normalized store (kept), flag test on stored array (231, rejected)void PDisplayList::SetMaterials(struct tagGsMaterial *pMat, int nCount, bool bA, bool bB, float *pScale, unsigned long *pTagA, unsigned long *pTagB, bool *pFlags) {
-void PDisplayList::SetMaterials(struct tagGsMaterial *pMat, int nCount, bool bA, bool bB, float *pScale, unsigned long *pTagA, unsigned long *pTagB, bool *pFlags) {
+// note: DIFF 229 words; frame 0xC0 vs 0xD0, this kept in s6 not spilled to 0xC8(sp), bA/bB spilled to stack; tried count-before-copy (kept), aFlags normalized store (kept), flag test on stored array (231, rejected)void PDisplayList::SetMaterials(struct tagGsMaterial *pMaterials, int iNumPasses, bool bA, bool bB, float *pScale, unsigned long *pTagA, unsigned long *pTagB, bool *pFlags) {
+void PDisplayList::SetMaterials(struct tagGsMaterial *pMaterials, int iNumPasses, bool bA, bool bB, float *pScale, unsigned long *pTagA, unsigned long *pTagB, bool *pFlags) {
     unsigned char aFlags[4];
     int nFlagged = 0;
     int nVif;
@@ -386,10 +386,10 @@ void PDisplayList::SetMaterials(struct tagGsMaterial *pMat, int nCount, bool bA,
     char *pElem;
     unsigned int nShared;
 
-    CDS_ASSERT(0x6A4, pMat != 0, "pMaterials");
-    CDS_ASSERT(0x6A5, nCount > 0 && nCount < 5, "iNumPasses > 0 && iNumPasses <= MAX_PASSES_PER_SHADER");
+    CDS_ASSERT(0x6A4, pMaterials != 0, "pMaterials");
+    CDS_ASSERT(0x6A5, iNumPasses > 0 && iNumPasses < 5, "iNumPasses > 0 && iNumPasses <= MAX_PASSES_PER_SHADER");
     CDS_ASSERT(0x6A6, pFlags != 0, "pbRenderPassStatus");
-    for (i = 0; i < nCount; i++) {
+    for (i = 0; i < iNumPasses; i++) {
         if (pFlags[i]) {
             nFlagged++;
         }
@@ -403,7 +403,7 @@ void PDisplayList::SetMaterials(struct tagGsMaterial *pMat, int nCount, bool bA,
         nFlagged = 1;
     }
     nVif = (m_unkA3348 == 2) ? 0x3AC : 0x372;
-    CDS_ASSERT(0x6C1, nCount == 1, "iNumPasses == 1");
+    CDS_ASSERT(0x6C1, iNumPasses == 1, "iNumPasses == 1");
     if (bA) {
         SetTexSyncPacket();
     }
@@ -418,11 +418,11 @@ void PDisplayList::SetMaterials(struct tagGsMaterial *pMat, int nCount, bool bA,
     ((unsigned int *)nBase)[7] = 0;
     nShared = ((unsigned int)(shared_vertices_start + 0x2C10)) >> 3;
     nOffset = 0;
-    for (i = 0; i < nCount; i++) {
+    for (i = 0; i < iNumPasses; i++) {
         if (aFlags[i] == 0) {
             continue;
         }
-        pElem = (char *)pMat + i * 160;
+        pElem = (char *)pMaterials + i * 160;
         pDst = pWrite;
         nFirst++;
         ((unsigned int *)pDst)[0] = 0;
@@ -476,7 +476,7 @@ void PDisplayList::SetMaterials(struct tagGsMaterial *pMat, int nCount, bool bA,
 
 // DRAFT: 0x00181770 SetMaterials__12PDisplayListFP13tagGsMaterialibbPfPUlPUl
 // note: DIFF 193 words, size 0x284 vs 0x340; prologue saves/spills differ (this in s5 not fp, pTagB spilled), nHeader in s1 not stack, DeAllocEntries reloc at 0x023c/0x0304 misplaced; tried nHeader ternary vs if/else (same count 197 in the other body)
-void PDisplayList::SetMaterials(struct tagGsMaterial *pMat, int nCount, bool bA, bool bB, float *pScale, unsigned long *pTagA, unsigned long *pTagB) {
+void PDisplayList::SetMaterials(struct tagGsMaterial *pMaterials, int iNumPasses, bool bA, bool bB, float *pScale, unsigned long *pTagA, unsigned long *pTagB) {
     int nHeader;
     int nAddr;
     int nPacket;
@@ -487,25 +487,25 @@ void PDisplayList::SetMaterials(struct tagGsMaterial *pMat, int nCount, bool bA,
     char *pElem;
     char *pTagEl;
 
-    if (pMat == 0) {
+    if (pMaterials == 0) {
         CdsAssert("PDisplayList.cpp", 0x612, "pMaterials");
     }
-    if (nCount <= 0 || nCount >= 5) {
+    if (iNumPasses <= 0 || iNumPasses >= 5) {
         CdsAssert("PDisplayList.cpp", 0x613, "iNumPasses > 0 && iNumPasses <= MAX_PASSES_PER_SHADER");
     }
     nHeader = (m_unkA3348 == 2) ? 0x3AC : 0x372;
-    if (nCount != 1) {
+    if (iNumPasses != 1) {
         CdsAssert("PDisplayList.cpp", 0x618, "iNumPasses == 1");
     }
     if (bA) {
         SetTexSyncPacket();
     }
-    nTotal = nCount * 9 + 1;
+    nTotal = iNumPasses * 9 + 1;
     nPacket = AllocEntries(nTotal);
     if (nPacket == 0) {
         CdsAssert("PDisplayList.cpp", 0x62D, "0");
     }
-    ((int *)nPacket)[4] = nCount - 1;
+    ((int *)nPacket)[4] = iNumPasses - 1;
     ((int *)nPacket)[5] = 0;
     ((int *)nPacket)[6] = 0;
     ((int *)nPacket)[7] = 0;
@@ -513,8 +513,8 @@ void PDisplayList::SetMaterials(struct tagGsMaterial *pMat, int nCount, bool bA,
     pDst = (char *)nPacket + 0x20;
     nDone = 0;
     nAddr = ((unsigned int)shared_vertices_start + 0x2C10) >> 3;
-    for (nIdx = 0; nIdx < nCount; nIdx++) {
-        pElem = (char *)pMat + nIdx * 0x20;
+    for (nIdx = 0; nIdx < iNumPasses; nIdx++) {
+        pElem = (char *)pMaterials + nIdx * 0x20;
         pTagEl = (char *)pElem + 0x90;
         ((int *)pDst)[0] = 0;
         ((int *)pDst)[1] = 0;
@@ -556,7 +556,7 @@ void PDisplayList::SetMaterials(struct tagGsMaterial *pMat, int nCount, bool bA,
 
 // DRAFT: 0x181AB0 DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib
 // note: 180 words differ; frame 0xB0 vs 0xA0 (this spilled to 0xAC(sp), fp not used), arg registers a1..a3 not s7/s1/s0, packet store order
-void PDisplayList::DrawFxInstances(struct tagVuFxInstance *pInstances, int nNum, bool bFlag) {
+void PDisplayList::DrawFxInstances(struct tagVuFxInstance *pInstances, int iNumInstances, bool bFlag) {
     int i;
     int nBatch;
     int nLeft;
@@ -569,14 +569,14 @@ void PDisplayList::DrawFxInstances(struct tagVuFxInstance *pInstances, int nNum,
     if (pInstances == 0) {
         CdsAssert("PDisplayList.cpp", 0x553, "pInstances");
     }
-    if (nNum == 0) {
+    if (iNumInstances == 0) {
         CdsAssert("PDisplayList.cpp", 0x554, "iNumInstances");
     }
-    nBatch = nNum / 30;
-    if (nNum % 30 != 0) {
+    nBatch = iNumInstances / 30;
+    if (iNumInstances % 30 != 0) {
         nBatch++;
     }
-    nLeft = nNum;
+    nLeft = iNumInstances;
     if (bFlag) {
         for (i = 0; i < nBatch; i++) {
             nCount = nLeft;
@@ -639,23 +639,23 @@ void PDisplayList::DrawFxInstances(struct tagVuFxInstance *pInstances, int nNum,
 
 // DRAFT: 0x181DF0 DrawStaticInstances__12PDisplayListFP19tagVuStaticInstanceiiiib
 // note: packet and source pointers as in the asm; frame and store order still differ
-void PDisplayList::DrawStaticInstances(struct tagVuStaticInstance *pInstances, int nNum, int nBatch, int nA, int nB, bool bFlag) {
+void PDisplayList::DrawStaticInstances(struct tagVuStaticInstance *pInstances, int iNumInstances, int nBatch, int nA, int nB, bool bFlag) {
     if (pInstances == 0) {
         CdsAssert("PDisplayList.cpp", 0x4F1, "pInstances");
     }
-    if (nNum == 0) {
+    if (iNumInstances == 0) {
         CdsAssert("PDisplayList.cpp", 0x4F2, "iNumInstances");
     }
-    int nLoops = nNum / nBatch;
-    if (nNum % nBatch != 0) {
+    int nLoops = iNumInstances / nBatch;
+    if (iNumInstances % nBatch != 0) {
         nLoops += 1;
     }
     int nIdx = 0;
     if (bFlag) {
         while (nIdx < nLoops) {
-            int n = (nNum < nBatch) ? nNum : nBatch;
+            int n = (iNumInstances < nBatch) ? iNumInstances : nBatch;
             char *pSrc = (char *)pInstances + (((nIdx * nBatch) * 5) << 4);
-            nNum -= n;
+            iNumInstances -= n;
             char *pPkt = (char *)AllocEntries(n * 5 + 3);
             if (pPkt == 0) {
                 CdsAssert("PDisplayList.cpp", 0x509, "0");
@@ -680,9 +680,9 @@ void PDisplayList::DrawStaticInstances(struct tagVuStaticInstance *pInstances, i
         }
     } else {
         while (nIdx < nLoops) {
-            int n = (nNum < nBatch) ? nNum : nBatch;
+            int n = (iNumInstances < nBatch) ? iNumInstances : nBatch;
             char *pSrc = (char *)pInstances + (((nIdx * nBatch) * 5) << 4);
-            nNum -= n;
+            iNumInstances -= n;
             char *pPkt = (char *)AllocEntries(4);
             if (pPkt == 0) {
                 CdsAssert("PDisplayList.cpp", 0x52F, "0");
@@ -704,23 +704,23 @@ void PDisplayList::DrawStaticInstances(struct tagVuStaticInstance *pInstances, i
 }
 
 // DRAFT: 0x182100 DrawFogParticles__12PDisplayListFPA4_fifffPf
-// note: 101 differing words (was 102); frame 0xC0 vs 0xB0 with pColor spilled, pChunk and nIndex live across AllocEntries. Tried: goto-entered loop plus opt_strength_reduction off pragma (85 in scratch; pragma is file-wide, needs coordinator scan), nCount/pChunk order (102), for-loop shape (102), nIndex declared before nLoops (101, kept).
-void PDisplayList::DrawFogParticles(float (*pVerts)[4], int nCount, float fA, float fB, float fC, float *pColor) {
-    if (pVerts == 0) {
+// note: 101 differing words (was 102); frame 0xC0 vs 0xB0 with pColor spilled, pChunk and nIndex live across AllocEntries. Tried: goto-entered loop plus opt_strength_reduction off pragma (85 in scratch; pragma is file-wide, needs coordinator scan), iNumParticles/pChunk order (102), for-loop shape (102), nIndex declared before nLoops (101, kept).
+void PDisplayList::DrawFogParticles(float (*pParticles)[4], int iNumParticles, float fA, float fB, float fC, float *pColor) {
+    if (pParticles == 0) {
         CdsAssert("PDisplayList.cpp", 0x4A7, "pParticles");
     }
-    if (nCount == 0) {
+    if (iNumParticles == 0) {
         CdsAssert("PDisplayList.cpp", 0x4A8, "iNumParticles");
     }
     int nIndex = 0;
-    int nLoops = nCount / 61;
-    if (nCount % 61 != 0) {
+    int nLoops = iNumParticles / 61;
+    if (iNumParticles % 61 != 0) {
         nLoops += 1;
     }
     while (nIndex < nLoops) {
-        int nChunk = (nCount < 61) ? nCount : 61;
-        nCount -= nChunk;
-        float (*pChunk)[4] = pVerts + nIndex * 61;
+        int nChunk = (iNumParticles < 61) ? iNumParticles : 61;
+        iNumParticles -= nChunk;
+        float (*pChunk)[4] = pParticles + nIndex * 61;
         if (nChunk < 5) {
             break;
         }
@@ -751,18 +751,18 @@ void PDisplayList::DrawFogParticles(float (*pVerts)[4], int nCount, float fA, fl
 
 // DRAFT: 0x00182320 DrawSplinePatch__12PDisplayListFP19tagVuSplinePatchKeyiifbi
 // note: 199 words differ; frame 0xB0 vs 0xC0, spills 0xA8/0xAC/0xA4 vs 0xB0/0xBC/0xAC, bFlag s1 vs s0, nIdx s0 vs s7; loop increment moved to bottom (199, same), nIdx declared per branch (204, worse)
-void PDisplayList::DrawSplinePatch(struct tagVuSplinePatchKey *pKeys, int nCount, int nTag, float fA, bool bFlag, int nChunk) {
+void PDisplayList::DrawSplinePatch(struct tagVuSplinePatchKey *pKeys, int iNumKeys, int nTag, float fA, bool bFlag, int nChunk) {
     if (pKeys == 0) { CdsAssert("PDisplayList.cpp", 0x411, "pKeys"); }
-    if (nCount == 0) { CdsAssert("PDisplayList.cpp", 0x412, "iNumKeys"); }
-    if (nCount < 4) { return; }
-    int nLoops = nCount / nChunk;
-    if (nCount % nChunk) { nLoops++; }
+    if (iNumKeys == 0) { CdsAssert("PDisplayList.cpp", 0x412, "iNumKeys"); }
+    if (iNumKeys < 4) { return; }
+    int nLoops = iNumKeys / nChunk;
+    if (iNumKeys % nChunk) { nLoops++; }
     int nIdx = 0;
     int n;
     if (bFlag) {
         while (nIdx < nLoops) {
-            n = (nCount < nChunk) ? nCount : nChunk;
-            nCount -= n;
+            n = (iNumKeys < nChunk) ? iNumKeys : nChunk;
+            iNumKeys -= n;
             char *pChunk = (char *)pKeys + nIdx * nChunk * 0x50;
             if (n < 5) { break; }
             char *pPkt = (char *)AllocEntries(5 * n + 3);
@@ -791,8 +791,8 @@ void PDisplayList::DrawSplinePatch(struct tagVuSplinePatchKey *pKeys, int nCount
         }
     } else {
         while (nIdx < nLoops) {
-            n = (nCount < nChunk) ? nCount : nChunk;
-            nCount -= n;
+            n = (iNumKeys < nChunk) ? iNumKeys : nChunk;
+            iNumKeys -= n;
             char *pChunk = (char *)pKeys + nIdx * nChunk * 0x50;
             if (n < 5) { break; }
             char *pPkt = (char *)AllocEntries(2);
@@ -822,19 +822,19 @@ void PDisplayList::DrawSplinePatch(struct tagVuSplinePatchKey *pKeys, int nCount
 
 
 // DRAFT: 0x001826F0 DrawSplineParticles__12PDisplayListFP14tagVuSplineKeyiifbi
-// note: 167 words differ, size 0x368 vs 0x36C; frame 0xC0 vs 0xB0 (pChunk spilled to 0xA0, original keeps it in s1); nCount/this/bFlag registers differ; declaring n per loop changed nothing
-void PDisplayList::DrawSplineParticles(struct tagVuSplineKey *pKeys, int nCount, int nTag, float fA, bool bFlag, int nChunk) {
+// note: 167 words differ, size 0x368 vs 0x36C; frame 0xC0 vs 0xB0 (pChunk spilled to 0xA0, original keeps it in s1); iNumKeys/this/bFlag registers differ; declaring n per loop changed nothing
+void PDisplayList::DrawSplineParticles(struct tagVuSplineKey *pKeys, int iNumKeys, int nTag, float fA, bool bFlag, int nChunk) {
     if (pKeys == 0) { CdsAssert("PDisplayList.cpp", 0x38F, "pKeys"); }
-    if (nCount == 0) { CdsAssert("PDisplayList.cpp", 0x390, "iNumKeys"); }
-    if (nCount >= 4) {
-        int nLoops = nCount / nChunk;
-        if (nCount % nChunk) { nLoops++; }
+    if (iNumKeys == 0) { CdsAssert("PDisplayList.cpp", 0x390, "iNumKeys"); }
+    if (iNumKeys >= 4) {
+        int nLoops = iNumKeys / nChunk;
+        if (iNumKeys % nChunk) { nLoops++; }
         int nIdx = 0;
         int n;
         if (bFlag) {
             while (nIdx < nLoops) {
-                n = (nCount < nChunk) ? nCount : nChunk;
-                nCount -= n;
+                n = (iNumKeys < nChunk) ? iNumKeys : nChunk;
+                iNumKeys -= n;
                 char *pChunk = (char *)pKeys + nIdx * nChunk * 64;
                 if (n < 5) { break; }
                 char *pPkt = (char *)AllocEntries(4 * n + 3);
@@ -859,8 +859,8 @@ void PDisplayList::DrawSplineParticles(struct tagVuSplineKey *pKeys, int nCount,
             }
         } else {
             while (nIdx < nLoops) {
-                n = (nCount < nChunk) ? nCount : nChunk;
-                nCount -= n;
+                n = (iNumKeys < nChunk) ? iNumKeys : nChunk;
+                iNumKeys -= n;
                 char *pChunk = (char *)pKeys + nIdx * nChunk * 64;
                 if (n < 5) { break; }
                 char *pPkt = (char *)AllocEntries(2);
@@ -890,14 +890,14 @@ void PDisplayList::DrawSplineParticles(struct tagVuSplineKey *pKeys, int nCount,
 }
 
 // DRAFT: 0x182A60 DrawRotatableParticles__12PDisplayListFP22tagVuRotatableParticleiffbi
-// note: 164 words differ; frame 0xC0 vs 0xB0, float spills 0xB8/0xBC vs 0xA8/0xAC, params in s3/s1/s0 vs s0/s1/s2, branch shapes and nLoops div operands differ; nCount-as-remainder tried, same 164.
-void PDisplayList::DrawRotatableParticles(struct tagVuRotatableParticle *pParticles, int nCount, float fA, float fB, bool bFlag, int nChunk) {
+// note: 164 words differ; frame 0xC0 vs 0xB0, float spills 0xB8/0xBC vs 0xA8/0xAC, params in s3/s1/s0 vs s0/s1/s2, branch shapes and nLoops div operands differ; iNumParticles-as-remainder tried, same 164.
+void PDisplayList::DrawRotatableParticles(struct tagVuRotatableParticle *pParticles, int iNumParticles, float fA, float fB, bool bFlag, int nChunk) {
     if (pParticles == 0) { CdsAssert("PDisplayList.cpp", 0x319, "pParticles"); }
-    if (nCount == 0) { CdsAssert("PDisplayList.cpp", 0x31A, "iNumParticles"); }
-    if (nCount >= 5) {
-        int nLoops = nCount / nChunk;
-        if (nCount % nChunk) { nLoops++; }
-        int nRem = nCount;
+    if (iNumParticles == 0) { CdsAssert("PDisplayList.cpp", 0x31A, "iNumParticles"); }
+    if (iNumParticles >= 5) {
+        int nLoops = iNumParticles / nChunk;
+        if (iNumParticles % nChunk) { nLoops++; }
+        int nRem = iNumParticles;
         int nIdx = 0;
         int n;
         if (bFlag) {
@@ -957,14 +957,14 @@ void PDisplayList::DrawRotatableParticles(struct tagVuRotatableParticle *pPartic
 }
 
 // DRAFT: 0x182D90 DrawParticles__12PDisplayListFP13tagVuParticleiffbi
-// note: 138 words differ; frame 0xC0 vs 0xB0 (pChunk spilled), params in s3/s1/s0 vs s0/s2/s1, bFlag not reused for n. Tried nCount as nRem, nIdx declared first, pChunk before n; none lowered the count.
-void PDisplayList::DrawParticles(struct tagVuParticle *pParticles, int nCount, float fA, float fB, bool bFlag, int nChunk) {
+// note: 138 words differ; frame 0xC0 vs 0xB0 (pChunk spilled), params in s3/s1/s0 vs s0/s2/s1, bFlag not reused for n. Tried iNumParticles as nRem, nIdx declared first, pChunk before n; none lowered the count.
+void PDisplayList::DrawParticles(struct tagVuParticle *pParticles, int iNumParticles, float fA, float fB, bool bFlag, int nChunk) {
     if (pParticles == 0) { CdsAssert("PDisplayList.cpp", 0x2A4, "pParticles"); }
-    if (nCount == 0) { CdsAssert("PDisplayList.cpp", 0x2A5, "iNumParticles"); }
-    if (nCount >= 5) {
-        int nLoops = nCount / nChunk;
-        if (nCount % nChunk) { nLoops++; }
-        int nRem = nCount;
+    if (iNumParticles == 0) { CdsAssert("PDisplayList.cpp", 0x2A5, "iNumParticles"); }
+    if (iNumParticles >= 5) {
+        int nLoops = iNumParticles / nChunk;
+        if (iNumParticles % nChunk) { nLoops++; }
+        int nRem = iNumParticles;
         int nIdx = 0;
         int n;
         if (bFlag) {
@@ -1023,21 +1023,21 @@ void PDisplayList::DrawParticles(struct tagVuParticle *pParticles, int nCount, f
 
 // DRAFT: 0x1830A0 DrawSprites__12PDisplayListFP11tagVuSpriteib
 // note: loop A (bFlag) and loop B packet layout as in the asm; frame and store order still differ
-void PDisplayList::DrawSprites(struct tagVuSprite *pSprite, int nCount, bool bFlag) {
-    if (pSprite == 0) {
+void PDisplayList::DrawSprites(struct tagVuSprite *pSprites, int iNumSprites, bool bFlag) {
+    if (pSprites == 0) {
         CdsAssert("PDisplayList.cpp", 0x23A, "pSprites");
     }
-    if (nCount == 0) {
+    if (iNumSprites == 0) {
         CdsAssert("PDisplayList.cpp", 0x23B, "iNumSprites");
     }
-    int nLoops = (nCount + 0x27) / 40;
+    int nLoops = (iNumSprites + 0x27) / 40;
     if (bFlag) {
         int nIdx = 0;
         while (nIdx < nLoops) {
-            int n = (nCount < 40) ? nCount : 40;
-            nCount -= n;
-            if (nLoops >= 2 && nCount == 1) {
-                nCount = 2;
+            int n = (iNumSprites < 40) ? iNumSprites : 40;
+            iNumSprites -= n;
+            if (nLoops >= 2 && iNumSprites == 1) {
+                iNumSprites = 2;
                 n -= 1;
             }
             char *pPkt = (char *)AllocEntries(n * 4 + 3);
@@ -1050,8 +1050,8 @@ void PDisplayList::DrawSprites(struct tagVuSprite *pSprite, int nCount, bool bFl
             *(int *)(pPkt + 0xC) = ((nQw - 1) << 16) | 0x6C008000;
             *(int *)(pPkt + 0x10) = n;
             pPkt += 0x20;
-            QwordCopy((u_long128 *)pPkt, (u_long128 *)pSprite, nQw - 2);
-            pSprite = (struct tagVuSprite *)((char *)pSprite + (n << 6));
+            QwordCopy((u_long128 *)pPkt, (u_long128 *)pSprites, nQw - 2);
+            pSprites = (struct tagVuSprite *)((char *)pSprites + (n << 6));
             pPkt += (nQw - 2) << 4;
             *(unsigned int *)pPkt = 0x17000000;
             nIdx += 1;
@@ -1062,8 +1062,8 @@ void PDisplayList::DrawSprites(struct tagVuSprite *pSprite, int nCount, bool bFl
     } else {
         int nIdx = 0;
         while (nIdx < nLoops) {
-            int n = (nCount < 40) ? nCount : 40;
-            nCount -= n;
+            int n = (iNumSprites < 40) ? iNumSprites : 40;
+            iNumSprites -= n;
             char *pPkt = (char *)AllocEntries(4);
             if (pPkt == 0) {
                 CdsAssert("PDisplayList.cpp", 0x27D, "0");
@@ -1073,13 +1073,13 @@ void PDisplayList::DrawSprites(struct tagVuSprite *pSprite, int nCount, bool bFl
             *(int *)(pPkt + 8) = 0;
             *(int *)(pPkt + 0xC) = 0x6C018000;
             *(int *)(pPkt + 0x10) = n;
-            *(long long *)(pPkt + 0x20) = ((long long)(unsigned int)pSprite << 32) | 0x30000000LL | (long long)nQw;
+            *(long long *)(pPkt + 0x20) = ((long long)(unsigned int)pSprites << 32) | 0x30000000LL | (long long)nQw;
             *(int *)(pPkt + 0x28) = 0;
             *(int *)(pPkt + 0x2C) = (nQw << 16) | 0x6C008001;
             *(long long *)(pPkt + 0x30) = 0x10000000LL;
             *(unsigned int *)(pPkt + 0x38) = 0x17000000;
             *(int *)(pPkt + 0x3C) = 0;
-            pSprite = (struct tagVuSprite *)((char *)pSprite + (n << 6));
+            pSprites = (struct tagVuSprite *)((char *)pSprites + (n << 6));
             nIdx += 1;
         }
     }
@@ -1199,18 +1199,18 @@ void PDisplayList::AddVifPacket(u_long128 *pTag, int nCount, unsigned int nCode0
 }
 
 // FUNCTION: 0x183840 AddVifDmaPacket__12PDisplayListFP1i
-void PDisplayList::AddVifDmaPacket(u_long128 *pPacket, int nNumQW) {
+void PDisplayList::AddVifDmaPacket(u_long128 *pPacket, int iNumQW) {
     if (pPacket == 0) {
         CdsAssert("PDisplayList.cpp", 0x17C, "pPacket");
     }
-    if (nNumQW == 0) {
+    if (iNumQW == 0) {
         CdsAssert("PDisplayList.cpp", 0x17D, "iNumQW");
     }
-    int nDst = AllocEntries(nNumQW);
+    int nDst = AllocEntries(iNumQW);
     if (nDst == 0) {
         CdsAssert("PDisplayList.cpp", 0x182, "0");
     }
-    QwordCopy((u_long128 *)nDst, pPacket, nNumQW);
+    QwordCopy((u_long128 *)nDst, pPacket, iNumQW);
     asm {
         sync
     }
@@ -1232,23 +1232,23 @@ void PDisplayList::BeginMesh(unsigned int nTag) {
 
 // FUNCTION: 0x183970 SetClipMatrix__12PDisplayListFP5PMat4
 void PDisplayList::SetClipMatrix(PMat4 *pMat) {
-    unsigned int nSize;
+    unsigned int uVu1MemOffset;
     if (m_unkA3348 == 1) {
-        nSize = 0x342;
+        uVu1MemOffset = 0x342;
     } else {
-        nSize = 0x394;
+        uVu1MemOffset = 0x394;
     }
     if (pMat == 0) {
         CdsAssert("PDisplayList.cpp", 0x94C, "pMat");
     }
-    if (nSize >= 0x400) {
+    if (uVu1MemOffset >= 0x400) {
         CdsAssert("PDisplayList.cpp", 0x94D, "uVu1MemOffset < 1024");
     }
     int nPacket = AllocEntries(5);
     if (nPacket != 0) {
         *(long long *)nPacket = 0x10000004LL;
         ((unsigned int *)nPacket)[2] = 0x10000000;
-        ((unsigned int *)nPacket)[3] = nSize | 0x6C040000;
+        ((unsigned int *)nPacket)[3] = uVu1MemOffset | 0x6C040000;
         *(u_long128 *)(nPacket + 0x10) = *(u_long128 *)pMat;
         *(u_long128 *)(nPacket + 0x20) = *(u_long128 *)((char *)pMat + 0x10);
         *(u_long128 *)(nPacket + 0x30) = *(u_long128 *)((char *)pMat + 0x20);
@@ -1261,23 +1261,23 @@ void PDisplayList::SetClipMatrix(PMat4 *pMat) {
 
 // FUNCTION: 0x183A60 SetScreenMatrix__12PDisplayListFP5PMat4
 void PDisplayList::SetScreenMatrix(PMat4 *pMat) {
-    unsigned int nSize;
+    unsigned int uVu1MemOffset;
     if (m_unkA3348 == 1) {
-        nSize = 0x33E;
+        uVu1MemOffset = 0x33E;
     } else {
-        nSize = 0x38C;
+        uVu1MemOffset = 0x38C;
     }
     if (pMat == 0) {
         CdsAssert("PDisplayList.cpp", 0x94C, "pMat");
     }
-    if (nSize >= 0x400) {
+    if (uVu1MemOffset >= 0x400) {
         CdsAssert("PDisplayList.cpp", 0x94D, "uVu1MemOffset < 1024");
     }
     int nPacket = AllocEntries(5);
     if (nPacket != 0) {
         *(long long *)nPacket = 0x10000004LL;
         ((unsigned int *)nPacket)[2] = 0x10000000;
-        ((unsigned int *)nPacket)[3] = nSize | 0x6C040000;
+        ((unsigned int *)nPacket)[3] = uVu1MemOffset | 0x6C040000;
         *(u_long128 *)(nPacket + 0x10) = *(u_long128 *)pMat;
         *(u_long128 *)(nPacket + 0x20) = *(u_long128 *)((char *)pMat + 0x10);
         *(u_long128 *)(nPacket + 0x30) = *(u_long128 *)((char *)pMat + 0x20);
@@ -1290,23 +1290,23 @@ void PDisplayList::SetScreenMatrix(PMat4 *pMat) {
 
 // FUNCTION: 0x183B50 SetViewMatrix__12PDisplayListFP5PMat4
 void PDisplayList::SetViewMatrix(PMat4 *pMat) {
-    unsigned int nSize;
+    unsigned int uVu1MemOffset;
     if (m_unkA3348 == 1) {
-        nSize = 0x33A;
+        uVu1MemOffset = 0x33A;
     } else {
-        nSize = 0x388;
+        uVu1MemOffset = 0x388;
     }
     if (pMat == 0) {
         CdsAssert("PDisplayList.cpp", 0x94C, "pMat");
     }
-    if (nSize >= 0x400) {
+    if (uVu1MemOffset >= 0x400) {
         CdsAssert("PDisplayList.cpp", 0x94D, "uVu1MemOffset < 1024");
     }
     int nPacket = AllocEntries(5);
     if (nPacket != 0) {
         *(long long *)nPacket = 0x10000004LL;
         ((unsigned int *)nPacket)[2] = 0x10000000;
-        ((unsigned int *)nPacket)[3] = nSize | 0x6C040000;
+        ((unsigned int *)nPacket)[3] = uVu1MemOffset | 0x6C040000;
         *(u_long128 *)(nPacket + 0x10) = *(u_long128 *)pMat;
         *(u_long128 *)(nPacket + 0x20) = *(u_long128 *)((char *)pMat + 0x10);
         *(u_long128 *)(nPacket + 0x30) = *(u_long128 *)((char *)pMat + 0x20);
@@ -1319,23 +1319,23 @@ void PDisplayList::SetViewMatrix(PMat4 *pMat) {
 
 // FUNCTION: 0x183C40 SetWorldMatrix__12PDisplayListFP5PMat4
 void PDisplayList::SetWorldMatrix(PMat4 *pMat) {
-    unsigned int nSize;
+    unsigned int uVu1MemOffset;
     if (m_unkA3348 == 1) {
-        nSize = 0x336;
+        uVu1MemOffset = 0x336;
     } else {
-        nSize = 0x384;
+        uVu1MemOffset = 0x384;
     }
     if (pMat == 0) {
         CdsAssert("PDisplayList.cpp", 0x94C, "pMat");
     }
-    if (nSize >= 0x400) {
+    if (uVu1MemOffset >= 0x400) {
         CdsAssert("PDisplayList.cpp", 0x94D, "uVu1MemOffset < 1024");
     }
     int nPacket = AllocEntries(5);
     if (nPacket != 0) {
         *(long long *)nPacket = 0x10000004LL;
         ((unsigned int *)nPacket)[2] = 0x10000000;
-        ((unsigned int *)nPacket)[3] = nSize | 0x6C040000;
+        ((unsigned int *)nPacket)[3] = uVu1MemOffset | 0x6C040000;
         *(u_long128 *)(nPacket + 0x10) = *(u_long128 *)pMat;
         *(u_long128 *)(nPacket + 0x20) = *(u_long128 *)((char *)pMat + 0x10);
         *(u_long128 *)(nPacket + 0x30) = *(u_long128 *)((char *)pMat + 0x20);
@@ -1456,7 +1456,7 @@ void PDisplayList::Reset() {
     Reset__16PTextureDmaChainFv(m_unkA3380);
     m_unkA3340 = 0;
     m_unkA3344 = 0;
-    m_unkA334C = 0;
+    mpMatrixListDmaTag = 0;
     m_unkA3350 = 0;
 }
 
@@ -1562,6 +1562,6 @@ PDisplayList::PDisplayList() {
     __ct__16PTextureDmaChainFv(m_unkA3380);
     m_unkA3340 = 0;
     m_unkA3344 = 0;
-    m_unkA334C = 0;
+    mpMatrixListDmaTag = 0;
     m_unkA3350 = 0;
 }
