@@ -2,6 +2,11 @@
 #include "ClockworkMaximo.h"
 #include "Debug.h"
 #include "types.h"
+#include "EntityBaseClass.h"
+#include "MathAPI.h"
+#include "PMNode.h"
+#include "PSkeleton.h"
+#include "Physics.h"
 
 // TODO(header): foreign declarations
 // Leading virtuals of ClockworkMaximo's vtable (__vt__15ClockworkMaximo); a call
@@ -22,34 +27,16 @@ public:
     virtual void SetInnocentInstanceID(unsigned int);
     virtual int GetHealth();
 };
-class EntityBaseClass {
-public:
-    void PlaySoundOnFrame(unsigned int arg0, unsigned int arg1);
-
-    char _pad000[8];
-    int m_unk8;             // 0x008
-};
-
-class MathAPI {
-public:
-    static int RandomIntRange(int arg0, int arg1);
-};
-
 extern unsigned int FootSound[8];
-extern "C" void EnableSleep__15EntityBaseClassFbb(void *, bool, bool);
-extern "C" void SetState__15EntityBaseClassFi(void *, int);
-extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, void *);
 extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *, void *, unsigned int);
 extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(void *, void *, float);
 // The game's assert evaluates the condition at runtime, so assert(!"msg") keeps the literal-address test.
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("ClockworkMaximo.cpp", line, #cond))
-extern "C" void RotateTo__15EntityBaseClassFff(void *, float, float);
 extern "C" float Round180__Ff(float);
-extern char CMaximo_RunSeq[0x40];
-extern char CMaximo_WalkSeq[0x40];
-extern char CMaximo_HammerRunSeq[0x40];
-extern char CMaximo_HammerWalkSeq[0x40];
-extern "C" void DestroyDamageFx__15EntityBaseClassFUi(void *, unsigned int);
+extern unsigned int CMaximo_RunSeq[];
+extern unsigned int CMaximo_WalkSeq[];
+extern unsigned int CMaximo_HammerRunSeq[];
+extern unsigned int CMaximo_HammerWalkSeq[];
 extern "C" void __dt__15EntityBaseClassFv(void *, short);
 extern "C" void __dl__FPv(void *);
 extern unsigned char __vt__15ClockworkMaximo[0x40];
@@ -58,17 +45,13 @@ extern MathAPI *mPlayerAPI__13EntityManager;
 extern "C" void *Spawn__13EntityManagerFUibi(void *, unsigned int, bool, int);
 extern "C" void InitProjectile__10ProjectileFQ210Projectile14ProjectileTypePA4_fPA4_fPA4_f(void *, int, float (*)[4], float (*)[4], float (*)[4]);
 extern void *mpEntMgr__15EntityBaseClass;
-extern "C" void *Find__6PMNodeFUi(void *, unsigned int);
 extern "C" void *GetResource__16PResourceManagerFUib(void *, unsigned int, bool);
-extern "C" void *GetFirstMesh__6PMNodeFv(void *);
 extern void *mpResMgr__15EntityBaseClass;
-extern "C" void BuildDispList__9PSkeletonFv(void *);
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *, float *);
 extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(float (*)[4], float (*)[4]);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*)[4], float (*)[4]);
 extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, void *);
-extern "C" int GetGroundPos__7MathAPIFPA4_f(void *);
 extern "C" void sceVu0ScaleVector(float *, float *, float);
 extern "C" void sceVu0AddVector(float *, float *, float *);
 extern "C" void sceVu0SubVector(float *, float *, float *);
@@ -76,80 +59,65 @@ extern "C" float sceVu0InnerProduct(float *, float *);
 extern "C" float sqrtf(float);
 extern "C" void InitShield__6ShieldFP15EntityBaseClassfPA4_fPA4_fUiPbi(void *, void *, float, float (*)[4], float (*)[4], unsigned int, bool *, int);
 extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *, int, unsigned int);
-extern "C" void PlaySequence__15EntityBaseClassFPUi(void *, void *);
 extern "C" unsigned int CreateDamageFx__15EntityBaseClassFfUi(void *, float, unsigned int);
 extern "C" void ChangeDamageFxInterval__15EntityBaseClassFUif(void *, unsigned int, float);
-extern "C" float GetFrameTime__6PMNodeFv(void *);
-extern char CMaximo_HitOnGroundSeq[0x34];
-extern char CMaximo_IdleSeq[0x34];
-extern char CMaximo_HammerIdleSeq[0x34];
-extern char CMaximo_TauntSeq[0x34];
-extern char CMaximo_JumpLaunchSeq[0x3C];
-extern char CMaximo_HammerJumpLaunchSeq[0x3C];
-extern char CMaximo_JumpAirSeq[0x3C];
-extern char CMaximo_HammerJumpAirSeq[0x3C];
-extern char CMaximo_JumpLandSeq[0x34];
-extern char CMaximo_HammerJumpLandSeq[0x34];
-extern char CMaximo_StopWalkSeq[0x34];
-extern char CMaximo_StopRunSeq[0x34];
-extern char CMaximo_HammerStopWalkSeq[0x34];
-extern char CMaximo_IdleLoopSeq[0x34];
-extern char CMaximo_HammerIdleLoopSeq[0x34];
+extern unsigned int CMaximo_HitOnGroundSeq[];
+extern unsigned int CMaximo_IdleSeq[];
+extern unsigned int CMaximo_HammerIdleSeq[];
+extern unsigned int CMaximo_TauntSeq[];
+extern unsigned int CMaximo_JumpLaunchSeq[];
+extern unsigned int CMaximo_HammerJumpLaunchSeq[];
+extern unsigned int CMaximo_JumpAirSeq[];
+extern unsigned int CMaximo_HammerJumpAirSeq[];
+extern unsigned int CMaximo_JumpLandSeq[];
+extern unsigned int CMaximo_HammerJumpLandSeq[];
+extern unsigned int CMaximo_StopWalkSeq[];
+extern unsigned int CMaximo_StopRunSeq[];
+extern unsigned int CMaximo_HammerStopWalkSeq[];
+extern unsigned int CMaximo_IdleLoopSeq[];
+extern unsigned int CMaximo_HammerIdleLoopSeq[];
 extern unsigned int LandSound[8];
-extern "C" void SetVelocity__7PhysicsFff(void *, float, float);
-extern "C" void RemoveFromAttackSystem__15EntityBaseClassFv(void *);
-extern char CMaximo_LoadMeshSeq[20];
-extern char CMaximo_ShieldAttackSeq[0x40];
-extern char CMaximo_HammerShieldAttackSeq[0x40];
-extern char CMaximo_ShieldCatchSeq[0x34];
-extern char CMaximo_HammerShieldCatchSeq[0x34];
-extern char CMaximo_HitKnockbackSeq[0x34];
-extern char CMaximo_HitSeq[0x34];
-extern char CMaximo_HammerHitSeq[0x34];
-extern char CMaximo_HammerHitKnockbackSeq[0x34];
-extern char CMaximo_HitKnockdownSeq[0x3C];
-extern char CMaximo_HammerHitKnockdownSeq[0x3C];
-extern char CMaximo_SwordBlockSeq[0x34];
-extern char CMaximo_HammerBlockSeq[0x34];
-extern char CMaximo_BlockHitSeq[0x44];
-extern char CMaximo_HammerBlockHitSeq[0x44];
-extern char CMaximo_GetUpSeq[0x34];
-extern char CMaximo_HammerGetUpSeq[0x34];
-extern char CMaximo_AirHitSeq[0x3C];
-extern char CMaximo_DiePrecursorSeq[0x3C];
-extern char CMaximo_DieSeq[0x4C];
-extern char CMaximo_DieOnGroundSeq[0x44];
+extern unsigned int CMaximo_LoadMeshSeq[];
+extern unsigned int CMaximo_ShieldAttackSeq[];
+extern unsigned int CMaximo_HammerShieldAttackSeq[];
+extern unsigned int CMaximo_ShieldCatchSeq[];
+extern unsigned int CMaximo_HammerShieldCatchSeq[];
+extern unsigned int CMaximo_HitKnockbackSeq[];
+extern unsigned int CMaximo_HitSeq[];
+extern unsigned int CMaximo_HammerHitSeq[];
+extern unsigned int CMaximo_HammerHitKnockbackSeq[];
+extern unsigned int CMaximo_HitKnockdownSeq[];
+extern unsigned int CMaximo_HammerHitKnockdownSeq[];
+extern unsigned int CMaximo_SwordBlockSeq[];
+extern unsigned int CMaximo_HammerBlockSeq[];
+extern unsigned int CMaximo_BlockHitSeq[];
+extern unsigned int CMaximo_HammerBlockHitSeq[];
+extern unsigned int CMaximo_GetUpSeq[];
+extern unsigned int CMaximo_HammerGetUpSeq[];
+extern unsigned int CMaximo_AirHitSeq[];
+extern unsigned int CMaximo_DiePrecursorSeq[];
+extern unsigned int CMaximo_DieSeq[];
+extern unsigned int CMaximo_DieOnGroundSeq[];
 extern float m_vBonusSpawnOffset[4];
-extern "C" void SpawnBonus__15EntityBaseClassFPfii(void *, float *, int, int);
-extern char CMaximo_LaunchSeq[0x34];
-extern char CMaximo_HammerLaunchSeq[0x34];
-extern char CMaximo_JuggleSeq[0x34];
-extern char CMaximo_JuggleInAirSeq[0x34];
+extern unsigned int CMaximo_LaunchSeq[];
+extern unsigned int CMaximo_HammerLaunchSeq[];
+extern unsigned int CMaximo_JuggleSeq[];
+extern unsigned int CMaximo_JuggleInAirSeq[];
 extern char mTimerAPI__13EntityManager[0x28];
 extern "C" int CreateTimer__8TimerAPIFUiUib(void *, unsigned int, unsigned int, bool);
 extern "C" unsigned int GetAttackTimeOut__15ClockworkMaximoFv(void *);
 extern "C" int printf(const char *, ...);
-extern "C" void WriteApparitionData__15EntityBaseClassFicUi(void *, int, char, unsigned int);
-extern "C" void PlaySound__15EntityBaseClassFUi(void *, unsigned int);
-extern "C" void ScaleSet__6PMNodeFffff(void *, float, float, float, float);
-extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *, unsigned int, float (*)[4]);
-extern char CMaximo_SingleSlashAttackSeq[0x48];
-extern char CMaximo_360AttackSeq[0x48];
-extern char CMaximo_OverheadAttackSeq[0x48];
-extern char CMaximo_RingOfPainAttackSeq[0x48];
-extern char CMaximo_DoubleSlashAttackSeq[0x48];
-extern char CMaximo_HammerSingleSlashAttackSeq[0x40];
-extern char CMaximo_HammerDoubleSlashAttackSeq[0x40];
-extern char CMaximo_HammerDrillAttackSeq[0x40];
+extern unsigned int CMaximo_SingleSlashAttackSeq[];
+extern unsigned int CMaximo_360AttackSeq[];
+extern unsigned int CMaximo_OverheadAttackSeq[];
+extern unsigned int CMaximo_RingOfPainAttackSeq[];
+extern unsigned int CMaximo_DoubleSlashAttackSeq[];
+extern unsigned int CMaximo_HammerSingleSlashAttackSeq[];
+extern unsigned int CMaximo_HammerDoubleSlashAttackSeq[];
+extern unsigned int CMaximo_HammerDrillAttackSeq[];
 static unsigned char astbComboCheck;
 
-// Physics and Shadow are shells: the size and the constructor are all Execute needs.
-class Physics {
-public:
-    Physics();
-    char _pad000[0x120];
-};
-
+// Shadow stand-in: Shadow.h declares neither the (ShadowType, unsigned int) constructor nor the field at 0x0C that Execute reads.
 struct ShadowInner {
     char _pad000[0x18];
     int m_unk18;
@@ -237,8 +205,8 @@ bool ClockworkMaximo::StopMoving() {
     if (moving) {
         m_unk254 = m_unk20;
         m_unk260 = m_unk1B;
-        EnableSleep__15EntityBaseClassFbb(this, false, false);
-        SetState__15EntityBaseClassFi(this, 0x21);
+        ((EntityBaseClass *)this)->EnableSleep(false, false);
+        ((EntityBaseClass *)this)->SetState(0x21);
     }
     return moving;
 }
@@ -283,7 +251,7 @@ int ClockworkMaximo::CanJump(float (*arg0)[4]) {
         sceVu0ScaleVector(sp60, sp80, var_f20);
         sceVu0AddVector(sp70, sp60, var_s0);
         sp70[1] += 6.0f;
-        if (GetGroundPos__7MathAPIFPA4_f(sp70)) {
+        if (MathAPI::GetGroundPos((float (*)[4])sp70)) {
             float temp_f1 = var_s0[1];
             float temp_f2 = sp70[1];
             if (!(temp_f2 <= 0.5f + temp_f1)) {
@@ -309,7 +277,7 @@ void ClockworkMaximo::UpdateShieldStatus(Shield *arg0) {
             AttachWeapon(WEAPON_TYPE_1);
         }
         if (arg0 == 0 && mpShield != 0) {
-            SetState__15EntityBaseClassFi(this, 0x11);
+            ((EntityBaseClass *)this)->SetState(0x11);
         }
     }
     mpShield = arg0;
@@ -328,7 +296,7 @@ void ClockworkMaximo::ThrowShield() {
     if (apSkeleton == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA76, "apSkeleton");
     }
-    void *apBone = Find__6PMNodeFUi(apSkeleton, 0x6499DC24);
+    void *apBone = ((PMNode *)apSkeleton)->Find(0x6499DC24);
     if (apBone == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA79, "apBone");
     }
@@ -406,13 +374,13 @@ void ClockworkMaximo::DetachWeapon(WEAPON_TYPE arg0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA47, "FALSE");
         break;
     }
-    void *apBone = Find__6PMNodeFUi((void *)apSkeleton, var);
+    void *apBone = ((PMNode *)(void *)apSkeleton)->Find(var);
     if (apBone == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA4F, "apBone");
     }
     *(int *)((char *)apBone + 0x10) = 0;
     *(unsigned char *)((char *)apBone + 0x3E) &= 0xEF;
-    BuildDispList__9PSkeletonFv((void *)apSkeleton);
+    ((PSkeleton *)(void *)apSkeleton)->BuildDispList();
 }
 
 // FUNCTION: 0x00210BE0 AttachWeapon__15ClockworkMaximoFQ215ClockworkMaximo11WEAPON_TYPE
@@ -440,7 +408,7 @@ void ClockworkMaximo::AttachWeapon(WEAPON_TYPE arg0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA18, "FALSE");
         break;
     }
-    void *apBone = Find__6PMNodeFUi((void *)apSkeleton, var);
+    void *apBone = ((PMNode *)(void *)apSkeleton)->Find(var);
     if (apBone == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA20, "apBone");
     }
@@ -448,7 +416,7 @@ void ClockworkMaximo::AttachWeapon(WEAPON_TYPE arg0) {
     if (apResource == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA26, "apResource");
     }
-    void *apMesh = GetFirstMesh__6PMNodeFv(apResource);
+    void *apMesh = ((PMNode *)apResource)->GetFirstMesh();
     if (apMesh == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA29, "apMesh");
     }
@@ -459,7 +427,7 @@ void ClockworkMaximo::AttachWeapon(WEAPON_TYPE arg0) {
             *(unsigned char *)((unsigned int)apBone + 0x3E) |= 0x10;
         }
     }
-    BuildDispList__9PSkeletonFv((void *)apSkeleton);
+    ((PSkeleton *)(void *)apSkeleton)->BuildDispList();
 }
 
 // FUNCTION: 0x00210D70 TargetFacingUs__15ClockworkMaximoFv
@@ -600,8 +568,8 @@ bool ClockworkMaximo::FaceTarget(float arg0) {
     if (m3C != 0) {
         a1 = (void *)(m3C + 0x80);
     }
-    float angle = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, a1);
-    RotateTo__15EntityBaseClassFff(this, angle, arg0);
+    float angle = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])a1);
+    ((EntityBaseClass *)this)->RotateTo(angle, arg0);
     return true;
 }
 
@@ -641,7 +609,7 @@ void ClockworkMaximo::CheckBlockAttack() {
         }
         if (Distance__7MathAPIFPA4_fPA4_f(a0, a1) <= 20.0f && FacingTarget(pPlayer) &&
             MathAPI::RandomIntRange(0, 0x63) < 10) {
-            SetState__15EntityBaseClassFi(this, 6);
+            ((EntityBaseClass *)this)->SetState(6);
         }
     }
 }
@@ -805,16 +773,16 @@ int ClockworkMaximo::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
         if (m_unk240 > 0) {
             return 1;
         }
-        SetState__15EntityBaseClassFi(this,0x1E);
+        ((EntityBaseClass *)this)->SetState(0x1E);
         return 2;
     }
     if (temp_s1 == 6) {
         ((m_unk1E8 != 0) ? (void)0 : CdsAssert("ClockworkMaximo.cpp", 0x7A1, "mEVars.m_bHasShield"));
-        SetState__15EntityBaseClassFi(this,7);
+        ((EntityBaseClass *)this)->SetState(7);
         return 4;
     }
     if (temp_s1 == 5) {
-        SetState__15EntityBaseClassFi(this,0x1E);
+        ((EntityBaseClass *)this)->SetState(0x1E);
         return 2;
     }
     if (temp_s1 == 7) {
@@ -833,22 +801,22 @@ int ClockworkMaximo::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
         *(int *)((char *)this + 0xDC) = 0x3E99999A;
         if ((temp_s1 == 0x19) || (temp_s1 == 0x1A)) {
             m_unk258 = 0;
-            if (m_unk25C >= (int)GetFrameTime__6PMNodeFv((void *)m_unk3C)) {
+            if (m_unk25C >= (int)((PMNode *)(void *)m_unk3C)->GetFrameTime()) {
                 m_unk258 = !(arg2 & 0x200) ? 0 : 1;
                 m_unk264 = arg2;
                 m_unk240 -= arg1;
                 if (m_unk240 <= 0) {
                     *(unsigned int *)((char *)this + 0x268) = arg2;
-                    SetState__15EntityBaseClassFi(this,5);
+                    ((EntityBaseClass *)this)->SetState(5);
                     return 2;
                 }
-                SetState__15EntityBaseClassFi(this,0x1A);
+                ((EntityBaseClass *)this)->SetState(0x1A);
                 return 1;
             }
             return 0;
         }
         if (m_unk278 != 0) {
-            if (GetFrameTime__6PMNodeFv((void *)m_unk3C) < 30.0f) {
+            if (((PMNode *)(void *)m_unk3C)->GetFrameTime() < 30.0f) {
                 if (m_unk140 != (int)CMaximo_HitOnGroundSeq) {
                     return 0;
                 }
@@ -857,7 +825,7 @@ int ClockworkMaximo::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
             case 0x2:
                 m_unk240 = 0;
                 *(int *)((char *)this + 0x10C) &= 0xFDFFFFFF;
-                SetState__15EntityBaseClassFi(this,0x1D);
+                ((EntityBaseClass *)this)->SetState(0x1D);
                 return 2;
             case 0x220:
             case 0x201:
@@ -866,10 +834,10 @@ int ClockworkMaximo::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
                 if (m_unk240 <= 0) {
                     m_unk240 = 0;
                     *(int *)((char *)this + 0x10C) &= 0xFDFFFFFF;
-                    SetState__15EntityBaseClassFi(this,0x1D);
+                    ((EntityBaseClass *)this)->SetState(0x1D);
                     return 2;
                 }
-                PlaySequence__15EntityBaseClassFPUi(this, CMaximo_HitOnGroundSeq);
+                ((EntityBaseClass *)this)->PlaySequence(CMaximo_HitOnGroundSeq);
                 return 1;
             default:
                 return 3;
@@ -889,10 +857,10 @@ int ClockworkMaximo::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
                     var_s4 = *(EntityBaseClass **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
                 }
                 FaceHit(var_s4);
-                SetState__15EntityBaseClassFi(this,4);
+                ((EntityBaseClass *)this)->SetState(4);
                 return 1;
             }
-            SetState__15EntityBaseClassFi(this,5);
+            ((EntityBaseClass *)this)->SetState(5);
             return 2;
         }
     }
@@ -901,7 +869,7 @@ int ClockworkMaximo::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
 // FUNCTION: 0x00211C50 OnAttackEvent__15ClockworkMaximoFP15EntityBaseClassi
 void ClockworkMaximo::OnAttackEvent(EntityBaseClass *arg0, int arg1) {
     if (arg0 != 0) {
-        switch (arg0->m_unk8) {
+        switch (arg0->m_unk08) {
         case 3:
         case 0x48:
             m_unk27C = (m_unk20 == 0x18) || (m_unk20 == 0xE);
@@ -953,7 +921,7 @@ void ClockworkMaximo::Execute() {
             }
             if (!(Distance__7MathAPIFPA4_fPA4_f(a0, (float (*)[4])&m_unk1F0) <= CMF(m_unk1D4))) {
                 printf("ERROR - ClockworkMaximo shutdown as initial position wasn't inside attack radius (Instance ID: %d)\n", m_unkC);
-                SetState__15EntityBaseClassFi(this, -2);
+                ((EntityBaseClass *)this)->SetState(-2);
                 return;
             }
             m_unk10C &= 0xF8FFFFFF;
@@ -1005,7 +973,7 @@ void ClockworkMaximo::Execute() {
                     if (mpPhysics == 0) {
                         CdsAssert("ClockworkMaximo.cpp", 0x2AD, "mpPhysics");
                     }
-                    SetPhysicsType__7PhysicsFUiPA4_f(mpPhysics, 0x12, 0);
+                    ((Physics *)mpPhysics)->SetPhysicsType(0x12, 0);
                 }
                 if (mpShadow == 0) {
                     mpShadow = new Shadow(Shadow::SHADOW_TYPE_1, 0x87000006);
@@ -1020,20 +988,20 @@ void ClockworkMaximo::Execute() {
                         }
                     }
                 }
-                PlaySequence__15EntityBaseClassFPUi(this, CMaximo_LoadMeshSeq);
+                ((EntityBaseClass *)this)->PlaySequence(CMaximo_LoadMeshSeq);
                 if (m_unk3C == 0) {
                     CdsAssert("ClockworkMaximo.cpp", 0x2BF, "GetMeshNode()");
                 }
-                ScaleSet__6PMNodeFffff((void *)m_unk3C, 1.15f, 1.15f, 1.15f, 1.0f);
+                ((PMNode *)(void *)m_unk3C)->ScaleSet(1.15f, 1.15f, 1.15f, 1.0f);
                 sceVu0SubVector((float *)&m_unk210, (float *)&m_unk210, (float *)&m_unk210);
                 AttachWeapon(m_unk1E4 == 0 ? WEAPON_TYPE_0 : WEAPON_TYPE_2);
                 if (m_unk1E8 != 0) {
                     AttachWeapon(WEAPON_TYPE_1);
                 }
                 if (m_unk1B0 == 7) {
-                    PlaySound__15EntityBaseClassFUi(this, 0x1F9);
+                    ((EntityBaseClass *)this)->PlaySound(0x1F9);
                 }
-                SetState__15EntityBaseClassFi(this, DetermineIdleState());
+                ((EntityBaseClass *)this)->SetState(DetermineIdleState());
             }
         }
     default:
@@ -1041,15 +1009,15 @@ void ClockworkMaximo::Execute() {
         {
             ClockworkMaximoState *s = mpPhysics;
             if (s != 0 && (s->m_unk108 & 0x400)) {
-                WriteApparitionData__15EntityBaseClassFicUi(this, 0, 1, 0U);
+                ((EntityBaseClass *)this)->WriteApparitionData(0, 1, 0U);
                 if (mpPhysics != 0) {
                     __dl__FPv(mpPhysics);
                 }
                 mpPhysics = 0;
                 m_unk10C &= 0xFDFFFFFF;
-                EnableSleep__15EntityBaseClassFbb(this, false, false);
+                ((EntityBaseClass *)this)->EnableSleep(false, false);
                 m_unk240 = 0;
-                SetState__15EntityBaseClassFi(this, 0x1E);
+                ((EntityBaseClass *)this)->SetState(0x1E);
             }
             return;
         }
@@ -1059,21 +1027,21 @@ void ClockworkMaximo::Execute() {
             ClockworkMaximo *target;
             float (*pos)[4];
             float (*dst)[4];
-            void *seq;
+            unsigned int *seq;
             int idle;
             if (m_unkE9 != 0) {
                 if (StopMoving() == 0) {
-                    RemoveFromAttackSystem__15EntityBaseClassFv(this);
-                    EnableSleep__15EntityBaseClassFbb(this, true, false);
+                    ((EntityBaseClass *)this)->RemoveFromAttackSystem();
+                    ((EntityBaseClass *)this)->EnableSleep(true, false);
                     if (m_unk20 == 0) {
                         if (m_unk1E4 != 0) {
                             seq = CMaximo_HammerIdleSeq;
                         } else {
                             seq = CMaximo_IdleSeq;
                         }
-                        PlaySequence__15EntityBaseClassFPUi(this, seq);
+                        ((EntityBaseClass *)this)->PlaySequence(seq);
                     } else {
-                        PlaySequence__15EntityBaseClassFPUi(this, CMaximo_TauntSeq);
+                        ((EntityBaseClass *)this)->PlaySequence(CMaximo_TauntSeq);
                     }
                     goto block_61;
                 }
@@ -1084,7 +1052,7 @@ block_61:
                 if (target->m_unk3C != 0) {
                     pos = (float (*)[4])(target->m_unk3C + 0x80);
                 }
-                RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pos), 0.06f);
+                ((EntityBaseClass *)this)->RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pos), 0.06f);
                 target = GetTarget();
                 if (((ClockworkMaximoVirtuals *)target)->GetHealth() > 0) {
                     dst = (float (*)[4])((char *)target + 0x190);
@@ -1092,7 +1060,7 @@ block_61:
                         dst = (float (*)[4])(target->m_unk3C + 0x80);
                     }
                     if (Distance__7MathAPIFPA4_fPA4_f(dst, (float (*)[4])&m_unk1F0) < CMF(m_unk1D4)) {
-                        SetState__15EntityBaseClassFi(this, DetermineNewState());
+                        ((EntityBaseClass *)this)->SetState(DetermineNewState());
                         return;
                     }
                     goto block_70;
@@ -1106,9 +1074,9 @@ block_70:
                         } else {
                             seq = CMaximo_IdleSeq;
                         }
-                        PlaySequence__15EntityBaseClassFPUi(this, seq);
+                        ((EntityBaseClass *)this)->PlaySequence(seq);
                     } else {
-                        SetState__15EntityBaseClassFi(this, idle);
+                        ((EntityBaseClass *)this)->SetState(idle);
                     }
                 }
                 goto block_444;
@@ -1129,18 +1097,18 @@ block_70:
                         seq = (int)&CMaximo_IdleLoopSeq;
                     }
                     if (m_unk140 != seq) {
-                        PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)seq);
+                        ((EntityBaseClass *)this)->PlaySequence((unsigned int *)seq);
                     }
                     goto block_444;
                 }
             } else {
                 if (m_unk274 == 0) {
                     if (m_unk20 == 2) {
-                        SetState__15EntityBaseClassFi(this, 3);
+                        ((EntityBaseClass *)this)->SetState(3);
                     } else if (RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, GetTarget(), 0U) != 0) {
-                        SetState__15EntityBaseClassFi(this, m_unk268.m_unk270);
+                        ((EntityBaseClass *)this)->SetState(m_unk268.m_unk270);
                     } else {
-                        SetState__15EntityBaseClassFi(this, DetermineIdleState());
+                        ((EntityBaseClass *)this)->SetState(DetermineIdleState());
                     }
                 } else {
                     target = GetTarget();
@@ -1148,7 +1116,7 @@ block_70:
                     if (target->m_unk3C != 0) {
                         pos = (float (*)[4])(target->m_unk3C + 0x80);
                     }
-                    RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pos), 0.06f);
+                    ((EntityBaseClass *)this)->RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pos), 0.06f);
                 }
                 goto block_444;
             }
@@ -1176,7 +1144,7 @@ block_70:
             dist = Distance__7MathAPIFPA4_fPA4_f(pos2, pos);
             if (m_unkE9 != 0) {
                 if (!(dist <= 10.0f)) {
-                    SetState__15EntityBaseClassFi(this, DetermineNewState());
+                    ((EntityBaseClass *)this)->SetState(DetermineNewState());
                     return;
                 }
                 if (StopMoving() == 0) {
@@ -1218,7 +1186,7 @@ block_214:
                         } else {
                             seq = (int)&CMaximo_WalkSeq;
                         }
-                        PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)seq);
+                        ((EntityBaseClass *)this)->PlaySequence((unsigned int *)seq);
                     }
                     goto block_221;
                 }
@@ -1229,19 +1197,19 @@ block_221:
                 if (target->m_unk3C != 0) {
                     pos2 = (float (*)[4])(target->m_unk3C + 0x80);
                 }
-                angle = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pos2);
-                RotateTo__15EntityBaseClassFff(this, angle, 0.06f);
+                angle = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pos2);
+                ((EntityBaseClass *)this)->RotateTo(angle, 0.06f);
                 if (!(dist <= 10.0f)) {
-                    SetState__15EntityBaseClassFi(this, 8);
+                    ((EntityBaseClass *)this)->SetState(8);
                 } else if (!(dist <= m_unk268.m_unk26C)) {
-                    SetVelocity__7PhysicsFff(mpPhysics, angle, 0.08f);
+                    ((Physics *)mpPhysics)->SetVelocity(angle, 0.08f);
                 } else if (m_unkE9 == 0) {
                     if (*(unsigned char *)(m_unk3C + 0x3F) & 4) {
                         goto block_231;
                     }
                 } else {
 block_231:
-                    SetState__15EntityBaseClassFi(this, 0xD);
+                    ((EntityBaseClass *)this)->SetState(0xD);
                 }
                 FootStepSound(0x19);
                 FootStepSound(0x38);
@@ -1252,24 +1220,24 @@ block_231:
     case 4:
         {
             int temp_v1_12;
-            char *var_a1_16;
-            char *var_a1_17;
+            unsigned int *var_a1_16;
+            unsigned int *var_a1_17;
             if (m_unkE9 != 0) {
-                PlaySound__15EntityBaseClassFUi(this, 0x5EU);
-                SetVelocity__7PhysicsFff(mpPhysics, mpPhysics->m_unk11C, 0.0f);
+                ((EntityBaseClass *)this)->PlaySound(0x5EU);
+                ((Physics *)mpPhysics)->SetVelocity(mpPhysics->m_unk11C, 0.0f);
                 if (m_unk1E0 == 0) {
                     mpPhysics->m_unkEC = 0x80113F55;
                 }
                 if ((m_unk28D != 0) && !(mpPhysics->m_unk108 & 1)) {
                     m_unk28D = 0;
-                    SetState__15EntityBaseClassFi(this, 0x20);
+                    ((EntityBaseClass *)this)->SetState(0x20);
                 } else {
                     temp_v1_12 = m_unk264 & ~0x580;
                     switch (temp_v1_12) {
                     case 0x48:
                     case 0xF:
                     case 0x8:
-                        SetState__15EntityBaseClassFi(this, 0x19);
+                        ((EntityBaseClass *)this)->SetState(0x19);
                         break;
                     case 0x800:
                     case 0x808:
@@ -1280,12 +1248,12 @@ block_231:
                         } else {
                             var_a1_16 = CMaximo_HitKnockbackSeq;
                         }
-                        PlaySequence__15EntityBaseClassFPUi(this, var_a1_16);
+                        ((EntityBaseClass *)this)->PlaySequence(var_a1_16);
                         break;
                     case 0x4D:
                     case 0xC:
                     case 0x804:
-                        SetState__15EntityBaseClassFi(this, 0x23);
+                        ((EntityBaseClass *)this)->SetState(0x23);
                         break;
                     default:
                         if (m_unk1E4 != 0) {
@@ -1293,33 +1261,33 @@ block_231:
                         } else {
                             var_a1_17 = CMaximo_HitSeq;
                         }
-                        PlaySequence__15EntityBaseClassFPUi(this, var_a1_17);
+                        ((EntityBaseClass *)this)->PlaySequence(var_a1_17);
                         break;
                     }
                 }
             }
             if (m_unk160 == 0) {
-                SetState__15EntityBaseClassFi(this, DetermineNewState());
+                ((EntityBaseClass *)this)->SetState(DetermineNewState());
             }
         }
         goto block_444;
     case 5:
         {
             if (m_unkE9 != 0) {
-                PlaySound__15EntityBaseClassFUi(this, 0x5EU);
+                ((EntityBaseClass *)this)->PlaySound(0x5EU);
                 if (m_unk258 == 0) {
                     *(int *)((char *)this + 0xDC) = 0;
                     if (mpPhysics != 0) {
-                        SetVelocity__7PhysicsFff(mpPhysics, 0.0f, 0.0f);
+                        ((Physics *)mpPhysics)->SetVelocity(0.0f, 0.0f);
                     }
-                    RemoveFromAttackSystem__15EntityBaseClassFv(this);
-                    EnableSleep__15EntityBaseClassFbb(this, 0U, 0);
-                    SetVelocity__7PhysicsFff(mpPhysics, mpPhysics->m_unk11C, 0.0f);
-                    PlaySequence__15EntityBaseClassFPUi(this, &CMaximo_DiePrecursorSeq);
+                    ((EntityBaseClass *)this)->RemoveFromAttackSystem();
+                    ((EntityBaseClass *)this)->EnableSleep(0U, 0);
+                    ((Physics *)mpPhysics)->SetVelocity(mpPhysics->m_unk11C, 0.0f);
+                    ((EntityBaseClass *)this)->PlaySequence(CMaximo_DiePrecursorSeq);
                 } else {
                     void *pNode;
                     char *var_v1_2;
-                    pNode = Find__6PMNodeFUi((void *)m_unk3C, 0x72C7C29BU);
+                    pNode = ((PMNode *)(void *)m_unk3C)->Find(0x72C7C29BU);
                     if (pNode == 0) {
                         CdsAssert("ClockworkMaximo.cpp", 0x6F7, "pNode");
                     }
@@ -1329,38 +1297,38 @@ block_231:
                         var_v1_2 = (char *)&m_unk190;
                     }
                     *(int *)(var_v1_2 + 4) = *(int *)((char *)pNode + 0x74);
-                    SetState__15EntityBaseClassFi(this, 0x1E);
+                    ((EntityBaseClass *)this)->SetState(0x1E);
                 }
             }
             if (m_unk160 == 0) {
-                SetState__15EntityBaseClassFi(this, 0x1E);
+                ((EntityBaseClass *)this)->SetState(0x1E);
             }
         }
         goto block_444;
     case 6:
         {
-            char *var_a1_21;
+            unsigned int *var_a1_21;
             if (m_unkE9 != 0) {
                 if (StopMoving() == 0) {
                     if (m_unk1E4 != 0) { var_a1_21 = CMaximo_HammerBlockSeq; } else { var_a1_21 = CMaximo_SwordBlockSeq; }
-                    PlaySequence__15EntityBaseClassFPUi(this, var_a1_21);
+                    ((EntityBaseClass *)this)->PlaySequence(var_a1_21);
                     goto block_389;
                 }
             } else {
 block_389:
-                if (m_unk160 == 0) { SetState__15EntityBaseClassFi(this, DetermineNewState()); }
+                if (m_unk160 == 0) { ((EntityBaseClass *)this)->SetState(DetermineNewState()); }
                 goto block_444;
             }
         }
         break;
     case 7:
         {
-            char *var_a1_22;
+            unsigned int *var_a1_22;
             if (m_unkE9 != 0) {
                 if (m_unk1E4 != 0) { var_a1_22 = CMaximo_HammerBlockHitSeq; } else { var_a1_22 = CMaximo_BlockHitSeq; }
-                PlaySequence__15EntityBaseClassFPUi(this, var_a1_22);
+                ((EntityBaseClass *)this)->PlaySequence(var_a1_22);
             }
-            if (m_unk160 == 0) { SetState__15EntityBaseClassFi(this, DetermineNewState()); }
+            if (m_unk160 == 0) { ((EntityBaseClass *)this)->SetState(DetermineNewState()); }
         }
         goto block_444;
     case 8:
@@ -1373,10 +1341,10 @@ block_389:
             if (m_unkE9 != 0) {
                 if (m_unk1E4 != 0) {
                     if (m_unk140 != (int)CMaximo_HammerRunSeq) {
-                        PlaySequence__15EntityBaseClassFPUi(this, CMaximo_HammerRunSeq);
+                        ((EntityBaseClass *)this)->PlaySequence(CMaximo_HammerRunSeq);
                     }
                 } else if (m_unk140 != (int)CMaximo_RunSeq) {
-                    PlaySequence__15EntityBaseClassFPUi(this, CMaximo_RunSeq);
+                    ((EntityBaseClass *)this)->PlaySequence(CMaximo_RunSeq);
                 }
             }
             FootStepSound(0xF);
@@ -1386,26 +1354,26 @@ block_389:
             if (target->m_unk3C != 0) {
                 pos = (float (*)[4])(target->m_unk3C + 0x80);
             }
-            angle = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pos);
-            RotateTo__15EntityBaseClassFff(this, angle, 0.06f);
-            SetVelocity__7PhysicsFff(mpPhysics, angle, 0.2f);
+            angle = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pos);
+            ((EntityBaseClass *)this)->RotateTo(angle, 0.06f);
+            ((Physics *)mpPhysics)->SetVelocity(angle, 0.2f);
             if ((m_unk1B0 == 7) && (m_unk290 == 0) && (mpPhysics->m_unk108 & 1)) {
                 m_unk290 = 1;
-                PlaySound__15EntityBaseClassFUi(this, 0xF1);
+                ((EntityBaseClass *)this)->PlaySound(0xF1);
             }
             if (*(unsigned char *)(m_unk3C + 0x3F) & 4) {
                 if (Stalled(2.0f, spCC) != 0) {
                     if (CanJump((float (*)[4])jumpPos) != 0) {
-                        SetState__15EntityBaseClassFi(this, 0x12);
+                        ((EntityBaseClass *)this)->SetState(0x12);
                         return;
                     }
-                    SetState__15EntityBaseClassFi(this, 1);
+                    ((EntityBaseClass *)this)->SetState(1);
                     return;
                 }
                 {
                     int newState = DetermineNewState();
                     if (newState != m_unk20) {
-                        SetState__15EntityBaseClassFi(this, newState);
+                        ((EntityBaseClass *)this)->SetState(newState);
                     } else if ((m_unk1E8 != 0) && (MathAPI::RandomIntRange(0, 0x64) < 0x28)) {
                         pos = (float (*)[4])&m_unk190;
                         if (m_unk3C != 0) {
@@ -1420,7 +1388,7 @@ block_389:
                             if ((Distance__7MathAPIFPA4_fPA4_f(tpos, pos) < 20.0f) && (mpPhysics->m_unk108 & 1)) {
                                 m_unk268.m_unk270 = 0xF;
                                 m_unk27C = 0;
-                                SetState__15EntityBaseClassFi(this, 0xD);
+                                ((EntityBaseClass *)this)->SetState(0xD);
                             }
                         }
                     }
@@ -1435,44 +1403,44 @@ block_389:
             float frame;
             if (m_unkE9 != 0) {
                 astbComboCheck = 1;
-                PlaySequence__15EntityBaseClassFPUi(this, &CMaximo_SingleSlashAttackSeq);
+                ((EntityBaseClass *)this)->PlaySequence(CMaximo_SingleSlashAttackSeq);
             }
-            frame = GetFrameTime__6PMNodeFv((void *)m_unk3C);
+            frame = ((PMNode *)(void *)m_unk3C)->GetFrameTime();
             if ((m_unk28E != 0) && !(frame < 14.0f)) {
-                SetState__15EntityBaseClassFi(this, 0xB);
+                ((EntityBaseClass *)this)->SetState(0xB);
             } else if ((astbComboCheck != 0) && !(frame < 19.0f) && (frame <= 24.0f)) {
                 astbComboCheck = 0;
                 if (MathAPI::RandomIntRange(0, 0x64) >= 0x29) {
-                    SetState__15EntityBaseClassFi(this, 0xA);
+                    ((EntityBaseClass *)this)->SetState(0xA);
                 }
             } else if (m_unk160 == 0) {
-                SetState__15EntityBaseClassFi(this, 0x10);
+                ((EntityBaseClass *)this)->SetState(0x10);
             }
         }
         goto block_444;
     case 10:
         if (m_unkE9 != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, &CMaximo_DoubleSlashAttackSeq);
+            ((EntityBaseClass *)this)->PlaySequence(CMaximo_DoubleSlashAttackSeq);
         }
         if (m_unk160 == 0) {
-            SetState__15EntityBaseClassFi(this, 0x10);
+            ((EntityBaseClass *)this)->SetState(0x10);
         }
         goto block_444;
     case 11:
         if (m_unkE9 != 0) {
             m_unk28E = 0;
-            PlaySequence__15EntityBaseClassFPUi(this, &CMaximo_360AttackSeq);
+            ((EntityBaseClass *)this)->PlaySequence(CMaximo_360AttackSeq);
         }
         if (m_unk160 == 0) {
-            SetState__15EntityBaseClassFi(this, 0x10);
+            ((EntityBaseClass *)this)->SetState(0x10);
         }
         goto block_444;
     case 12:
         if (m_unkE9 != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, &CMaximo_OverheadAttackSeq);
+            ((EntityBaseClass *)this)->PlaySequence(CMaximo_OverheadAttackSeq);
         }
         if (m_unk160 == 0) {
-            SetState__15EntityBaseClassFi(this, 0x10);
+            ((EntityBaseClass *)this)->SetState(0x10);
         }
         goto block_444;
     case 14:
@@ -1480,32 +1448,32 @@ block_389:
             float frame;
             if (m_unkE9 != 0) {
                 astbComboCheck = 1;
-                PlaySequence__15EntityBaseClassFPUi(this, &CMaximo_RingOfPainAttackSeq);
+                ((EntityBaseClass *)this)->PlaySequence(CMaximo_RingOfPainAttackSeq);
             }
-            frame = GetFrameTime__6PMNodeFv((void *)m_unk3C);
+            frame = ((PMNode *)(void *)m_unk3C)->GetFrameTime();
             if ((astbComboCheck != 0) && !(frame < 25.0f) && (frame <= 30.0f)) {
                 astbComboCheck = 0;
                 m_unk28D = 0;
                 SetShockwave();
             } else if (m_unk160 == 0) {
-                SetState__15EntityBaseClassFi(this, 0x10);
+                ((EntityBaseClass *)this)->SetState(0x10);
             }
         }
         goto block_444;
     case 15:
         {
-            void *var_a1_14;
+            unsigned int *var_a1_14;
             if (m_unkE9 != 0) {
                 astbComboCheck = 1;
-                EnableSleep__15EntityBaseClassFbb(this, 0U, 0);
+                ((EntityBaseClass *)this)->EnableSleep(0U, 0);
                 if (m_unk1E4 != 0) {
-                    var_a1_14 = &CMaximo_HammerShieldAttackSeq;
+                    var_a1_14 = CMaximo_HammerShieldAttackSeq;
                 } else {
-                    var_a1_14 = &CMaximo_ShieldAttackSeq;
+                    var_a1_14 = CMaximo_ShieldAttackSeq;
                 }
-                PlaySequence__15EntityBaseClassFPUi(this, var_a1_14);
+                ((EntityBaseClass *)this)->PlaySequence(var_a1_14);
             }
-            if ((astbComboCheck != 0) && (mpShield == 0) && !(GetFrameTime__6PMNodeFv((void *)m_unk3C) < 11.0f)) {
+            if ((astbComboCheck != 0) && (mpShield == 0) && !(((PMNode *)(void *)m_unk3C)->GetFrameTime() < 11.0f)) {
                 astbComboCheck = 0;
                 ThrowShield();
             }
@@ -1516,27 +1484,27 @@ block_389:
             if (m_unkE9 != 0) {
                 m_unk274 = CreateTimer__8TimerAPIFUiUib((void *)&mTimerAPI__13EntityManager, m_unk4, GetAttackTimeOut__15ClockworkMaximoFv(this), 0);
                 if (m_unk27C != 0) {
-                    SetState__15EntityBaseClassFi(this, 0x22);
+                    ((EntityBaseClass *)this)->SetState(0x22);
                 } else {
-                    SetState__15EntityBaseClassFi(this, DetermineNewState());
+                    ((EntityBaseClass *)this)->SetState(DetermineNewState());
                 }
             }
         }
         goto block_444;
     case 17:
         {
-            void *var_a1_15;
+            unsigned int *var_a1_15;
             if (m_unkE9 != 0) {
-                EnableSleep__15EntityBaseClassFbb(this, 1U, 0);
+                ((EntityBaseClass *)this)->EnableSleep(1U, 0);
                 if (m_unk1E4 != 0) {
-                    var_a1_15 = &CMaximo_HammerShieldCatchSeq;
+                    var_a1_15 = CMaximo_HammerShieldCatchSeq;
                 } else {
-                    var_a1_15 = &CMaximo_ShieldCatchSeq;
+                    var_a1_15 = CMaximo_ShieldCatchSeq;
                 }
-                PlaySequence__15EntityBaseClassFPUi(this, var_a1_15);
+                ((EntityBaseClass *)this)->PlaySequence(var_a1_15);
             }
             if (m_unk160 == 0) {
-                SetState__15EntityBaseClassFi(this, 0x10);
+                ((EntityBaseClass *)this)->SetState(0x10);
             }
         }
         goto block_444;
@@ -1545,11 +1513,11 @@ block_389:
             float sp40[4];
             if (CanJump((float (*)[4])sp40) != 0) {
                 m_unk28D = 0;
-                SetState__15EntityBaseClassFi(this, 0x13);
+                ((EntityBaseClass *)this)->SetState(0x13);
                 return;
             }
             FaceTarget(0.06f);
-            SetState__15EntityBaseClassFi(this, DetermineNewState());
+            ((EntityBaseClass *)this)->SetState(DetermineNewState());
             goto block_444;
         }
         break;
@@ -1568,9 +1536,9 @@ block_389:
                 }
                 m_unk210 = *src;
                 if (m_unk1E4 != 0) {
-                    PlaySequence__15EntityBaseClassFPUi(this, CMaximo_HammerJumpLaunchSeq);
+                    ((EntityBaseClass *)this)->PlaySequence(CMaximo_HammerJumpLaunchSeq);
                 } else {
-                    PlaySequence__15EntityBaseClassFPUi(this, CMaximo_JumpLaunchSeq);
+                    ((EntityBaseClass *)this)->PlaySequence(CMaximo_JumpLaunchSeq);
                 }
                 GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, fwd);
                 vec[1] = 0.33f;
@@ -1582,14 +1550,14 @@ block_389:
                 }
             }
             if (m_unk160 == 0) {
-                SetState__15EntityBaseClassFi(this, (m_unk28C == 0) ? 0x15 : 0x14);
+                ((EntityBaseClass *)this)->SetState((m_unk28C == 0) ? 0x15 : 0x14);
             }
             goto block_444;
         }
         break;
     case 20:
         {
-            char *seq;
+            unsigned int *seq;
             float fwd[4];
             float vec[4];
             if (m_unkE9 != 0) {
@@ -1598,7 +1566,7 @@ block_389:
                 } else {
                     seq = CMaximo_JumpAirSeq;
                 }
-                PlaySequence__15EntityBaseClassFPUi(this, seq);
+                ((EntityBaseClass *)this)->PlaySequence(seq);
                 GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, fwd);
                 vec[1] = 0.45f;
                 vec[3] = 1.0f;
@@ -1608,42 +1576,42 @@ block_389:
                     *(u_long128 *)mpPhysics = *(u_long128 *)vec;
                 }
             }
-            if ((m_unk28D != 0) && !(GetFrameTime__6PMNodeFv((void *)m_unk3C) < 19.0f)) {
-                SetState__15EntityBaseClassFi(this, 0xE);
+            if ((m_unk28D != 0) && !(((PMNode *)(void *)m_unk3C)->GetFrameTime() < 19.0f)) {
+                ((EntityBaseClass *)this)->SetState(0xE);
             } else if (mpPhysics->m_unk108 & 1) {
-                SetState__15EntityBaseClassFi(this, 0x15);
+                ((EntityBaseClass *)this)->SetState(0x15);
             }
         }
         goto block_444;
     case 21:
         {
-            char *seq;
+            unsigned int *seq;
             if (m_unkE9 != 0) {
                 if (m_unk1E4 != 0) {
                     seq = CMaximo_HammerJumpLandSeq;
                 } else {
                     seq = CMaximo_JumpLandSeq;
                 }
-                PlaySequence__15EntityBaseClassFPUi(this, seq);
-                PlaySound__15EntityBaseClassFUi(this, LandSound[(mpPhysics->m_unkE8 >> 11) & 7]);
+                ((EntityBaseClass *)this)->PlaySequence(seq);
+                ((EntityBaseClass *)this)->PlaySound(LandSound[(mpPhysics->m_unkE8 >> 11) & 7]);
             }
             if (m_unk160 == 0) {
                 FaceTarget(0.06f);
-                SetState__15EntityBaseClassFi(this, DetermineNewState());
+                ((EntityBaseClass *)this)->SetState(DetermineNewState());
             }
         }
         goto block_444;
     case 22:
         {
             if (m_unkE9 != 0) {
-                PlaySequence__15EntityBaseClassFPUi(this, &CMaximo_HammerSingleSlashAttackSeq);
+                ((EntityBaseClass *)this)->PlaySequence(CMaximo_HammerSingleSlashAttackSeq);
             }
             ((EntityBaseClass *)this)->PlaySoundOnFrame(0xD1, 6);
             if (m_unk160 == 0) {
                 if (MathAPI::RandomIntRange(0, 0x64) >= 0x29) {
-                    SetState__15EntityBaseClassFi(this, 0x17);
+                    ((EntityBaseClass *)this)->SetState(0x17);
                 } else {
-                    SetState__15EntityBaseClassFi(this, 0x10);
+                    ((EntityBaseClass *)this)->SetState(0x10);
                 }
             }
         }
@@ -1651,39 +1619,39 @@ block_389:
     case 23:
         {
             if (m_unkE9 != 0) {
-                PlaySequence__15EntityBaseClassFPUi(this, &CMaximo_HammerDoubleSlashAttackSeq);
+                ((EntityBaseClass *)this)->PlaySequence(CMaximo_HammerDoubleSlashAttackSeq);
             }
             ((EntityBaseClass *)this)->PlaySoundOnFrame(0xD2, 2);
             if (m_unk160 == 0) {
-                SetState__15EntityBaseClassFi(this, 0x10);
+                ((EntityBaseClass *)this)->SetState(0x10);
             }
         }
         goto block_444;
     case 24:
         {
             if (m_unkE9 != 0) {
-                PlaySequence__15EntityBaseClassFPUi(this, &CMaximo_HammerDrillAttackSeq);
+                ((EntityBaseClass *)this)->PlaySequence(CMaximo_HammerDrillAttackSeq);
             }
             ((EntityBaseClass *)this)->PlaySoundOnFrame(0xD2, 2);
             if (m_unk160 == 0) {
-                SetState__15EntityBaseClassFi(this, 0x10);
+                ((EntityBaseClass *)this)->SetState(0x10);
             }
         }
         goto block_444;
     case 25:
         {
-            char *var_a1_19;
+            unsigned int *var_a1_19;
             if (m_unkE9 != 0) {
                 if (m_unk1E4 != 0) {
                     var_a1_19 = CMaximo_HammerLaunchSeq;
                 } else {
                     var_a1_19 = CMaximo_LaunchSeq;
                 }
-                PlaySequence__15EntityBaseClassFPUi(this, var_a1_19);
+                ((EntityBaseClass *)this)->PlaySequence(var_a1_19);
                 m_unk25C = 0x1E;
             }
             if (m_unk160 == 0) {
-                SetState__15EntityBaseClassFi(this, 0x1B);
+                ((EntityBaseClass *)this)->SetState(0x1B);
             }
         }
         goto block_444;
@@ -1691,18 +1659,18 @@ block_389:
         {
             int var_v1;
             if (m_unkE9 != 0) {
-                PlaySound__15EntityBaseClassFUi(this, 0x5EU);
+                ((EntityBaseClass *)this)->PlaySound(0x5EU);
                 if (m_unk258 != 0) {
-                    PlaySequence__15EntityBaseClassFPUi(this, CMaximo_JuggleInAirSeq);
+                    ((EntityBaseClass *)this)->PlaySequence(CMaximo_JuggleInAirSeq);
                     var_v1 = 0x15;
                 } else {
-                    PlaySequence__15EntityBaseClassFPUi(this, CMaximo_JuggleSeq);
+                    ((EntityBaseClass *)this)->PlaySequence(CMaximo_JuggleSeq);
                     var_v1 = 0xF;
                 }
                 m_unk25C = var_v1;
             }
             if (m_unk160 == 0) {
-                SetState__15EntityBaseClassFi(this, 0x1B);
+                ((EntityBaseClass *)this)->SetState(0x1B);
             }
         }
         goto block_444;
@@ -1710,7 +1678,7 @@ block_389:
         {
             int var_a2;
             if (m_unkE9 != 0) {
-                RemoveFromAttackSystem__15EntityBaseClassFv(this);
+                ((EntityBaseClass *)this)->RemoveFromAttackSystem();
                 m_unk10C &= 0xFEFFFFFF;
                 var_a2 = 2;
                 if (m_unk240 >= 0x97) {
@@ -1720,23 +1688,23 @@ block_389:
             }
             if (m_unk278 == 0) {
                 m_unk10C |= 0x01000000;
-                SetState__15EntityBaseClassFi(this, 0x1C);
+                ((EntityBaseClass *)this)->SetState(0x1C);
             }
         }
         goto block_444;
     case 28:
         {
-            char *var_a1_20;
+            unsigned int *var_a1_20;
             if (m_unkE9 != 0) {
                 if (m_unk1E4 != 0) {
                     var_a1_20 = CMaximo_HammerGetUpSeq;
                 } else {
                     var_a1_20 = CMaximo_GetUpSeq;
                 }
-                PlaySequence__15EntityBaseClassFPUi(this, var_a1_20);
+                ((EntityBaseClass *)this)->PlaySequence(var_a1_20);
             }
             if (m_unk160 == 0) {
-                SetState__15EntityBaseClassFi(this, DetermineNewState());
+                ((EntityBaseClass *)this)->SetState(DetermineNewState());
             }
         }
         goto block_444;
@@ -1746,9 +1714,9 @@ block_389:
             if (m_unkE9 != 0) {
                 *(int *)((char *)this + 0xDC) = 0;
                 if (mpPhysics != 0) {
-                    SetVelocity__7PhysicsFff(mpPhysics, 0.0f, 0.0f);
+                    ((Physics *)mpPhysics)->SetVelocity(0.0f, 0.0f);
                 }
-                RemoveFromAttackSystem__15EntityBaseClassFv(this);
+                ((EntityBaseClass *)this)->RemoveFromAttackSystem();
                 m_unk10C &= 0xF8FFFFFF;
                 if (mpShadow != 0) {
                     mpShadow->m_unk0 = 0;
@@ -1756,32 +1724,32 @@ block_389:
                         mpShadow->m_unkC->m_unk18 = 0;
                     }
                 }
-                EnableSleep__15EntityBaseClassFbb(this, 0U, 0);
+                ((EntityBaseClass *)this)->EnableSleep(0U, 0);
                 if (mpPhysics != 0) {
-                    SetVelocity__7PhysicsFff(mpPhysics, mpPhysics->m_unk11C, 0.0f);
+                    ((Physics *)mpPhysics)->SetVelocity(mpPhysics->m_unk11C, 0.0f);
                 }
                 {
-                    char *seqPtr;
+                    unsigned int *seqPtr;
                     if (m_unk20 == 0x1E) {
                         seqPtr = CMaximo_DieSeq;
                     } else {
                         seqPtr = CMaximo_DieOnGroundSeq;
                     }
-                    PlaySequence__15EntityBaseClassFPUi(this, seqPtr);
+                    ((EntityBaseClass *)this)->PlaySequence(seqPtr);
                 }
             }
-            if ((mpPhysics != 0) && !(GetFrameTime__6PMNodeFv((void *)m_unk3C) <= 15.0f)) {
+            if ((mpPhysics != 0) && !(((PMNode *)(void *)m_unk3C)->GetFrameTime() <= 15.0f)) {
                 if (m_unk28F == 0) {
                     if (m_unk1E0 == 0) {
-                        WriteApparitionData__15EntityBaseClassFicUi(this, 1, -3, 0U);
+                        ((EntityBaseClass *)this)->WriteApparitionData(1, -3, 0U);
                     }
-                    WriteApparitionData__15EntityBaseClassFicUi(this, 0, 1, 0U);
-                    SpawnBonus__15EntityBaseClassFPfii(this, m_vBonusSpawnOffset, 5, 0xA);
+                    ((EntityBaseClass *)this)->WriteApparitionData(0, 1, 0U);
+                    ((EntityBaseClass *)this)->SpawnBonus(m_vBonusSpawnOffset, 5, 0xA);
                 }
                 m_unk28F = 1;
             }
             if (m_unk160 == 0) {
-                SetState__15EntityBaseClassFi(this, -2);
+                ((EntityBaseClass *)this)->SetState(-2);
             }
         }
         goto block_444;
@@ -1789,13 +1757,13 @@ block_389:
         if (m_unkE9 != 0) {
             m_unk28C = 1;
             m_unk28D = 1;
-            SetState__15EntityBaseClassFi(this, 0x13);
+            ((EntityBaseClass *)this)->SetState(0x13);
         }
         goto block_444;
     case 32:
         {
             if (m_unkE9 != 0) {
-                PlaySound__15EntityBaseClassFUi(this, 0x5EU);
+                ((EntityBaseClass *)this)->PlaySound(0x5EU);
                 {
                     u_long128 spA0;
                     spA0 = *(u_long128 *)mpPhysics;
@@ -1804,10 +1772,10 @@ block_389:
                     }
                     *(u_long128 *)mpPhysics = spA0;
                 }
-                PlaySequence__15EntityBaseClassFPUi(this, &CMaximo_AirHitSeq);
+                ((EntityBaseClass *)this)->PlaySequence(CMaximo_AirHitSeq);
             }
             if (mpPhysics->m_unk108 & 1) {
-                SetState__15EntityBaseClassFi(this, 0x15);
+                ((EntityBaseClass *)this)->SetState(0x15);
             }
         }
         goto block_444;
@@ -1818,26 +1786,26 @@ block_389:
                 temp = m_unk140;
                 if (m_unk1E4 != 0) {
                     if (temp == (int)CMaximo_HammerRunSeq) {
-                        SetVelocity__7PhysicsFff(mpPhysics, mpPhysics->m_unk11C, 0.06f);
-                        PlaySequence__15EntityBaseClassFPUi(this, CMaximo_HammerStopWalkSeq);
+                        ((Physics *)mpPhysics)->SetVelocity(mpPhysics->m_unk11C, 0.06f);
+                        ((EntityBaseClass *)this)->PlaySequence(CMaximo_HammerStopWalkSeq);
                     } else if (temp == (int)CMaximo_HammerWalkSeq) {
-                        PlaySequence__15EntityBaseClassFPUi(this, CMaximo_HammerStopWalkSeq);
+                        ((EntityBaseClass *)this)->PlaySequence(CMaximo_HammerStopWalkSeq);
                     } else {
-                        PlaySequence__15EntityBaseClassFPUi(this, CMaximo_HammerStopWalkSeq);
+                        ((EntityBaseClass *)this)->PlaySequence(CMaximo_HammerStopWalkSeq);
                     }
                 } else if (temp == (int)CMaximo_RunSeq) {
-                    SetVelocity__7PhysicsFff(mpPhysics, mpPhysics->m_unk11C, 0.06f);
-                    PlaySequence__15EntityBaseClassFPUi(this, CMaximo_StopRunSeq);
+                    ((Physics *)mpPhysics)->SetVelocity(mpPhysics->m_unk11C, 0.06f);
+                    ((EntityBaseClass *)this)->PlaySequence(CMaximo_StopRunSeq);
                 } else if (temp == (int)CMaximo_WalkSeq) {
-                    PlaySequence__15EntityBaseClassFPUi(this, CMaximo_StopWalkSeq);
+                    ((EntityBaseClass *)this)->PlaySequence(CMaximo_StopWalkSeq);
                 } else {
-                    PlaySequence__15EntityBaseClassFPUi(this, CMaximo_StopWalkSeq);
+                    ((EntityBaseClass *)this)->PlaySequence(CMaximo_StopWalkSeq);
                 }
             }
             if (m_unk160 == 0) {
-                SetVelocity__7PhysicsFff(mpPhysics, mpPhysics->m_unk11C, 0.0f);
-                SetState__15EntityBaseClassFi(this, m_unk254);
-                EnableSleep__15EntityBaseClassFbb(this, m_unk260, false);
+                ((Physics *)mpPhysics)->SetVelocity(mpPhysics->m_unk11C, 0.0f);
+                ((EntityBaseClass *)this)->SetState(m_unk254);
+                ((EntityBaseClass *)this)->EnableSleep(m_unk260, false);
             }
         }
         goto block_444;
@@ -1847,9 +1815,9 @@ block_389:
             float (*pos)[4];
             if (m_unkE9 != 0) {
                 if (StopMoving() == 0) {
-                    RemoveFromAttackSystem__15EntityBaseClassFv(this);
-                    EnableSleep__15EntityBaseClassFbb(this, true, false);
-                    PlaySequence__15EntityBaseClassFPUi(this, CMaximo_TauntSeq);
+                    ((EntityBaseClass *)this)->RemoveFromAttackSystem();
+                    ((EntityBaseClass *)this)->EnableSleep(true, false);
+                    ((EntityBaseClass *)this)->PlaySequence(CMaximo_TauntSeq);
                     goto block_81;
                 }
             } else {
@@ -1859,9 +1827,9 @@ block_81:
                 if (target->m_unk3C != 0) {
                     pos = (float (*)[4])(target->m_unk3C + 0x80);
                 }
-                RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pos), 0.06f);
+                ((EntityBaseClass *)this)->RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pos), 0.06f);
                 if (m_unk160 == 0) {
-                    SetState__15EntityBaseClassFi(this, DetermineNewState());
+                    ((EntityBaseClass *)this)->SetState(DetermineNewState());
                 }
                 goto block_444;
             }
@@ -1869,17 +1837,17 @@ block_81:
         break;
     case 35:
         {
-            char *var_a1_18;
+            unsigned int *var_a1_18;
             if (m_unkE9 != 0) {
                 if (m_unk1E4 != 0) {
                     var_a1_18 = CMaximo_HammerHitKnockdownSeq;
                 } else {
                     var_a1_18 = CMaximo_HitKnockdownSeq;
                 }
-                PlaySequence__15EntityBaseClassFPUi(this, var_a1_18);
+                ((EntityBaseClass *)this)->PlaySequence(var_a1_18);
             }
             if (m_unk160 == 0) {
-                SetState__15EntityBaseClassFi(this, 0x1C);
+                ((EntityBaseClass *)this)->SetState(0x1C);
             }
         }
         goto block_444;
@@ -1890,7 +1858,7 @@ block_81:
 extern "C" void *__dt__15ClockworkMaximoFv(ClockworkMaximo *pThis, short nFlag) {
     if (pThis != 0) {
         *(void **)pThis = __vt__15ClockworkMaximo;
-        DestroyDamageFx__15EntityBaseClassFUi(pThis, pThis->m_unk250);
+        ((EntityBaseClass *)pThis)->DestroyDamageFx(pThis->m_unk250);
         pThis->m_unk250 = 0;
         __dt__15EntityBaseClassFv(pThis, 0);
         if (nFlag > 0) {
