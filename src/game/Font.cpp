@@ -1,33 +1,14 @@
 // FLAGS: -str readonly
 #include "Font.h"
+#include "FastMath.h"
+#include "Interface.h"
+#include "PArray.h"
+#include "PGfxEngine.h"
+#include "PMat4.h"
+#include "PMovieOverlayEngine.h"
+#include "PResourceManager.h"
 
-// TODO(header): foreign declarations
-class PArray {
-public:
-    int Remove(void *pItem);
-    void Add(void *pItem);
-    void RemoveCurrent();
-    void Allocate(unsigned int nCount);
-};
-
-class PResourceManager {
-public:
-    int GetResource(unsigned int nId, bool bFlag);
-    int LoadGlobalResource(const char *pName, bool bFlag);
-};
-
-struct tagVuSprite;
-
-class PMovieOverlayEngine {
-public:
-    void InitTextures(int *pTextures, int nCount);
-    void BeginSprites();
-    void DrawSprites(tagVuSprite *pSprite, int nCount, bool bFlag);
-    void EndSprites();
-    void SetMaterial(int nTexture, float *pColor, bool bFlag, unsigned long nArg4, unsigned long nArg5);
-    char _pad[0x10];
-};
-
+// TODO(header): foreign declarations left: Innocent/TextBoxVtbl views, private LoadGlobalResource, this-only AdjustTextBox call, embedded base ctors/dtors, data and libc symbols
 extern PMovieOverlayEngine gOverlayEng;
 extern unsigned char FontColors[176];
 extern "C" int printf(const char *fmt, ...);
@@ -38,17 +19,13 @@ public:
 };
 extern int LanguageTable[6];
 void CdsAssert(char *pszFile, int nLine, char *pszExpr);
+extern "C" void AdjustTextBox__8FontNodeFPf(float *pThis);
+extern "C" int LoadGlobalResource__16PResourceManagerFPCcb(void *pThis, const char *pName, bool bFlag);
 extern "C" void *__ct__6PArrayFv(void *pThis);
 extern "C" void *__ct__16PResourceManagerFv(void *pThis);
 extern "C" void *__dt__6PArrayFv(void *pThis, short nFlag);
 extern "C" void *__dt__16PResourceManagerFv(void *pThis, short nFlag);
-extern "C" float FastMath_Fabs__Ff(float f);
 extern "C" void *__dt__8FontNodeFv(FontNode *pThis, short nFlag);
-extern unsigned char mbFadeOut__8FontNode;
-extern char *mpTextBox__8FontNode;
-extern int mbEnableBox__8FontNode;
-extern float mTextBox__8FontNode[4];
-extern "C" void AdjustTextBox__8FontNodeFPf(float *arg0);
 extern unsigned char gInterface[];
 extern char Large_fontCharDef[0x100];
 extern float BOXX;
@@ -57,18 +34,10 @@ extern float WARNING_FADE;
 extern char gGfxEng[1504384];
 extern unsigned char gEng[0x1A000];
 extern unsigned char gUnitMatrix[0x40];
-extern "C" void InitRender__9InterfaceFv(void *pThis);
-extern "C" void BeginFxRender__10PGfxEngineFv(void *pThis);
 extern "C" void SetScreenMatrix__10PGfxEngineFP5PMat4(void *pThis, void *pMat);
 extern "C" void SetViewMatrix__10PGfxEngineFP5PMat4(void *pThis, void *pMat);
 extern "C" void SetClipMatrix__10PGfxEngineFP5PMat4(void *pThis, void *pMat);
 extern "C" void SetWorldMatrix__10PGfxEngineFP5PMat4(void *pThis, void *pMat);
-extern "C" void BeginSprites__10PGfxEngineFv(void *pThis);
-extern "C" void EndFxRender__10PGfxEngineFv(void *pThis);
-extern "C" void SetMaterial__10PGfxEngineFiPfbUlUl(void *pThis, int nTexture, float *pColor, bool bFlag, unsigned long nArg4, unsigned long nArg5);
-extern "C" void SetMaterial__10PGfxEngineFPfbUlUl(void *pThis, float *pColor, bool bFlag, unsigned long nArg4, unsigned long nArg5);
-extern "C" void DrawSprites__10PGfxEngineFP11tagVuSpriteib(void *pThis, tagVuSprite *pSprite, int nCount, bool bFlag);
-extern "C" int Find__6PArrayFPv(void *pThis, void *pItem);
 extern "C" unsigned int strlen(const char *pStr);
 extern unsigned char FontStyles[96];
 extern "C" void sceVu0ScaleVectorXYZ(float *pDst, float *pSrc, float fScale);
@@ -151,7 +120,7 @@ int FontNode::Scroll(float arg0) {
         nIndex++;
     }
     if (m_unk4 != 0) {
-        m_unk8 = (30.0f - FastMath_Fabs__Ff(*(float *)(m_unk0 + 4))) / 30.0f;
+        m_unk8 = (30.0f - FastMath_Fabs(*(float *)(m_unk0 + 4))) / 30.0f;
     }
     return 1;
 }
@@ -189,7 +158,7 @@ void FontManager::InitFrame() {
             m_unk14 = 0;
             m_unk12 = 0;
             m_unk120 = 0;
-            mbFadeOut__8FontNode = 0;
+            FontNode::mbFadeOut = 0;
         }
     }
     if (m_unk24 != 0) {
@@ -227,7 +196,7 @@ void FontManager::RemoveAll(bool arg0) {
     m_unk14 = 0;
     m_unk12 = 0;
     m_unk120 = 0;
-    mbFadeOut__8FontNode = 0;
+    FontNode::mbFadeOut = 0;
     ResetWarning();
 }
 
@@ -338,7 +307,7 @@ FontNode *FontManager::DisplayString(char *pStr, float fX, float fY, int nZ, Fon
         CdsAssert("Font.cpp", 0x319, "pNode");
     }
     ((PArray *)this)->Add(pNode);
-    mbEnableBox__8FontNode = 0;
+    FontNode::mbEnableBox = 0;
     return pNode;
 }
 
@@ -364,7 +333,7 @@ FontNode *FontManager::DisplayString(int nX, int nY, int nZ, bool bFlag) {
     float box[4] = {1000.0f, 1000.0f, -1000.0f, -1000.0f};
     pString = (FontSubtitle *)(m_unk100 + nX * 12);
     nBox = pString->m_unk9 & 2;
-    mbEnableBox__8FontNode = nBox;
+    FontNode::mbEnableBox = nBox;
     if (bFlag) {
         pList = (PArray *)((char *)this + 0x110);
     } else {
@@ -388,17 +357,17 @@ FontNode *FontManager::DisplayString(int nX, int nY, int nZ, bool bFlag) {
             pFirst = pNode;
         }
         if (nBox != 0) {
-            if (mTextBox__8FontNode[0] < box[0]) {
-                box[0] = mTextBox__8FontNode[0];
+            if (FontNode::mTextBox[0] < box[0]) {
+                box[0] = FontNode::mTextBox[0];
             }
-            if (mTextBox__8FontNode[1] < box[1]) {
-                box[1] = mTextBox__8FontNode[1];
+            if (FontNode::mTextBox[1] < box[1]) {
+                box[1] = FontNode::mTextBox[1];
             }
-            if (mTextBox__8FontNode[2] > box[2]) {
-                box[2] = mTextBox__8FontNode[2];
+            if (FontNode::mTextBox[2] > box[2]) {
+                box[2] = FontNode::mTextBox[2];
             }
-            if (mTextBox__8FontNode[3] > box[3]) {
-                box[3] = mTextBox__8FontNode[3];
+            if (FontNode::mTextBox[3] > box[3]) {
+                box[3] = FontNode::mTextBox[3];
             }
         }
         if (pString->m_unk9 & 1) {
@@ -432,14 +401,14 @@ void FontNode::AdjustTextBox(float *arg0) {
     float *pBox;
 
     pBox = (float *)this;
-    if (mpTextBox__8FontNode != 0) {
-        pMesh = *(char **)(mpTextBox__8FontNode + 0x10);
+    if (FontNode::mpTextBox != 0) {
+        pMesh = *(char **)(FontNode::mpTextBox + 0x10);
         if (pMesh == 0) {
             CdsAssert("Font.cpp", 0x282, "pMesh");
         }
-        *(float *)(mpTextBox__8FontNode + 0x40) = ((BOXX + (pBox[2] - pBox[0])) * 0.5f) / *(float *)(pMesh + 0x20);
-        *(float *)(mpTextBox__8FontNode + 0x54) = ((BOXY + (pBox[3] - pBox[1])) * 0.5f) / *(float *)(pMesh + 0x24);
-        *(float *)(mpTextBox__8FontNode + 0x74) = 0.5f * (pBox[3] + pBox[1]);
+        *(float *)(FontNode::mpTextBox + 0x40) = ((BOXX + (pBox[2] - pBox[0])) * 0.5f) / *(float *)(pMesh + 0x20);
+        *(float *)(FontNode::mpTextBox + 0x54) = ((BOXY + (pBox[3] - pBox[1])) * 0.5f) / *(float *)(pMesh + 0x24);
+        *(float *)(FontNode::mpTextBox + 0x74) = 0.5f * (pBox[3] + pBox[1]);
     }
 }
 
@@ -546,11 +515,11 @@ FontNode::FontNode(FontManager *pMgr, char *pStr, float fX, float fY, unsigned s
         sceVu0ScaleVectorXYZ((float *)(pRun + 0x30), (float *)(pRun + 0x30), fScale);
         pRun += 0x40;
     }
-    mTextBox__8FontNode[0] = *(float *)m_unk0 - *(float *)(m_unk0 + 0x30);
-    mTextBox__8FontNode[1] = *(float *)(m_unk0 + 4) - *(float *)(m_unk0 + 0x34);
-    mTextBox__8FontNode[3] = *(float *)(m_unk0 + 4) + *(float *)(m_unk0 + 0x34);
+    FontNode::mTextBox[0] = *(float *)m_unk0 - *(float *)(m_unk0 + 0x30);
+    FontNode::mTextBox[1] = *(float *)(m_unk0 + 4) - *(float *)(m_unk0 + 0x34);
+    FontNode::mTextBox[3] = *(float *)(m_unk0 + 4) + *(float *)(m_unk0 + 0x34);
     pEnt = m_unk0 + (m_unk4 << 6);
-    mTextBox__8FontNode[2] = *(float *)(pEnt - 0x40) + *(float *)(pEnt - 0x10);
+    FontNode::mTextBox[2] = *(float *)(pEnt - 0x40) + *(float *)(pEnt - 0x10);
     m_unkC = bFlag ? 0 : m_unk4;
 }
 
@@ -606,13 +575,13 @@ void FontManager::RenderWarning(int arg0) {
             m_unk121 = 1;
         }
     }
-    InitRender__9InterfaceFv(gInterface);
-    BeginFxRender__10PGfxEngineFv(gGfxEng);
-    SetScreenMatrix__10PGfxEngineFP5PMat4(gGfxEng, gInterface);
-    SetViewMatrix__10PGfxEngineFP5PMat4(gGfxEng, gInterface + 0x40);
-    SetClipMatrix__10PGfxEngineFP5PMat4(gGfxEng, gEng + 0x50);
-    SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng, gUnitMatrix);
-    BeginSprites__10PGfxEngineFv(gGfxEng);
+    ((Interface *)gInterface)->InitRender();
+    ((PGfxEngine *)gGfxEng)->BeginFxRender();
+    ((PGfxEngine *)gGfxEng)->SetScreenMatrix((PMat4 *)gInterface);
+    ((PGfxEngine *)gGfxEng)->SetViewMatrix((PMat4 *)(gInterface + 0x40));
+    ((PGfxEngine *)gGfxEng)->SetClipMatrix((PMat4 *)(gEng + 0x50));
+    ((PGfxEngine *)gGfxEng)->SetWorldMatrix((PMat4 *)gUnitMatrix);
+    ((PGfxEngine *)gGfxEng)->BeginSprites();
     m_unk114 = 0;
     int nRet = -1;
     FontNode *pNode = (m_unk110 != 0) ? m_unk118[0] : 0;
@@ -623,7 +592,7 @@ void FontManager::RenderWarning(int arg0) {
         m_unk114 = nNext;
         pNode = ((unsigned int)nNext < (unsigned int)m_unk110) ? m_unk118[m_unk114] : 0;
     }
-    EndFxRender__10PGfxEngineFv(gGfxEng);
+    ((PGfxEngine *)gGfxEng)->EndFxRender();
 }
 
 // FUNCTION: 0x1340E0 AdvanceText__8FontNodeFv
@@ -666,7 +635,7 @@ int FontNode::Render(int nId, FontTable *pTable, bool bUnused) {
         m_unk8 = fNew;
         if (fNew <= 0.2f) {
             m_unk8 = 0.0f;
-            mbFadeOut__8FontNode = 1;
+            FontNode::mbFadeOut = 1;
         }
     }
     if (m_unkC >= 2 && m_unk8) {
@@ -678,11 +647,11 @@ int FontNode::Render(int nId, FontTable *pTable, bool bUnused) {
         int nTex = *(int *)((char *)pTable + 8);
         if (nTex != nId) {
             nId = nTex;
-            SetMaterial__10PGfxEngineFiPfbUlUl(gGfxEng, nTex, afColor, false, 0x44, 0x5048D);
+            ((PGfxEngine *)gGfxEng)->SetMaterial(nTex, afColor, false, 0x44, 0x5048D);
         } else {
-            SetMaterial__10PGfxEngineFPfbUlUl(gGfxEng, afColor, false, 0x44, 0x5048D);
+            ((PGfxEngine *)gGfxEng)->SetMaterial(afColor, false, 0x44, 0x5048D);
         }
-        DrawSprites__10PGfxEngineFP11tagVuSpriteib(gGfxEng, (tagVuSprite *)m_unk0, m_unkC, false);
+        ((PGfxEngine *)gGfxEng)->DrawSprites((tagVuSprite *)m_unk0, m_unkC, false);
     }
     return nId;
 }
@@ -712,7 +681,7 @@ void FontManager::Render(bool arg0, bool arg1) {
         if (m_unk10 <= 0) {
             m_unk10 = m_unk11;
             if (m_unk18->AdvanceText() == 0) {
-                int idx = Find__6PArrayFPv(this, m_unk18);
+                int idx = ((PArray *)this)->Find(m_unk18);
                 FontNode *pNext = 0;
                 if (idx >= 0 && (unsigned int)(idx + 1) < (unsigned int)m_unk0) {
                     pNext = m_unk8[idx + 1];
@@ -727,18 +696,18 @@ void FontManager::Render(bool arg0, bool arg1) {
         m_unk14--;
         if (m_unk14 <= 0) {
             m_unk12 = 1;
-            mbFadeOut__8FontNode = 0;
+            FontNode::mbFadeOut = 0;
         }
     }
     if (arg0) {
-        InitRender__9InterfaceFv(gInterface);
+        ((Interface *)gInterface)->InitRender();
     }
-    BeginFxRender__10PGfxEngineFv(gGfxEng);
-    SetScreenMatrix__10PGfxEngineFP5PMat4(gGfxEng, gInterface);
-    SetViewMatrix__10PGfxEngineFP5PMat4(gGfxEng, gInterface + 0x40);
-    SetClipMatrix__10PGfxEngineFP5PMat4(gGfxEng, gEng + 0x50);
-    SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng, gUnitMatrix);
-    BeginSprites__10PGfxEngineFv(gGfxEng);
+    ((PGfxEngine *)gGfxEng)->BeginFxRender();
+    ((PGfxEngine *)gGfxEng)->SetScreenMatrix((PMat4 *)gInterface);
+    ((PGfxEngine *)gGfxEng)->SetViewMatrix((PMat4 *)(gInterface + 0x40));
+    ((PGfxEngine *)gGfxEng)->SetClipMatrix((PMat4 *)(gEng + 0x50));
+    ((PGfxEngine *)gGfxEng)->SetWorldMatrix((PMat4 *)gUnitMatrix);
+    ((PGfxEngine *)gGfxEng)->BeginSprites();
     if (pNode != 0) {
         do {
             if (m_unk128 == 0.0f) {
@@ -752,15 +721,15 @@ void FontManager::Render(bool arg0, bool arg1) {
             pNode = ((unsigned int)++m_unk4 < (unsigned int)m_unk0) ? m_unk8[m_unk4] : 0;
         } while (pNode != 0);
     }
-    EndFxRender__10PGfxEngineFv(gGfxEng);
-    if (mbFadeOut__8FontNode != 0) {
-        mbFadeOut__8FontNode = 0;
+    ((PGfxEngine *)gGfxEng)->EndFxRender();
+    if (FontNode::mbFadeOut != 0) {
+        FontNode::mbFadeOut = 0;
         RemoveText((unsigned short)9);
     }
     m_unk12 = 0;
     m_unk120 = 0;
-    if (mbEnableBox__8FontNode != 0 && mpTextBox__8FontNode != 0) {
-        ((TextBoxVtbl *)mpTextBox__8FontNode)->Draw(0, 0x80, 0);
+    if (FontNode::mbEnableBox != 0 && FontNode::mpTextBox != 0) {
+        ((TextBoxVtbl *)FontNode::mpTextBox)->Draw(0, 0x80, 0);
     }
 }
 
@@ -776,16 +745,16 @@ void FontManager::Init() {
     ((PArray *)this)->Allocate(0x30);
     ((PArray *)((char *)this + 0x1C))->Allocate(0x30);
     ((PArray *)((char *)this + 0x110))->Allocate(4);
-    if (((PResourceManager *)m_unk2C)->LoadGlobalResource(FontFile, 0) == 0) {
+    if (LoadGlobalResource__16PResourceManagerFPCcb(m_unk2C, FontFile, 0) == 0) {
         CdsAssert("Font.cpp", 0x5E, "0");
     }
     gInterface[0x427] = 1;
     m_unk104 = (int)&Large_fontCharDef | 0x30000000;
     m_unk108 = 0x21;
     m_unk10A = 0xFE;
-    m_unk10C = ((PResourceManager *)m_unk2C)->GetResource(0x8400000B, 0);
-    mpTextBox__8FontNode = (char *)((PResourceManager *)m_unk2C)->GetResource(0x810001DC, 0);
-    mbEnableBox__8FontNode = 0;
+    m_unk10C = (int)((PResourceManager *)m_unk2C)->GetResource(0x8400000B, 0);
+    FontNode::mpTextBox = (char *)((PResourceManager *)m_unk2C)->GetResource(0x810001DC, 0);
+    FontNode::mbEnableBox = 0;
 }
 
 // FUNCTION: 0x1347A0 SetLanguage__11FontManagerFc

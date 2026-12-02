@@ -46,6 +46,11 @@ public:
     int RenderFMV(int nId, FontTable *pTable, bool bUnused);
     int Render(int nId, FontTable *pTable, bool bUnused);
 
+    static unsigned char mbFadeOut;
+    static char *mpTextBox;
+    static int mbEnableBox;
+    static float mTextBox[4];
+
     char *m_unk0;               // 0x000 vertex block, 0x40 bytes per entry, colour at +0x20
     unsigned short m_unk4;      // 0x004 entry count
     unsigned short m_unk6;      // 0x006 id, compared by FontManager::RemoveText(unsigned short)
