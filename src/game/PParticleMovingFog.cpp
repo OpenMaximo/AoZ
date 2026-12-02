@@ -1,21 +1,21 @@
 // FLAGS: -str readonly
 #include "types.h"
 #include "PParticleMovingFog.h"
+#include "PParticleManager.h"
+#include "FastMath.h"
 
-// TODO(header): foreign declarations
-class PFrustrum;
+// TODO(header): PMat4 declares no default constructor (PMat4.h is being edited by another worker), so the member-array construction stays as __construct_array.
+extern "C" void __construct_array(void *pBlock, void (*pCtor)(void *), void (*pDtor)(void *, short), unsigned int nElemSize, unsigned int nCount);
+extern "C" void __ct__5PMat4Fv(void *pThis);
+extern "C" void __dt__5PMat4Fv(void *pThis, short nFlag);
+// libc, SDK and data with no owning file
 extern "C" void sceVu0UnitMatrix(float (*pMatrix)[4]);
 extern "C" void sceVu0ScaleVectorXYZ(float *dst, float *src, float scale);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
-extern "C" void __construct_array(void *pBlock, void (*pCtor)(void *), void (*pDtor)(void *, short), unsigned int nElemSize, unsigned int nCount);
-extern "C" void __ct__5PMat4Fv(void *pThis);
-extern "C" void __dt__5PMat4Fv(void *pThis, short nFlag);
 extern "C" int rand(void);
 extern "C" float sqrtf(float x);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
-void FastMath_ComputeMatrixLite(float (*pM)[4][4], float (*pA)[4], float (*pB)[4], float (*pC)[4], float (*pD)[4][4]);
-extern "C" int GetFxTexture__16PParticleManagerFUi(void *pThis, unsigned int nValue);
 extern char gGfxEng[1504384];
 
 // 0x60-byte fog parameter block: the original frame reserves it, not the 0x50-byte struct alone.
@@ -28,7 +28,7 @@ struct FogBuf {
 void PParticleMovingFog::CreateFogObjects() {
     FogBuf buf;
     float pos[4];
-    int tex = GetFxTexture__16PParticleManagerFUi((char *)gGfxEng + 0x154F00, 0x84000002);
+    int tex = ((PParticleManager *)((char *)gGfxEng + 0x154F00))->GetFxTexture(0x84000002);
     for (unsigned int i = 0; i < m_unk4A0; i++) {
         memset(&buf.d, 0, 0x60);
         pos[0] = m_unk10 + (m_unk20 - m_unk10) * ((float)rand() / 2147483648.0f);
