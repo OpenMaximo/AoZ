@@ -44,11 +44,9 @@ extern int miRandom__7MathAPI;
 void CdsAssert(char *, int, char *);
 extern "C" int printf(const char *fmt, ...);
 extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(MathAPI *, EntityBaseClass *, float (*)[4], float); // MathAPI::FacingPoint is declared bool; the original uses the int result
-extern "C" void __dl__FPv(void *);
 extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, void *);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(void *pThis, float (*pPos)[4]);
 extern "C" float FastMath_Fabs__Ff(float fArg);
-extern "C" void **InstanceIsValid__15EntityBaseClassFUi(unsigned int);
 extern "C" int GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(void *pThis, int eLoadClass, void *pArray, float (*pBox)[4], float fRadius, int nFlags, bool bFlagA, bool bFlagB);
 struct ApparitionState {
     char _pad000[0x1B0];
@@ -60,7 +58,6 @@ struct TempApparitionArray {
     unsigned int *m_pData;  // 0x08
     char _pad0C[4];
 };
-extern "C" ApparitionState *ApparitionIsValid__15EntityBaseClassFUi(unsigned int);
 extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, void *);
 extern unsigned char ClockworkSoulsucker_DeathBottomWiggleSeq[60];
 extern void *mpEntMgr__15EntityBaseClass;
@@ -84,7 +81,6 @@ extern unsigned char ClockworkSoulsucker_Small_KnockBackSeq[52];
 extern unsigned char ClockworkSoulsucker_Small_SmackDownSeq[52];
 extern unsigned char ClockworkSoulsucker_Small_CrushSeq[52];
 // TODO(header): cases 13-15 foreign declarations
-void SpawnBonus__15EntityBaseClassFPfii(void *, float *, int, int);
 extern float m_vBonusSpawnOffset[4];
 extern unsigned char ClockworkSoulsucker_Small_DeathSeq[68];
 extern unsigned char ClockworkSoulsucker_DeathBottomExplodeSeq[68];
@@ -116,13 +112,11 @@ extern unsigned char ClockworkSoulsucker_DrillSeq[64];
 extern unsigned char ClockworkSoulsucker_SonicBoomSeq[60];
 extern unsigned char ClockworkSoulsucker_SuckSoulSeq[52];
 extern unsigned char ClockworkSoulsucker_Small_SuckSoulSeq[52];
-extern "C" void LoadMesh__15EntityBaseClassFUibb(void *, unsigned int, bool, bool);
 extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *pThis, void *pTarget, unsigned int nFlag);
 extern "C" void sceVu0Normalize(void *, void *);
 extern "C" void sceVu0ScaleVector(void *, void *, float);
 extern "C" void sceVu0SubVector(void *, void *, void *);
 extern "C" void sceVu0AddVector(void *, void *, void *);
-extern "C" void VectorRotateY__7MathAPIFPA4_ff(void *, float);
 extern "C" void *__nw__FUi(unsigned int nSize);
 extern "C" void *__ct__7PhysicsFv(void *);
 extern "C" void *__ct__6ShadowFQ26Shadow10ShadowTypeUi(void *, int, unsigned int);
@@ -131,8 +125,6 @@ extern "C" float sinf(float x);
 extern float m_vDefaultSpawnVelocity[4];
 extern "C" void *Spawn__13EntityManagerFUibi(void *pThis, unsigned int nClass, bool bFlag, int nArg);
 extern "C" void *GetPtrToApparition__13EntityManagerFUi(void *pThis, unsigned int nHandle);
-extern "C" float RandomFloatRange__7MathAPIFff(float fMin, float fMax);
-extern "C" void *TriggerBGAnim__15EntityBaseClassFUiibUi(void *pThis, unsigned int nAnim, int nLoops, bool bFlag, unsigned int nArg);
 extern "C" void SetShellStartAndDest__8ZinShellFRA4_fRA4_f(void *pThis, float (*pStart)[4], float (*pDest)[4]);
 extern "C" void InitProjectile__10ProjectileFQ210Projectile14ProjectileTypePA4_fPA4_fPA4_f(void *pThis, int nType, void *pA, void *pB, void *pC);
 
@@ -511,7 +503,7 @@ int ClockworkSoulsucker::SoulsInRange() {
     }
     GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(mpEntMgr__15EntityBaseClass, 1, &mTempArray__15EntityBaseClass, pBox, 30.0f, 8, true, false);
     for (i = 0, off = 0; i < (unsigned int)mTempArray__15EntityBaseClass.m_count; i++) {
-        ApparitionState *p = ApparitionIsValid__15EntityBaseClassFUi(i < (unsigned int)mTempArray__15EntityBaseClass.m_count ? *(unsigned int *)((char *)mTempArray__15EntityBaseClass.m_pData + off) : 0);
+        ApparitionState *p = (ApparitionState *)EntityBaseClass::ApparitionIsValid(i < (unsigned int)mTempArray__15EntityBaseClass.m_count ? *(unsigned int *)((char *)mTempArray__15EntityBaseClass.m_pData + off) : 0);
         unsigned int st = p->m_unk1B0;
         if (st == 4 || (st - 0x14) <= 1U || st == 0x16) {
             return 1;
@@ -630,7 +622,7 @@ void ClockworkSoulsucker::FaceHit() {
 // FUNCTION: 0x00205330 GetTarget__19ClockworkSoulsuckerFv
 void *ClockworkSoulsucker::GetTarget() {
     if (m_unk234 != 0) {
-        m_pTarget = InstanceIsValid__15EntityBaseClassFUi(m_unk234);
+        m_pTarget = EntityBaseClass::InstanceIsValid(m_unk234);
         if (m_pTarget == 0 || ((EntitySlotView *)m_pTarget)->Slot13() == 0) {
             m_pTarget = EntityManager::mPlayerAPI;
             if (m_pTarget == 0) {
@@ -707,7 +699,7 @@ int ClockworkSoulsucker::GetSuckingPos(float (&)[4]) {
         if (ClockworkSoulsucker::m_SuckerRef == 0) {
             CdsAssert("ClockworkSoulsucker.cpp", 0x7E8, "m_SuckerRef");
         }
-        pSucker = (ClockworkSoulsucker *)ApparitionIsValid__15EntityBaseClassFUi(ClockworkSoulsucker::m_SuckerRef);
+        pSucker = (ClockworkSoulsucker *)EntityBaseClass::ApparitionIsValid(ClockworkSoulsucker::m_SuckerRef);
         if (pSucker == 0) {
             CdsAssert("ClockworkSoulsucker.cpp", 0x7EA, "pSucker");
         }
@@ -918,7 +910,7 @@ void ClockworkSoulsucker::Execute() {
     if (m_unk38 != 0 && (*(int *)((char *)m_unk38 + 0x108) & 0x400)) {
         WriteApparitionData(0, 1, 0);
         if (m_unk38 != 0) {
-            __dl__FPv(m_unk38);
+            delete m_unk38;
             m_unk38 = 0;
         }
         m_unk10C &= 0xFDFFFFFF;
@@ -1129,7 +1121,7 @@ void ClockworkSoulsucker::Execute() {
                 }
                 case 2:
                     if (m_unk1F4 != 0) {
-                        TriggerBGAnim__15EntityBaseClassFUiibUi(this, m_unk1F4, -1, false, 0);
+                        TriggerBGAnim(m_unk1F4, -1, false, 0);
                     }
                     SetState(1);
                     return;
@@ -1141,7 +1133,7 @@ void ClockworkSoulsucker::Execute() {
                     return;
                 case 7:
                     if (m_unk1F4 != 0) {
-                        TriggerBGAnim__15EntityBaseClassFUiibUi(this, m_unk1F4, -1, false, 0);
+                        TriggerBGAnim(m_unk1F4, -1, false, 0);
                     }
                     SetState(1);
                     PlaySound(0x1F9);
@@ -1157,7 +1149,7 @@ block_116:
                 } else {
                     void *pApp = GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, m_unk220);
                     if ((pApp == 0) || (*(unsigned char *)((char *)pApp + 0x22D) != 0)) {
-                        m_unk228 = RandomFloatRange__7MathAPIFff(0.0f, 360.0f);
+                        m_unk228 = MathAPI::RandomFloatRange(0.0f, 360.0f);
                         SetState(2);
                         EnableSleep(true, false);
                     }
@@ -1489,9 +1481,9 @@ block_265:
                     sceVu0SubVector(m_unk270, m_unk270, pSelfPos);
                     sceVu0ScaleVector(m_unk270, m_unk270, 2.0f);
                     if (MathAPI::RandomIntRange(0, 1) == 0) {
-                        VectorRotateY__7MathAPIFPA4_ff(m_unk270, 45.0f);
+                        MathAPI::VectorRotateY((float (*)[4])m_unk270, 45.0f);
                     } else {
-                        VectorRotateY__7MathAPIFPA4_ff(m_unk270, -45.0f);
+                        MathAPI::VectorRotateY((float (*)[4])m_unk270, -45.0f);
                     }
                     pSelfPos = (float (*)[4])m_unk190;
                     if (m_unk3C != 0) {
@@ -1522,9 +1514,9 @@ block_284:
                     }
                     sceVu0SubVector(m_unk270, m_unk270, pSelfPos);
                     if (MathAPI::RandomIntRange(0, 1) == 0) {
-                        VectorRotateY__7MathAPIFPA4_ff(m_unk270, 70.0f);
+                        MathAPI::VectorRotateY((float (*)[4])m_unk270, 70.0f);
                     } else {
-                        VectorRotateY__7MathAPIFPA4_ff(m_unk270, -70.0f);
+                        MathAPI::VectorRotateY((float (*)[4])m_unk270, -70.0f);
                     }
                     pSelfPos = (float (*)[4])m_unk190;
                     if (m_unk3C != 0) {
@@ -1675,7 +1667,7 @@ block_320:
                 m_unk103 = 0x40;
                 m_unk104 = 0x40600000;
                 m_unk108 = 0x40800000;
-                LoadMesh__15EntityBaseClassFUibb(this, 0x0100030FU, 0, 1);
+                LoadMesh(0x0100030FU, false, true);
                 AdjustPhysicsForEweedCheck();
                 PlaySequence((unsigned int *)ClockworkSoulsucker_IdleSeq);
                 SetState(DetermineNewState());
@@ -1828,7 +1820,7 @@ block_320:
                             }
                         }
                     }
-                    SpawnBonus__15EntityBaseClassFPfii(this, m_vBonusSpawnOffset, m_unk258, 4);
+                    SpawnBonus(m_vBonusSpawnOffset, m_unk258, 4);
                 } else {
                     EntityManager::mEffectAPI.CreateOneshot(0x01000325U, 0x02000557U, 0, 0, (class EntityBaseClass *)this, 1.0f, false, 0, false);
                     PlaySequence((unsigned int *)ClockworkSoulsucker_DeathBottomWiggleSeq);
@@ -1858,7 +1850,7 @@ block_320:
                         }
                     }
                 }
-                SpawnBonus__15EntityBaseClassFPfii(this, m_vBonusSpawnOffset, m_unk258, 4);
+                SpawnBonus(m_vBonusSpawnOffset, m_unk258, 4);
                 PlaySequence((unsigned int *)ClockworkSoulsucker_DeathBottomExplodeSeq);
             }
             if (m_unk160 == 0) {
