@@ -3,21 +3,24 @@
 #include "BattleArena.h"
 #include "Debug.h"
 
+#include "EntityBaseClass.h"
+#include "PArray.h"
+
 // TODO(header): foreign declarations
-extern Debug gDebug;
 extern "C" int sprintf(char *pDst, const char *pFmt, ...);
-extern "C" int fptodp(float f);
-extern "C" void memcpy(void *, const void *, unsigned int);
-extern "C" void *InstanceIsValid__15EntityBaseClassFUi(EntityBaseClass *pEntity);
-extern "C" void *ApparitionIsValid__15EntityBaseClassFUi(unsigned int nApparitionId);
 extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int nLoadClass, unsigned int nFlags);
 extern "C" void __ct__6PArrayFv(void *pThis);
-extern "C" void Allocate__6PArrayFUi(void *pThis, unsigned int nSize);
+extern "C" void __ct__5PListFv(void *pThis);
+// Typing mPlayerAPI as EntityManager::mPlayerAPI changes the Execute DRAFT score (1075 -> 1077 words).
+extern char mPlayerAPI__13EntityManager[0x10];
+extern "C" int CheckHammer__6PlayerFb(void *pThis, bool bFlag);
+extern "C" int fptodp(float f);
+extern "C" void memcpy(void *, const void *, unsigned int);
+// Placement new adds a null test the original lacks, so PArray/PList/EntityBaseClass ctors stay mangled.
+// WAVE_TABLE_ELEMENT has no header; its ctor and dtor are passed to __construct_array.
 extern "C" void __ct__18WAVE_TABLE_ELEMENTFv(void *pThis);
 extern "C" void __dt__18WAVE_TABLE_ELEMENTFv(void *pThis, short nFlags);
 extern "C" void __construct_array(void *pArray, void (*pCtor)(void *), void (*pDtor)(void *, short), unsigned int nElemSize, unsigned int nCount);
-extern "C" void __ct__5PListFv(void *pThis);
-extern "C" void EnableSleep__15EntityBaseClassFbb(void *pThis, bool bFlagA, bool bFlagB);
 extern unsigned char __vt__11BattleArena[0x40];
 class PMNode;
 struct PMNodeHolder {
@@ -26,9 +29,7 @@ struct PMNodeHolder {
     float m_unk1E8;
 };
 extern PMNodeHolder gEng;
-extern char mPlayerAPI__13EntityManager[0x10];
-extern "C" int CheckHammer__6PlayerFb(void *pThis, bool bFlag);
-extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
+// MathAPI::Distance is non-static in MathAPI.h (Spitter.cpp calls it as a member); the original has no this.
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 
 // The game's assert evaluates the condition at runtime, so assert(!"msg") keeps the literal-address test.
@@ -97,25 +98,25 @@ void BattleArena::OutputDebug() {
 void BattleArena::ActivateInstances() {
     EntityBaseClass *pInst;
     if (m_unk1CC[0] != 0) {
-        pInst = (EntityBaseClass *)InstanceIsValid__15EntityBaseClassFUi(m_unk1CC[0]);
+        pInst = (EntityBaseClass *)InstanceIsValid((unsigned int)m_unk1CC[0]);
         if (pInst != 0 && ((EntityVirtualView *)pInst)->IsArenaApparition() == 0) {
             pInst->m_unk1A = 1;
         }
     }
     if (m_unk1CC[1] != 0) {
-        pInst = (EntityBaseClass *)InstanceIsValid__15EntityBaseClassFUi(m_unk1CC[1]);
+        pInst = (EntityBaseClass *)InstanceIsValid((unsigned int)m_unk1CC[1]);
         if (pInst != 0 && ((EntityVirtualView *)pInst)->IsArenaApparition() == 0) {
             pInst->m_unk1A = 1;
         }
     }
     if (m_unk1CC[2] != 0) {
-        pInst = (EntityBaseClass *)InstanceIsValid__15EntityBaseClassFUi(m_unk1CC[2]);
+        pInst = (EntityBaseClass *)InstanceIsValid((unsigned int)m_unk1CC[2]);
         if (pInst != 0 && ((EntityVirtualView *)pInst)->IsArenaApparition() == 0) {
             pInst->m_unk1A = 1;
         }
     }
     if (m_unk1CC[3] != 0) {
-        pInst = (EntityBaseClass *)InstanceIsValid__15EntityBaseClassFUi(m_unk1CC[3]);
+        pInst = (EntityBaseClass *)InstanceIsValid((unsigned int)m_unk1CC[3]);
         if (pInst != 0 && ((EntityVirtualView *)pInst)->IsArenaApparition() == 0) {
             pInst->m_unk1A = 1;
         }
@@ -150,7 +151,7 @@ void BattleArena::SpawnAllEnemiesInCurrentWave() {
     nId = (pNode != 0) ? pNode->nApparitionId : 0;
     if (nId != 0) {
         do {
-            if ((pInst = (EntityBaseClass *)ApparitionIsValid__15EntityBaseClassFUi(nId)) != 0) {
+            if ((pInst = (EntityBaseClass *)ApparitionIsValid(nId)) != 0) {
                 pInst->m_unk1A = 1;
                 ((EntityVirtualView *)pInst)->SetArenaRadius(*(float *)m_unk1B0);
             }
@@ -176,7 +177,7 @@ void BattleArena::SpawnAllEnemiesInCurrentWave() {
 // FUNCTION: 0x001C75B0 SpawnEnemyFromCurrentWave__11BattleArenaFUi
 void BattleArena::SpawnEnemyFromCurrentWave(unsigned int nApparitionId) {
     void *pInst;
-    if ((pInst = ApparitionIsValid__15EntityBaseClassFUi(nApparitionId)) != 0) {
+    if ((pInst = ApparitionIsValid(nApparitionId)) != 0) {
         ((EntityBaseClass *)pInst)->m_unk1A = 1;
         ((EntityVirtualView *)pInst)->SetArenaRadius(*(float *)m_unk1B0);
     }
@@ -213,7 +214,7 @@ void BattleArena::Execute() {
         m_unk3BC = 0;
         m_unk3C0 = 0;
         m_unk3E8 = 60.0f * m_unk1B8;
-        SetState__15EntityBaseClassFi(this, 1);
+        SetState(1);
         return;
     case 0:
         if (m_unk1E0 == 1 && CheckHammer__6PlayerFb(*(void **)mPlayerAPI__13EntityManager, false) == 0) {
@@ -228,13 +229,13 @@ void BattleArena::Execute() {
             if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pThPos, (float (*)[4])pPlPos) <=
                 (float)*(int *)((char *)this + 0x3E0)) {
                 *(int *)((char *)this + 0x3E0) = 0;
-                SetState__15EntityBaseClassFi(this, 6);
+                SetState(6);
                 return;
             }
         }
         break;
     case 1:
-        SetState__15EntityBaseClassFi(this, 0);
+        SetState(0);
         return;
     case 6: {
         int t = *(int *)((char *)this + 0x3E0);
@@ -242,7 +243,7 @@ void BattleArena::Execute() {
             *(int *)((char *)this + 0x3E0) = (int)((float)t - gEng.m_unk1E8);
             return;
         }
-        SetState__15EntityBaseClassFi(this, 2);
+        SetState(2);
         return;
     }
     default:
@@ -258,9 +259,9 @@ extern "C" BattleArena *__ct__11BattleArenaFv(BattleArena *volatile pThis) {
     __ct__6PArrayFv((char *)pThis + 0x1F4);
     __construct_array(pThis->m_unk204, __ct__18WAVE_TABLE_ELEMENTFv, __dt__18WAVE_TABLE_ELEMENTFv, 0x2C, 0xA);
     __ct__5PListFv(pThis->m_unk3D0);
-    EnableSleep__15EntityBaseClassFbb(pThis, false, false);
-    Allocate__6PArrayFUi((char *)pThis + 0x1E4, 0xA);
-    Allocate__6PArrayFUi((char *)pThis + 0x1F4, 0x64);
+    pThis->EnableSleep(false, false);
+    pThis->m_unk1E4.Allocate(0xA);
+    pThis->m_unk1F4.Allocate(0x64);
     pThis->m_unk3F4 = 0;
     pThis->m_unk3F5 = 0;
     pThis->m_unk3EC = 0;
