@@ -2,6 +2,7 @@
 #include "types.h"
 #include "PDisplayList.h"
 #include "GsUtils.h"
+#include "Debug.h"
 #include "PTextureDmaChain.h"
 
 // TEST register (eestruct.h sceGsTest); written after sceGsSetDefClear to enable the alpha test.
@@ -13,7 +14,6 @@ typedef struct {
 // TODO(header): foreign declarations left: embedded PTextureDmaChain ctor/dtor (header keeps a 1-byte placeholder), free functions and data symbols without owner headers
 extern "C" void __ct__16PTextureDmaChainFv(void *pThis);
 extern "C" void __dt__16PTextureDmaChainFv(void *pThis, short nFlag);
-void CdsAssert(char *pFile, int nLine, char *pExpr);
 extern "C" int printf(const char *fmt, ...);
 void ExceptionCleanup();
 void DisplayExceptionMessage(char *pMsg, bool bFatal, bool bReboot);
@@ -31,7 +31,6 @@ extern int SCREEN_WIDTH;
 extern int SCREEN_HEIGHT;
 extern int SCREEN_OFFSET_X;
 extern int SCREEN_OFFSET_Y;
-void DmaScratchPadToMainMem(void *pSrc, void *pDst, short nQw, bool bA, bool bB);
 
 // FUNCTION: 0x180400 DeAllocEntries__12PDisplayListFi
 void PDisplayList::DeAllocEntries(int nCount) {
