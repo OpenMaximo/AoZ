@@ -12,7 +12,7 @@ extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 // EntityBaseClass pads 0xE9 (no typed member to name it)
 #define SS_E9 (*((unsigned char *)this + 0xE9))
 
-// TODO(header): foreign declarations -- left: stand-in PMNode/Physics/EntitySlotView mirror real classes by vtable slot only; real headers (PMNode.h, EntityBaseClass.h, batch 01) lack matching virtuals; seq tables and libc/SDK have no owner
+// TODO(header): foreign declarations -- left: libc/SDK; sequence tables and data (no owner header); MathAPI Distance/GetAngleYToPoint/GetRelAngleYToPoint/GetForwardVector are non-static in MathAPI.h but called without this, FacingPoint returns bool but the original uses an int; EntityBaseClass::RequestAttack is void but the original uses an int; Round180/FastMath_Fabs/GetAllActiveApparitionsInRadius/Projectile InitProjectile/mTempArray lack matching declarations; EntitySlotView/PMNodeVirtualView stand in for virtual slots EntityBaseClass.h and PMNode.h lack
 // EffectNode is opaque in EffectAPI.h; only its PMNode at +4 is read here
 class EffectObj {
 public:
@@ -61,7 +61,6 @@ extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, v
 extern unsigned char ClockworkSoulsucker_DeathBottomWiggleSeq[60];
 extern void *mpEntMgr__15EntityBaseClass;
 extern TempApparitionArray mTempArray__15EntityBaseClass;
-extern unsigned char __vt__19ClockworkSoulsucker[0x10];
 extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *, void *);
 extern "C" float Round180__Ff(float);
 extern unsigned char ClockworkSoulsucker_GrabAttemptSeq[0x10];
@@ -79,7 +78,6 @@ extern unsigned char ClockworkSoulsucker_Small_HitLeftSeq[52];
 extern unsigned char ClockworkSoulsucker_Small_KnockBackSeq[52];
 extern unsigned char ClockworkSoulsucker_Small_SmackDownSeq[52];
 extern unsigned char ClockworkSoulsucker_Small_CrushSeq[52];
-// TODO(header): cases 13-15 foreign declarations
 extern float m_vBonusSpawnOffset[4];
 extern unsigned char ClockworkSoulsucker_Small_DeathSeq[68];
 extern unsigned char ClockworkSoulsucker_DeathBottomExplodeSeq[68];
@@ -116,14 +114,9 @@ extern "C" void sceVu0Normalize(void *, void *);
 extern "C" void sceVu0ScaleVector(void *, void *, float);
 extern "C" void sceVu0SubVector(void *, void *, void *);
 extern "C" void sceVu0AddVector(void *, void *, void *);
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" void *__ct__7PhysicsFv(void *);
-extern "C" void *__ct__6ShadowFQ26Shadow10ShadowTypeUi(void *, int, unsigned int);
 extern "C" float cosf(float x);
 extern "C" float sinf(float x);
 extern float m_vDefaultSpawnVelocity[4];
-extern "C" void *Spawn__13EntityManagerFUibi(void *pThis, unsigned int nClass, bool bFlag, int nArg);
-extern "C" void *GetPtrToApparition__13EntityManagerFUi(void *pThis, unsigned int nHandle);
 extern "C" void SetShellStartAndDest__8ZinShellFRA4_fRA4_f(void *pThis, float (*pStart)[4], float (*pDest)[4]);
 extern "C" void InitProjectile__10ProjectileFQ210Projectile14ProjectileTypePA4_fPA4_fPA4_f(void *pThis, int nType, void *pA, void *pB, void *pC);
 
@@ -1026,22 +1019,14 @@ void ClockworkSoulsucker::Execute() {
                 }
                 if (Distance__7MathAPIFPA4_fPA4_f(&m_unk210, (float (*)[4])pPlayerPos) <= m_unk1C4) {
                     if (m_unk38 == 0) {
-                        void *p = __nw__FUi(0x120U);
-                        if (p != 0) {
-                            p = __ct__7PhysicsFv(p);
-                        }
-                        m_unk38 = (Physics *)p;
+                        m_unk38 = new Physics;
                         if (m_unk38 == 0) {
                             CdsAssert("ClockworkSoulsucker.cpp", 0x239, "m_unk38");
                         }
                     }
                     m_unk38->SetPhysicsType(0x12, 0);
                     if (m_unkD4 == 0) {
-                        void *p = __nw__FUi(0x10U);
-                        if (p != 0) {
-                            p = __ct__6ShadowFQ26Shadow10ShadowTypeUi(p, 1, 0x87000008U);
-                        }
-                        m_unkD4 = (char *)p;
+                        m_unkD4 = (char *)new Shadow((Shadow::ShadowType)1, 0x87000008U);
                         if (m_unkD4 == 0) {
                             CdsAssert("ClockworkSoulsucker.cpp", 0x240, "m_unkD4");
                         }
