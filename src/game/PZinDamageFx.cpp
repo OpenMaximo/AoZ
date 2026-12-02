@@ -37,8 +37,8 @@ public:
 // FUNCTION: 0x00202900 FadeAndDie__12PZinDamageFxFUi
 void PZinDamageFx::FadeAndDie(unsigned int nUnused) {
     PParticleSystem::FadeAndDie(nUnused);
-    if (m_unkE4) {
-        ((PZinDamageFxView *)m_unkE4)->FadeAndDie(nUnused);
+    if (mpMasterFx) {
+        ((PZinDamageFxView *)mpMasterFx)->FadeAndDie(nUnused);
     }
 }
 
@@ -47,19 +47,19 @@ void PZinDamageFx::Render() {
     if (!m_unk15) {
         return;
     }
-    if (!m_unkE4) {
+    if (!mpMasterFx) {
         return;
     }
-    if (!m_unkE4->m_unk15) {
+    if (!mpMasterFx->m_unk15) {
         return;
     }
     if (!m_unkA4) {
         return;
     }
-    if (((PParticleSystem *)m_unkE0)->m_unk1C) {
+    if (((PParticleSystem *)mpObj)->m_unk1C) {
         return;
     }
-    ((PZinDamageFxView *)m_unkE4)->Render();
+    ((PZinDamageFxView *)mpMasterFx)->Render();
 }
 
 // DRAFT: 0x002029C0 Animate__12PZinDamageFxFf
@@ -74,19 +74,19 @@ void PZinDamageFx::Animate(float fArg) {
     float fTimer;
     float fBase;
 
-    ((m_unkE4) ? (void)0 : CdsAssert("PZinDamageFx.cpp", 0x41, "mpMasterFx"));
-    ((m_unkE0) ? (void)0 : CdsAssert("PZinDamageFx.cpp", 0x42, "mpObj"));
+    ((mpMasterFx) ? (void)0 : CdsAssert("PZinDamageFx.cpp", 0x41, "mpMasterFx"));
+    ((mpObj) ? (void)0 : CdsAssert("PZinDamageFx.cpp", 0x42, "mpObj"));
     if (!m_unk15) {
         return;
     }
-    if (((PParticleSystem *)m_unkE0)->m_unk1C) {
+    if (((PParticleSystem *)mpObj)->m_unk1C) {
         return;
     }
     pPick = 0;
-    if (m_unkE0->m_unk3C == 0 || *(int *)(m_unkE0->m_unk3C + 4) != 2) {
+    if (mpObj->m_unk3C == 0 || *(int *)(mpObj->m_unk3C + 4) != 2) {
         goto tail;
     }
-    pArr = (PArray *)(m_unkE0->m_unk3C + 0x150);
+    pArr = (PArray *)(mpObj->m_unk3C + 0x150);
     m_unkA4 = 1;
     if (pArr == 0) {
         goto timer;
@@ -107,15 +107,15 @@ timer:
         fRand = (float)rand() / 2147483648.0f;
         m_unkEC = fBase + (0.6f * fBase - fBase) * fRand;
         if (pPick) {
-            ((PZinDamageFxView *)m_unkE4)->SetPosition(vec, vec);
-            ((PZinDamageFxView *)m_unkE4)->Start();
-            m_unkE0->PlaySound(0x100);
+            ((PZinDamageFxView *)mpMasterFx)->SetPosition(vec, vec);
+            ((PZinDamageFxView *)mpMasterFx)->Start();
+            mpObj->PlaySound(0x100);
         }
     }
-    if (m_unkE4) {
-        ((PZinDamageFxView *)m_unkE4)->Slot0C(fArg);
+    if (mpMasterFx) {
+        ((PZinDamageFxView *)mpMasterFx)->Slot0C(fArg);
     }
-    m_unk16 = m_unkE4->m_unk16;
+    m_unk16 = mpMasterFx->m_unk16;
     return;
 
 tail:
@@ -124,11 +124,11 @@ tail:
 
 // FUNCTION: 0x00202C60 Create__12PZinDamageFxFP15EntityBaseClassfUi
 int PZinDamageFx::Create(EntityBaseClass *pOwner, float fArg, unsigned int nArg) {
-    m_unkE0 = pOwner;
+    mpObj = pOwner;
     m_unkE8 = fArg;
     m_unkEC = fArg;
-    m_unkE4 = (PParticleSystem *)((PParticleManager *)(gGfxEng + 0x154F00))->Create(nArg, 0.0f, 0.0f, 0.0f, 0, false);
-    ((m_unkE4) ? (void)0 : CdsAssert("PZinDamageFx.cpp", 0x36, "mpMasterFx"));
+    mpMasterFx = (PParticleSystem *)((PParticleManager *)(gGfxEng + 0x154F00))->Create(nArg, 0.0f, 0.0f, 0.0f, 0, false);
+    ((mpMasterFx) ? (void)0 : CdsAssert("PZinDamageFx.cpp", 0x36, "mpMasterFx"));
     PParticleSystem::Create(1, false);
     m_unk0C = 0x1A;
     return 1;
@@ -137,18 +137,18 @@ int PZinDamageFx::Create(EntityBaseClass *pOwner, float fArg, unsigned int nArg)
 // FUNCTION: 0x00202D00 __dt__12PZinDamageFxFv
 PZinDamageFx::~PZinDamageFx() {
     *(unsigned char **)this = __vt__12PZinDamageFx;
-    if (m_unkE4) {
-        delete (PZinDamageFxView *)m_unkE4;
-        m_unkE4 = 0;
+    if (mpMasterFx) {
+        delete (PZinDamageFxView *)mpMasterFx;
+        mpMasterFx = 0;
     }
-    m_unkE0 = 0;
+    mpObj = 0;
 }
 
 // FUNCTION: 0x00202D90 __ct__12PZinDamageFxFv
 PZinDamageFx::PZinDamageFx() : PParticleSystem() {
     *(unsigned char **)this = __vt__12PZinDamageFx;
-    m_unkE4 = 0;
-    m_unkE0 = 0;
+    mpMasterFx = 0;
+    mpObj = 0;
     m_unkE8 = 0.0f;
     m_unkEC = 0.0f;
 }

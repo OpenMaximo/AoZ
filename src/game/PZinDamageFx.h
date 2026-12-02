@@ -19,8 +19,8 @@ public:
     void Animate(float fArg);
     int Create(EntityBaseClass *pOwner, float fArg, unsigned int nArg);
 
-    EntityBaseClass *m_unkE0;   // 0x0E0 owner entity; its byte at 0x1C gates Render
-    PParticleSystem *m_unkE4;   // 0x0E4 particle system created by the manager
+    EntityBaseClass *mpObj;     // 0x0E0 owner entity; its byte at 0x1C gates Render
+    PParticleSystem *mpMasterFx; // 0x0E4 particle system created by the manager
     float m_unkE8;              // 0x0E8
     float m_unkEC;              // 0x0EC
 };
