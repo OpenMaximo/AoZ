@@ -3,9 +3,9 @@
 #include "ActionPling.h"
 
 // TODO(header): foreign declarations
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
-extern unsigned int ActionPling_IdleSeq[3];
-extern unsigned int ActionPling_DeleteSeq[3];
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
+extern unsigned int ActionPling_IdleSeq[3]; // data symbol, no owning header
+extern unsigned int ActionPling_DeleteSeq[3]; // data symbol, no owning header
 
 // FUNCTION: 0x001B08F0 __dt__11ActionPlingFv
 ActionPling::~ActionPling() {
