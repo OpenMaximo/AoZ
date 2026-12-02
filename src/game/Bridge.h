@@ -60,7 +60,7 @@ public:
     char _pad341[0x344 - 0x341];
     int m_unk344;               // 0x344 timer-event id
     float m_unk348;             // 0x348 divisor for the per-segment fabs(lean / m_unk348)
-    BridgeView *m_unk34C;       // 0x34C
+    BridgeView *m_pBridgeRope;  // 0x34C
     void *m_unk350[9];          // 0x350 per-segment PMNode pointers, +0x84 float
     float m_unk374[9];          // 0x374 per-segment float offsets
 };

@@ -94,10 +94,10 @@ PMNode *Bridge::IsEntityOnNode(EntityBaseClass *arg0, PMeshNode *arg1) {
 // FUNCTION: 0x001DC7C0 Render__6BridgeFP13PLightManager
 int Bridge::Render(PLightManager *arg0) {
     int s0 = Render__15EntityBaseClassFP13PLightManager(this, arg0);
-    m_unk34C->m_unk70 = m_unk3C->m_unk70;
-    m_unk34C->m_unk74 = m_unk3C->m_unk74;
-    m_unk34C->m_unk78 = m_unk3C->m_unk78;
-    s0 += m_unk34C->Render(arg0, 0x80, 0);
+    m_pBridgeRope->m_unk70 = m_unk3C->m_unk70;
+    m_pBridgeRope->m_unk74 = m_unk3C->m_unk74;
+    m_pBridgeRope->m_unk78 = m_unk3C->m_unk78;
+    s0 += m_pBridgeRope->Render(arg0, 0x80, 0);
     return s0;
 }
 
@@ -107,46 +107,46 @@ void Bridge::UpdateBridgeRope() {
     for (int i = 0, off = 0; i < m_unk330; i++) {
         float *v = m_unk3C ? (float *)((char *)m_unk3C + 0x80) : (float *)((char *)this + 0x190);
         char *t = (char *)this + off;
-        float f = *(float *)((char *)*(void **)(t + 0x1E4) + 0x84) + v[1] - *(float *)((char *)m_unk34C + 0x84);
+        float f = *(float *)((char *)*(void **)(t + 0x1E4) + 0x84) + v[1] - *(float *)((char *)m_pBridgeRope + 0x84);
         if (m_unk1B0 == 1) {
             *(float *)((char *)*(void **)(t + 0x350) + 0x84) = aAddHeight + (*(float *)(t + 0x374) + f);
         }
         off += 4;
     }
-    Animate__6PMNodeFffP5PMat4ib(m_unk34C, 0.0f, 0.0f, 0, 0, false);
-    ((PMNode *)m_unk34C)->m_unk3E |= 8;
+    Animate__6PMNodeFffP5PMat4ib(m_pBridgeRope, 0.0f, 0.0f, 0, 0, false);
+    ((PMNode *)m_pBridgeRope)->m_unk3E |= 8;
 }
 
 // FUNCTION: 0x001DC930 LoadBridgeRope__6BridgeFv
 void Bridge::LoadBridgeRope() {
     if (m_unk1B0 == 1) {
-        BridgeView *p = m_unk34C;
+        BridgeView *p = m_pBridgeRope;
         if (p) {
             if (p) {
                 p->Release(1);
             }
-            m_unk34C = 0;
+            m_pBridgeRope = 0;
         }
-        m_unk34C = (BridgeView *)GetResource__16PResourceManagerFUib(mpResMgr__15EntityBaseClass, 0x010002C4, 0);
-        if (!m_unk34C) {
+        m_pBridgeRope = (BridgeView *)GetResource__16PResourceManagerFUib(mpResMgr__15EntityBaseClass, 0x010002C4, 0);
+        if (!m_pBridgeRope) {
             CdsAssert("Bridge.cpp", 0x299, "m_pBridgeRope");
         }
     }
     u_long128 *src = m_unk3C ? (u_long128 *)((char *)m_unk3C + 0x80) : (u_long128 *)m_unk190;
-    BridgeView *p = m_unk34C;
+    BridgeView *p = m_pBridgeRope;
     *(u_long128 *)((char *)p + 0x80) = *src;
     ((PMNode *)p)->m_unk3E |= 8;
     if (m_unk1B0 == 1) {
-        *(float *)((char *)m_unk34C + 0x84) += aAddHeightStart;
+        *(float *)((char *)m_pBridgeRope + 0x84) += aAddHeightStart;
     }
     src = m_unk3C ? (u_long128 *)((char *)m_unk3C + 0x90) : (u_long128 *)m_unk1A0;
-    p = m_unk34C;
+    p = m_pBridgeRope;
     *(u_long128 *)((char *)p + 0x90) = *src;
     ((PMNode *)p)->m_unk3E |= 8;
-    m_unk34C->CreateObjectDisplayList();
-    Animate__6PMNodeFffP5PMat4ib(m_unk34C, 0.0f, 0.0f, 0, 0, false);
+    m_pBridgeRope->CreateObjectDisplayList();
+    Animate__6PMNodeFffP5PMat4ib(m_pBridgeRope, 0.0f, 0.0f, 0, 0, false);
     for (int i = 0, off = 0; i < m_unk330; i++, off += 4) {
-        *(void **)((char *)this + off + 0x350) = ((PMNode *)m_unk34C)->Find(*(unsigned int *)((char *)BridgeRopeName + off));
+        *(void **)((char *)this + off + 0x350) = ((PMNode *)m_pBridgeRope)->Find(*(unsigned int *)((char *)BridgeRopeName + off));
         *(float *)((char *)this + off + 0x374) = *(float *)((char *)*(void **)((char *)this + off + 0x350) + 0x84);
     }
 }
@@ -585,12 +585,12 @@ void Bridge::Execute() {
 // FUNCTION: 0x001DDF70 __dt__6BridgeFv
 Bridge::~Bridge() {
     m_unk0 = __vt__6Bridge;
-    if (m_unk34C) {
-        BridgeView *p = m_unk34C;
+    if (m_pBridgeRope) {
+        BridgeView *p = m_pBridgeRope;
         if (p) {
             p->Release(1);
         }
-        m_unk34C = 0;
+        m_pBridgeRope = 0;
     }
     __dt__15EntityBaseClassFv(this, 0);
 }
@@ -599,5 +599,5 @@ Bridge::~Bridge() {
 Bridge::Bridge() {
     __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(this, 2, 0);
     m_unk0 = __vt__6Bridge;
-    m_unk34C = 0;
+    m_pBridgeRope = 0;
 }
