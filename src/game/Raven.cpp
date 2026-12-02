@@ -8,9 +8,11 @@
 #include "PMNode.h"
 #include "TimerAPI.h"
 #include "Physics.h"
+#include "MathAPI.h"
+#include "EffectAPI.h"
 
 // TODO(header): foreign declarations
-extern unsigned char jtbl_00269CE0[64];
+// Left mangled: Raven does not derive from EntityBaseClass here, so its ctor/dtor/Slot calls stay by hand; MathAPI GetForwardVector/Distance/GetAngleYToPoint are non-static in MathAPI.h; the data arrays and mPlayerAPI view are local.
 // Virtual dispatch view: slot 0x58 is virtual index 20 (dtor is index 0).
 class EntityBaseView {
 public:
@@ -55,28 +57,21 @@ class PMNode;
 extern "C" float GetFrameTime__6PMNodeFv(PMNode *);
 extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
 extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *, int, unsigned int);
-extern "C" void EnableSleep__15EntityBaseClassFbb(void *, bool, bool);
-extern "C" void SetState__15EntityBaseClassFi(void *, int);
 extern "C" void __dl__FPv(void *pMem);
 extern unsigned char __vt__5Raven[0x80];
 
 extern "C" int sprintf(char *pDst, const char *pFmt, ...);
-extern "C" long long fptodp(float arg0);
-extern "C" void PlaySequence__15EntityBaseClassFPUi(void *pThis, unsigned int *pSeq);
 extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *pThis, float *pOut);
 extern "C" void sceVu0ScaleVector(float *pOut, float *pIn, float fScale);
 extern unsigned int BlueRaven_Init[5];
 extern unsigned int SeaGull_Init[5];
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" int printf(const char *pFmt, ...);
-extern "C" void CheckVariable__15EntityBaseClassFii(void *pThis, int nA, int nB);
 extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pThis, float *pPos);
-extern "C" void RotateTo__15EntityBaseClassFff(void *pThis, float fAngle, float fRate);
 extern "C" void sceVu0SubVector(float *pOut, float *pA, float *pB);
 extern "C" void sceVu0Normalize(float *pOut, float *pIn);
 extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern float mHitPos__15EntityBaseClass[4];
-extern unsigned char mEffectAPI__13EntityManager[20];
 extern unsigned int Raven_Idle1[13];
 extern unsigned int Raven_Idle2[13];
 extern unsigned int Raven_Rise[13];
@@ -88,17 +83,11 @@ extern unsigned int Raven_Damage[13];
 extern unsigned int BlueRaven_Dead[15];
 extern unsigned int SeaGull_Dead[15];
 extern float BonusSpawnOffset[4];
-extern "C" int CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(void *pThis, unsigned int, unsigned int, float (*)[4], float (*)[4], void *, float, bool, int, bool);
-extern "C" void *Spawn__13EntityManagerFUibi(void *pThis, unsigned int, bool, int);
 extern "C" void *EntityBaseClass::ApparitionIsValid(unsigned int nId);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pEnt, float (*pPos)[4]);
 extern "C" float FastMath_Fabs__Ff(float fVal);
-extern "C" void PlaySound__15EntityBaseClassFUi(void *pThis, unsigned int nId);
-extern "C" int PlaySoundOnFrame__15EntityBaseClassFUiUi(void *pThis, unsigned int nId, unsigned int nFrame);
-extern "C" int RandomIntRange__7MathAPIFii(int nMin, int nMax);
-extern "C" void WriteApparitionData__15EntityBaseClassFicUi(void *pThis, int nA, char cB, unsigned int nC);
-extern "C" void SpawnBonus__15EntityBaseClassFPfii(void *pThis, float *pOffset, int nA, int nB);
+extern "C" int MathAPI::RandomIntRange(int nMin, int nMax);
 extern "C" void *__nw__FUi(unsigned int nSize);
 extern "C" void *__ct__7PhysicsFv(void *pThis);
 
@@ -470,7 +459,7 @@ void Raven::Execute() {
             ((EntityBaseClass *)this)->SetState(6);
             return;
         }
-        if (RAVEN_PM_BITS4 && (RandomIntRange__7MathAPIFii(0, 100) & 1)) {
+        if (RAVEN_PM_BITS4 && (MathAPI::RandomIntRange(0, 100) & 1)) {
             ((EntityBaseClass *)this)->PlaySound(GetSoundID(1U));
         }
         if (m_unk260 != 0) {
@@ -502,7 +491,7 @@ void Raven::Execute() {
             ((EntityBaseClass *)this)->SetState(0xD);
             return;
         }
-        if (RAVEN_PM_BITS4 && (RandomIntRange__7MathAPIFii(0, 100) & 1)) {
+        if (RAVEN_PM_BITS4 && (MathAPI::RandomIntRange(0, 100) & 1)) {
             ((EntityBaseClass *)this)->PlaySound(GetSoundID(1U));
             return;
         }
@@ -531,7 +520,7 @@ void Raven::Execute() {
             if (CanAttack()) {
                 int nLevel = mPlayerAPI__13EntityManager->m_unk1E0;
                 void *pNode;
-                m_unk250 = (EntityBaseClass *)Spawn__13EntityManagerFUibi(EntityBaseClass::mpEntMgr, 8U, false, 0);
+                m_unk250 = (EntityBaseClass *)EntityBaseClass::mpEntMgr->Spawn(8U, false, 0);
                 CDS_ASSERT(0x1F8, m_unk250 != 0);
                 pNode = *(void **)((char *)m_unk250 + 0x3C);
                 if (pNode != 0) {
@@ -584,7 +573,7 @@ void Raven::Execute() {
             return;
         }
         FlyToFlyToPos(1);
-        if (RAVEN_PM_BITS4 && (RandomIntRange__7MathAPIFii(0, 100) & 1)) {
+        if (RAVEN_PM_BITS4 && (MathAPI::RandomIntRange(0, 100) & 1)) {
             ((EntityBaseClass *)this)->PlaySound(GetSoundID(1U));
             return;
         }
@@ -648,8 +637,8 @@ void Raven::Execute() {
                 CDS_ASSERT(0x2A5, 0);
                 break;
             }
-            CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(mEffectAPI__13EntityManager, nSound, 0x020005E7U,
-                RAVEN_PLAYER_POS, &m_unk1E0, this, 0.5f, false, 0, false);
+            EntityManager::mEffectAPI.CreateOneshot(nSound, 0x020005E7U,
+                RAVEN_PLAYER_POS, &m_unk1E0, (EntityBaseClass *)this, 0.5f, false, 0, false);
         }
         ((EntityBaseClass *)this)->PlaySequence(Raven_Damage);
         if (m_unk160 == 0) {
