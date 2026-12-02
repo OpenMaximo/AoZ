@@ -2,40 +2,14 @@
 #include "types.h"
 #include "Debug.h"
 #include "PMovieOverlayEngine.h"
+#include "PDisplayList.h"
+#include "PTextureManager.h"
 
 // TODO(header): foreign declarations
-struct tagGsTextureEnvironment;
-struct tagGsMaterial;
-struct tagVuSprite;
-class PMat4;
-
-class PTextureManager {
-public:
-    tagGsTextureEnvironment *GetTexEnv(int nHandle);
-    void UploadDynamicTexturesToVram(int *pData, int nA, int nB, int nC, bool bFlag);
-};
-
-class PDisplayList {
-public:
-    void SetGsRegisters(u_long128 *pRegData, int nNumRegs);
-    void Reset();
-    void KickVifDmaChain(bool bWait);
-    void SetVu1Microcode(void *pMicrocode);
-    void SetMaterials(tagGsMaterial *pMat, int nIndex, bool bA, bool bB, float *pF, unsigned long *pC, unsigned long *pD);
-    void BeginFxLoop(unsigned int nAddr);
-    void DrawSprites(struct tagVuSprite *pSprite, int nCount, bool bFlag);
-    void SetViewMatrix(PMat4 *pMat);
-    void SetWorldMatrix(PMat4 *pMat);
-    void SetScreenMatrix(PMat4 *pMat);
-    char _padA0000[0xA3348];
-    int m_unkA3348;             // 0xA3348
-};
-
-extern "C" void sceGsSetDefDrawEnv(void *pEnv, short nPsm, short nW, short nH, int nA, int nB);
-extern "C" void __dl__FPv(void *pMem);
-extern char gGfxEng[1504384];
-extern char vu_fx_microcode_dma_packet[];
-extern char fx_sprite_noclip_init[];
+extern "C" void sceGsSetDefDrawEnv(void *pEnv, short nPsm, short nW, short nH, int nA, int nB); // SDK
+extern char gGfxEng[1504384]; // data symbol, no owning header
+extern char vu_fx_microcode_dma_packet[]; // data symbol, no owning header
+extern char fx_sprite_noclip_init[]; // data symbol, no owning header
 
 // The halfword at 0x10 holds a 9-bit field in its low bits. BeginRender writes it
 // as a bitfield: the hand-written mask-and-or form allocates v0/v1 the other way.
@@ -150,13 +124,7 @@ int PMovieOverlayEngine::Init(short a, short b, short c) {
 }
 
 // FUNCTION: 0x0020DD20 __dt__19PMovieOverlayEngineFv
-extern "C" PMovieOverlayEngine *__dt__19PMovieOverlayEngineFv(PMovieOverlayEngine *pThis, short nFlag) {
-    if (pThis != 0) {
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
-    }
-    return pThis;
+PMovieOverlayEngine::~PMovieOverlayEngine() {
 }
 
 // FUNCTION: 0x0020DD70 __ct__19PMovieOverlayEngineFv

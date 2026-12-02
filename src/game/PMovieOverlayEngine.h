@@ -17,7 +17,7 @@ public:
     void BeginRender(unsigned int nFlags);
     void SetMaterial(int nIndex, float *pColor, bool bFlag, unsigned long nA, unsigned long nB);
     int InitTextures(int *pData, int nCount);
-    int Init(short a, short b, short c);
+    int Init(short sPixelFormat, short b, short c);
     void EndSprites();
     void EndRender();
     void DrawSprites(struct tagVuSprite *pSprite, int nCount, bool bFlag);
