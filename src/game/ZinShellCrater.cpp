@@ -41,7 +41,7 @@ void ZinShellCrater::Execute() {
         SetState(0);
         return;
     case 0:
-        if (*((unsigned char *)this + 0xE9)) {
+        if (m_unkE9) {
             EntityManager::mTimerAPI.CreateTimer(m_unk04, 6, false);
             void *pPos = (void *)m_unk190;
             if (m_unk3C != 0) {
@@ -53,7 +53,7 @@ void ZinShellCrater::Execute() {
         }
         break;
     case 1:
-        if (*((unsigned char *)this + 0xE9)) {
+        if (m_unkE9) {
             PlaySequence(ZinShellCrater_FadeSeq);
         }
         // The original tests the flag as (flag != 0) ^ 1: sltu then xori.

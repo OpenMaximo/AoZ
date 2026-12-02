@@ -135,14 +135,14 @@ void PropellerPowerSource::Execute() {
         SetState(0);
         return;
     case 0:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence(Engine_IdleSeq);
             ((PMNode *)m_unk3C)->DisableAllHitBox();
             m_unk1DC = PlaySound(0x5F);
         }
         return;
     case 1:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             unsigned int nS0 = 0x23;
             int nD0 = m_unk1D0;
             unsigned int nS1;

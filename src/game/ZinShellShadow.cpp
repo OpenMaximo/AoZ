@@ -34,7 +34,7 @@ void ZinShellShadow::Execute() {
         SetState(0);
         break;
     case 0:
-        if (*((unsigned char *)this + 0xE9)) {
+        if (m_unkE9) {
             PlaySequence(ZinShellShadow_InitShadowSeq);
         }
         m_unk1B4 += 0.02f;

@@ -28,7 +28,7 @@ void ZinShellExplosion::Execute() {
         SetState(0);
         break;
     case 0:
-        if (*((unsigned char *)this + 0xE9)) {
+        if (m_unkE9) {
             PlaySequence(ZinShellExplosion_ShellExplose);
         }
         // The original tests the flag as (flag != 0) ^ 1: sltu then xori.
