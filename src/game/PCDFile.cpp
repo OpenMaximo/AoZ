@@ -250,7 +250,7 @@ int PCDFile::OpenEx(const char *arg0) {
 
 // DRAFT: 0x0012CA20 Open__7PCDFileFPCc9OPEN_TYPE
 // note: 68 words differ; from the first m_size test on, the original materializes the condition with sltu/xori and the arg setup differs; if-else form tried (68).
-int PCDFile::Open(const char *arg0, OPEN_TYPE type) {
+int PCDFile::Open(const char *pFileName, OPEN_TYPE type) {
     char buf[0x100];
 
     if (m_size != 0) {
@@ -259,13 +259,13 @@ int PCDFile::Open(const char *arg0, OPEN_TYPE type) {
     if (m_size != 0) {
         CdsAssert("PCDFile.cpp", 0x37, "!CDFileDescriptor.size");
     }
-    if (arg0 == 0) {
+    if (pFileName == 0) {
         CdsAssert("PCDFile.cpp", 0x38, "pFileName");
     }
     if (type != 1) {
         CdsAssert("PCDFile.cpp", 0x39, "nMode == OPEN_READ");
     }
-    sprintf(buf, "\\%s;1", arg0);
+    sprintf(buf, "\\%s;1", pFileName);
     m_unk10050 = 0;
     m_unk10054 = 0;
     FileUtils::LoadingHangCheckInit();
