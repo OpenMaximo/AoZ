@@ -5,7 +5,7 @@ buffer's byte size (as it follows the source and object path lengths, see
 fncmp.compile_as), so a unit's size can decide a match. Each size compiles once
 and every FUNCTION/DRAFT tag is scored from that object. Prints, per file, the
 sizes that gain matches without losing any, best first."""
-import re, subprocess, sys
+import os, re, shutil, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, 'tools')
 import fncmp, srcmeta
@@ -29,13 +29,14 @@ for f in sys.argv[3:]:
     if not tags:
         continue
     text = src.read_text()
-    alt = ROOT / 'src/scratch/sizescan' / src.name
+    # A per-process folder, as workers clearing src/scratch must not pull the file from under a scan.
+    alt = ROOT / f'src/scratch/sizescan-{os.getpid()}' / src.name
     alt.parent.mkdir(parents=True, exist_ok=True)
     base = None
     wins = []
-    drafts = [t for t in tags if t[0] == 'DRAFT']
     for k in range(0, mx + 1, step):
-        alt.write_text(text + ('/' * (k - 1) + '\n' if k else ''))
+        # k bytes of padding: blanks below 3 bytes, where a lone `/` would not be a comment.
+        alt.write_text(text + (' ' * (k - 1) + '\n' if k < 3 else '/' * (k - 1) + '\n') if k else text)
         try:
             obj = fncmp.compile_as(alt, rel)
         except SystemExit:
@@ -44,8 +45,8 @@ for f in sys.argv[3:]:
             base = s = score(obj, tags)
             print(f'{f}: {len(tags)} tags, {sum(v == 0 for v in s.values())} match at +0', flush=True)
             continue
-        # Score the drafts first; the FUNCTION tags are only rescored at a size that gains one.
-        s = score(obj, drafts)
+        # Score the tags unmatched at +0 first; the rest are only rescored at a size that gains one.
+        s = score(obj, [t for t in tags if base[t[1]]])
         if not any(v == 0 for v in s.values()):
             continue
         s = score(obj, tags)
@@ -54,5 +55,6 @@ for f in sys.argv[3:]:
         if gained and not lost:
             wins.append((len(gained), k, gained))
             print(f'{f}: +{k} gains {[hex(a) for a in gained]}', flush=True)
+    shutil.rmtree(alt.parent, ignore_errors=True)
     for n, k, g in sorted(wins, key=lambda w: (-w[0], w[1]))[:5]:
         print(f'{f}: BEST +{k} gains {n}: {[hex(a) for a in g]}', flush=True)
