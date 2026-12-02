@@ -46,6 +46,22 @@ def pretty(mangled: str, addr: int) -> str:
     return mangled or f"func_{addr:08X}"
 
 
+def asm_body(lines: list[str], line: int) -> bool:
+    """Whether the function after the tag on line `line` (1-based) is hand-written asm."""
+    code = [l.strip() for l in lines[line:] if l.strip() and not l.lstrip().startswith("//")]
+    if not code:
+        return False
+    if code[0].startswith("asm ") or " asm " in code[0].split("(")[0]:
+        return True
+    # Opening brace of the body: on the signature line or the next one.
+    i = next((k for k, l in enumerate(code[:3]) if l.endswith("{")), None)
+    if i is None or not code[i + 1].startswith("asm"):
+        return False
+    # The asm block holds no braces; the function is all asm when its close follows the block's.
+    j = next((k for k in range(i + 2, len(code)) if code[k] == "}"), None)
+    return j is not None and j + 1 < len(code) and code[j + 1] == "}"
+
+
 def load():
     tus = []
     for l in (ROOT / "config/tus.tsv").read_text().splitlines()[1:]:
@@ -71,10 +87,10 @@ def load():
         for kind, addr, _, line in srcmeta.tags(s):
             if kind == "DRAFT":
                 drafts.add(addr)
-            # An `asm` function body reproduces the original instructions by hand; it links
-            # but is not decompiled C/C++, so it never counts as a match.
-            body = next((l for l in lines[line:] if l.strip() and not l.startswith("//")), "")
-            if body.lstrip().startswith("asm "):
+            # An `asm` function, or a C function whose whole body is one `asm { }` block,
+            # reproduces the original instructions by hand; it links but is not decompiled
+            # C/C++, so it never counts as a match.
+            if asm_body(lines, line):
                 status[addr] = "asm-body"
     # Functions inside an SCE archive member that tools/sdklink.py verified come from the
     # original library object: a library match, kept apart from decompiled C/C++.
