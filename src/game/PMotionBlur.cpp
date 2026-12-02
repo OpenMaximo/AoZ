@@ -42,9 +42,9 @@ struct PMNodeChildList {
 // FUNCTION: 0x001C8AE0 CreateBlurNodes__11PMotionBlurFP6PMNodeP6PMNode
 void PMotionBlur::CreateBlurNodes(PMNode *poSourceObj, PMNode *poBlurObj) {
     PMNode *pFound;
-    PMotionBlurEntry *pEntry;
+    PMotionBlurEntry *apData;
     PMNode *pChild;
-    PMNodeChildList *pList;
+    PMNodeChildList *apoSourceChildList;
     int nCount;
     unsigned int nIndex;
 
@@ -60,35 +60,35 @@ void PMotionBlur::CreateBlurNodes(PMNode *poSourceObj, PMNode *poBlurObj) {
             }
         }
         if (pFound != 0 && nCount != 0) {
-            pEntry = (PMotionBlurEntry *)__nw__FUi(0xC);
-            if (pEntry == 0) {
+            apData = (PMotionBlurEntry *)__nw__FUi(0xC);
+            if (apData == 0) {
                 CdsAssert("PMotionBlur.cpp", 0x12F, "apData");
             }
-            pEntry->m_pMatrices = __construct_new_array(__nwa__FUi((m_unk88 << 6) + 0x10), __ct__5PMat4Fv, __dt__5PMat4Fv, 0x40, m_unk88);
-            if (pEntry->m_pMatrices == 0) {
+            apData->pMatCache = __construct_new_array(__nwa__FUi((m_unk88 << 6) + 0x10), __ct__5PMat4Fv, __dt__5PMat4Fv, 0x40, m_unk88);
+            if (apData->pMatCache == 0) {
                 CdsAssert("PMotionBlur.cpp", 0x132, "apData->pMatCache");
             }
-            pEntry->m_unk4 = nCount;
-            pEntry->m_pSource = poSourceObj;
-            m_unk90.Add(pEntry);
+            apData->m_unk4 = nCount;
+            apData->m_pSource = poSourceObj;
+            moBlurNodes.Add(apData);
         }
-        pList = (PMNodeChildList *)&poSourceObj->m_unk14;
-        if (pList == 0) {
+        apoSourceChildList = (PMNodeChildList *)&poSourceObj->m_unk14;
+        if (apoSourceChildList == 0) {
             CdsAssert("PMotionBlur.cpp", 0x13C, "apoSourceChildList");
         }
-        pList->m_unk4 = 0;
+        apoSourceChildList->m_unk4 = 0;
         pChild = 0;
-        if (pList->m_unk0 != 0) {
-            pChild = *pList->m_unk8;
+        if (apoSourceChildList->m_unk0 != 0) {
+            pChild = *apoSourceChildList->m_unk8;
         }
         if (pChild != 0) {
             do {
                 CreateBlurNodes(pChild, poBlurObj);
-                nIndex = pList->m_unk4 + 1;
-                pList->m_unk4 = nIndex;
+                nIndex = apoSourceChildList->m_unk4 + 1;
+                apoSourceChildList->m_unk4 = nIndex;
                 pChild = 0;
-                if (nIndex < pList->m_unk0) {
-                    pChild = pList->m_unk8[pList->m_unk4];
+                if (nIndex < apoSourceChildList->m_unk0) {
+                    pChild = apoSourceChildList->m_unk8[apoSourceChildList->m_unk4];
                 }
             } while (pChild != 0);
         }
@@ -101,20 +101,20 @@ void PMotionBlur::Reset() {
     int i;
     PMotionBlurEntry *pEntry;
 
-    nCount = m_unk90.m_unk0;
+    nCount = moBlurNodes.m_unk0;
     for (i = 0; i < nCount; i++) {
-        pEntry = (i < m_unk90.m_unk0) ? (PMotionBlurEntry *)m_unk90.m_unk8[i] : 0;
+        pEntry = (i < moBlurNodes.m_unk0) ? (PMotionBlurEntry *)moBlurNodes.m_unk8[i] : 0;
         if (pEntry != 0) {
-            if (pEntry->m_pMatrices != 0) {
-                __destroy_new_array(pEntry->m_pMatrices, __dt__5PMat4Fv);
-                pEntry->m_pMatrices = 0;
+            if (pEntry->pMatCache != 0) {
+                __destroy_new_array(pEntry->pMatCache, __dt__5PMat4Fv);
+                pEntry->pMatCache = 0;
             }
             __dl__FPv(pEntry);
         }
     }
-    if (m_unk90.m_unk8 != 0) {
-        m_unk90.m_unk0 = 0;
-        m_unk90.m_unk4 = 0;
+    if (moBlurNodes.m_unk8 != 0) {
+        moBlurNodes.m_unk0 = 0;
+        moBlurNodes.m_unk4 = 0;
     }
     memset(this, 0, 0x80);
     m_unk60 = 0;
@@ -146,8 +146,8 @@ void PMotionBlur::Render() {
         FadeFullScreenMotionBlur__10PGfxEngineFci(gGfxEng, 0, 0);
         return;
     }
-    ((m_unk90.m_unk0) ? (void)0 : CdsAssert("PMotionBlur.cpp", 0x91, "moBlurNodes.GetCount()"));
-    pEntry = (m_unk90.m_unk0 != 0) ? (PMotionBlurEntry *)m_unk90.m_unk8[0] : 0;
+    ((moBlurNodes.m_unk0) ? (void)0 : CdsAssert("PMotionBlur.cpp", 0x91, "moBlurNodes.GetCount()"));
+    pEntry = (moBlurNodes.m_unk0 != 0) ? (PMotionBlurEntry *)moBlurNodes.m_unk8[0] : 0;
     if (pEntry != 0) {
         fTime = ((PMNode *)pEntry->m_pSource)->GetFrameTime();
     }
@@ -182,11 +182,11 @@ void PMotionBlur::Render() {
             SetAmbientLight__10PGfxEngineFPf(gGfxEng, (float *)((char *)this + i * 16 + 0x20));
             UpdateLights__10PGfxEngineFv(gGfxEng);
         }
-        nCount = m_unk90.m_unk0;
+        nCount = moBlurNodes.m_unk0;
         for (j = 0; j < nCount; j++) {
-            pEntry = (j < m_unk90.m_unk0) ? (PMotionBlurEntry *)m_unk90.m_unk8[j] : 0;
+            pEntry = (j < moBlurNodes.m_unk0) ? (PMotionBlurEntry *)moBlurNodes.m_unk8[j] : 0;
             if (pEntry != 0) {
-                SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng, (char *)pEntry->m_pMatrices + (nAge << 6));
+                SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng, (char *)pEntry->pMatCache + (nAge << 6));
                 if (m_unk60) {
                     BeginVertexGlow__10PGfxEngineFv(gGfxEng);
                     RenderAllPolys__5PMeshFv((void *)pEntry->m_unk4);
@@ -213,12 +213,12 @@ void PMotionBlur::Update() {
     PMotionBlurEntry *pEntry;
 
     if (m_unkA4 != 0) {
-        nCount = m_unk90.m_unk0;
+        nCount = moBlurNodes.m_unk0;
         for (i = 0; i < nCount; i++) {
-            pEntry = (i < m_unk90.m_unk0) ? (PMotionBlurEntry *)m_unk90.m_unk8[i] : 0;
+            pEntry = (i < moBlurNodes.m_unk0) ? (PMotionBlurEntry *)moBlurNodes.m_unk8[i] : 0;
             if (pEntry != 0) {
                 pSrc = (char *)pEntry->m_pSource;
-                char *pDst = (char *)pEntry->m_pMatrices + (m_unkA0 << 6);
+                char *pDst = (char *)pEntry->pMatCache + (m_unkA0 << 6);
                 *(u_long128 *)(pDst + 0x00) = *(u_long128 *)(pSrc + 0x40);
                 *(u_long128 *)(pDst + 0x10) = *(u_long128 *)(pSrc + 0x50);
                 *(u_long128 *)(pDst + 0x20) = *(u_long128 *)(pSrc + 0x60);
@@ -248,12 +248,12 @@ bool PMotionBlur::Create(PMNode *poSourceObj, PMNode *poBlurObj, int nCount) {
     m_unkA0 = 0;
     CreateBlurNodes(m_unk80, m_unk84);
     m_unkA4 = 0;
-    return m_unk90.m_unk0 != 0;
+    return moBlurNodes.m_unk0 != 0;
 }
 
 // DRAFT: 0x001C9340 SetData__11PMotionBlurFP19tagMotionBlurParams
 // note: 12 words differ, all register allocation (original i=t0 j=t1 k=t2 pSrc=a3 pEntry=a2; ours i=a2 pEntry=t2 k=t0 j=t1). Best order: nCount, i, pEntry, pSrc, k, j, pDst with pEntry/pSrc hoisted. Tried ~14 variants + 120 declaration permutations (best 12), block-scoped j/k/pDst (15), k as j*0x40 (18), pre-increment i (12), i init hoisted (12), nCount inline (22): declaration orders (14, 15, 20 words), block scoping, pDst placement, and a file-local GetMotionBlurEntry inline accessor (45 words, worse).
-void PMotionBlur::SetData(tagMotionBlurParams *pParams) {
+void PMotionBlur::SetData(tagMotionBlurParams *pData) {
     int nCount;
     int i;
     PMotionBlurEntry *pEntry;
@@ -262,28 +262,28 @@ void PMotionBlur::SetData(tagMotionBlurParams *pParams) {
     int j;
     char *pDst;
 
-    if (pParams == 0) {
+    if (pData == 0) {
         CdsAssert("PMotionBlur.cpp", 0x27, "pData");
     }
-    if (pParams->m_unk8 >= 4) {
+    if (pData->iNumBlurObjects >= 4) {
         CdsAssert("PMotionBlur.cpp", 0x28, "pData->iNumBlurObjects < MAX_BLUR_OBJECTS");
     }
-    memcpy(this, pParams, 0x80);
+    memcpy(this, pData, 0x80);
     m_unkA0 = 0;
     m_unkA4 = 1;
     m_unkA5 = 1;
-    nCount = m_unk90.m_unk0;
+    nCount = moBlurNodes.m_unk0;
     if (0 < nCount) {
         i = 0;
         do {
-            pEntry = (i < m_unk90.m_unk0) ? (PMotionBlurEntry *)m_unk90.m_unk8[i] : 0;
+            pEntry = (i < moBlurNodes.m_unk0) ? (PMotionBlurEntry *)moBlurNodes.m_unk8[i] : 0;
             if (pEntry != 0) {
                 pSrc = (char *)pEntry->m_pSource + 0x40;
                 j = 0;
                 k = 0;
                 while (j < m_unk88) {
                     j++;
-                    pDst = (char *)pEntry->m_pMatrices + k;
+                    pDst = (char *)pEntry->pMatCache + k;
                     *(u_long128 *)(pDst + 0x00) = *(u_long128 *)(pSrc + 0x00);
                     k += 0x40;
                     *(u_long128 *)(pDst + 0x10) = *(u_long128 *)(pSrc + 0x10);

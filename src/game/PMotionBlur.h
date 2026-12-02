@@ -10,14 +10,14 @@ class PMNode;
 // Count of blur objects at 0x08 (asserted below 4).
 struct tagMotionBlurParams {
     char m_pad0[8];         // 0x00
-    int m_unk8;             // 0x08
+    int iNumBlurObjects;    // 0x08
     char m_padC[0x74];      // 0x0C
 };
 
 // One blur entry: matrix block at 0x00 (64 bytes per step, freed through
 // __destroy_new_array with PMat4's destructor), source pointer at 0x08.
 struct PMotionBlurEntry {
-    void *m_pMatrices;      // 0x00
+    void *pMatCache;      // 0x00
     unsigned int m_unk4;    // 0x04
     void *m_pSource;        // 0x08
 };
@@ -33,7 +33,7 @@ public:
     void Update();
     bool Create(PMNode *poSourceObj, PMNode *poBlurObj, int nCount);
     void CreateBlurNodes(PMNode *poSourceObj, PMNode *poBlurObj);
-    void SetData(tagMotionBlurParams *pParams);
+    void SetData(tagMotionBlurParams *pData);
     void Render();
     void Enable(bool);
 
@@ -53,7 +53,7 @@ public:
     PMNode *m_unk84;            // 0x84
     int m_unk88;                // 0x88
     float m_unk8C;              // 0x8C set to 20.0f by the constructor
-    PArray m_unk90;             // 0x90 entry array
+    PArray moBlurNodes;             // 0x90 entry array
     int m_unkA0;                // 0xA0 current write step
     unsigned char m_unkA4;      // 0xA4 active flag
     unsigned char m_unkA5;      // 0xA5
