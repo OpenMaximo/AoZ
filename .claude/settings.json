@@ -1,0 +1,6 @@
+{
+  "enabledPlugins": {
+    "reprobit@reprobit": true,
+    "reprobit-agents@reprobit": true
+  }
+}
