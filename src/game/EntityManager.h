@@ -6,6 +6,7 @@
 class PMNode;
 class PMeshNode;
 class TimerAPI;
+class EffectAPI;
 class CEifFile;
 class PLightManager;
 
@@ -84,6 +85,7 @@ public:
     void ProcessIcons();
     void Init();
 
+    static EffectAPI mEffectAPI;  // 0x004B3E90, 20 bytes
     static TimerAPI mTimerAPI;  // TimerAPI instance ticked by Process
 
     static void *mCameraAPI;    // MathAPI instance read by EntityBaseClass::CameraLookingAtMe
