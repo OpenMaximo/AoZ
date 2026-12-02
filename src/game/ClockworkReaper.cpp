@@ -330,17 +330,17 @@ int ClockworkReaper::InBlockableState() {
 // DRAFT: 0x001BF9F0 CheckBlockAttack__15ClockworkReaperFv
 // note: 23 words differ; switch reg a0 vs original a1, and case 0/1 store takes `daddu a0,zero` before sb in original. Tried: per-exit early returns (83), grouped 0xF4 guard (87), split guard (51), per-case roll test (47), explicit if/else store (24), ternary return 0x1F:0x22 (23, current), local mode var (23).
 int ClockworkReaper::CheckBlockAttack() {
-    MathAPI *player = mPlayerAPI__13EntityManager;
-    if (player == 0) {
+    MathAPI *pPlayer = mPlayerAPI__13EntityManager;
+    if (pPlayer == 0) {
         CdsAssert("ClockworkReaper.cpp", 0xD25, "pPlayer");
     }
     if (m_unkF4 != 0) {
         return 0;
     }
-    if (m_unk208 > 0 && player->m_unk23D2 != 0 && player->m_unk15E != 0xD && player->m_unk1CC == m_unk04 &&
+    if (m_unk208 > 0 && pPlayer->m_unk23D2 != 0 && pPlayer->m_unk15E != 0xD && pPlayer->m_unk1CC == m_unk04 &&
         InBlockableState() != 0) {
         char *selfTarget = m_unk3C ? (char *)m_unk3C + 0x80 : (char *)this + 0x190;
-        char *playerTarget = player->m_unk3C ? player->m_unk3C + 0x80 : (char *)player + 0x190;
+        char *playerTarget = pPlayer->m_unk3C ? pPlayer->m_unk3C + 0x80 : (char *)pPlayer + 0x190;
         float dist = Distance__7MathAPIFPA4_fPA4_f((MathAPI *)playerTarget, (float (*)[4])selfTarget);
         if (dist <= 20.0f) {
             int roll = RandomIntRange__7MathAPIFii(1, 100);
@@ -1450,13 +1450,13 @@ void ClockworkReaper::Execute() {
                 switch (m_unk1E0) {
                 case 1:
                 case 3: {
-                    ZinShell *pShell = (ZinShell *)mpEntMgr->Spawn(0xFU, false, 0);
-                    if (pShell == 0) {
+                    ZinShell *pContainerEnt = (ZinShell *)mpEntMgr->Spawn(0xFU, false, 0);
+                    if (pContainerEnt == 0) {
                         CdsAssert("ClockworkReaper.cpp", 0x420, "pContainerEnt");
                     }
-                    m_unk23C = pShell->m_unk4;
+                    m_unk23C = pContainerEnt->m_unk4;
                     if (m_unk1E0 == 3) {
-                        pShell->m_unk22C = 1;
+                        pContainerEnt->m_unk22C = 1;
                     }
                     float *pPos = PosOf(m_unk3C, &m_unk190);
                     float fX = m_unk1E4f;
@@ -1479,10 +1479,10 @@ void ClockworkReaper::Execute() {
                     vShellDest[0] = pPos[0];
                     vShellDest[1] = pPos[1];
                     vShellDest[2] = pPos[2];
-                    SetShellStartAndDest__8ZinShellFRA4_fRA4_f(pShell, vShellStart, vShellDest);
+                    SetShellStartAndDest__8ZinShellFRA4_fRA4_f(pContainerEnt, vShellStart, vShellDest);
                     if (m_unk1F4 != 0) {
-                        pShell->m_unk224 = m_unk1F4;
-                        pShell->m_unk228 = m_unk04;
+                        pContainerEnt->m_unk224 = m_unk1F4;
+                        pContainerEnt->m_unk228 = m_unk04;
                     }
                     break;
                 }
@@ -2171,26 +2171,26 @@ void ClockworkReaper::Execute() {
         if (m_unk2B9 == 0) {
             if (!(((PMNode *)m_unk3C)->GetFrameTime() < 24.0f)) {
                 PlaySound(0xDEU);
-                ZinShell *pSpear = (ZinShell *)mpEntMgr->Spawn(0x69U, false, 0);
-                if (pSpear == 0) {
+                ZinShell *pSpearEnt = (ZinShell *)mpEntMgr->Spawn(0x69U, false, 0);
+                if (pSpearEnt == 0) {
                     CdsAssert("ClockworkReaper.cpp", 0x90B, "pSpearEnt");
                 }
                 m_unk2B9 = 1;
-                PMNode *pHand = ((PMNode *)m_unk3C)->Find(0xC7701CB0U);
-                if (pHand == 0) {
+                PMNode *pHandJoint = ((PMNode *)m_unk3C)->Find(0xC7701CB0U);
+                if (pHandJoint == 0) {
                     CdsAssert("ClockworkReaper.cpp", 0x911, "pHandJoint");
                 }
-                if (pSpear->m_unk3C != 0) {
-                    Copy128((char *)pSpear->m_unk3C + 0x80, (char *)pHand + 0x70);
-                    pSpear->m_unk3C->m_unk3E = pSpear->m_unk3C->m_unk3E | 8;
+                if (pSpearEnt->m_unk3C != 0) {
+                    Copy128((char *)pSpearEnt->m_unk3C + 0x80, (char *)pHandJoint + 0x70);
+                    pSpearEnt->m_unk3C->m_unk3E = pSpearEnt->m_unk3C->m_unk3E | 8;
                 } else {
-                    Copy128(&pSpear->m_unk190, (char *)pHand + 0x70);
+                    Copy128(&pSpearEnt->m_unk190, (char *)pHandJoint + 0x70);
                 }
-                if (pSpear->m_unk3C != 0) {
-                    Copy128((char *)pSpear->m_unk3C + 0x90, QuatOf(m_unk3C, &m_unk1A0));
-                    pSpear->m_unk3C->m_unk3E = pSpear->m_unk3C->m_unk3E | 8;
+                if (pSpearEnt->m_unk3C != 0) {
+                    Copy128((char *)pSpearEnt->m_unk3C + 0x90, QuatOf(m_unk3C, &m_unk1A0));
+                    pSpearEnt->m_unk3C->m_unk3E = pSpearEnt->m_unk3C->m_unk3E | 8;
                 } else {
-                    Copy128(&pSpear->m_unk1A0, QuatOf(m_unk3C, &m_unk1A0));
+                    Copy128(&pSpearEnt->m_unk1A0, QuatOf(m_unk3C, &m_unk1A0));
                 }
             }
         }
