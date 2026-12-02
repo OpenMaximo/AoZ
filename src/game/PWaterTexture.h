@@ -17,7 +17,7 @@ public:
     void Update();
     int Init(int nA, int nB, int nC);
     int Init(tagProceduralTextureData *pData, PArray *pArr);
-    void InitWobblePacket(tagGsWobbleCopy *pPacket, tagGsWobbleCopyStrips *pStrips, int nA, int nB, bool bFlag, char cFlag, unsigned long nC, int nD, float fA, float fB);
+    void InitWobblePacket(tagGsWobbleCopy *pPacket, tagGsWobbleCopyStrips *pStrips, int hSourceTexture, int hTargetTexture, bool bFlag, char cFlag, unsigned long nC, int nD, float fA, float fB);
     void WobbleSTGrids(tagGsWobbleCopyStrips *pStrips, float fScale);
     void InitWobbleStrip(tagWobbleStrip *pStrip, char cA, short sB, short sC, short sD, short sE, float fA, bool bFlag, float fB, float fC);
 

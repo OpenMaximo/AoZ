@@ -60,9 +60,9 @@ void PWaterTexture::InitWobbleStrip(tagWobbleStrip *pStrip, char cA, short sB, s
 
 // DRAFT: 0x001EE4B0 InitWobblePacket__13PWaterTextureFP15tagGsWobbleCopyP21tagGsWobbleCopyStripsiibcUliff
 // note: DIFF 399: strip-call args now match the asm (V=nH0, a0=nW0); prologue saves differ (original this in $fp, nC in $s6, frame 0xB0; ours frame 0xC0, nC in $fp), branch forms at 0x5C/0x7C/0xB4. Tried: nC store after loop (401->399), bFlag store after loop (back to 401).
-void PWaterTexture::InitWobblePacket(tagGsWobbleCopy *pPacket, tagGsWobbleCopyStrips *pStrips, int nA, int nB, bool bFlag, char cFlag, unsigned long nC, int nD, float fA, float fB) {
-    char *pEnvA;
-    char *pEnvB;
+void PWaterTexture::InitWobblePacket(tagGsWobbleCopy *pPacket, tagGsWobbleCopyStrips *pStrips, int hSourceTexture, int hTargetTexture, bool bFlag, char cFlag, unsigned long nC, int nD, float fA, float fB) {
+    char *apSourceTexEnv;
+    char *apTargetTexEnv;
     int nIdx;
     int nAddr;
     int nBlk;
@@ -74,33 +74,33 @@ void PWaterTexture::InitWobblePacket(tagGsWobbleCopy *pPacket, tagGsWobbleCopySt
     float fRun;
     unsigned long long nMask;
 
-    if (nA == 0) {
+    if (hSourceTexture == 0) {
         CdsAssert("PWaterTexture.cpp", 0x154, "hSourceTexture");
     }
-    if (nB == 0) {
+    if (hTargetTexture == 0) {
         CdsAssert("PWaterTexture.cpp", 0x155, "hTargetTexture");
     }
     nIdx = *(int *)(gGfxEng + 0x16D408);
     if (nIdx == 0) {
-        nIdx = nA;
+        nIdx = hSourceTexture;
     }
-    pEnvA = (char *)GetTexEnv__15PTextureManagerFi(gGfxEng + 0x154C90, nIdx);
+    apSourceTexEnv = (char *)GetTexEnv__15PTextureManagerFi(gGfxEng + 0x154C90, nIdx);
     nIdx = *(int *)(gGfxEng + 0x16D408);
     if (nIdx == 0) {
-        nIdx = nB;
+        nIdx = hTargetTexture;
     }
-    pEnvB = (char *)GetTexEnv__15PTextureManagerFi(gGfxEng + 0x154C90, nIdx);
-    if (pEnvA == 0) {
+    apTargetTexEnv = (char *)GetTexEnv__15PTextureManagerFi(gGfxEng + 0x154C90, nIdx);
+    if (apSourceTexEnv == 0) {
         CdsAssert("PWaterTexture.cpp", 0x15A, "apSourceTexEnv");
     }
-    if (pEnvB == 0) {
+    if (apTargetTexEnv == 0) {
         CdsAssert("PWaterTexture.cpp", 0x15B, "apTargetTexEnv");
     }
-    GsGetTexByteAddr__FP23tagGsTextureEnvironment(pEnvA);
-    nAddr = (int)GsGetTexByteAddr__FP23tagGsTextureEnvironment(pEnvB);
+    GsGetTexByteAddr__FP23tagGsTextureEnvironment(apSourceTexEnv);
+    nAddr = (int)GsGetTexByteAddr__FP23tagGsTextureEnvironment(apTargetTexEnv);
     nBlk = nAddr / 0x2000;
-    nW0 = 1 << (int)((WB_U64(pEnvB, 0x30) << 0x1E) >> 0x3C);
-    nH0 = 1 << (int)(((unsigned long long)((long long)(signed char)pEnvB[0x33] << 0x3A)) >> 0x3C);
+    nW0 = 1 << (int)((WB_U64(apTargetTexEnv, 0x30) << 0x1E) >> 0x3C);
+    nH0 = 1 << (int)(((unsigned long long)((long long)(signed char)apTargetTexEnv[0x33] << 0x3A)) >> 0x3C);
 
     WB_U64(pPacket, 0x00) = 0;
     WB_U64(pPacket, 0x08) = 0;
@@ -108,8 +108,8 @@ void PWaterTexture::InitWobblePacket(tagGsWobbleCopy *pPacket, tagGsWobbleCopySt
     WB_U8(pPacket, 0x01) = (unsigned char)((WB_U8(pPacket, 0x01) & ~0x80) | ((0 & 1) << 7));
     WB_U8(pPacket, 0x07) = (unsigned char)((WB_U8(pPacket, 0x07) & ~0xF0) | 0x10);
     WB_U8(pPacket, 0x08) = (unsigned char)((WB_U8(pPacket, 0x08) & ~0xF) | 0xE);
-    WB_U64(pPacket, 0xC0) = (((unsigned long long)((long long)(signed char)pEnvB[0x32] << 0x36) >> 0x3A) << 0x18)
-        | ((unsigned long long)(long long)nBlk | (((WB_U64(pEnvB, 0x30) << 0x2C) >> 0x3A) << 0x10));
+    WB_U64(pPacket, 0xC0) = (((unsigned long long)((long long)(signed char)apTargetTexEnv[0x32] << 0x36) >> 0x3A) << 0x18)
+        | ((unsigned long long)(long long)nBlk | (((WB_U64(apTargetTexEnv, 0x30) << 0x2C) >> 0x3A) << 0x10));
     WB_U64(pPacket, 0xC8) = 0x4D;
     WB_U64(pPacket, 0xD0) = ((unsigned long long)(long long)((0x800 - (nH0 >> 1)) * 0x10))
         | (((unsigned long long)(long long)((0x800 - (nW0 >> 1)) * 0x10)) << 0x20);
@@ -136,12 +136,12 @@ void PWaterTexture::InitWobblePacket(tagGsWobbleCopy *pPacket, tagGsWobbleCopySt
     WB_U64(pPacket, 0x20) = 0x60;
     WB_U64(pPacket, 0x28) = 0x15;
     nT1 = (0 & 3) * 4;
-    WB_U64(pPacket, 0x30) = WB_U64(pEnvA, 0x30);
+    WB_U64(pPacket, 0x30) = WB_U64(apSourceTexEnv, 0x30);
     WB_U64(pPacket, 0x38) = 7;
     WB_U8(pPacket, 0x34) = (unsigned char)((WB_U8(pPacket, 0x34) & ~0x18) | ((nD & 3) * 8));
-    WB_U64(pPacket, 0x70) = ((((unsigned long long)((long long)(signed char)pEnvA[0x36] << 0x39)) >> 0x3C) << 0x33)
-        | (((((unsigned long long)((long long)(signed char)pEnvA[0x32] << 0x36)) >> 0x3A) << 0x14)
-        | (((WB_U64(pEnvA, 0x30) << 0xD) >> 0x32) << 0x25))
+    WB_U64(pPacket, 0x70) = ((((unsigned long long)((long long)(signed char)apSourceTexEnv[0x36] << 0x39)) >> 0x3C) << 0x33)
+        | (((((unsigned long long)((long long)(signed char)apSourceTexEnv[0x32] << 0x36)) >> 0x3A) << 0x14)
+        | (((WB_U64(apSourceTexEnv, 0x30) << 0xD) >> 0x32) << 0x25))
         | 0x2000000000000000ULL;
     WB_U64(pPacket, 0x78) = 0x17;
     WB_U64(pPacket, 0x40) = 0;
