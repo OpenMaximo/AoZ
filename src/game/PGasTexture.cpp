@@ -4,18 +4,11 @@
 #include "PArray.h"
 #include "PParticleSystem.h"
 
-// TODO(header): foreign declarations
-extern "C" void Reset__16PParticleTextureFv(void *pThis);
-extern "C" void Update__16PParticleTextureFf(void *pThis, float fStep);
-extern "C" void __ct__16PParticleTextureFv(void *pThis);
-extern "C" void __dt__16PParticleTextureFv(void *pThis, short nFlags);
+#include "PParticleGas.h"
+#include "PParticleManager.h"
+#include "PParticleTexture.h"
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" void *__ct__12PParticleGasFv(void *pThis);
-extern "C" int GetFxTexture__16PParticleManagerFUi(void *pThis, unsigned int hFx);
-extern "C" void Create__12PParticleGasFP20tagParticleGasParamsfff(void *pThis, struct tagParticleGasParams *pParams, float fA, float fB, float fC);
-extern "C" void Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb(void *pThis, int nIndex, void *pGas, void *pNull, bool bFlag);
-extern char gGfxEng[1504384];
+extern char gGfxEng[1504384]; // data symbol, no owning header
 
 struct tagParticleGasParams {
     int m_unk0;
@@ -63,7 +56,7 @@ void PGasTexture::Reset()
         mpGasFx2 = 0;
     }
     m_unk0 = 0;
-    Reset__16PParticleTextureFv(m_unk10);
+    m_unk10.Reset();
 }
 
 // FUNCTION: 0x001EF5B0 Update__11PGasTextureFv
@@ -72,7 +65,7 @@ void PGasTexture::Update()
     if (!m_unk0 || !mpGasFx1 || !mpGasFx2) {
         return;
     }
-    Update__16PParticleTextureFf(m_unk10, 1.0f);
+    m_unk10.Update(1.0f);
 }
 
 // FUNCTION: 0x001EF600 Init__11PGasTextureFP24tagProceduralTextureDataP6PArray
@@ -103,14 +96,14 @@ int PGasTexture::Init(struct tagProceduralTextureData *pData, PArray *poTextureH
 // FUNCTION: 0x001EF6B0 Init__11PGasTextureFi
 int PGasTexture::Init(int nIndex)
 {
-    void *pGas;
+    PParticleGas *pGas;
     int hTexture;
     tagParticleGasParams params;
 
     m_unk0 = nIndex;
     if (m_unk0 != 0) {
         memset(&params, 0, 0x70);
-        hTexture = GetFxTexture__16PParticleManagerFUi(gGfxEng + 0x154F00, 0x84000006U);
+        hTexture = ((PParticleManager *)(gGfxEng + 0x154F00))->GetFxTexture(0x84000006U);
         params.m_unk0 = 0;
         params.m_unk4 = 0;
         params.m_unk8 = 0;
@@ -131,13 +124,10 @@ int PGasTexture::Init(int nIndex)
         params.m_unk34 = 0.4f;
         params.m_unk48 = 1.0f;
 
-        pGas = __nw__FUi(0x170);
-        if (pGas != 0) {
-            pGas = __ct__12PParticleGasFv(pGas);
-        }
+        pGas = new PParticleGas;
         mpGasFx1 = (PGasTextureHandle *)pGas;
         ((void)((mpGasFx1) ? (void)0 : CdsAssert("PGasTexture.cpp", 0x3A, "mpGasFx1")));
-        Create__12PParticleGasFP20tagParticleGasParamsfff(mpGasFx1, &params, 0.0f, 0.0f, 0.0f);
+        ((PParticleGas *)mpGasFx1)->Create(&params, 0.0f, 0.0f, 0.0f);
         ((PParticleSystem *)mpGasFx1)->m_unk10 = hTexture;
         ((PParticleSystem *)mpGasFx1)->m_unk30 = 0x48;
         ((PGasParticleView *)mpGasFx1)->Start();
@@ -162,18 +152,15 @@ int PGasTexture::Init(int nIndex)
         params.m_unk34 = 0.8f;
         params.m_unk48 = 1.0f;
 
-        pGas = __nw__FUi(0x170);
-        if (pGas != 0) {
-            pGas = __ct__12PParticleGasFv(pGas);
-        }
+        pGas = new PParticleGas;
         mpGasFx2 = (PGasTextureHandle *)pGas;
         ((void)((mpGasFx2) ? (void)0 : CdsAssert("PGasTexture.cpp", 0x4D, "mpGasFx2")));
-        Create__12PParticleGasFP20tagParticleGasParamsfff(mpGasFx2, &params, 0.0f, 0.0f, 0.0f);
+        ((PParticleGas *)mpGasFx2)->Create(&params, 0.0f, 0.0f, 0.0f);
         ((PParticleSystem *)mpGasFx2)->m_unk10 = hTexture;
         ((PParticleSystem *)mpGasFx2)->m_unk30 = 0x48;
         ((PGasParticleView *)mpGasFx2)->Start();
 
-        Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb(m_unk10, m_unk0, mpGasFx1, mpGasFx2, true);
+        m_unk10.Init(m_unk0, (PParticleSystem *)mpGasFx1, (PParticleSystem *)mpGasFx2, true);
     }
     return 1;
 }
@@ -182,13 +169,11 @@ int PGasTexture::Init(int nIndex)
 PGasTexture::~PGasTexture()
 {
     Reset();
-    __dt__16PParticleTextureFv(m_unk10, -1);
 }
 
 // FUNCTION: 0x001EFA30 __ct__11PGasTextureFv
 PGasTexture::PGasTexture()
 {
-    __ct__16PParticleTextureFv(m_unk10);
     m_unk0 = 0;
     mpGasFx1 = 0;
     mpGasFx2 = 0;

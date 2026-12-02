@@ -2,6 +2,7 @@
 #define PGASTEXTURE_H
 
 #include "types.h"
+#include "PParticleTexture.h"
 
 struct tagProceduralTextureData;
 class PArray;
@@ -25,7 +26,7 @@ public:
 
     int m_unk0;                      // 0x00 active flag
     char _pad4[0xC];                 // 0x04
-    char m_unk10[0x560];             // 0x10 embedded PParticleTexture
+    PParticleTexture m_unk10;        // 0x10 embedded
     PGasTextureHandle *mpGasFx1;     // 0x570
     PGasTextureHandle *mpGasFx2;     // 0x574
 };
