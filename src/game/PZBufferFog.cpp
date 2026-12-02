@@ -3,42 +3,23 @@
 #include "Debug.h"
 #include "PZBufferFog.h"
 #include "MinMax.h"
+#include "GsUtils.h"
+#include "FastMath.h"
+#include "PDisplayList.h"
+#include "PGfxEngine.h"
 
 // TODO(header): foreign declarations
-extern "C" void memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
-extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float fScale);
-extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
-extern "C" void __dl__FPv(void *pMem);
-struct tagGsClut256;
-void GsSwizzleClut(tagGsClut256 *pClut);
-extern float GAME_FPS;
-extern "C" float FastMath_Fabs__Ff(float f);
-extern "C" void sceVu0AddVector(float *pDst, float *pA, float *pB);
-extern "C" void sceVu0ClampVector(float *pDst, float *pSrc, float fMin, float fMax);
-extern "C" void sceVu0InterVector(float *pDst, float *pA, float *pB, float fT);
-extern char gGfxEng[1504384];
-extern int SCREEN_WIDTH;
-extern int SCREEN_HEIGHT;
-struct tagFogSpritePacket;
-struct tagTexturedFogSpritePacket;
-struct tagMoveRgToBaPacket;
-void GsInitMoveRG2BAPacket(tagMoveRgToBaPacket *pPacket, short nA, short nB, short nC, short nD);
-void GsInitFogSprite(tagFogSpritePacket *pPacket, char nA, char nB, char nC, unsigned int nD);
-void GsInitTexturedFogSprite(tagTexturedFogSpritePacket *pPacket, char nA, char nB, char nC, unsigned int nD);
-void GsInitClut256(tagGsClut256 *pClut);
-enum eGsContext { eGsContext_Placeholder = 0 };
-class PDisplayList {
-public:
-    void SetGsRegisters(u_long128 *pRegData, int nNumRegs);
-    void SetVifCodes(unsigned int nA, unsigned int nB);
-    void SendGsPacket(void *pData, int nSize, bool bFlag);
-};
-class PGfxEngine {
-public:
-    void SetZBufferUpdate(bool bEnable, eGsContext eCtx);
-    void SetCurFrameBufferAs8BitTexture(tagGsClut256 *pClut);
-};
+extern "C" void memcpy(void *pDst, const void *pSrc, unsigned int nSize); // libc
+extern "C" void *memset(void *pDst, int nValue, unsigned int nSize); // libc
+extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float fScale); // SDK
+extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB); // SDK
+extern "C" void sceVu0AddVector(float *pDst, float *pA, float *pB); // SDK
+extern "C" void sceVu0ClampVector(float *pDst, float *pSrc, float fMin, float fMax); // SDK
+extern "C" void sceVu0InterVector(float *pDst, float *pA, float *pB, float fT); // SDK
+extern float GAME_FPS; // data symbol, no owning header
+extern char gGfxEng[1504384]; // data symbol, no owning header
+extern int SCREEN_WIDTH; // data symbol, no owning header
+extern int SCREEN_HEIGHT; // data symbol, no owning header
 
 #define CLUT_U8(v) ((v) >= 2147483648.0f ? ((int)((v) - 2147483648.0f) | 0x80000000) : (int)(v))
 #define CLUT_LERP(a, b, t) ((a) + (t) * ((b) - (a)))
@@ -161,7 +142,7 @@ void PZBufferFog::SetDensity(float fDensity, bool bFlag, float fTime) {
         m_unk1758 = fTarget;
         float fRate = (fTarget - m_unk1754) * (1.0f / (fTime * GAME_FPS));
         m_unk175C = fRate;
-        if (FastMath_Fabs__Ff(fRate) < 0.000001f) {
+        if (FastMath_Fabs(fRate) < 0.000001f) {
             m_unk175C = 0.0f;
         }
         if (m_unk1758 == 0.0f || m_unk1754 == 0.0f) {
