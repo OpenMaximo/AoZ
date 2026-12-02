@@ -2,9 +2,12 @@
 #include "CameraDebug.h"
 #include "Camera.h"
 #include "Debug.h"
+#include "FastMath.h"
 #include "PMat4.h"
+#include "Vu1Engine.h"
 
 // TODO(header): foreign declarations
+// PVec3 stand-in: PVec3 is owned by PMat4.cpp but PMat4.h does not declare it yet (batch 03).
 class PVec3 {
 public:
     PVec3() {}
@@ -17,22 +20,19 @@ public:
     float m_v[4];
 };
 
-extern unsigned char gEng[0x1A000];
-extern Debug gDebug;
-extern "C" void sceVu0CopyVector(float *dst, float *src);
-extern "C" void sceVu0UnitMatrix(float *pMatrix);
-extern "C" int fptodp(float f);
-extern "C" int sprintf(char *buf, const char *fmt, ...);
-extern "C" void sceVu0ScaleVectorXYZ(float *dst, float *src, float s);
-extern "C" void sceVu0AddVector(float *dst, float *src0, float *src1);
-extern "C" float FastMath_Fabs__Ff(float f);
-extern "C" void Round180__Ff(float f);
-extern "C" float atan2f(float y, float x);
-extern "C" int _dpfge(long long a, long long b);
-extern signed char gPad[448];
-void vu1SetScreenMatrix(PMat4 *pMat);
-extern "C" void SetViewMatrix__6CameraF5PMat4(Camera *pCamera, PMat4 mat);
-extern "C" void UpdatePos__6CameraF5PVec35PVec3(Camera *pCamera, PVec3 a, PVec3 b);
+extern unsigned char gEng[0x1A000]; // data symbol, no owning header
+extern Debug gDebug; // data symbol, not declared in Debug.h (shared header)
+extern "C" void sceVu0CopyVector(float *dst, float *src); // SDK
+extern "C" void sceVu0UnitMatrix(float *pMatrix); // SDK
+extern "C" int fptodp(float f); // compiler runtime
+extern "C" int sprintf(char *buf, const char *fmt, ...); // libc
+extern "C" void sceVu0ScaleVectorXYZ(float *dst, float *src, float s); // SDK
+extern "C" void sceVu0AddVector(float *dst, float *src0, float *src1); // SDK
+extern "C" void Round180__Ff(float f); // owned by PMat4.cpp (0x1305F0), PMat4.h is in batch 03
+extern "C" float atan2f(float y, float x); // libm
+extern "C" int _dpfge(long long a, long long b); // compiler runtime
+extern signed char gPad[448]; // data symbol, no owning header
+extern "C" void UpdatePos__6CameraF5PVec35PVec3(Camera *pCamera, PVec3 a, PVec3 b); // Camera.h (batch 01) lacks UpdatePos; PVec3 has no header (owner PMat4.cpp)
 
 // FUNCTION: 0x0017C850 DrawTextDebug__11CameraDebugFv
 void CameraDebug::DrawTextDebug() {
@@ -92,7 +92,7 @@ void CameraDebug::Update(bool arg0) {
             f0 = m_unk98;
         }
         m_unk98 = f0;
-        if (!(FastMath_Fabs__Ff(m_unk94) < 0.3f)) {
+        if (!(FastMath_Fabs(m_unk94) < 0.3f)) {
             if (!(m_unk94 <= 0.0f)) {
                 f1 = 0.001f;
             } else {
@@ -107,7 +107,7 @@ void CameraDebug::Update(bool arg0) {
                 m_unk104 = 1.0f;
             }
         }
-        if (!(FastMath_Fabs__Ff(m_unk98) < 0.3f)) {
+        if (!(FastMath_Fabs(m_unk98) < 0.3f)) {
             if (!(m_unk98 <= 0.0f)) {
                 f1 = 0.001f;
             } else {
@@ -144,7 +144,7 @@ void CameraDebug::Update(bool arg0) {
         ((PMat4 *)spF0)->Mul(*(PMat4 *)sp40);
         sceVu0CopyMatrix((float (*)[4])m_unk10.m_v, (float (*)[4])spF0);
         sceVu0CopyMatrix((float (*)[4])sp130, (float (*)[4])m_unk10.m_v);
-        SetViewMatrix__6CameraF5PMat4(m_pCamera, *(PMat4 *)sp130);
+        m_pCamera->SetViewMatrix(*(PMat4 *)sp130);
         return;
     }
     sceVu0CopyVector(m_unk60, m_unk50);
@@ -174,10 +174,10 @@ void CameraDebug::Update(bool arg0) {
         f0 = m_unk98;
     }
     m_unk98 = f0;
-    if (_dpfge(((long long (*)(float))fptodp)(FastMath_Fabs__Ff(m_unk94)), 0x33333333LL | (0x3FD33333LL << 0x20)) != 0) {
+    if (_dpfge(((long long (*)(float))fptodp)(FastMath_Fabs(m_unk94)), 0x33333333LL | (0x3FD33333LL << 0x20)) != 0) {
         m_unk9C += m_unk94;
     }
-    if (_dpfge(((long long (*)(float))fptodp)(FastMath_Fabs__Ff(m_unk98)), 0x33333333LL | (0x3FD33333LL << 0x20)) != 0) {
+    if (_dpfge(((long long (*)(float))fptodp)(FastMath_Fabs(m_unk98)), 0x33333333LL | (0x3FD33333LL << 0x20)) != 0) {
         m_unkA0 += m_unk98;
     }
     Round180__Ff(m_unk9C);
@@ -211,14 +211,14 @@ void CameraDebug::Update(bool arg0) {
     ((PMat4 *)sp1B0)->Mul(*(PMat4 *)sp40);
     sceVu0CopyMatrix((float (*)[4])m_unk10.m_v, (float (*)[4])sp1B0);
     *(float *)((char *)m_pCamera + 0x24) = 57.295776f * atan2f(-m_unk10.m_v[2], -m_unk10.m_v[10]);
-    if (_dpfge(((long long (*)(float))fptodp)(FastMath_Fabs__Ff(m_unkAC)), 0x33333333LL | (0x3FD33333LL << 0x20)) != 0) {
+    if (_dpfge(((long long (*)(float))fptodp)(FastMath_Fabs(m_unkAC)), 0x33333333LL | (0x3FD33333LL << 0x20)) != 0) {
         sp90[0] = -m_unk10.m_v[2];
         sp90[1] = -m_unk10.m_v[6];
         sp90[2] = -m_unk10.m_v[10];
         sceVu0ScaleVectorXYZ(sp80, sp90, -(0.5f * m_unkAC));
         sceVu0AddVector(m_unk50, m_unk50, sp80);
     }
-    if (_dpfge(((long long (*)(float))fptodp)(FastMath_Fabs__Ff(m_unkA8)), 0x33333333LL | (0x3FD33333LL << 0x20)) != 0) {
+    if (_dpfge(((long long (*)(float))fptodp)(FastMath_Fabs(m_unkA8)), 0x33333333LL | (0x3FD33333LL << 0x20)) != 0) {
         spA0[0] = -m_unk10.m_v[0];
         spA0[1] = -m_unk10.m_v[4];
         spA0[2] = -m_unk10.m_v[8];
@@ -235,7 +235,7 @@ void CameraDebug::Update(bool arg0) {
     sp200.m_v[3] = m_unk50[3];
     UpdatePos__6CameraF5PVec35PVec3(m_pCamera, sp1F0, sp200);
     sceVu0CopyMatrix((float (*)[4])sp210, (float (*)[4])m_unk10.m_v);
-    SetViewMatrix__6CameraF5PMat4(m_pCamera, *(PMat4 *)sp210);
+    m_pCamera->SetViewMatrix(*(PMat4 *)sp210);
 }
 
 // FUNCTION: 0x0017D170 Init__11CameraDebugF5PVec3
