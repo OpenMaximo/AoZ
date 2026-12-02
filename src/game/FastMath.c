@@ -13,7 +13,8 @@ extern "C" void sceDevVif0Reset(void);
 extern "C" void sceDevVu0Reset(void);
 extern "C" void sceDmaReset(int nFlag);
 extern "C" char vu0_math_microcode_dma_packet[];
-void DmaVu0Microcode(u_long128 *pCode, bool bFlag);
+// original passes the 28-bit address as a 64-bit value; GsUtils.cpp declares the pointer form
+extern "C" void DmaVu0Microcode__FP1b(unsigned long nAddr, bool bFlag);
 
 struct tagVuMatrixBox { float m[5][4]; };
 
@@ -95,24 +96,25 @@ float FastMath_IntSin180(int nAngle) {
 void FastMath_Setup(void) {
     float *pSin = (float *)0x70000000;
     int i;
+    int j;
     gpSineTable180 = pSin;
-    for (i = -180; i < 181; i++) {
+    for (i = -180; i <= 180; i++) {
         *pSin++ = sinf(0.017453292f * (float)i);
     }
     gpCosTable180 = pSin;
-    for (i = -180; i < 181; i++) {
+    for (i = -180; i <= 180; i++) {
         *pSin++ = cosf(0.017453292f * (float)i);
     }
     *pSin = 180.0f;
     gpConstants180 = pSin;
-    for (i = -180; i < 181; i++) {
-        float *pVu = (float *)(0x11004000 + i * 16);
-        pVu[0] = gpSineTable180[i + 180];
-        pVu[1] = gpCosTable180[i + 180];
+    for (j = -180; j <= 180; j++) {
+        float *pV = (float *)0x11004000;
+        pV[j * 4] = gpSineTable180[j + 180];
+        pV[j * 4 + 1] = gpCosTable180[j + 180];
     }
     sceGsResetPath();
     sceDevVif0Reset();
     sceDevVu0Reset();
     sceDmaReset(1);
-    DmaVu0Microcode((u_long128 *)vu0_math_microcode_dma_packet, true);
+    DmaVu0Microcode__FP1b((unsigned long)vu0_math_microcode_dma_packet & 0xFFFFFFF, true);
 }
