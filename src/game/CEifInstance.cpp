@@ -2,16 +2,10 @@
 #include "CEifInstance.h"
 #include "Debug.h"
 #include "types.h"
+#include "PPakFile.h"
 
 // TODO(header): foreign declarations
-class PPakFile;
-class tagEditableVariableData;
-extern "C" int Read__7PCDFileFPvUi(void *pThis, void *pBuffer, unsigned int nSize);
-extern "C" void __ct__23tagEditableVariableDataFv(void *pThis);
-extern "C" void __dla__FPv(void *pBlock);
-extern "C" void *__nwa__FUi(unsigned int nSize);
-extern "C" void *__construct_new_array(void *pArray, void (*pCtor)(void *), void (*pDtor)(void *), unsigned int nElemSize, int nCount);
-extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
+extern "C" void *memset(void *pDst, int nValue, unsigned int nSize); // libc/SDK, no game owner
 
 // The game's assert evaluates the condition at runtime, so assert(!"msg") keeps the literal-address test.
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("CEifInstance.cpp", line, #cond))
@@ -34,12 +28,12 @@ int CEifInstance::GetFlags() {
 }
 
 // FUNCTION: 0x172A50 GetEditVarData__12CEifInstanceFi
-tagEditableVariableData *CEifInstance::GetEditVarData(int nIndex)
+tagEditableVariableData *CEifInstance::GetEditVarData(int iVarIndex)
 {
-    if (nIndex >= m_unk124) {
+    if (iVarIndex >= m_unk124) {
         CdsAssert("CEifInstance.cpp", 0x104, "iVarIndex < mData.iNumEditVars");
     }
-    return (tagEditableVariableData *)((char *)m_unk128 + nIndex * 0x38);
+    return (tagEditableVariableData *)((char *)mpEditVarsData + iVarIndex * 0x38);
 }
 
 // FUNCTION: 0x00172AC0 GetNumEditVars__12CEifInstanceFv
@@ -81,35 +75,30 @@ int CEifInstance::Read(PPakFile *pFile, unsigned int nVersion)
     if (pFile == 0) {
         CdsAssert("CEifInstance.cpp", 0x2B, "pFile");
     }
-    if (m_unk128 != 0) {
-        if (m_unk128 != 0) {
-            __dla__FPv((char *)m_unk128 - 0x10);
-        }
-        m_unk128 = 0;
+    if (mpEditVarsData != 0) {
+        delete[] mpEditVarsData;
+        mpEditVarsData = 0;
     }
-    if (Read__7PCDFileFPvUi(pFile, this, 0x104) != 0x104) {
+    if (pFile->Read(this, 0x104) != 0x104) {
         return 0;
     }
-    if (Read__7PCDFileFPvUi(pFile, (char *)this + 0x104, 0x24) != 0x24) {
+    if (pFile->Read((char *)this + 0x104, 0x24) != 0x24) {
         return 0;
     }
     nCount = m_unk124;
     if (nCount != 0) {
-        m_unk128 = (tagEditableVariableData *)__construct_new_array(
-            __nwa__FUi(nCount * 0x38 + 0x10), __ct__23tagEditableVariableDataFv, 0, 0x38, nCount);
-        if (m_unk128 == 0) {
+        mpEditVarsData = new tagEditableVariableData[nCount];
+        if (mpEditVarsData == 0) {
             CdsAssert("CEifInstance.cpp", 0x6F, "mpEditVarsData");
         }
-        memset(m_unk128, 0, m_unk124 * 0x38);
+        memset(mpEditVarsData, 0, m_unk124 * 0x38);
         if (nVersion < 0x10003) {
             CDS_ASSERT(0x76, !"Out of date EIF. Re-save EIF with latest runtime.");
         } else {
             unsigned int nBytes = m_unk124 * 0x38;
-            if (nBytes != Read__7PCDFileFPvUi(pFile, m_unk128, nBytes)) {
-                if (m_unk128 != 0) {
-                    __dla__FPv((char *)m_unk128 - 0x10);
-                }
-                m_unk128 = 0;
+            if (nBytes != pFile->Read(mpEditVarsData, nBytes)) {
+                delete[] mpEditVarsData;
+                mpEditVarsData = 0;
                 return 0;
             }
         }

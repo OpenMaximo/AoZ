@@ -4,7 +4,11 @@
 #include "types.h"
 
 class PPakFile;
-class tagEditableVariableData;
+class tagEditableVariableData {
+public:
+    tagEditableVariableData();
+    char _pad00[0x38];
+};
 
 // CEifInstance members are named by their offset from the object start. The
 // Read path fills 0x104 bytes at offset 0 and then 0x24 bytes at offset 0x104.
@@ -30,7 +34,7 @@ public:
     float m_unk11C;                         // 0x11C start orientation Y
     float m_unk120;                         // 0x120 start orientation Z
     int m_unk124;                           // 0x124 edit variable count
-    tagEditableVariableData *m_unk128;      // 0x128 edit variable array (0x38-byte elements)
+    tagEditableVariableData *mpEditVarsData;      // 0x128 edit variable array (0x38-byte elements)
 };
 
 #endif
