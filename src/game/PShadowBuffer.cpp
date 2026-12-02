@@ -2,33 +2,19 @@
 #include "types.h"
 #include "Debug.h"
 #include "PShadowBuffer.h"
+#include "PParticleManager.h"
+#include "PGfxEngine.h"
+#include "PShadowVolume.h"
+#include "PDisplayList.h"
+#include "PTextureManager.h"
+#include "PTextureDmaChain.h"
+#include "GsUtils.h"
 
-// TODO(header): foreign declarations
-extern "C" int Find__6PArrayFPv(void *pThis, void *pItem);
-extern "C" void DestroyRenderedTexture__15PTextureManagerFi(void *pThis, int hTexture);
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern char gGfxEng[1504384];
 extern int SCREEN_HEIGHT;
 extern int SCREEN_WIDTH;
 extern unsigned char MODE_PAL;
-extern "C" int AllocRenderedTexture__15PTextureManagerFiiRbb(void *pThis, int nWidth, int nHeight, bool *pFlag, bool bFlag);
-extern "C" void SetVifCodes__12PDisplayListFUiUi(void *pThis, unsigned int nVif0, unsigned int nVif1);
-extern "C" void NextBatch__16PTextureDmaChainFv(void *pThis);
-extern "C" void SetTexSyncPacket__12PDisplayListFv(void *pThis);
-extern "C" void SendGsPacket__12PDisplayListFPvib(void *pThis, void *pData, int nSize, int nFlag);
-extern "C" void SetGsRegisters__12PDisplayListFP1i(void *pThis, void *pRegs, int nCount);
-extern "C" int CreateRenderedTexture__15PTextureManagerFsssss13eTextureGroupb(void *pThis, short sA, short sB, short sC, short sD, short sE, int nGroup, bool bFlag);
-extern "C" void GsSetFullScreenSprites__FP22tagGsFullScreenSpritesccccbbb(void *pSprites, char cA, char cB, char cC, char cD, bool bA, bool bB, bool bC);
-extern "C" void Gs16BitShadowBufferSetup__FP27tagGs16BitShadowBufferSetupP21tagShadowVolumeBuffer(void *pSetup, void *pBuffer);
-class PGfxEngine {
-public:
-    void BeginShadowRender();
-    void EndShadowRender();
-};
-class PShadowVolume {
-public:
-    void Render(float *, float *, float *, float *, float *, float);
-};
 
 // DRAFT: 0x001D7C90 EndRender__13PShadowBufferFv
 // note: frame 0x160 and s0..s7 match; this copy lands in s0 not s4, packet pointer CSE and store order differ (270 words). Tried: 0x170 fp frame (272), char *self base (270).
@@ -49,8 +35,8 @@ void PShadowBuffer::EndRender() {
     pkt[1] = 0x4C;
     pkt[2] = 0x31001;
     pkt[3] = 0x47;
-    SetGsRegisters__12PDisplayListFP1i(*(void **)(gGfxEng + 0x154C80), pkt, 2);
-    SendGsPacket__12PDisplayListFPvib(*(void **)(gGfxEng + 0x154C80), self + 0x1430, 0x680, 1);
+    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)pkt, 2);
+    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SendGsPacket(self + 0x1430, 0x680, 1);
 
     int nFloat = (int)*(float *)(self + 0x10);
     int nY = *(int *)(self + 0x14);
@@ -84,8 +70,8 @@ void PShadowBuffer::EndRender() {
     pkt[13] = 0x3F;
     pkt[14] = 1;
     pkt[15] = 0x46;
-    SetGsRegisters__12PDisplayListFP1i(*(void **)(gGfxEng + 0x154C80), pkt, 8);
-    SendGsPacket__12PDisplayListFPvib(*(void **)(gGfxEng + 0x154C80), self + 0x730, 0x680, 1);
+    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)pkt, 8);
+    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SendGsPacket(self + 0x730, 0x680, 1);
 
     nVar = *(int *)(self + 0x28);
     nTemp = nVar >> 13;
@@ -101,8 +87,8 @@ void PShadowBuffer::EndRender() {
     pkt[5] = 0x42;
     pkt[6] = 0;
     pkt[7] = 0x3F;
-    SetGsRegisters__12PDisplayListFP1i(*(void **)(gGfxEng + 0x154C80), pkt, 4);
-    SendGsPacket__12PDisplayListFPvib(*(void **)(gGfxEng + 0x154C80), self + 0xDB0, 0x680, 1);
+    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)pkt, 4);
+    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SendGsPacket(self + 0xDB0, 0x680, 1);
 
     pkt[16] = 0;
     pkt[17] = 0x1A;
@@ -123,13 +109,13 @@ void PShadowBuffer::EndRender() {
     pkt[23] = 0x4E;
     pkt[24] = (0x80LL << 32) | 0x8080;
     pkt[25] = 0x3B;
-    SetGsRegisters__12PDisplayListFP1i(*(void **)(gGfxEng + 0x154C80), &pkt[16], 5);
+    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)&pkt[16], 5);
 
     if (MODE_PAL != 0) {
-        NextBatch__16PTextureDmaChainFv((char *)*(void **)(gGfxEng + 0x154C80) + 0xA3380);
-        SetTexSyncPacket__12PDisplayListFv(*(void **)(gGfxEng + 0x154C80));
-        NextBatch__16PTextureDmaChainFv((char *)*(void **)(gGfxEng + 0x154C80) + 0xA3380);
-        SetTexSyncPacket__12PDisplayListFv(*(void **)(gGfxEng + 0x154C80));
+        ((PTextureDmaChain *)((char *)*(void **)(gGfxEng + 0x154C80) + 0xA3380))->NextBatch();
+        ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetTexSyncPacket();
+        ((PTextureDmaChain *)((char *)*(void **)(gGfxEng + 0x154C80) + 0xA3380))->NextBatch();
+        ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetTexSyncPacket();
     }
 }
 
@@ -141,14 +127,14 @@ void PShadowBuffer::BeginRender() {
     bool bRendered = false;
     if (MODE_PAL != 0) {
         *(char *)((int)gGfxEng + 0x154EF0) = 0;
-        *(int *)(self + 0x14) = AllocRenderedTexture__15PTextureManagerFiiRbb(gGfxEng + 0x154C90, m_unk34, 0x2000, &bRendered, true);
-        SetVifCodes__12PDisplayListFUiUi(*(void **)(gGfxEng + 0x154C80), 0x13000000U, 0x13000000U);
+        *(int *)(self + 0x14) = ((PTextureManager *)(gGfxEng + 0x154C90))->AllocRenderedTexture(m_unk34, 0x2000, bRendered, true);
+        ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetVifCodes(0x13000000U, 0x13000000U);
         gGfxEng[0x154EF0] = 1;
     } else {
-        *(int *)(self + 0x14) = AllocRenderedTexture__15PTextureManagerFiiRbb(gGfxEng + 0x154C90, m_unk34, 0x2000, &bRendered, true);
+        *(int *)(self + 0x14) = ((PTextureManager *)(gGfxEng + 0x154C90))->AllocRenderedTexture(m_unk34, 0x2000, bRendered, true);
         if (bRendered) {
-            NextBatch__16PTextureDmaChainFv((char *)*(void **)(gGfxEng + 0x154C80) + 0xA3380);
-            SetTexSyncPacket__12PDisplayListFv(*(void **)(gGfxEng + 0x154C80));
+            ((PTextureDmaChain *)((char *)*(void **)(gGfxEng + 0x154C80) + 0xA3380))->NextBatch();
+            ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetTexSyncPacket();
         }
     }
     int nPageA;
@@ -158,7 +144,7 @@ void PShadowBuffer::BeginRender() {
         nPageA = (nPages + 0x1FFF) >> 13;
     }
     *(long long *)(self + 0x80) = (long long)nPageA | ((long long)*(short *)(self + 0x30) << 24);
-    SendGsPacket__12PDisplayListFPvib(*(void **)(gGfxEng + 0x154C80), self + 0x40, 0x6F0, 1);
+    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SendGsPacket(self + 0x40, 0x6F0, 1);
 
     long long pkt[16];
     int nPagesB = *(int *)(self + 0x14);
@@ -193,7 +179,7 @@ void PShadowBuffer::BeginRender() {
     pkt[13] = 0x1B;
     pkt[14] = 0;
     pkt[15] = 0x3F;
-    SetGsRegisters__12PDisplayListFP1i(*(void **)(gGfxEng + 0x154C80), pkt, 8);
+    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)pkt, 8);
 }
 
 // FUNCTION: 0x001D8390 Render__13PShadowBufferFv
@@ -212,7 +198,7 @@ void PShadowBuffer::Render() {
 
 // FUNCTION: 0x001D8460 RemoveShadowVolume__13PShadowBufferFP13PShadowVolume
 void PShadowBuffer::RemoveShadowVolume(PShadowVolume *pVolume) {
-    int nIndex = Find__6PArrayFPv(&m_array, pVolume);
+    int nIndex = m_array.Find(pVolume);
     if (nIndex >= 0) {
         m_array.RemoveAt(nIndex);
     }
@@ -223,7 +209,7 @@ void PShadowBuffer::AddShadowVolume(PShadowVolume *pVolume) {
     if (pVolume == 0) {
         CdsAssert("PShadowBuffer.cpp", 0x89, "poVolume");
     }
-    if (Find__6PArrayFPv(&m_array, pVolume) < 0) {
+    if (m_array.Find(pVolume) < 0) {
         if (m_array.m_unk0 >= 0x40U) {
             CdsAssert("PShadowBuffer.cpp", 0x8D, "moShadowVolumes.GetCount() < MAX_SHADOW_VOLUMES");
         }
@@ -249,7 +235,7 @@ void PShadowBuffer::SetZBufferRange(float fNear, float fFar) {
 // FUNCTION: 0x001D85D0 Destroy__13PShadowBufferFv
 void PShadowBuffer::Destroy() {
     if (m_unk34 != 0) {
-        DestroyRenderedTexture__15PTextureManagerFi(gGfxEng + 0x154C90, m_unk34);
+        ((PTextureManager *)(gGfxEng + 0x154C90))->DestroyRenderedTexture(m_unk34);
         m_unk34 = 0;
     }
     if (m_array.m_unk8 != 0) {
@@ -272,10 +258,10 @@ bool PShadowBuffer::Create(int nArg0, int nArg1, int nArg2, int nArg3, short sAr
     *(int *)((char *)this + 0x2C) = *(int *)(gGfxEng + 0x158E04) << 13;
     *(short *)((char *)this + 0x30) = sArg4;
     *(short *)((char *)this + 0x32) = *(short *)(gGfxEng + 0x158E02);
-    GsSetFullScreenSprites__FP22tagGsFullScreenSpritesccccbbb((char *)this + 0x730, 0, 0, 0, 0, true, false, false);
-    GsSetFullScreenSprites__FP22tagGsFullScreenSpritesccccbbb((char *)this + 0xDB0, 0, 0, 0, 0, false, true, false);
-    Gs16BitShadowBufferSetup__FP27tagGs16BitShadowBufferSetupP21tagShadowVolumeBuffer((char *)this + 0x40, (char *)this + 0x10);
-    GsSetFullScreenSprites__FP22tagGsFullScreenSpritesccccbbb((char *)this + 0x1430, 0, 0, 0, -128, false, false, false);
+    GsSetFullScreenSprites((tagGsFullScreenSprites *)((char *)this + 0x730), 0, 0, 0, 0, true, false, false);
+    GsSetFullScreenSprites((tagGsFullScreenSprites *)((char *)this + 0xDB0), 0, 0, 0, 0, false, true, false);
+    Gs16BitShadowBufferSetup((tagGs16BitShadowBufferSetup *)((char *)this + 0x40), (tagShadowVolumeBuffer *)((char *)this + 0x10));
+    GsSetFullScreenSprites((tagGsFullScreenSprites *)((char *)this + 0x1430), 0, 0, 0, -128, false, false, false);
     *(int *)&m_unk1AB0[0] = 0;
     *(int *)&m_unk1AB0[1] = 0x3F800000;
     *(int *)&m_unk1AB0[2] = 0;
@@ -298,7 +284,7 @@ bool PShadowBuffer::Create(int nArg0, int nArg1, int nArg2, int nArg3, short sAr
     }
     *(int *)&m_unk1AF0[3] = 0;
     *(int *)&m_unk1AE0[3] = 0xBF800000;
-    m_unk34 = CreateRenderedTexture__15PTextureManagerFsssss13eTextureGroupb(gGfxEng + 0x154C90, (short)nArg0, (short)nArg1, (short)nArg2, (short)nArg3, sArg4, 0x6B, true);
+    m_unk34 = ((PTextureManager *)(gGfxEng + 0x154C90))->CreateRenderedTexture((short)nArg0, (short)nArg1, (short)nArg2, (short)nArg3, sArg4, (eTextureGroup)0x6B, true);
     return m_unk34 > 0;
 }
 
