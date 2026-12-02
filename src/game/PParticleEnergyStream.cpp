@@ -3,11 +3,15 @@
 #include "PRandom.h"
 #include "Debug.h"
 #include "PParticleEnergyStream.h"
+#include "PDisplayList.h"
+#include "PGfxEngine.h"
+#include "FastMath.h"
+#include "PMat4.h"
 
-// TODO(header): foreign declarations
-extern "C" void *__ct__15PParticleSystemFv(void *);
+// TODO(header): the destructor is a hand-written extern "C" function over a stored __vt__ pointer (PParticleSystem declares no virtuals), so its __dt__/__dl__ calls and the vtable stay.
 extern "C" void *__dt__15PParticleSystemFv(void *, short);
 extern "C" void __dl__FPv(void *);
+// libc, SDK and data with no owning file
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern "C" void sceVu0CopyVector(void *pDst, float *pSrc);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
@@ -18,23 +22,10 @@ extern "C" float sceVu0InnerProduct(float *pA, float *pB);
 extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
 extern "C" float sqrtf(float x);
 extern unsigned char __vt__21PParticleEnergyStream[];
-// TODO(header): gGfxEng is the PGfxEngine global; only m_unk154C80 (display list pointer) is used here.
-struct PGfxEngineRef {
-    char _pad000[0x154C80];
-    void *m_unk154C80;
-};
-extern PGfxEngineRef gGfxEng;
+extern PGfxEngine gGfxEng;
 extern unsigned char fx_spline_particle_clip_init[];
 extern "C" int printf(const char *, ...);
-extern "C" void *AllocParticles__12PDisplayListFii(void *, int, int);
-extern "C" void BeginFxLoop__12PDisplayListFUi(void *, unsigned int);
-extern "C" void DrawSplineParticles__12PDisplayListFP14tagVuSplineKeyiifbi(void *, void *, int, int, float, bool, int);
-extern "C" void ComputeVuSplineKeys__21PParticleEnergyStreamFP13tagVuParticleiP14tagVuSplineKeyi(void *, void *, int, void *, int);
-extern "C" void SetMaterial__10PGfxEngineFiPfbUlUl(void *, int, float *, bool, unsigned long, unsigned long);
-extern "C" void SetWorldMatrix__10PGfxEngineFP5PMat4(void *, void *);
 extern "C" int rand(void);
-extern "C" float FastMath_Sin180__Ff(float fValue);
-extern "C" float FastMath_Cos180__Ff(float fValue);
 
 // FUNCTION: 0x001F5510 ComputeVuSplineKeys__21PParticleEnergyStreamFP13tagVuParticleiP14tagVuSplineKeyi
 void PParticleEnergyStream::ComputeVuSplineKeys(tagVuParticle *pParticles, int nUnused, tagVuSplineKey *pKeys, int nCount) {
@@ -131,20 +122,20 @@ void PParticleEnergyStream::Render() {
             return;
         }
         int nCount = m_unk124 + 2;
-        void *pKeys = AllocParticles__12PDisplayListFii(gGfxEng.m_unk154C80, nCount, 4);
+        void *pKeys = gGfxEng.m_unk154C80->AllocParticles(nCount, 4);
         if (pKeys == 0) {
             printf("\nToo many particles! Particles pool is full. Spline trail not rendered!\n");
             return;
         }
-        ComputeVuSplineKeys__21PParticleEnergyStreamFP13tagVuParticleiP14tagVuSplineKeyi(this, m_unk08, m_unk04, pKeys, nCount);
+        ComputeVuSplineKeys((tagVuParticle *)m_unk08, m_unk04, (tagVuSplineKey *)pKeys, nCount);
         float vec[4];
         sceVu0CopyVector(vec, &m_unkC0);
         vec[3] *= m_unk190 * m_unk194;
-        SetMaterial__10PGfxEngineFiPfbUlUl(&gGfxEng, m_unk10, vec, 1, (unsigned long)m_unk30, 0x50000);
-        SetWorldMatrix__10PGfxEngineFP5PMat4(&gGfxEng, &m_unk40);
-        BeginFxLoop__12PDisplayListFUi(gGfxEng.m_unk154C80, ((unsigned int)fx_spline_particle_clip_init + 0x778) >> 3);
+        gGfxEng.SetMaterial(m_unk10, vec, 1, (unsigned long)m_unk30, 0x50000);
+        gGfxEng.SetWorldMatrix((PMat4 *)&m_unk40);
+        gGfxEng.m_unk154C80->BeginFxLoop(((unsigned int)fx_spline_particle_clip_init + 0x778) >> 3);
         int nWidth = m_unk120;
-        DrawSplineParticles__12PDisplayListFP14tagVuSplineKeyiifbi(gGfxEng.m_unk154C80, pKeys, nCount, nWidth, 1.0f / (float)nWidth, 0, 30);
+        gGfxEng.m_unk154C80->DrawSplineParticles((tagVuSplineKey *)pKeys, nCount, nWidth, 1.0f / (float)nWidth, 0, 30);
     }
 }
 
@@ -228,8 +219,8 @@ void PParticleEnergyStream::Animate(float fDelta) {
                 } else if (fAngle > 360.0f) {
                     fAngle -= 360.0f;
                 }
-                float fSin = FastMath_Sin180__Ff(fAngle - 180.0f);
-                float fCos = FastMath_Cos180__Ff(fAngle - 180.0f);
+                float fSin = FastMath_Sin180(fAngle - 180.0f);
+                float fCos = FastMath_Cos180(fAngle - 180.0f);
                 float fR2 = 2.0f * *(float *)((char *)this + 0x12C);
                 pP[0] = pP[0] + fR2 * fSin;
                 pP[1] = pP[1] + (fSin * fCos) * fR2;
