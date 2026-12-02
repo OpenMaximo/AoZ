@@ -439,7 +439,7 @@ void PWorld::RenderWorld() {
 }
 
 // DRAFT: 0x19AF70 Render__6PWorldFv
-// note: DIFF 39; float local array and offset variants tried, shared-local, pRot-first and clamp-rewrite variants gave DIFF 43 and were reverted.
+// note: DIFF 2; only a1/a2 (0xC0/0xD0) setup order before SetPosAndRot swapped; pos/rot locals, struct members, int arithmetic, pRot-1 all tried.
 void PWorld::Render() {
     float sp20[4][4];
     float sp60[4][4];
@@ -450,19 +450,17 @@ void PWorld::Render() {
         ((PCutScenePlayer *)((char *)this + m_8724 * 0x2140 + 0x220))->GetViewMatrix((PMat4 *)sp20);
         InitFrustrum((PMat4 *)sp20, (float (*)[4])((char *)this + m_8724 * 0x2140 + 0x2E0));
         {
-            float (*pPos)[4] = (float (*)[4])((char *)this + m_8724 * 0x2140 + 0x220 + 0xC0);
-            float (*pRot)[4] = (float (*)[4])((char *)this + m_8724 * 0x2140 + 0x220 + 0xD0);
-            ((Camera *)(gEng + 0x19760))->SetPosAndRot(pPos, pRot);
+            struct PlView { char pad[0xC0]; float m[2][4]; };
+            PlView *pPl = (PlView *)((char *)this + m_8724 * 0x2140 + 0x220);
+            ((Camera *)(gEng + 0x19760))->SetPosAndRot(&pPl->m[0], &pPl->m[1]);
         }
         if (m_bCulled == 0) {
             CullMainWorld();
         }
         sceVu0UnitMatrix(sp60);
         fFar = 4194304.0f + m_9EA0;
-        if (fFar >= 1.6777216e7f) {
-            fFar = 1.6777216e7f;
-        }
-        ((PMat4 *)sp60)->MakeMayaProjectionMatrix(2048.0f, 2048.0f, SCREEN_WIDTH, SCREEN_HEIGHT, 100.0f, fFar);
+        fFar = (fFar < 1.6777216e7f) ? fFar : 1.6777216e7f;
+        ((PMat4 *)sp60)->MakeMayaProjectionMatrix(2048.0f, 2048.0f, *(int *)&SCREEN_WIDTH, *(int *)&SCREEN_HEIGHT, 100.0f, fFar);
         vu1SetScreenMatrix((PMat4 *)sp60);
         vu1SetViewMatrix((PMat4 *)sp20);
     } else {
