@@ -16,6 +16,7 @@
 #include "Debug.h"
 #include "TimerAPI.h"
 #include "PSound.h"
+#include "Camera.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -190,13 +191,6 @@ public:
     int m_unk18;                // 0x18 set around Process
 };
 extern MemMgrType MemMgr;
-
-class Camera {
-public:
-    void ResetCamBoxCount();
-    void SetEntityYOffset(unsigned short arg0);
-    unsigned short GetEntityYOffset();
-};
 
 class EntityBaseClass {
 public:
