@@ -17,6 +17,7 @@ public:
     struct tagLeaf;
 
     PParticleBlowingLeaves();
+    ~PParticleBlowingLeaves();
 
     int Create(float *pA, float *pB, float *pC, int nNum, float fRate, bool bFlag);
     void GenerateLeafMeshData();

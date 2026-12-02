@@ -6,16 +6,12 @@
 #include "PDisplayList.h"
 
 // TODO(header): foreign declarations
-extern char gGfxEng[1504384];
-extern "C" void *__ct__15PParticleSystemFv(void *);
-extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dla__FPv(void *);
-extern "C" void __dl__FPv(void *);
+extern PGfxEngine gGfxEng;  // data symbol, tus.tsv maps code only
 extern "C" void *memset(void *, int, unsigned int);
 extern "C" void *memcpy(void *, const void *, unsigned int);
 extern "C" int rand(void);
 extern unsigned char __vt__22PParticleBlowingLeaves[];
-extern "C" void *__nwa__FUi(unsigned int);
+// owner PMat4.cpp; PMat4.h lacks it
 extern "C" void QwordCopy__FP1P1Ui(u_long128 *pDst, u_long128 *pSrc, unsigned int nQwords);
 extern "C" void sceVu0ApplyMatrix(float *, float (*)[4], float *);
 extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
@@ -47,7 +43,7 @@ void PParticleBlowingLeaves::GenerateLeafMeshData() {
         128, 128, 128, 128, 128, 128, 128, 128,
         128, 128, 128, 128, 128, 128, 128, 128,
     };
-    void *pBuf = __nwa__FUi(0x970);
+    void *pBuf = new char[0x970];
     if (pBuf == 0) {
         CdsAssert("PParticleBlowingLeaves.cpp", 0x19D, "apPacket");
     }
@@ -282,9 +278,9 @@ void PParticleBlowingLeaves::Render() {
     }
 
     int nBatches = (m_unkE4 + 0x4F) / 0x50;
-    ((PGfxEngine *)gGfxEng)->SetMaterial(m_unk10, (float *)((char *)this + 0xC0), true,
+    gGfxEng.SetMaterial(m_unk10, (float *)((char *)this + 0xC0), true,
                                          (unsigned long)m_unk30, 0x5000D);
-    ((PGfxEngine *)gGfxEng)->BeginFxInstances(m_unkA50, m_unkA54, false);
+    gGfxEng.BeginFxInstances(m_unkA50, m_unkA54, false);
 
     int nRemain = m_unkE4;
     int nLeaf = 0;
@@ -309,7 +305,7 @@ void PParticleBlowingLeaves::Render() {
             }
             nOff += 0x40;
         }
-        PDisplayList *pList = *(PDisplayList **)((char *)gGfxEng + 0x154C80);
+        PDisplayList *pList = *(PDisplayList **)((char *)&gGfxEng + 0x154C80);
         pList->DrawFxInstances((struct tagVuFxInstance *)0x70001000, nCount, true);
     }
 }
@@ -470,7 +466,7 @@ int PParticleBlowingLeaves::Create(float *pA, float *pB, float *pC, int nNum, fl
     m_unkE4 = nNum;
     m_unk0C = 0x15;
     m_unk30 = 0x44;
-    mpLeaves = __nwa__FUi(nNum * 0x40);
+    mpLeaves = new char[nNum * 0x40];
     if (mpLeaves == 0) {
         CdsAssert("PParticleBlowingLeaves.cpp", 0x40, "mpLeaves");
     }
@@ -514,24 +510,16 @@ int PParticleBlowingLeaves::Create(float *pA, float *pB, float *pC, int nNum, fl
 }
 
 // FUNCTION: 0x001FE2F0 __dt__22PParticleBlowingLeavesFv
-extern "C" void *__dt__22PParticleBlowingLeavesFv(void *pThis, short nFlag) {
-    if (pThis != 0) {
-        PParticleBlowingLeaves *pSelf = (PParticleBlowingLeaves *)pThis;
-        *(void **)pThis = __vt__22PParticleBlowingLeaves;
-        if (pSelf->mpLeaves != 0) {
-            __dla__FPv(pSelf->mpLeaves);
-            pSelf->mpLeaves = 0;
-        }
-        if (pSelf->m_unkA50 != 0) {
-            __dla__FPv(pSelf->m_unkA50);
-            pSelf->m_unkA50 = 0;
-        }
-        __dt__15PParticleSystemFv(pThis, 0);
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
+PParticleBlowingLeaves::~PParticleBlowingLeaves() {
+    *(void **)this = __vt__22PParticleBlowingLeaves;
+    if (mpLeaves != 0) {
+        delete[] (char *)mpLeaves;
+        mpLeaves = 0;
     }
-    return pThis;
+    if (m_unkA50 != 0) {
+        delete[] (char *)m_unkA50;
+        m_unkA50 = 0;
+    }
 }
 
 // FUNCTION: 0x001FE390 __ct__22PParticleBlowingLeavesFv
