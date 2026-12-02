@@ -17,8 +17,8 @@ public:
     unsigned char m_unk1;
     unsigned char m_unk2;
     unsigned char m_unk3;
-    PSTAnimChannel **m_unk4;
-    unsigned char m_unk8;
+    PSTAnimChannel **mpChannelTable;
+    unsigned char muNumChannels;
     short m_unkA;
     float m_unkC;
     float m_unk10;

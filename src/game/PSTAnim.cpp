@@ -14,14 +14,14 @@ extern "C" void EvaluateAnim__14PSTAnimChannelFfRf(PSTAnimChannel *pThis, float 
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 
 // DRAFT: 0x00199BE0 Animate__7PSTAnimFfb
-// note: 89 words differ from 0x4C: the bnez guarding the m_unk8 assert takes a lui from its fallthrough in its delay slot where the original has nop; the arg copy and first assert match; tried !m_unk8 form (no change).
+// note: 89 words differ from 0x4C: the bnez guarding the muNumChannels assert takes a lui from its fallthrough in its delay slot where the original has nop; the arg copy and first assert match; tried !muNumChannels form (no change).
 void PSTAnim::Animate(float fTime, bool bFlag) {
     float fValue;
 
-    if (m_unk4 == 0) {
+    if (mpChannelTable == 0) {
         CdsAssert("PSTAnim.cpp", 0xBF, "mpChannelTable");
     }
-    if (m_unk8 == 0) {
+    if (muNumChannels == 0) {
         CdsAssert("PSTAnim.cpp", 0xC0, "muNumChannels");
     }
     if (m_unk0 != 0) {
@@ -45,8 +45,8 @@ void PSTAnim::Animate(float fTime, bool bFlag) {
             }
         }
         if (m_unk1C != 0) {
-            for (unsigned int i = 0; i < (unsigned char)m_unk8; i++) {
-                PSTAnimChannel *pChannel = m_unk4[i];
+            for (unsigned int i = 0; i < (unsigned char)muNumChannels; i++) {
+                PSTAnimChannel *pChannel = mpChannelTable[i];
                 if (pChannel == 0) {
                     CdsAssert("PSTAnim.cpp", 0xE5, "apChannel");
                 }
@@ -73,24 +73,24 @@ int PSTAnim::Load(PPakFile *pFile) {
     if (Read__7PCDFileFPvUi(pFile, aHeader, 0x10) != 0x10) {
         return 0;
     }
-    m_unk8 = aHeader[0];
+    muNumChannels = aHeader[0];
     m_unkC = 0.0f;
     m_unkA = 0;
-    m_unk4 = new PSTAnimChannel *[m_unk8];
-    if (m_unk4 == 0) {
+    mpChannelTable = new PSTAnimChannel *[muNumChannels];
+    if (mpChannelTable == 0) {
         return 0;
     }
-    memset(m_unk4, 0, m_unk8 * 4);
-    for (i = 0; i < m_unk8; i++) {
+    memset(mpChannelTable, 0, muNumChannels * 4);
+    for (i = 0; i < muNumChannels; i++) {
         PSTAnimChannel *pChannel = new PSTAnimChannel;
-        m_unk4[i] = pChannel;
-        if (m_unk4[i] == 0) {
+        mpChannelTable[i] = pChannel;
+        if (mpChannelTable[i] == 0) {
             return 0;
         }
-        if (Load__14PSTAnimChannelFP8PPakFile(m_unk4[i], pFile) == 0) {
+        if (Load__14PSTAnimChannelFP8PPakFile(mpChannelTable[i], pFile) == 0) {
             return 0;
         }
-        float fFrames = GetNumFrames__14PSTAnimChannelFv(m_unk4[i]);
+        float fFrames = GetNumFrames__14PSTAnimChannelFv(mpChannelTable[i]);
         unsigned int nFrames = (unsigned int)fFrames;
         if ((unsigned int)(unsigned short)m_unkA < (unsigned int)nFrames) {
             m_unkA = (short)nFrames;
@@ -114,24 +114,24 @@ void PSTAnim::Clone(PSTAnim *pSrc) {
     m_unk1C = -1;
     m_unk2 = 0;
     m_unk3 = 1;
-    m_unk8 = pSrc->m_unk8;
-    m_unk4 = new PSTAnimChannel *[m_unk8];
+    muNumChannels = pSrc->muNumChannels;
+    mpChannelTable = new PSTAnimChannel *[muNumChannels];
     unsigned int i = 0;
-    if (m_unk4 == 0) {
+    if (mpChannelTable == 0) {
         CdsAssert("PSTAnim.cpp", 0x58, "mpChannelTable");
         i = 0;
     }
-    for (i = 0; i < (unsigned char)m_unk8; i++) {
-        PSTAnimChannel *pSrcChannel = pSrc->m_unk4[i];
+    for (i = 0; i < (unsigned char)muNumChannels; i++) {
+        PSTAnimChannel *pSrcChannel = pSrc->mpChannelTable[i];
         if (pSrcChannel == 0) {
             CdsAssert("PSTAnim.cpp", 0x5F, "apSrcChannel");
         }
         PSTAnimChannel *pChannel = new PSTAnimChannel(*pSrcChannel);
-        m_unk4[i] = pChannel;
-        if (m_unk4[i] == 0) {
+        mpChannelTable[i] = pChannel;
+        if (mpChannelTable[i] == 0) {
             CdsAssert("PSTAnim.cpp", 0x62, "mpChannelTable[auCount]");
         }
-        float fFrames = GetNumFrames__14PSTAnimChannelFv(m_unk4[i]);
+        float fFrames = GetNumFrames__14PSTAnimChannelFv(mpChannelTable[i]);
         unsigned int nFrames = (unsigned int)fFrames;
         if ((unsigned int)(unsigned short)m_unkA < (unsigned int)nFrames) {
             m_unkA = (short)nFrames;
@@ -147,17 +147,17 @@ void PSTAnim::Clone(PSTAnim *pSrc) {
 // FUNCTION: 0x0019A190 __dt__7PSTAnimFv
 extern "C" PSTAnim *__dt__7PSTAnimFv(PSTAnim *pThis, short nFlag) {
     if (pThis != 0) {
-        if (pThis->m_unk4 != 0) {
+        if (pThis->mpChannelTable != 0) {
             if (pThis->m_unk1 != 0) {
-                for (unsigned int i = 0; i < pThis->m_unk8; i++) {
-                    PSTAnimChannel *pChannel = pThis->m_unk4[i];
+                for (unsigned int i = 0; i < pThis->muNumChannels; i++) {
+                    PSTAnimChannel *pChannel = pThis->mpChannelTable[i];
                     if (pChannel != 0) {
                         __dt__14PSTAnimChannelFv(pChannel, 1);
-                        pThis->m_unk4[i] = 0;
+                        pThis->mpChannelTable[i] = 0;
                     }
                 }
-                delete[] pThis->m_unk4;
-                pThis->m_unk4 = 0;
+                delete[] pThis->mpChannelTable;
+                pThis->mpChannelTable = 0;
                 pThis->m_unk1 = 0;
             }
         }
@@ -173,8 +173,8 @@ PSTAnim::PSTAnim() {
     sceVu0UnitMatrix(m_unk20);
     m_unkA = 0;
     m_unkC = 0.0f;
-    m_unk8 = 0;
-    m_unk4 = 0;
+    muNumChannels = 0;
+    mpChannelTable = 0;
     m_unk1 = 0;
     m_unk10 = 0.0f;
     m_unk14 = -1.0f;
