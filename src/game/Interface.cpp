@@ -12,14 +12,16 @@
 #include "PDisplayList.h"
 #include "MaxEngine.h"
 #include "MaximoMain.h"
+#include "PGfxEngine.h"
 
 // TODO(header): foreign declarations
 extern "C" void *__nw__FUi(unsigned int nSize);
+// TODO(header): HudCombo::Update bytes change when its SetFrameRate calls use the PMNode method.
+extern "C" void SetFrameRate__6PMNodeFfb(PMNode *pThis, float rate, bool flag);
 extern unsigned char __vt__9PResource[];
 extern unsigned char __vt__6PMNode[];
 extern "C" void InitMembers__6PMNodeFv(PMNode *pThis);
 extern "C" void CopyMNode__6PMNodeFR6PMNodeb(PMNode *pThis, PMNode *src, bool flag);
-extern "C" void DestroyChildren__6PMNodeFv(PMNode *pThis);
 extern PMNode *mpNumbers__7GameHud[10];
 extern float HINT_X;
 // TODO(header): CursorPos is 36 entries of 8-byte float pairs (x, y); the array is reached via lui/addiu.
@@ -113,7 +115,6 @@ public:
 };
 
 // Only the mangled name (13eBoxIntersect) matters here; the enumerator names are placeholders.
-enum eBoxIntersect { eBoxIntersect_Value0 = 0, eBoxIntersect_Value1 = 1 };
 
 class PMat4;
 
@@ -132,6 +133,9 @@ public:
     void ScaleSet(float arg0, float arg1, float arg2, float arg3);
     void EnableAnim(bool arg0, bool arg1);
     void SetAnimLoopCount(int arg0, bool arg1);
+    void SetFrameRate(float fRate, bool bFlag);
+    void DestroyChildren();
+    void RemoveNullAnimation();
 
     char _pad004[0x4];
     unsigned int m_unk8;        // 0x008 node key, compared with 0xCF9EDC06 by InitHud
@@ -174,7 +178,6 @@ extern char DefaultLoopAnim[0x10];
 extern "C" void RefreshDisplay__10PGfxEngineFv(void *pThis);
 extern "C" void SoundOneFrameHasElapsed_R__9MaxEngineFRiRi(void *pThis, int *pA, int *pB);
 extern "C" void IncrementSecondarySyncCounts__9MaxEngineFv(void *pThis);
-extern "C" void SetFrameRate__6PMNodeFfb(PMNode *pThis, float rate, bool flag);
 extern "C" PMNode *Find__6PMNodeFUi(PMNode *pThis, unsigned int uID);
 extern unsigned char MODE_PAL;
 extern int SCREEN_WIDTH;
@@ -198,7 +201,6 @@ extern "C" char *strcpy(char *pDst, const char *pSrc);
 extern "C" void scePcStart(int nMode, int nA, int nB);
 extern "C" void scePcStop(void);
 extern "C" PMNode *Load__6PWorldFPCcb13eTextureGroup(void *pThis, const char *pName, bool bFlag, eTextureGroup eGroup);
-extern "C" void RemoveNullAnimation__6PMNodeFv(PMNode *pThis);
 // Owns a virtual destructor as its first slot (slot 8); delete through it reaches the deleting destructor.
 class PDeletable {
 public:
@@ -1385,7 +1387,7 @@ void GameHud::Update(int arg0) {
     case 3:
         if ((((PMNode *)m_unk4)->Slot04(0.0f, 1.0f, 0, 0, false) & 7) == 0) {
             m_unkF = 0;
-            ((PMNode *)m_unk4)->SetAllFrustrumTest(eBoxIntersect_Value0);
+            ((PMNode *)m_unk4)->SetAllFrustrumTest((eBoxIntersect)0);
         }
         break;
     }
@@ -1393,7 +1395,7 @@ void GameHud::Update(int arg0) {
 
 // FUNCTION: 0x00142280 SetNumber__7GameHudFv
 void GameHud::SetNumber() {
-    DestroyChildren__6PMNodeFv((PMNode *)m_unk4);
+    ((PMNode *)m_unk4)->DestroyChildren();
     float vec[4] = {0.0f, -0.4f, 0.05f, 1.0f};
     char *pRoot = (char *)m_unk4;
     float *pPos = (float *)(pRoot + 0xB0);
@@ -2444,7 +2446,7 @@ void Interface::LoadingDisplayGuts(unsigned int arg0) {
     if (st_uCount & 0x10) {
         gDebug.DebugDispPos("LOADING...", 10, 20, 7);
     }
-    RefreshDisplay__10PGfxEngineFv(gGfxEng);
+    ((PGfxEngine *)gGfxEng)->RefreshDisplay();
 }
 
 // DRAFT: 0x001449C0 LoadingDisplayNew__9InterfaceFUi
@@ -2487,7 +2489,7 @@ void Interface::LoadingDisplayNew(unsigned int arg0) {
         fst_VBlankCount = gCDSVBlankCount;
     }
     if (doCall) {
-        SoundOneFrameHasElapsed_R__9MaxEngineFRiRi(gEng, &a, &b);
+        ((MaxEngine *)gEng)->SoundOneFrameHasElapsed_R(a, b);
     }
     fst_nCallsTotal += 1;
     if (fst_maxCallsPerFrameDone < fst_callsThisFrame) {
@@ -2519,11 +2521,11 @@ void Interface::LoadingDisplayOld(unsigned int arg0, int arg1) {
         }
         ((FontManager *)((char *)this + 0x80))->RenderWarning(msg);
     }
-    SoundOneFrameHasElapsed_R__9MaxEngineFRiRi(gEng, &a, &b);
+    ((MaxEngine *)gEng)->SoundOneFrameHasElapsed_R(a, b);
     if (m_unk427 != 0) {
-        RefreshDisplay__10PGfxEngineFv(gGfxEng);
+        ((PGfxEngine *)gGfxEng)->RefreshDisplay();
     }
-    IncrementSecondarySyncCounts__9MaxEngineFv(gEng);
+    ((MaxEngine *)gEng)->IncrementSecondarySyncCounts();
 }
 
 // FUNCTION: 0x144C60 LoadingDisplay__9InterfaceFUii
@@ -2617,7 +2619,7 @@ PMNode *Interface::Load(const char *pName) {
         printf("%s Load Error\n", pName);
         CdsAssert("Interface.cpp", 0x1B4, "0");
     }
-    RemoveNullAnimation__6PMNodeFv((PMNode *)mpInterface);
+    ((PMNode *)mpInterface)->RemoveNullAnimation();
     ((PMNode *)mpInterface)->SetAllFrustrumTest((eBoxIntersect)1);
     scePcStart(0x8008003E, 0, 0);
     scePcStop();
@@ -2781,7 +2783,7 @@ int Interface::Render(int arg0) {
         }
         sceVu0CopyVector(vec, (float *)((char *)this + 0x70));
         sceVu0ScaleVectorXYZ(vec, vec, -1.0f);
-        RenderBlendedFragments__10PGfxEngineFPf(gGfxEng, vec);
+        ((PGfxEngine *)gGfxEng)->RenderBlendedFragments(vec);
         Update__16PParticleManagerFfP6CameraP9PFrustrum8ePSLayer(gGfxEng + 0x154F00, 1.0f, 0, 0, 3);
         if (flag && (m_unk1C0 & 0x80) == 0) {
             RenderParticleSystems__10PGfxEngineF8ePSLayerP11PZBufferFog(gGfxEng, 3, 0);
@@ -2790,7 +2792,7 @@ int Interface::Render(int arg0) {
             ProcessScreenFade();
         }
         if (m_unk1C0 & 1) {
-            Render__11FontManagerFbb((char *)this + 0x80, false, false);
+            ((FontManager *)((char *)this + 0x80))->Render(false, false);
         }
         if (*(unsigned char *)&m_unk424 != 0) {
             ProcessScreenFade();
@@ -2811,7 +2813,7 @@ void Interface::InitRender() {
     float v[4];
     sceVu0CopyVector(v, (float *)((char *)this + 0x70));
     sceVu0ScaleVectorXYZ(v, v, -1.0f);
-    RenderBlendedFragments__10PGfxEngineFPf(gGfxEng, v);
+    ((PGfxEngine *)gGfxEng)->RenderBlendedFragments(v);
     vu1ZBufferUpdate__Fb(true);
     vu1ClearZBuffer__Fv();
     vu1SetScreenMatrix__FP5PMat4(this);
