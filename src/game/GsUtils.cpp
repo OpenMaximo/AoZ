@@ -55,11 +55,64 @@ extern "C" void sceVif1PkAddCode(void *pPk, unsigned int nCode);
 extern "C" void sceVif1PkAddGsData(void *pPk, unsigned long long nData);
 extern "C" void sceVif1PkTerminate(void *pPk);
 extern "C" void FlushCache(int nOp);
+extern "C" void iFlushCache(int nOp);
 extern "C" void exit(int nCode);
 extern "C" int sceGsGetIMR(void);
 extern "C" int sceGsPutIMR(int nVal);
 
 extern "C" volatile unsigned int *gDnCHCR[10];
+
+// DRAFT: 0x0017D2C0 DmaMainMemToScratchPad__FPvPvsbb
+// note: 38 words; original masks the address in place in a0 and reloads each MMIO load as lui/lw, ours masks into a temp, hoists lui 0x1000/ori for the loads and sign-extends the store; tried in-place pointer, int/long casts, mask at use
+void DmaMainMemToScratchPad(void *pDst, void *pSrc, short nQwc, bool bA, bool bB) {
+    while (*(volatile int *)0x1000D400 & 0x100) {
+    }
+    unsigned int nCtrl = *(volatile int *)0x1000E000;
+    if (bA) {
+        *(volatile unsigned int *)0x1000E000 = nCtrl | 2;
+    } else {
+        *(volatile unsigned int *)0x1000E000 = nCtrl & ~2;
+    }
+    *(volatile unsigned int *)0x1000D410 = (unsigned long)pDst & 0xFFFFFFFUL;
+    *(volatile unsigned int *)0x1000D480 = (unsigned int)pSrc;
+    *(volatile unsigned int *)0x1000D420 = nQwc;
+    *(volatile unsigned int *)0x1000D400 = 0x100;
+    asm {
+        sync
+        sync.p
+    }
+    if (bB) {
+        while (*(volatile unsigned int *)0x1000D400 & 0x100) {
+        }
+        *(volatile unsigned int *)0x1000E000 = nCtrl;
+    }
+}
+
+// DRAFT: 0x0017D380 DmaScratchPadToMainMem__FPvPvsbb
+// note: 38 words; same MMIO load hoisting and address mask difference as DmaMainMemToScratchPad
+void DmaScratchPadToMainMem(void *pDst, void *pSrc, short nSize, bool bA, bool bB) {
+    while (*(volatile int *)0x1000D000 & 0x100) {
+    }
+    unsigned int nCtrl = *(volatile int *)0x1000E000;
+    if (bA) {
+        *(volatile unsigned int *)0x1000E000 = nCtrl | 2;
+    } else {
+        *(volatile unsigned int *)0x1000E000 = nCtrl & ~2;
+    }
+    *(volatile unsigned int *)0x1000D010 = (unsigned long)pSrc & 0xFFFFFFFUL;
+    *(volatile unsigned int *)0x1000D080 = (unsigned int)pDst;
+    *(volatile unsigned int *)0x1000D020 = nSize;
+    *(volatile unsigned int *)0x1000D000 = 0x100;
+    asm {
+        sync
+        sync.p
+    }
+    if (bB) {
+        while (*(volatile unsigned int *)0x1000D000 & 0x100) {
+        }
+        *(volatile unsigned int *)0x1000E000 = nCtrl;
+    }
+}
 
 // FUNCTION: 0x0017D440 DmaWaitForCompletion__Fib
 void DmaWaitForCompletion(int nChannel, bool bFlag) {
@@ -81,6 +134,44 @@ void DmaWaitForCompletion(int nChannel, bool bFlag) {
         L2:
             .set reorder
         }
+    }
+}
+
+// DRAFT: 0x0017D4B0 DmaSendSrcChain__FiPvbbb
+// note: 31 words; original copies both register tables to the stack before the channel test and indexes via held base regs (t0/a2), ours folds sp offsets; tried static, const, pointer locals, volatile casts
+void DmaSendSrcChain(int nChannel, void *pData, bool bWait, bool bFlag, bool bTte) {
+    unsigned int *aQwc[3] = {(unsigned int *)0x10008020, (unsigned int *)0x10009020, (unsigned int *)0x1000A020};
+    unsigned int *aTadr[3] = {(unsigned int *)0x10008030, (unsigned int *)0x10009030, (unsigned int *)0x1000A030};
+    if (nChannel < 3) {
+        unsigned long nAddr = (unsigned long)pData & 0xFFFFFFFUL;
+        *(volatile unsigned int *)0x1000E020 = 1 << nChannel;
+        unsigned int **ppQ = aQwc;
+        unsigned int **ppT = aTadr;
+        *(volatile unsigned int *)ppQ[nChannel] = 0;
+        *(volatile unsigned int *)ppT[nChannel] = nAddr;
+        *(volatile unsigned int *)0x1000E010 = 1 << nChannel;
+    }
+    if (bFlag) {
+        iFlushCache(0);
+    } else {
+        FlushCache(0);
+    }
+    asm {
+        sync
+        sync.p
+    }
+    unsigned int nBit = 0;
+    if (bWait) {
+        nBit = 1;
+    }
+    unsigned int nChcr = (nBit << 6) | 0x105;
+    *gDnCHCR[nChannel] = nChcr;
+    asm {
+        sync
+        sync.p
+    }
+    if (bTte) {
+        DmaWaitForCompletion(nChannel, false);
     }
 }
 
@@ -966,6 +1057,15 @@ void GsSetTCC(tagGsTextureEnvironment *pTexEnv, bool bFlag) {
     pTexEnv->m_bTCC = bFlag;
 }
 
+// FUNCTION: 0x00180110 GsSetTexClamp__FP23tagGsTextureEnvironmentb
+void GsSetTexClamp(tagGsTextureEnvironment *pTexEnv, bool bClamp) {
+    if (bClamp) {
+        *(long *)((char *)pTexEnv + 0x50) = 0;
+    } else {
+        *(long *)((char *)pTexEnv + 0x50) = 5;
+    }
+}
+
 // FUNCTION: 0x00180130 GsSetClutBaseAddr__FP23tagGsTextureEnvironmentUi
 void GsSetClutBaseAddr(tagGsTextureEnvironment *pTexEnv, unsigned int nAddr) {
     unsigned long *pTex0 = (unsigned long *)((char *)pTexEnv + 0x30);
@@ -997,4 +1097,42 @@ unsigned int GsGetBufferWidth(unsigned int nWidth, unsigned int nPsm) {
         return nBw;
     }
     return nBw;
+}
+
+enum eGsContext {
+    eGsContext_0 = 0
+};
+
+// FUNCTION: 0x00180240 GsInitTexEnv__FP23tagGsTextureEnvironmentUiUiUib10eGsContext
+void GsInitTexEnv(tagGsTextureEnvironment *pTexEnv, unsigned int nLogW, unsigned int nLogH, unsigned int nPsm, bool bEop, eGsContext eCtx) {
+    unsigned long nBw = GsGetBufferWidth(1 << nLogW, nPsm);
+    unsigned long *pReg = (unsigned long *)pTexEnv;
+    unsigned long nTex0 = nBw << 14;
+    nTex0 = ((unsigned long)nPsm << 20) | nTex0;
+    nTex0 = ((unsigned long)nLogW << 26) | nTex0;
+    nTex0 = ((unsigned long)nLogH << 30) | nTex0;
+    unsigned char bTcc;
+    if (nPsm == 10) {
+        bTcc = 0;
+    } else {
+        bTcc = 1;
+    }
+    nTex0 = ((unsigned long)bTcc << 34) | nTex0;
+    nTex0 |= 1UL << 61;
+    pReg[6] = nTex0;
+    pReg[7] = eCtx == 0 ? 6 : 7;
+    pReg[4] = 0x60;
+    pReg[5] = eCtx == 0 ? 0x14 : 0x15;
+    pReg[8] = 0;
+    pReg[9] = eCtx == 0 ? 0x34 : 0x35;
+    pReg[10] = 0;
+    pReg[11] = eCtx == 0 ? 8 : 9;
+    pReg[2] = 1;
+    pReg[3] = 0x3F;
+    *(u_long128 *)pTexEnv = 0;
+    GifTag *pTag = (GifTag *)pTexEnv;
+    pTag->NLOOP = 5;
+    pTag->EOP = bEop;
+    pTag->NREG = 1;
+    pTag->REGS0 = 0xE;
 }
