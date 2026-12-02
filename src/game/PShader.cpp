@@ -82,8 +82,8 @@ int PShader::LoadRenderPass(PPakFile *pPakFile, PArray *pTextures, unsigned int 
 void PShader::Render(int nArg, bool bFlag, bool *pbOut) {
     bool bSet = false;
     float fScale[4];
-    unsigned long long nTagA[4];
-    unsigned long long nTagB[4];
+    unsigned long nTagA[4];
+    unsigned long nTagB[4];
 
     if (m_unk4 & 0x20) {
         if (*(int *)(gGfxEng + 0x16D408)) {
@@ -109,7 +109,7 @@ void PShader::Render(int nArg, bool bFlag, bool *pbOut) {
             CDS_ASSERT(0xE4, apMaterial);
             fScale[i] = m_unk10[i] * ((float)nArg / 128.0f);
             nTagA[i] = ((unsigned char *)&m_unk50)[i] ? 0x5000D : 0x50000;
-            nTagB[i] = ((unsigned long long)(m_unk20[i] != 0) << 4) | 0x48;
+            nTagB[i] = ((unsigned long)(m_unk20[i] != 0) << 4) | 0x48;
         }
         if (pbOut) {
             ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetMaterials((tagGsMaterial *)m_unk0, m_unk8, bSet, *(bool *)(gGfxEng + 0x158E24), fScale, nTagA, nTagB, pbOut);
