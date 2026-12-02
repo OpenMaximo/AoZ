@@ -19,6 +19,7 @@ struct tagParticleTracersParams {
 class PParticleTracers : public PParticleSystem {
 public:
     PParticleTracers();
+    ~PParticleTracers();
     int Create(tagParticleTracersParams *pParams, float fA, float fB, float fC);
     void ModifyPosition(PMat4 *pMat);
     void SetPosition(float *pFrom, float *pTo);

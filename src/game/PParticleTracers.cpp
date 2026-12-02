@@ -4,14 +4,13 @@
 #include "PParticleTracers.h"
 #include "PRandom.h"
 #include "PMat4.h"
+#include "FastMath.h"
+#include "PParticleManager.h"
+#include "PGfxEngine.h"
+#include "PDisplayList.h"
+#include "PShader.h"
 
-// TODO(header): foreign declarations
-extern "C" long long fptodp(float arg0);
-extern "C" void *AllocParticles__12PDisplayListFii(void *pThis, int nCount, int nSize);
-extern "C" int _dpfgt(long long a, long long b);
-extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dla__FPv(void *);
-extern "C" void __dl__FPv(void *);
+// TODO(header): SDK/libc and data stay as declarations; EndFxLines is declared in PGfxEngine.h only under PGFXENGINE_EMBED_DISPLAYLIST; the vtable is stored by hand (PParticleSystem declares no virtuals)
 extern "C" void sceVu0CopyVector(void *pDst, float *pSrc);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
@@ -20,24 +19,13 @@ extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float fScale);
 extern "C" void sceVu0ScaleVectorXYZ(float *pDst, float *pSrc, float fScale);
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("PParticleTracers.cpp", line, #cond))
 extern "C" void sceVu0OuterProduct(float *pDst, float *pA, float *pB);
-extern "C" float FastMath_Fabs__Ff(float f);
 extern "C" float sqrtf(float x);
 extern "C" int rand(void);
 extern unsigned char __vt__16PParticleTracers[];
-extern char gGfxEng[1504384];
+extern PGfxEngine gGfxEng; // data symbol; PGfxEngine.h does not declare it
 extern float gUnitMatrix[16];
-extern unsigned char gDisplayListPtr[0x10];
-extern "C" void SetWorldMatrix__10PGfxEngineFP5PMat4(void *pThis, PMat4 *pMat);
-extern "C" void SetMaterial__10PGfxEngineFiPfbUlUl(void *pThis, int nTexture, float *pColor, bool bFlag, unsigned long nArg4, unsigned long nArg5);
-extern "C" void BeginFxLines__10PGfxEngineFv(void *pThis);
-extern "C" void DrawFxLines__10PGfxEngineFP11tagVuFxLineiffb(void *pThis, void *pLines, int nCount, float fA, float fB, bool bFlag);
 extern "C" void EndFxLines__10PGfxEngineFv(void *pThis);
-extern "C" void BeginFxInstances__10PGfxEngineFPvib(void *pThis, void *pData, int nSize, bool bFlag);
-extern "C" void DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(void *pThis, void *pInstances, int nCount, bool bFlag);
-extern "C" void Render__7PShaderFibPb(void *pThis, int nFlags, bool bFlag, bool *pOut);
 extern "C" void memcpy(void *, const void *, unsigned int);
-extern "C" void *__nwa__FUi(unsigned int nSize);
-extern "C" void *GetResource__16PParticleManagerFUi(void *pThis, unsigned int nId);
 
 // FUNCTION: 0x00203420 FrustrumTest__16PParticleTracersFP9PFrustrumPfff
 void PParticleTracers::FrustrumTest(PFrustrum *, float *, float, float) {
@@ -52,9 +40,9 @@ void PParticleTracers::ComputeTracerAxes() {
     m_unk180[1] = 0.0f;
     m_unk180[0] = 0.0f;
     m_unk180[3] = 1.0f;
-    float f20 = FastMath_Fabs__Ff(m_unk1A0[0]);
-    float f21 = FastMath_Fabs__Ff(m_unk1A0[1]);
-    float f0 = FastMath_Fabs__Ff(m_unk1A0[2]);
+    float f20 = FastMath_Fabs(m_unk1A0[0]);
+    float f21 = FastMath_Fabs(m_unk1A0[1]);
+    float f0 = FastMath_Fabs(m_unk1A0[2]);
     if (f20 <= f21) {
         if (f0 <= f20) {
             m_unk180[2] = 1.0f;
@@ -142,7 +130,7 @@ void PParticleTracers::Start() {
 }
 
 // DRAFT: 0x002038A0 Render__16PParticleTracersFv
-// note: 79 words differ. Original keeps m_unk08 test as bnez to body plus b to epilogue (ld ra in delay slot); ours is beqz to epilogue. Tried: early returns, positive if(m_unk08!=0) nest, empty-if/else (all 79).
+// note: 78 words differ. Original keeps m_unk08 test as bnez to body plus b to epilogue (ld ra in delay slot); ours is beqz to epilogue. Tried: early returns, positive if(m_unk08!=0) nest, empty-if/else (all 79).
 void PParticleTracers::Render() {
     if (m_unk15 == 0) {
         return;
@@ -155,22 +143,22 @@ void PParticleTracers::Render() {
     }
     if (m_unk08 != 0) {
         if (m_unk178 != 0) {
-            SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng, (PMat4 *)gUnitMatrix);
-            Render__7PShaderFibPb(*(void **)m_unk178, 0x7E, true, 0);
+            gGfxEng.SetWorldMatrix((PMat4 *)gUnitMatrix);
+            (*(PShader **)m_unk178)->Render(0x7E, true, 0);
             int a1 = 0;
             int a2 = 0;
             if (((int *)m_unk178)[2] != 0) {
                 a2 = ((int *)((int *)m_unk178)[3])[0];
                 a1 = ((int *)((int *)m_unk178)[3])[1];
             }
-            BeginFxInstances__10PGfxEngineFPvib(gGfxEng, (void *)a1, a2, false);
-            DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)gDisplayListPtr, (void *)m_unk08, m_unk04, false);
+            gGfxEng.BeginFxInstances((void *)a1, a2, false);
+            gGfxEng.m_unk154C80->DrawFxInstances((tagVuFxInstance *)m_unk08, m_unk04, false);
         } else {
-            SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng, (PMat4 *)&m_unk40);
-            SetMaterial__10PGfxEngineFiPfbUlUl(gGfxEng, 0, &m_unkC0, true, m_unk30, 0x50000);
-            BeginFxLines__10PGfxEngineFv(gGfxEng);
-            DrawFxLines__10PGfxEngineFP11tagVuFxLineiffb(gGfxEng, (void *)m_unk08, m_unk04, 0.0f, 128.0f, m_unk1A);
-            EndFxLines__10PGfxEngineFv(gGfxEng);
+            gGfxEng.SetWorldMatrix((PMat4 *)&m_unk40);
+            gGfxEng.SetMaterial(0, &m_unkC0, true, m_unk30, 0x50000);
+            gGfxEng.BeginFxLines();
+            gGfxEng.DrawFxLines((tagVuFxLine *)m_unk08, m_unk04, 0.0f, 128.0f, m_unk1A);
+            EndFxLines__10PGfxEngineFv(&gGfxEng);
         }
     }
 }
@@ -191,11 +179,11 @@ void PParticleTracers::Animate(float fA) {
     if (m_unk16) return;
     m_unkD0 = m_unk150;
     if (m_unk178 != 0) {
-        apFxInstances = AllocParticles__12PDisplayListFii(*(void **)gGfxEng, m_unk04, 6);
+        apFxInstances = ((PDisplayList *)*(void **)&gGfxEng)->AllocParticles(m_unk04, 6);
         CDS_ASSERT(0x72, apFxInstances);
         m_unk08 = apFxInstances;
     } else {
-        apLines = AllocParticles__12PDisplayListFii(*(void **)gGfxEng, m_unk04, 2);
+        apLines = ((PDisplayList *)*(void **)&gGfxEng)->AllocParticles(m_unk04, 2);
         CDS_ASSERT(0x79, apLines);
         m_unk08 = apLines;
     }
@@ -326,32 +314,24 @@ int PParticleTracers::Create(tagParticleTracersParams *pParams, float fA, float 
     m_unk9C = sqrtf(m_unk90 * m_unk90 + m_unk94 * m_unk94 + m_unk98 * m_unk98);
     sceVu0ScaleVectorXYZ(&m_unkC0, m_unk110, 1.0f / 255.0f);
     m_unkCC = 1.0f;
-    m_unk174 = __nwa__FUi(m_unk04 << 5);
+    m_unk174 = new char[m_unk04 << 5];
     if (m_unk174 == 0) {
         return 0;
     }
     if (m_unk13C != 0) {
-        m_unk178 = (int)GetResource__16PParticleManagerFUi((void *)(gGfxEng + 0x154F00), m_unk13C);
+        m_unk178 = (int)((PParticleManager *)((char *)&gGfxEng + 0x154F00))->GetResource(m_unk13C);
     }
     return 1;
 }
 
 // FUNCTION: 0x00204170 __dt__16PParticleTracersFv
-extern "C" void *__dt__16PParticleTracersFv(void *pThis, short nFlag) {
-    if (pThis != 0) {
-        PParticleTracers *pSelf = (PParticleTracers *)pThis;
-        *(void **)pThis = __vt__16PParticleTracers;
-        if (pSelf->m_unk174 != 0) {
-            __dla__FPv(pSelf->m_unk174);
-            pSelf->m_unk174 = 0;
-        }
-        pSelf->m_unk178 = 0;
-        __dt__15PParticleSystemFv(pThis, 0);
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
+PParticleTracers::~PParticleTracers() {
+    *(void **)this = __vt__16PParticleTracers;
+    if (m_unk174 != 0) {
+        delete[] (char *)m_unk174;
+        m_unk174 = 0;
     }
-    return pThis;
+    m_unk178 = 0;
 }
 
 // FUNCTION: 0x002041F0 __ct__16PParticleTracersFv
