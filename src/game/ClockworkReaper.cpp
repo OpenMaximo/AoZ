@@ -1,5 +1,6 @@
 // FLAGS: -str readonly
 #include "ClockworkReaper.h"
+#include "Shadow.h"
 #include "types.h"
 
 // TODO(header): foreign declarations
@@ -160,14 +161,6 @@ extern "C" PMNode *GetResource__16PResourceManagerFUib(void *, unsigned int, boo
 extern "C" void BuildDispList__9PSkeletonFv(void *);
 extern void *mpResMgr__15EntityBaseClass;
 extern "C" int RandomIntRange__7MathAPIFii(int, int);
-class Shadow {
-public:
-    signed char m_unk0;
-    char _pad001[0x0C - 0x01];
-    void *m_unkC;
-};
-extern "C" void *__nw__FUi(unsigned int);
-extern "C" Shadow *__ct__6ShadowFQ26Shadow10ShadowTypeUi(Shadow *, int, unsigned int);
 extern unsigned int ClockworkReaper_InitGruntSeq[4];
 extern unsigned int ClockworkReaper_InitVeteranSeq[4];
 extern unsigned int ClockworkReaper_InitEliteSeq[4];
@@ -264,8 +257,8 @@ static inline void Play(ClockworkReaper *p, unsigned int *pSeq) {
 static inline void ClearShadow(Shadow *pShadow) {
     if (pShadow != 0) {
         pShadow->m_unk0 = 0;
-        if (pShadow->m_unkC != 0) {
-            *(int *)((char *)pShadow->m_unkC + 0x18) = 0;
+        if (pShadow->mpShadowVolume != 0) {
+            *(int *)((char *)pShadow->mpShadowVolume + 0x18) = 0;
         }
     }
 }
@@ -694,18 +687,14 @@ int ClockworkReaper::CanAttackInState() {
 void ClockworkReaper::LoadCorrectMesh(bool arg0) {
     if (m_unk255 == 0 || arg0) {
         if (m_unkD4 == 0) {
-            Shadow *shadow = (Shadow *)__nw__FUi(0x10);
-            if (shadow != 0) {
-                shadow = __ct__6ShadowFQ26Shadow10ShadowTypeUi(shadow, 1, 0x87000007U);
-            }
-            m_unkD4 = (char *)shadow;
+            m_unkD4 = (char *)new Shadow((Shadow::ShadowType)1, 0x87000007U);
             if (m_unkD4 == 0) {
                 CdsAssert("ClockworkReaper.cpp", 0xBD8, "mpShadow");
             }
             Shadow *s = (Shadow *)m_unkD4;
             if (s != 0) {
                 s->m_unk0 = 1;
-                void *c = s->m_unkC;
+                void *c = s->mpShadowVolume;
                 if (c != 0) {
                     *(unsigned char *)((char *)c + 0x18) = 1;
                 }
