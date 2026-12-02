@@ -2,26 +2,15 @@
 #include "types.h"
 #include "Debug.h"
 #include "PParticleTexture.h"
+#include "PGfxEngine.h"
+#include "PTextureManager.h"
+#include "PMat4.h"
+#include "PDisplayList.h"
+#include "GsUtils.h"
 
-// TODO(header): foreign declarations
+// SDK/libc and data with no owning file
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" void sceVu0UnitMatrix(float *pMatrix);
-extern "C" void __dla__FPv(void *pBlock);
-extern "C" void __dl__FPv(void *pBlock);
-extern "C" void *GetTexEnv__15PTextureManagerFi(void *pThis, int nHandle);
-extern "C" int GsGetTexByteAddr__FP23tagGsTextureEnvironment(void *pEnv);
-extern "C" int GsInitClearPacket__FP17tagGsClearSpritesiiccccb(void *pPacket, int nW, int nH, char c0, char c1, char c2, char c3, bool bFlag);
-extern "C" int GsCreateMoveRG2BAPacket__FiiiiiRi(int a0, int a1, int a2, int a3, int a4, int *pOut);
-extern "C" void GsSetTCC__FP23tagGsTextureEnvironmentb(void *pEnv, bool bFlag);
-extern "C" void MakeViewMatrix__5PMat4FPfPfPf(void *pThis, float *pEye, float *pView, float *pUp);
-extern "C" void MakeScreenMatrix__5PMat4Ffffffffff(void *pThis, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7, float f8);
-extern "C" void BeginFxRender__10PGfxEngineFv(void *pThis);
-extern "C" void EndFxRender__10PGfxEngineFv(void *pThis);
-extern "C" void SetGsRegisters__12PDisplayListFP1i(void *pThis, u_long128 *pRegs, int nCount);
-extern "C" void SendGsPacket__12PDisplayListFPvib(void *pThis, void *pPacket, int nSize, bool bFlag);
-extern "C" void SetClipMatrix__10PGfxEngineFP5PMat4(void *pThis, void *pMatrix);
-extern "C" void SetScreenMatrix__10PGfxEngineFP5PMat4(void *pThis, void *pMatrix);
-extern "C" void SetViewMatrix__10PGfxEngineFP5PMat4(void *pThis, void *pMatrix);
 extern char gGfxEng[1504384];
 
 // Virtual numbers follow PParticleSystem's vtable: Start is slot 0x20, virtual number 6.
@@ -43,11 +32,11 @@ void PParticleTexture::InitGsRegs(int nIndex, bool bFlag) {
         CdsAssert("PParticleTexture.cpp", 0xD6, "hTargetTexture");
     }
     int nHandle = *(int *)(gGfxEng + 0x16D408);
-    char *pEnv = (char *)GetTexEnv__15PTextureManagerFi(gGfxEng + 0x154C90, nHandle ? nHandle : nIndex);
+    char *pEnv = (char *)((PTextureManager *)(gGfxEng + 0x154C90))->GetTexEnv(nHandle ? nHandle : nIndex);
     if (pEnv == 0) {
         CdsAssert("PParticleTexture.cpp", 0xDA, "apTargetTexEnv");
     }
-    int nAddr = GsGetTexByteAddr__FP23tagGsTextureEnvironment(pEnv);
+    int nAddr = GsGetTexByteAddr((tagGsTextureEnvironment *)pEnv);
     long long nQ = *(long long *)(pEnv + 0x30);
     int nS1 = 1 << ((unsigned long long)((long long)*(unsigned char *)(pEnv + 0x33) << 58) >> 60);
     int nS2 = 1 << ((unsigned long long)(nQ << 30) >> 60);
@@ -71,12 +60,12 @@ void PParticleTexture::InitGsRegs(int nIndex, bool bFlag) {
     *(long long *)(m_unk10 + 0x38) = 0x4E;
     *(long long *)(m_unk10 + 0x40) = bFlag ? 0 : 1;
     *(long long *)(m_unk10 + 0x48) = 0x4A;
-    m_unk4C0 = GsInitClearPacket__FP17tagGsClearSpritesiiccccb(_pad60, nS1, nS2, 0, 0, 0, 0, 0);
+    m_unk4C0 = GsInitClearPacket((tagGsClearSprites *)_pad60, nS1, nS2, 0, 0, 0, 0, 0);
     if (bFlag) {
-        m_unk4C4 = (void *)GsCreateMoveRG2BAPacket__FiiiiiRi(nAddr, nS1, nS2,
+        m_unk4C4 = (void *)GsCreateMoveRG2BAPacket(nAddr, nS1, nS2,
             (int)((unsigned long long)((long long)*(unsigned char *)(pEnv + 0x33) << 0x3A) >> 0x3C),
             (int)((unsigned long long)(*(long long *)(pEnv + 0x30) << 0x1E) >> 0x3C),
-            (int *)_pad4C8);
+            *(int *)_pad4C8);
     }
 }
 
@@ -88,7 +77,7 @@ void PParticleTexture::Reset() {
     memset(m_unk10, 0, 0x50);
     m_unk4C0 = 0;
     if (m_unk4C4 != 0) {
-        __dla__FPv(m_unk4C4);
+        delete[] (char *)m_unk4C4;
         m_unk4C4 = 0;
     }
 }
@@ -106,30 +95,30 @@ void PParticleTexture::Update(float fStep) {
         return;
     }
     if (m_unk550 != 0 || m_unk554 != 0) {
-        BeginFxRender__10PGfxEngineFv(gGfxEng);
-        SetGsRegisters__12PDisplayListFP1i(*(void **)(gGfxEng + 0x154C80), (u_long128 *)m_unk10, 5);
-        SendGsPacket__12PDisplayListFPvib(*(void **)(gGfxEng + 0x154C80), _pad60, m_unk4C0, true);
+        ((PGfxEngine *)gGfxEng)->BeginFxRender();
+        ((PDisplayList *)(*(void **)(gGfxEng + 0x154C80)))->SetGsRegisters((u_long128 *)m_unk10, 5);
+        ((PDisplayList *)(*(void **)(gGfxEng + 0x154C80)))->SendGsPacket(_pad60, m_unk4C0, true);
         sceVu0CopyMatrix((float (*)[4])&sp50, (float (*)[4])(gGfxEng + 0x16D380));
         sceVu0CopyMatrix((float (*)[4])&sp90, (float (*)[4])(gGfxEng + 0x16D3C0));
-        SetScreenMatrix__10PGfxEngineFP5PMat4(gGfxEng, &m_unk510);
-        SetViewMatrix__10PGfxEngineFP5PMat4(gGfxEng, &m_unk4D0);
-        SetClipMatrix__10PGfxEngineFP5PMat4(gGfxEng, (char *)((int)gGfxEng + 0x16D340));
+        ((PGfxEngine *)gGfxEng)->SetScreenMatrix((PMat4 *)&m_unk510);
+        ((PGfxEngine *)gGfxEng)->SetViewMatrix((PMat4 *)&m_unk4D0);
+        ((PGfxEngine *)gGfxEng)->SetClipMatrix((PMat4 *)(char *)((int)gGfxEng + 0x16D340));
         if (m_unk550 != 0) {
             ((PParticleSystemView *)m_unk550)->Slot1(fStep);
             int nHandle = *(int *)(gGfxEng + 0x16D408);
-            pEnv0 = GetTexEnv__15PTextureManagerFi(gGfxEng + 0x154C90, nHandle ? nHandle : *(int *)((char *)m_unk550 + 0x10));
-            GsSetTCC__FP23tagGsTextureEnvironmentb(pEnv0, false);
+            pEnv0 = ((PTextureManager *)(gGfxEng + 0x154C90))->GetTexEnv(nHandle ? nHandle : *(int *)((char *)m_unk550 + 0x10));
+            GsSetTCC((tagGsTextureEnvironment *)pEnv0, false);
             ((PParticleSystemView *)m_unk550)->Render();
         }
         if (m_unk554 != 0) {
             ((PParticleSystemView *)m_unk554)->Slot1(fStep);
             int nHandle = *(int *)(gGfxEng + 0x16D408);
-            pEnv1 = GetTexEnv__15PTextureManagerFi(gGfxEng + 0x154C90, nHandle ? nHandle : *(int *)((char *)m_unk554 + 0x10));
-            GsSetTCC__FP23tagGsTextureEnvironmentb(pEnv1, false);
+            pEnv1 = ((PTextureManager *)(gGfxEng + 0x154C90))->GetTexEnv(nHandle ? nHandle : *(int *)((char *)m_unk554 + 0x10));
+            GsSetTCC((tagGsTextureEnvironment *)pEnv1, false);
             ((PParticleSystemView *)m_unk554)->Render();
         }
         if (m_unk4C4 != 0) {
-            SendGsPacket__12PDisplayListFPvib(*(void **)(gGfxEng + 0x154C80), m_unk4C4, *(int *)_pad4C8, false);
+            ((PDisplayList *)(*(void **)(gGfxEng + 0x154C80)))->SendGsPacket(m_unk4C4, *(int *)_pad4C8, false);
         }
         {
             char *pTable;
@@ -151,16 +140,16 @@ void PParticleTexture::Update(float fStep) {
             aPacket[10] = 0;
             aPacket[11] = 0x4A;
         }
-        SetGsRegisters__12PDisplayListFP1i(*(void **)(gGfxEng + 0x154C80), (u_long128 *)aPacket, 6);
-        EndFxRender__10PGfxEngineFv(gGfxEng);
-        SetScreenMatrix__10PGfxEngineFP5PMat4(gGfxEng, &sp90);
-        SetViewMatrix__10PGfxEngineFP5PMat4(gGfxEng, &sp50);
-        SetClipMatrix__10PGfxEngineFP5PMat4(gGfxEng, gGfxEng + 0x16D340);
+        ((PDisplayList *)(*(void **)(gGfxEng + 0x154C80)))->SetGsRegisters((u_long128 *)aPacket, 6);
+        ((PGfxEngine *)gGfxEng)->EndFxRender();
+        ((PGfxEngine *)gGfxEng)->SetScreenMatrix((PMat4 *)&sp90);
+        ((PGfxEngine *)gGfxEng)->SetViewMatrix((PMat4 *)&sp50);
+        ((PGfxEngine *)gGfxEng)->SetClipMatrix((PMat4 *)(gGfxEng + 0x16D340));
         if (pEnv0 != 0) {
-            GsSetTCC__FP23tagGsTextureEnvironmentb(pEnv0, true);
+            GsSetTCC((tagGsTextureEnvironment *)pEnv0, true);
         }
         if (pEnv1 != 0) {
-            GsSetTCC__FP23tagGsTextureEnvironmentb(pEnv1, true);
+            GsSetTCC((tagGsTextureEnvironment *)pEnv1, true);
         }
     }
 }
@@ -184,12 +173,12 @@ int PParticleTexture::Init(int nIndex, PParticleSystem *pSystemA, PParticleSyste
     InitGsRegs(m_unk0, m_unk558);
     int nHandle = *(int *)(gGfxEng + 0x16D408);
     int nTexIndex = m_unk0;
-    char *pEnv = (char *)GetTexEnv__15PTextureManagerFi(gGfxEng + 0x154C90, nHandle ? nHandle : nTexIndex);
+    char *pEnv = (char *)((PTextureManager *)(gGfxEng + 0x154C90))->GetTexEnv(nHandle ? nHandle : nTexIndex);
     if (pEnv == 0) {
         CdsAssert("PParticleTexture.cpp", 50, "apTexEnv");
     }
     if (!m_unk558) {
-        GsSetTCC__FP23tagGsTextureEnvironmentb(pEnv, false);
+        GsSetTCC((tagGsTextureEnvironment *)pEnv, false);
     }
     int nSize = 1 << ((unsigned long long)((long long)*(unsigned char *)(pEnv + 0x33) << 58) >> 60);
     float fScale = 0.0f;
@@ -214,9 +203,9 @@ int PParticleTexture::Init(int nIndex, PParticleSystem *pSystemA, PParticleSyste
     float aUp[4] = {0.0f, -1.0f, 0.0f, 1.0f};
     float aEye[4] = {0.0f, 0.0f, 0.0f, 1.0f};
     aEye[2] = fScale;
-    MakeViewMatrix__5PMat4FPfPfPf(&m_unk4D0, aEye, aView, aUp);
+    ((PMat4 *)(&m_unk4D0))->MakeViewMatrix(aEye, aView, aUp);
     float fFar = 5000.0f;
-    MakeScreenMatrix__5PMat4Ffffffffff(&m_unk510, 360.0f, 1.0f, 1.0f, 2048.0f, 2048.0f, 128.0f, 16777216.0f, 1.0f, fFar);
+    ((PMat4 *)(&m_unk510))->MakeScreenMatrix(360.0f, 1.0f, 1.0f, 2048.0f, 2048.0f, 128.0f, 16777216.0f, 1.0f, fFar);
     return 1;
 }
 
