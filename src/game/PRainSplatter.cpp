@@ -44,7 +44,7 @@ void PRainSplatter::Animate(float fDelta) {
     }
     m_unk00 = pOut;
     for (int i = 0; i < m_unk04; i++) {
-        char *pIn = (char *)m_unk08 + i * 0x10;
+        char *pIn = (char *)mpParticlePosAge + i * 0x10;
         char *pEl = (char *)pOut + i * 0x20;
         *(float *)(pIn + 0xC) += 0.04f;
         if (!(*(float *)(pIn + 0xC) <= 1.0f)) {
@@ -83,13 +83,13 @@ void PRainSplatter::Splatter(float *pPos) {
     int i;
     int off;
     for (i = 0, off = 0; i < m_unk04; i++, off += 0x10) {
-        if (!(*(float *)((char *)m_unk08 + off + 0xC) < 1.0f)) {
+        if (!(*(float *)((char *)mpParticlePosAge + off + 0xC) < 1.0f)) {
             int o = i * 0x10;
-            char *p = (char *)m_unk08 + 0xC;
+            char *p = (char *)mpParticlePosAge + 0xC;
             *(int *)(p + o) = 0;
-            *(float *)((char *)m_unk08 + o) = pPos[0];
-            *(float *)((char *)m_unk08 + o + 4) = 0.5f + pPos[1];
-            *(float *)((char *)m_unk08 + o + 8) = pPos[2];
+            *(float *)((char *)mpParticlePosAge + o) = pPos[0];
+            *(float *)((char *)mpParticlePosAge + o + 4) = 0.5f + pPos[1];
+            *(float *)((char *)mpParticlePosAge + o + 8) = pPos[2];
             return;
         }
     }
@@ -98,11 +98,11 @@ void PRainSplatter::Splatter(float *pPos) {
 // FUNCTION: 0x001D03D0 Create__13PRainSplatterFiPf
 int PRainSplatter::Create(int nCount, float *pPos) {
     m_unk04 = nCount;
-    m_unk08 = __nwa__FUi(nCount * 0x10);
-    if (m_unk08 == 0) {
+    mpParticlePosAge = __nwa__FUi(nCount * 0x10);
+    if (mpParticlePosAge == 0) {
         CdsAssert("PRainSplatter.cpp", 0x20, "mpParticlePosAge");
     }
-    memset(m_unk08, 0, nCount * 0x10);
+    memset(mpParticlePosAge, 0, nCount * 0x10);
     sceVu0CopyVector(m_unk10, pPos);
     sceVu0CopyVector(m_unk20, pPos);
     m_unk2C = 0;
@@ -112,9 +112,9 @@ int PRainSplatter::Create(int nCount, float *pPos) {
 
 // FUNCTION: 0x001D0470 __dt__13PRainSplatterFv
 PRainSplatter::~PRainSplatter() {
-    if (m_unk08 != 0) {
-        __dla__FPv(m_unk08);
-        m_unk08 = 0;
+    if (mpParticlePosAge != 0) {
+        __dla__FPv(mpParticlePosAge);
+        mpParticlePosAge = 0;
     }
 }
 
