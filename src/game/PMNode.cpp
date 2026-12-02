@@ -6,7 +6,7 @@
 #include "PLightManager.h"
 #include "PArray.h"
 
-// TODO(header): foreign declarations left: PObjectDisplayList.h pulls a PGfxEngine.h whose EndDebugRender is not in the same class (stand-ins kept); free functions, FastMath, vu1*, data and SDK symbols have no usable owner declaration
+// TODO(header): foreign declarations left: PObjectDisplayList.h pulls a PGfxEngine.h whose EndDebugRender is not in the same class (stand-ins kept; End* only under PGFXENGINE_EMBED_DISPLAYLIST); free functions, FastMath, vu1*, data and SDK symbols have no usable owner declaration
 extern "C" int Render__18PObjectDisplayListF13eBoxIntersect(PObjectDisplayList *, eBoxIntersect);
 extern "C" int Create__18PObjectDisplayListFP6PMNodePb(PObjectDisplayList *, PMNode *, bool *);
 extern "C" void vu1BeginMesh__F13eBoxIntersect(eBoxIntersect);
@@ -18,7 +18,6 @@ extern "C" void sceVu0SubVector(float *, float *, float *);
 extern "C" float mvTrans__6PMNode[4];
 extern "C" void __dt__5PMeshFv(void *, short);
 extern "C" void *__nw__FUi(unsigned int);
-extern "C" void __dl__FPv(void *);
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void sceVu0UnitMatrix(float (*)[4]);
 extern "C" void AddVectorXYZ__FPfPf(float *, float *);
@@ -586,7 +585,7 @@ void PMNode::DestroyFxTriggersBySpawnFrame(float fFrame, bool bFlag) {
             if (pSystem != 0 && apParticleMgr->IsValid(pSystem) != 0) {
                 pSystem->Slot5(false);
             }
-            __dl__FPv(pTrig);
+            delete pTrig;
             ((PArray *)&m_unkD8)->Remove(pTrig);
         }
     }
@@ -716,7 +715,7 @@ void PMNode::DestroyFxTriggers(bool bA, bool bB, bool bC) {
                     pSys->Slot5(false);
                 }
             }
-            __dl__FPv(pTrig);
+            delete pTrig;
             ((PArray *)&m_unkD8)->RemoveCurrent();
         }
         m_unkDC++;
