@@ -9,7 +9,7 @@
 #include "Physics.h"
 #include "Shadow.h"
 
-// TODO(header): foreign declarations -- left: class is not derived from EntityBaseClass (members addressed by offset), so base calls stay mangled; SDK/libc and MathAPI externs have no game header
+// TODO(header): foreign declarations -- left: SDK/libc symbols; MathAPI Distance/DistanceXZ/GetAngleYToPoint/GetRelAngleYToPoint/GetForwardVector are non-static in MathAPI.h but the original calls them without this; MathAPI::FacingPoint is declared bool but the original uses the int result; RequestAttack is declared void but the original uses an int; FastMath_Fabs, Round180, GetGroundPos and mangled Spawn/GetPtrToApparition/SetVelocity/SetPhysicsType/__nw__/__ct__/PArray/InitProjectile/SetShellStartAndDest/GetResource/BuildDispList/CopyMNode/InitMembers calls are not yet converted
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void sceVu0SubVector(float *, float *, float *);
 extern "C" void sceVu0Normalize(float *, float *);
