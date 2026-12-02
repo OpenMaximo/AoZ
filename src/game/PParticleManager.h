@@ -14,7 +14,17 @@ class PParticleBlowingLeaves;
 class PMNode;
 class PParticleSystem;
 class PFrustrum;
-struct tagVuParticle;
+// Particle record shared with the vu1 particle renderers; size 0x20.
+struct tagVuParticle {
+    float unk0;
+    float unk4;
+    float unk8;
+    float unkC;
+    float unk10;
+    float unk14;
+    float unk18;
+    float unk1C;
+};
 struct tagParticleRainParams;
 class PParticleGas;
 struct tagParticleGasParams;

@@ -2,34 +2,20 @@
 #include "types.h"
 #include "Debug.h"
 #include "PParticleAura.h"
+#include "PMat4.h"
+#include "PParticleManager.h"
 
-// TODO(header): foreign declarations
-struct tagParticleAuraParams;
-class PMat4;
-extern "C" void *__ct__15PParticleSystemFv(void *);
+// TODO(header): the destructor is a hand-written extern "C" function over a stored __vt__ pointer (PParticleSystem declares no virtuals), so its __dt__/__dl__ calls and the vtable stay.
 extern "C" void *__dt__15PParticleSystemFv(void *, short);
 extern "C" void __dl__FPv(void *);
+extern unsigned char __vt__13PParticleAura[];
+// libc, SDK and data with no owning file
 extern "C" void *memcpy(void *, const void *, unsigned int);
 extern "C" void sceVu0CopyVector(float *dst, float *src);
 extern "C" void sceVu0UnitMatrix(float (*pMatrix)[4]);
-extern "C" void MulVector__5PMat4FPfPf(PMat4 *pMat, float *pSrc, float *pDst);
-extern "C" void *AllocAuraParticle__16PParticleManagerFv(void *pManager);
-extern "C" void FreeAuraParticle__16PParticleManagerFP13tagVuParticle(void *pManager, void *pParticle);
 extern "C" float sqrtf(float);
-extern unsigned char __vt__13PParticleAura[];
 extern char gGfxEng[1504384];
 extern float GAME_FPS;
-
-struct tagVuParticle {
-    float unk0;
-    float unk4;
-    float unk8;
-    float unkC;
-    float unk10;
-    float unk14;
-    float unk18;
-    float unk1C;
-};
 
 // FUNCTION: 0x001DB7D0 SetPosition__13PParticleAuraFPfPf
 void PParticleAura::SetPosition(float *pPos, float *pUnused) {
@@ -40,7 +26,7 @@ void PParticleAura::SetPosition(float *pPos, float *pUnused) {
 // FUNCTION: 0x001DB810 ModifyPosition__13PParticleAuraFP5PMat4
 void PParticleAura::ModifyPosition(PMat4 *pMat) {
     if (pMat != 0) {
-        MulVector__5PMat4FPfPf(pMat, m_unk120, m_unkE0);
+        pMat->MulVector(m_unk120, m_unkE0);
         sceVu0CopyVector(&m_unk80, m_unk120);
     }
 }
@@ -82,7 +68,7 @@ void PParticleAura::Animate(float fDelta) {
                 m_unk138 = fLeft;
                 goto block_24;
             }
-            FreeAuraParticle__16PParticleManagerFP13tagVuParticle(gGfxEng + 0x154F00, m_unk130);
+            ((PParticleManager *)(gGfxEng + 0x154F00))->FreeAuraParticle((tagVuParticle *)m_unk130);
             m_unk130 = 0;
             m_unk16 = 1;
             m_unk15 = 0;
@@ -127,7 +113,7 @@ int PParticleAura::Create(tagParticleAuraParams *pParams, float fX, float fY, fl
     m_unk94 = m_unkA0;
     m_unk98 = m_unkA0;
     m_unk9C = sqrtf(m_unk90 * m_unk90 + m_unk94 * m_unk94 + m_unk98 * m_unk98);
-    m_unk130 = AllocAuraParticle__16PParticleManagerFv(gGfxEng);
+    m_unk130 = ((PParticleManager *)gGfxEng)->AllocAuraParticle();
     if (m_unk130 == 0) {
         CdsAssert("PParticleAura.cpp", 0x45, "mpParticle");
     }
@@ -151,7 +137,7 @@ extern "C" void *__dt__13PParticleAuraFv(void *pThis, short nFlag) {
         if (pSelf->m_unk130 != 0) {
             *(int *)((char *)pSelf->m_unk130 + 0xC) = 0;
             *(int *)((char *)pSelf->m_unk130 + 0x1C) = 0;
-            FreeAuraParticle__16PParticleManagerFP13tagVuParticle(gGfxEng + 0x154F00, pSelf->m_unk130);
+            ((PParticleManager *)(gGfxEng + 0x154F00))->FreeAuraParticle((tagVuParticle *)pSelf->m_unk130);
         }
         pSelf->m_unk130 = 0;
         __dt__15PParticleSystemFv(pThis, 0);

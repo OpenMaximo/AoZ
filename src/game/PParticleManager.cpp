@@ -272,13 +272,6 @@ extern tagGroundDustParams gGroundDustParams;
 void CdsAssert(char *pFile, int nLine, char *pExpr);
 extern "C" int printf(const char *fmt, ...);
 
-struct tagVuParticle {
-    char _pad000[0xC];
-    int m_unkC;                 // 0x0C
-    char _pad010[0xC];
-    int m_unk1C;                // 0x1C
-};
-
 inline int PickTextureHandle(int nOverride, int nDefault) {
     if (nOverride != 0) {
         return nOverride;
@@ -736,8 +729,8 @@ PFrozenFx *PParticleManager::CreateFrozenFx(PMNode *pNode, float fA, float fB) {
 // FUNCTION: 0x001B8A00 FreeAuraParticle__16PParticleManagerFP13tagVuParticle
 void PParticleManager::FreeAuraParticle(tagVuParticle *pParticle) {
     if (pParticle != 0) {
-        pParticle->m_unkC = 0;
-        pParticle->m_unk1C = 0;
+        *(int *)&pParticle->unkC = 0;
+        *(int *)&pParticle->unk1C = 0;
         int n = m_unkEC0 - 1;
         m_unkEC0 = (n > 0) ? n : 0;
     }
