@@ -4,7 +4,11 @@
 #include "types.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
-// TODO(header): foreign declarations
+// TODO(header): still local to this file
+//  - EntityBaseClass has no member for 0x0E9 (first-entry flag) or 0x18C (int); reached by raw offset.
+//  - EntityBaseClass has no IsValidTarget virtual (vtable slot 13); EntityBaseVtSlots below stands in.
+//  - mpEntMgr__15EntityBaseClass, Physics/Shadow/WaypointManager/Camera/TimerAPI/ZinShell and the
+//    EntityManager statics below are foreign declarations awaiting their own headers.
 extern "C" float FastMath_Fabs__Ff(float f);
 extern char gEng[105360];
 extern "C" void GetForwardVector__6CameraFRA4_f(void *pCam, float (*pOut)[4]);
@@ -21,7 +25,6 @@ public:
 };
 
 extern TimerAPI mTimerAPI__13EntityManager;
-extern unsigned char __vt__14ClockworkFlyer[];
 extern "C" void __dl__FPv(void *pMem);
 class EntityBaseVtSlots {
 public:
@@ -1272,5 +1275,5 @@ ClockworkFlyer::ClockworkFlyer() : EntityBaseClass((LoadClass)3, 0xA) {
     *(int *)((char *)this + 0x29C) = 0;
     this->m_unk2A0 = 0;
     this->m_pTarget = 0;
-    *((unsigned char *)this + 0x166) = 1;
+    m_unk166 = 1;
 }
