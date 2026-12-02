@@ -257,13 +257,13 @@ void ClockworkStalker::CircleAround(float *arg0, float arg1) {
     float v50[4];
     float v60[4];
     float f20;
-    if (m_unk268 != 1 && m_unk268 != 2) {
+    if (m_iSideStepDir != 1 && m_iSideStepDir != 2) {
         CdsAssert("ClockworkStalker.cpp", 0x9D5, "m_iSideStepDir == SIDESTEP_RIGHT || m_iSideStepDir == SIDESTEP_LEFT");
     }
     sceVu0SubVector(v40, arg0, (float *)(m_unk3C ? m_unk3C + 0x80 : &m_unk190));
     sceVu0Normalize(v40, v40);
     *(u_long128 *)v50 = *(u_long128 *)v40;
-    if (m_unk268 == 1) {
+    if (m_iSideStepDir == 1) {
         VectorRotateY__7MathAPIFPA4_ff(v50, arg1);
     } else {
         VectorRotateY__7MathAPIFPA4_ff(v50, -arg1);
@@ -271,7 +271,7 @@ void ClockworkStalker::CircleAround(float *arg0, float arg1) {
     GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, v60);
     sceVu0Normalize(v60, v60);
     f20 = GetAngleBetweenVectors__7MathAPIFPfPf(v50, v60);
-    if (m_unk268 == 2) {
+    if (m_iSideStepDir == 2) {
         f20 *= -1.0f;
     }
     if (f20 < -180.0f) {
@@ -669,7 +669,7 @@ void ClockworkStalker::Execute() {
     char *temp_a0;
     void *temp_v0_8;
     float temp_f12;
-    ZinShell *temp_v0_9;
+    ZinShell *pContainerEnt;
     char *temp_v0_10;
     PosBlock *var_v1;
     float temp_f3;
@@ -768,14 +768,14 @@ void ClockworkStalker::Execute() {
             switch (m_unk1E0) {
             case 1:
             case 3:
-                temp_v0_9 = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0xF, 0, 0);
-                if (temp_v0_9 == 0) {
+                pContainerEnt = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0xF, 0, 0);
+                if (pContainerEnt == 0) {
                     CdsAssert(lit_0026C030, 0x1A0, lit_0026C150);
                 }
-                m_unk228 = temp_v0_9->m_unk4;
+                m_unk228 = pContainerEnt->m_unk4;
                 EnableSleep__15EntityBaseClassFbb(this, 0, 0);
                 if (m_unk1E0 == 3) {
-                    temp_v0_9->m_unk22C = 1;
+                    pContainerEnt->m_unk22C = 1;
                 }
                 temp_v0_10 = m_unk3C;
                 var_v1 = (PosBlock *)&m_unk190;
@@ -801,11 +801,11 @@ void ClockworkStalker::Execute() {
                 destPos[0] = var_v1->x;
                 destPos[1] = var_v1->y;
                 destPos[2] = var_v1->z;
-                SetShellStartAndDest__8ZinShellFRA4_fRA4_f(temp_v0_9, &startPos, &destPos);
+                SetShellStartAndDest__8ZinShellFRA4_fRA4_f(pContainerEnt, &startPos, &destPos);
                 temp_v1_3 = m_unk1F4;
                 if (temp_v1_3 != 0) {
-                    temp_v0_9->m_unk224 = temp_v1_3;
-                    temp_v0_9->m_unk228 = m_unk4;
+                    pContainerEnt->m_unk224 = temp_v1_3;
+                    pContainerEnt->m_unk228 = m_unk4;
                 }
                 goto block_99;
             case 2:
@@ -976,18 +976,18 @@ block_150:
             t = m_unk26C;
             if (t == 3) {
                 m_unk26C = 0;
-                m_unk268 = 1;
+                m_iSideStepDir = 1;
                 blk[1] = 0xC2B60000;
             } else if (t == 4) {
                 m_unk26C = 0;
-                m_unk268 = 2;
+                m_iSideStepDir = 2;
                 blk[1] = 0x42B60000;
             } else if (MathAPI::RandomIntRange(1, 0x14) & 1) {
                 blk[1] = 0xC2B60000;
-                m_unk268 = 1;
+                m_iSideStepDir = 1;
             } else {
                 blk[1] = 0x42B60000;
-                m_unk268 = 2;
+                m_iSideStepDir = 2;
             }
             m_unk270 = (int)Find__6PMNodeFUi(m_unk3C, 0xE1612999U);
             blk[0] = 0;
@@ -1039,7 +1039,7 @@ block_150:
                 m_unk270 = (int)Find__6PMNodeFUi(m_unk3C, 0xE1612999U);
                 ((PMNodeView *)m_unk270)->m_unk94 = m_unk274;
                 ((PMNodeView *)m_unk270)->m_unk3E |= 8;
-                if (m_unk268 == 2) {
+                if (m_iSideStepDir == 2) {
                     m_unk26C = 3;
                 } else {
                     m_unk26C = 4;
@@ -1730,7 +1730,7 @@ ClockworkStalker::ClockworkStalker() {
     m_unk2DC = 0;
     m_unk270 = 0;
     m_unk274 = 0;
-    m_unk268 = 0;
+    m_iSideStepDir = 0;
     m_unk26C = 0;
     m_unk2E4 = 0;
     m_unk278 = 1;

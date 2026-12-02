@@ -106,7 +106,7 @@ public:
     char _pad238[0x240 - 0x238];
     char m_unk240[0x264 - 0x240];   // 0x240 MathAPI object, passed as this to DistanceXZ
     int m_unk264;                   // 0x264 random 1 or 2, set by the attack-start state
-    int m_unk268;                   // 0x268
+    int m_iSideStepDir;             // 0x268
     int m_unk26C;                   // 0x26C
     int m_unk270;                   // 0x270
     int m_unk274;                   // 0x274
