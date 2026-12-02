@@ -33,8 +33,8 @@ public:
     virtual int GetHealth();
 };
 extern unsigned int FootSound[8];
+extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(void *, void *, float); // MathAPI::FacingPoint is declared bool; the original uses the int result (member form costs 11 words each)
 extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *, void *, unsigned int);
-extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(void *, void *, float);
 // The game's assert evaluates the condition at runtime, so assert(!"msg") keeps the literal-address test.
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("ClockworkMaximo.cpp", line, #cond))
 extern "C" float Round180__Ff(float);
@@ -47,10 +47,6 @@ extern "C" void __dl__FPv(void *);
 extern unsigned char __vt__15ClockworkMaximo[0x40];
 extern void *mpResMgr__15EntityBaseClass;
 extern "C" void memcpy(void *, const void *, unsigned int);
-extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *, float *);
-extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(float (*)[4], float (*)[4]);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*)[4], float (*)[4]);
-extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, void *);
 extern "C" void sceVu0ScaleVector(float *, float *, float);
 extern "C" void sceVu0AddVector(float *, float *, float *);
 extern "C" void sceVu0SubVector(float *, float *, float *);
@@ -240,7 +236,7 @@ int ClockworkMaximo::CanJump(float (*arg0)[4]) {
         var_s0 = (float *)&m_unk190;
     }
     for (var_f20 = 3.0f; var_f20 < 10.0f; var_f20 += 1.0f) {
-        GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, sp80);
+        MathAPI::GetForwardVector((EntityBaseClass *)this, sp80);
         sceVu0ScaleVector(sp60, sp80, var_f20);
         sceVu0AddVector(sp70, sp60, var_s0);
         sp70[1] += 6.0f;
@@ -471,7 +467,7 @@ void ClockworkMaximo::FaceHit(EntityBaseClass *aPlayer) {
     if (aPlayer == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0x9B3, "aPlayer");
     }
-    GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(aPlayer, sp30);
+    MathAPI::GetForwardVector(aPlayer, sp30);
     m3C = *(int *)((char *)aPlayer + 0x3C);
     if (m3C != 0) {
         sel = (float *)(m3C + 0x90);
@@ -521,7 +517,7 @@ bool ClockworkMaximo::Stalled(float arg0, unsigned int &arg1) {
     if (m_unk3C != 0) {
         sel = (char *)(m_unk3C + 0x80);
     }
-    if (DistanceXZ__7MathAPIFPA4_fPA4_f((float (*)[4])&m_unk230, (float (*)[4])sel) <= arg0) {
+    if (MathAPI::DistanceXZ((float (*)[4])&m_unk230, (float (*)[4])sel) <= arg0) {
         if (m_unk288 > 2) {
             return true;
         }
@@ -543,7 +539,7 @@ bool ClockworkMaximo::Stalled(float arg0, unsigned int &arg1) {
         } else {
             sel2 = (char *)&target->m_unk190;
         }
-        float rel = GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, sel2);
+        float rel = MathAPI::GetRelAngleYToPoint((EntityBaseClass *)this, (float (*)[4])sel2);
         if (rel < 15.0f) {
             return true;
         }
@@ -600,7 +596,7 @@ void ClockworkMaximo::CheckBlockAttack() {
         if (t3C != 0) {
             a0 = (float (*)[4])(t3C + 0x80);
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(a0, a1) <= 20.0f && FacingTarget(pPlayer) &&
+        if (MathAPI::Distance(a0, a1) <= 20.0f && FacingTarget(pPlayer) &&
             MathAPI::RandomIntRange(0, 0x63) < 10) {
             ((EntityBaseClass *)this)->SetState(6);
         }
@@ -629,12 +625,12 @@ ClockworkMaximo *ClockworkMaximo::GetTarget() {
 int ClockworkMaximo::DetermineNewState() {
     mpPhysics->m_unkEC = 0x80113FD5;
     float (*a0)[4] = m_unk3C ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190);
-    if (!(Distance__7MathAPIFPA4_fPA4_f(a0, (float (*)[4])&m_unk1F0) <= CMF(m_unk1D4))) {
+    if (!(MathAPI::Distance(a0, (float (*)[4])&m_unk1F0) <= CMF(m_unk1D4))) {
         VirtualSlots *t = (VirtualSlots *)GetTarget();
         if (t->Slot11() > 0) {
             int t3C = *(int *)((char *)t + 0x3C);
             float (*b0)[4] = t3C ? (float (*)[4])(t3C + 0x80) : (float (*)[4])((char *)t + 0x190);
-            if (Distance__7MathAPIFPA4_fPA4_f(b0, (float (*)[4])&m_unk1F0) < CMF(m_unk1D4)) {
+            if (MathAPI::Distance(b0, (float (*)[4])&m_unk1F0) < CMF(m_unk1D4)) {
                 return 8;
             }
         }
@@ -644,7 +640,7 @@ int ClockworkMaximo::DetermineNewState() {
     ClockworkMaximo *tgt = GetTarget();
     int tt = *(int *)((char *)tgt + 0x3C);
     float (*pT)[4] = tt ? (float (*)[4])(tt + 0x80) : (float (*)[4])((char *)tgt + 0x190);
-    float fD = Distance__7MathAPIFPA4_fPA4_f(pT, pSelf);
+    float fD = MathAPI::Distance(pT, pSelf);
     bool bFlag;
     bFlag = fD < 10.0f;
     if (bFlag) {
@@ -782,7 +778,7 @@ int ClockworkMaximo::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
         return 0;
     }
     {
-        f0 = GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (void *)(*(int *)((char *)arg0 + 0x3C) + 0x80)) + 180.0f;
+        f0 = MathAPI::GetRelAngleYToPoint((EntityBaseClass *)this, (float (*)[4])(*(int *)((char *)arg0 + 0x3C) + 0x80)) + 180.0f;
         base = (m_unk3C != 0) ? (char *)m_unk3C + 0x90 : (char *)this + 0x1A0;
         f2 = *(float *)(base + 4) + f0;
         if (f2 < -180.0f) {
@@ -912,7 +908,7 @@ void ClockworkMaximo::Execute() {
             if (t3C != 0) {
                 a0 = (float (*)[4])(t3C + 0x80);
             }
-            if (!(Distance__7MathAPIFPA4_fPA4_f(a0, (float (*)[4])&m_unk1F0) <= CMF(m_unk1D4))) {
+            if (!(MathAPI::Distance(a0, (float (*)[4])&m_unk1F0) <= CMF(m_unk1D4))) {
                 printf("ERROR - ClockworkMaximo shutdown as initial position wasn't inside attack radius (Instance ID: %d)\n", m_unkC);
                 ((EntityBaseClass *)this)->SetState(-2);
                 return;
@@ -960,7 +956,7 @@ void ClockworkMaximo::Execute() {
             if (t3C_t != 0) {
                 a1 = (float (*)[4])(t3C_t + 0x80);
             }
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])&m_unk200, a1) <= CMF(m_unk1C4)) {
+            if (MathAPI::Distance((float (*)[4])&m_unk200, a1) <= CMF(m_unk1C4)) {
                 if (mpPhysics == 0) {
                     mpPhysics = (ClockworkMaximoState *)new Physics;
                     if (mpPhysics == 0) {
@@ -1052,7 +1048,7 @@ block_61:
                     if (target->m_unk3C != 0) {
                         dst = (float (*)[4])(target->m_unk3C + 0x80);
                     }
-                    if (Distance__7MathAPIFPA4_fPA4_f(dst, (float (*)[4])&m_unk1F0) < CMF(m_unk1D4)) {
+                    if (MathAPI::Distance(dst, (float (*)[4])&m_unk1F0) < CMF(m_unk1D4)) {
                         ((EntityBaseClass *)this)->SetState(DetermineNewState());
                         return;
                     }
@@ -1134,7 +1130,7 @@ block_70:
             if (target->m_unk3C != 0) {
                 pos2 = (float (*)[4])(target->m_unk3C + 0x80);
             }
-            dist = Distance__7MathAPIFPA4_fPA4_f(pos2, pos);
+            dist = MathAPI::Distance(pos2, pos);
             if (m_unkE9 != 0) {
                 if (!(dist <= 10.0f)) {
                     ((EntityBaseClass *)this)->SetState(DetermineNewState());
@@ -1378,7 +1374,7 @@ block_389:
                             if (target->m_unk3C != 0) {
                                 tpos = (float (*)[4])(target->m_unk3C + 0x80);
                             }
-                            if ((Distance__7MathAPIFPA4_fPA4_f(tpos, pos) < 20.0f) && (mpPhysics->m_unk108 & 1)) {
+                            if ((MathAPI::Distance(tpos, pos) < 20.0f) && (mpPhysics->m_unk108 & 1)) {
                                 m_unk268.m_unk270 = 0xF;
                                 m_unk27C = 0;
                                 ((EntityBaseClass *)this)->SetState(0xD);
@@ -1533,7 +1529,7 @@ block_389:
                 } else {
                     ((EntityBaseClass *)this)->PlaySequence(CMaximo_JumpLaunchSeq);
                 }
-                GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, fwd);
+                MathAPI::GetForwardVector((EntityBaseClass *)this, fwd);
                 vec[1] = 0.33f;
                 vec[3] = 1.0f;
                 vec[0] = 0.1f * fwd[0];
@@ -1560,7 +1556,7 @@ block_389:
                     seq = CMaximo_JumpAirSeq;
                 }
                 ((EntityBaseClass *)this)->PlaySequence(seq);
-                GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, fwd);
+                MathAPI::GetForwardVector((EntityBaseClass *)this, fwd);
                 vec[1] = 0.45f;
                 vec[3] = 1.0f;
                 vec[0] = 0.05f * fwd[0];
