@@ -79,7 +79,7 @@ void PParticleExplosion::Animate(float fDelta) {
     float fV21;
     float fV22;
     float *pP;
-    char *pBase;
+    char *apVuParticles;
     int r1;
     int r2;
     int r3;
@@ -99,9 +99,9 @@ void PParticleExplosion::Animate(float fDelta) {
         return;
     }
     m_unkD0 = m_unk1D0;
-    pBase = (char *)((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->AllocParticles(m_unk04, 2);
-    ((pBase != 0) ? (void)0 : CdsAssert("PParticleExplosion.cpp", 0x62, "apVuParticles"));
-    m_unk08 = pBase;
+    apVuParticles = (char *)((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->AllocParticles(m_unk04, 2);
+    ((apVuParticles != 0) ? (void)0 : CdsAssert("PParticleExplosion.cpp", 0x62, "apVuParticles"));
+    m_unk08 = apVuParticles;
     nIndex = 0;
     nOffset = 0;
     m_unk1A4 += fDelta;
@@ -177,7 +177,7 @@ void PParticleExplosion::Animate(float fDelta) {
         fSin = FastMath_Sin180(fAngle);
         fCos = FastMath_Cos180(fAngle);
 
-        pP = (float *)(pBase + nOffset);
+        pP = (float *)(apVuParticles + nOffset);
         pP[0] = (fAmp * fSin) + (m_unk1B0[0] + fX + (fRatio * (m_unk170 * fBox[0])));
         pP[2] = (fAmp * fSin) + (m_unk1B0[2] + fZ + (fRatio * (m_unk170 * fBox[2])));
         pP[1] = (fAmp * fCos) + (m_unk1B0[1] + fY + (fRatio * (m_unk170 * fBox[1])));
