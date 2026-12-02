@@ -3,36 +3,30 @@
 #include "Debug.h"
 #include "Font.h"
 #include "PArray.h"
+#include "EntityBaseClass.h"
+#include "EntityManager.h"
+#include "Player.h"
+#include "PSound.h"
+#include "PMNode.h"
+#include "MaximoMain.h"
+#include "LiftOperator.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
 // TODO(header): foreign declarations
 extern unsigned char __vt__9ExitLevel[];
 extern unsigned char gInterface[];
-extern Debug gDebug;
 extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
 extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int nLoadClass, unsigned int nFlags);
-extern "C" void __dl__FPv(void *pMem);
 extern "C" int sprintf(char *pDst, const char *pFmt, ...);
-extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
-extern "C" void EnableSleep__15EntityBaseClassFbb(void *pThis, bool bA, bool bB);
-extern "C" void *ApparitionIsValid__15EntityBaseClassFUi(unsigned int nId);
-extern void *mpEntMgr__15EntityBaseClass;
 extern PArray mTempArray__15EntityBaseClass;
 extern unsigned char gEng[0x19B90];
 extern unsigned char gSound[0x100];
-extern int miSpawnLevel__12LiftOperator;
 extern float GAME_FPS;
 extern unsigned char jtbl_0026A860[0x10];
-extern "C" void *GetPtrToApparition__13EntityManagerFUi(void *pThis, unsigned int nId);
-extern "C" int GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(void *pThis, int nLoadClass, PArray *pArr, float (*pPos)[4], float fRadius, int nFlag, bool bA, bool bB);
+// Player::Ready2Clear is declared unsigned char; the original call keeps the full int result, so its bytes differ as a method call
 extern "C" int Ready2Clear__6PlayerFv(void *pThis);
-extern "C" void Kill__6PlayerFv(void *pThis);
-extern "C" int PlaySoundUbiquitous__6PSoundFUi(void *pThis, unsigned int nSound);
-extern "C" int TriggerSystemSound__6PSoundFUiUiP6PMNode(void *pThis, unsigned int nA, unsigned int nB, void *pNode);
-extern "C" void *FindAnimNode__6PMNodeFUi(void *pThis, unsigned int uID);
-extern "C" int RecurseApplyAnimLoopByID__6PMNodeFUisib(void *pThis, unsigned int uID, short sA, int nB, bool bC);
-extern "C" int StartCutScene__10MaximoMainFi(void *pThis, int nScene);
-extern "C" void SetLevelClear__10MaximoMainFv(void *pThis);
+// EntityManager::GetAllActiveApparitionsInRadius is defined as an extern "C" function in EntityManager.cpp; mTempArray and gEng/gSound/gInterface are data symbols with no owning header; the EntityBaseClass ctor/dtor are called explicitly because ExitLevel does not derive from it
+extern "C" int GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(void *pThis, int nLoadClass, PArray *pArr, float (*pPos)[4], float fRadius, int nFlag, bool bA, bool bB);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
 
@@ -43,7 +37,7 @@ extern "C" ExitLevel *__dt__9ExitLevelFv(ExitLevel *pThis, short nFlag)
         pThis->m_unk0 = __vt__9ExitLevel;
         __dt__15EntityBaseClassFv(pThis, 0);
         if (nFlag > 0) {
-            __dl__FPv(pThis);
+            delete pThis;
         }
     }
     return pThis;
@@ -92,8 +86,8 @@ void ExitLevel::Execute()
 
     switch (m_unk20) {
     case -1:
-        SetState__15EntityBaseClassFi(this, 0);
-        EnableSleep__15EntityBaseClassFbb(this, false, false);
+        ((EntityBaseClass *)this)->SetState(0);
+        ((EntityBaseClass *)this)->EnableSleep(false, false);
         ((miExitType < 4) ? (void)0 : CdsAssert("ExitLevel.cpp", 0x2F, "mEVars.miExitType < EXIT_MAX"));
         m_unk1C0 = m_unk190;
         m_unk1B4 = 0;
@@ -106,7 +100,7 @@ void ExitLevel::Execute()
         switch (miExitType) {
         case 3:
         case 0:
-            pPlayer = *(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+            pPlayer = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
             pv = *(char **)(pPlayer + 0x3C);
             if (pv != 0) {
                 pSrc = pv + 0x80;
@@ -115,24 +109,24 @@ void ExitLevel::Execute()
             }
             sceVu0SubVector(vDiff, (float *)pSrc, (float *)&m_unk1C0);
             if (sceVu0InnerProduct(vDiff, vDiff) <= fRadius * fRadius) {
-                SetState__15EntityBaseClassFi(pPlayer, 2);
+                ((EntityBaseClass *)pPlayer)->SetState(2);
                 m_unk1D0 = 0;
-                SetState__15EntityBaseClassFi(this, 3);
+                ((EntityBaseClass *)this)->SetState(3);
                 return;
             }
             return;
         case 1:
-            if (GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(mpEntMgr__15EntityBaseClass, 3, 0, (float (*)[4])&m_unk190, fRadius, 0, false, false) == 0) {
+            if (GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(EntityBaseClass::mpEntMgr, 3, 0, (float (*)[4])&m_unk190, fRadius, 0, false, false) == 0) {
                 if (mTempArray__15EntityBaseClass.m_unk8 != 0) {
                     mTempArray__15EntityBaseClass.m_unk0 = 0;
                     mTempArray__15EntityBaseClass.m_unk4 = 0;
                 }
-                if (GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(mpEntMgr__15EntityBaseClass, 6, &mTempArray__15EntityBaseClass, (float (*)[4])&m_unk190, fRadius, 0, false, false) != 0) {
+                if (GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(EntityBaseClass::mpEntMgr, 6, &mTempArray__15EntityBaseClass, (float (*)[4])&m_unk190, fRadius, 0, false, false) != 0) {
                     mTempArray__15EntityBaseClass.m_unk4 = 0;
                     nId = (mTempArray__15EntityBaseClass.m_unk0 != 0) ? (unsigned int)mTempArray__15EntityBaseClass.m_unk8[0] : 0;
                     if (nId != 0) {
 loop_26:
-                        pApp = (char *)GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, nId);
+                        pApp = (char *)EntityBaseClass::mpEntMgr->GetPtrToApparition(nId);
                         if ((pApp == 0) || (*(int *)(pApp + 0x20) == 9)) {
                             t = mTempArray__15EntityBaseClass.m_unk4 + 1;
                             mTempArray__15EntityBaseClass.m_unk4 = t;
@@ -148,7 +142,7 @@ loop_26:
                 } else {
 block_32:
                     m_unk1D0 = (int)GAME_FPS * 3;
-                    SetState__15EntityBaseClassFi(this, 4);
+                    ((EntityBaseClass *)this)->SetState(4);
                     return;
                 }
             }
@@ -158,12 +152,12 @@ block_32:
                 mTempArray__15EntityBaseClass.m_unk0 = 0;
                 mTempArray__15EntityBaseClass.m_unk4 = 0;
             }
-            if (GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(mpEntMgr__15EntityBaseClass, 5, &mTempArray__15EntityBaseClass, (float (*)[4])&m_unk190, fRadius, 0x1E, false, false) != 0) {
+            if (GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(EntityBaseClass::mpEntMgr, 5, &mTempArray__15EntityBaseClass, (float (*)[4])&m_unk190, fRadius, 0x1E, false, false) != 0) {
                 mTempArray__15EntityBaseClass.m_unk4 = 0;
                 nId = (mTempArray__15EntityBaseClass.m_unk0 != 0) ? (unsigned int)mTempArray__15EntityBaseClass.m_unk8[0] : 0;
                 if (nId != 0) {
                     do {
-                        pApp = (char *)ApparitionIsValid__15EntityBaseClassFUi(nId);
+                        pApp = (char *)EntityBaseClass::ApparitionIsValid(nId);
                         if (pApp != 0) {
                             t = *(int *)(pApp + 8);
                             if ((t == 0x1E) && (((int (*)(void *))(*(void ***)pApp)[13])(pApp) <= 0)) {
@@ -184,7 +178,7 @@ block_32:
                     if ((int)mTempArray__15EntityBaseClass.m_unk0 < m_unk1D8) {
                         m_unk1D8 = (int)mTempArray__15EntityBaseClass.m_unk0;
                     }
-                    miSpawnLevel__12LiftOperator = m_unk1D8;
+                    LiftOperator::miSpawnLevel = m_unk1D8;
                     if (m_unk1DC >= 0) {
                         pFont = (FontManager *)(gInterface + 0x80);
                         pFont->RemoveText((unsigned short)1);
@@ -195,16 +189,16 @@ block_32:
                             t = nLevel - 1;
                             m_unk1DC = t;
                             if (t < 0) {
-                                pPlayer = *(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+                                pPlayer = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
                                 nLevel = 0;
                                 if (*(int *)(pPlayer + 0x20) == 0) {
-                                    Kill__6PlayerFv(pPlayer);
+                                    ((Player *)pPlayer)->Kill();
                                 }
                             } else {
                                 nLevel -= 1;
                             }
                             if (m_unk1DC < 0xA) {
-                                PlaySoundUbiquitous__6PSoundFUi(gSound, 0x336);
+                                ((PSound *)gSound)->PlaySoundUbiquitous(0x336);
                             }
                             m_unk1E0 = 60.0f;
                         }
@@ -221,13 +215,13 @@ block_32:
                 }
             } else {
 block_67:
-                miSpawnLevel__12LiftOperator = 0;
-                if (GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(mpEntMgr__15EntityBaseClass, 3, 0, (float (*)[4])&m_unk190, fRadius, 0, false, false) != 0) {
+                LiftOperator::miSpawnLevel = 0;
+                if (GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(EntityBaseClass::mpEntMgr, 3, 0, (float (*)[4])&m_unk190, fRadius, 0, false, false) != 0) {
                     DisplayTime0(m_unk1DC, m_unk1E0);
                     return;
                 }
                 m_unk1D0 = (int)GAME_FPS * 5;
-                SetState__15EntityBaseClassFi(this, 3);
+                ((EntityBaseClass *)this)->SetState(3);
                 return;
             }
             break;
@@ -239,7 +233,7 @@ block_67:
         t = m_unk1D0 - 1;
         m_unk1D0 = t;
         if (t == 0) {
-            SetState__15EntityBaseClassFi(this, 1);
+            ((EntityBaseClass *)this)->SetState(1);
             return;
         }
         break;
@@ -252,17 +246,17 @@ block_67:
             m_unk1D0 = t - 1;
             return;
         }
-        pPlayer = *(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+        pPlayer = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
         if (Ready2Clear__6PlayerFv(pPlayer) != 0) {
-            SetState__15EntityBaseClassFi(pPlayer, 2);
-            SetState__15EntityBaseClassFi(this, 1);
+            ((EntityBaseClass *)pPlayer)->SetState(2);
+            ((EntityBaseClass *)this)->SetState(1);
             return;
         }
         break;
     case 1:
-        pPlayer = *(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+        pPlayer = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
         if (((int (*)(void *, void *))(*(void ***)pPlayer)[13])(pPlayer, jtbl_0026A860) <= 0) {
-            SetState__15EntityBaseClassFi(this, 5);
+            ((EntityBaseClass *)this)->SetState(5);
             return;
         }
         pFont = (FontManager *)(gInterface + 0x80);
@@ -270,20 +264,20 @@ block_67:
         t = m_unk1BC;
         if (t >= 0) {
             if (miExitType == 3) {
-                pNode = FindAnimNode__6PMNodeFUi(*(void **)gEng, 0x1F3);
+                pNode = ((PMNode *)*(void **)gEng)->FindAnimNode(0x1F3);
                 if (pNode != 0) {
-                    TriggerSystemSound__6PSoundFUiUiP6PMNode(gSound, 0x1F3, *(unsigned int *)((char *)pNode + 0xE8), pNode);
-                    RecurseApplyAnimLoopByID__6PMNodeFUisib(*(void **)gEng, 0x1F3, 0, 1, false);
+                    ((PSound *)gSound)->TriggerSystemSound(0x1F3, *(unsigned int *)((char *)pNode + 0xE8), (PMNode *)pNode);
+                    ((PMNode *)*(void **)gEng)->RecurseApplyAnimLoopByID(0x1F3, 0, 1, false);
                 }
             }
-            StartCutScene__10MaximoMainFi(gEng, t);
-            SetState__15EntityBaseClassFi(this, 2);
+            ((MaximoMain *)gEng)->StartCutScene(t);
+            ((EntityBaseClass *)this)->SetState(2);
             return;
         }
         /* fall through */
     case 2:
-        SetLevelClear__10MaximoMainFv(gEng);
-        SetState__15EntityBaseClassFi(this, 5);
+        ((MaximoMain *)gEng)->SetLevelClear();
+        ((EntityBaseClass *)this)->SetState(5);
         break;
     }
 }
