@@ -20,7 +20,7 @@ public:
     void ShakeScreen(float arg0, float arg1, float arg2, unsigned int arg3);
 
     CameraAPI();
-    Camera *m_unk0;     // 0x000 (m_pCamera)
+    Camera *m_pCamera;  // 0x000
 };
 
 #endif
