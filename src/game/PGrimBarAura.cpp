@@ -4,11 +4,10 @@
 #include "PParticleManager.h"
 #include "PDisplayList.h"
 
-// TODO(header): foreign declarations
+// TODO(header): the destructor is a hand-written extern "C" function over a stored __vt__ pointer (PParticleSystem declares no virtuals), so its __dt__/__dl__ calls and the vtable stay.
 extern "C" void *__dt__15PParticleSystemFv(void *, short);
 extern "C" void __dl__FPv(void *);
-extern "C" void __dla__FPv(void *);
-extern "C" void *__nwa__FUi(unsigned int size);
+// libc and data with no owning file
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern unsigned char __vt__12PGrimBarAura[];
 extern char gGfxEng[1504384];
@@ -82,7 +81,7 @@ int PGrimBarAura::Create(int nNum, float fA, float fB, float fC, float *pPos) {
         if (!PParticleSystem::Create(nNum, false)) {
             return 0;
         }
-        mpAuraParticles = (char *)__nwa__FUi(nNum << 5);
+        mpAuraParticles = new char[nNum << 5];
         if (mpAuraParticles == 0) {
             CdsAssert("PGrimBarAura.cpp", 0x2D, "mpAuraParticles");
         }
@@ -111,7 +110,7 @@ extern "C" void *__dt__12PGrimBarAuraFv(void *pThis, short nFlag) {
         PGrimBarAura *pSelf = (PGrimBarAura *)pThis;
         *(void **)pThis = __vt__12PGrimBarAura;
         if (pSelf->mpAuraParticles != 0) {
-            __dla__FPv(pSelf->mpAuraParticles);
+            delete[] pSelf->mpAuraParticles;
             pSelf->mpAuraParticles = 0;
         }
         __dt__15PParticleSystemFv(pThis, 0);
