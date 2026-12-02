@@ -2,12 +2,13 @@
 #include "PGrimReaperCape.h"
 #include "PAnim.h"
 #include "PMNode.h"
+#include "FastMath.h"
 
 // TODO(header): foreign declarations
+// SDK/libc and data symbols have no owning header; __dt__19PDynamicSplinePatchFv is defined extern "C" in PDynamicSplinePatch.cpp
 extern unsigned char giGrimLagControlMatrixIndices[936];
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" void *__dt__19PDynamicSplinePatchFv(PDynamicSplinePatch *pThis, short nFlag);
-float FastMath_Sin180(float fAngle);
 extern "C" void sceVu0CopyVector(float *dst, float *src);
 extern float gfGrimPosBlendValues[18];
 extern float gfGrimRotBlendValues[18];
