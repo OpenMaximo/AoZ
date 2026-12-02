@@ -4,6 +4,13 @@
 #include "Tinker.h"
 #include "EntityManager.h"
 #include "TimerAPI.h"
+#include "Physics.h"
+#include "Shadow.h"
+#include "Player.h"
+#include "Pickup.h"
+#include "PMNode.h"
+#include "Camera.h"
+#include "MathAPI.h"
 
 // TODO(header): foreign declarations
 class EntityBaseClass;
@@ -22,8 +29,6 @@ extern "C" int GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseCl
 extern unsigned char gInterface[0xA60];
 extern unsigned char gEng[0x19B90];
 extern "C" void EnableSleep__15EntityBaseClassFbb(void *pThis, bool bFlagA, bool bFlagB);
-extern "C" void StartCutCamera__6CameraFUib(void *pThis, unsigned int arg0, bool bFlag);
-extern "C" void Kill__6PlayerFv(void *pThis);
 extern "C" void SetMaxValue__12HudBossMeterFsi(void *pThis, short nValue, int nFlag);
 extern "C" void __dl__FPv(void *pMem);
 extern unsigned char Tinker_AttackSeq[0x10];
@@ -31,12 +36,8 @@ extern unsigned char Tinker_Attack2Seq[0x10];
 extern "C" void PlingInnocent__15EntityBaseClassFv(void *pThis);
 extern "C" void DisplayString__11FontManagerFiiib(void *pThis, int nId, int nA, int nB, bool bFlag);
 extern int InnocentDialogID[256];
-extern "C" int IsPauseDisabled__6PlayerFv(void *pThis);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*arg0)[4], float (*arg1)[4]);
 extern char *mPlayerAPI__13EntityManager;
-extern "C" void *GetPickupData__6PickupFi(int nIndex);
-extern "C" void GameVarAdd__6PlayerFUiii(void *pThis, unsigned int nVar, int nDelta, int nFlag);
-extern "C" void SetAbility__6PlayerFii(void *pThis, int nIndex, int nFlag);
 extern unsigned char Manda_AttackSeq[0x10];
 extern unsigned char Baron_WalkSeq[0x10];
 extern unsigned char Baron_RunSeq[0x10];
@@ -86,8 +87,8 @@ extern unsigned char BGuard_HitSeq[0x10];
 extern unsigned char BGuard_DieSeq[0x10];
 extern unsigned char BGuard_DeadSeq[0x10];
 extern unsigned char BGuard_TransitionToIdleSeq[0x10];
-extern "C" int RandomIntRange__7MathAPIFii(int nMin, int nMax);
-extern "C" float RandomFloatRange__7MathAPIFff(float fMin, float fMax);
+extern "C" int MathAPI::RandomIntRange(int nMin, int nMax);
+extern "C" float MathAPI::RandomFloatRange(float fMin, float fMax);
 extern "C" float Round180__Ff(float);
 struct tagWaypointGroup { char _pad000[4]; unsigned int m_unk4; };
 extern "C" float *GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc(void *pThis, tagWaypointGroup *pGroup, unsigned int nIndex, unsigned char &rbFlag);
@@ -97,7 +98,7 @@ extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(EntityBas
 extern "C" float FastMath_Fabs__Ff(float f);
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *pThis, float *pOut);
-extern "C" float GetAngleBetweenVectors__7MathAPIFPfPf(float *pA, float *pB);
+extern "C" float MathAPI::GetAngleBetweenVectors(float *pA, float *pB);
 extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pThis, float (*pPos)[4]);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
@@ -105,13 +106,8 @@ extern int mbHard__15EntityBaseClass;
 extern "C" void CreateHitMarkFx__15EntityBaseClassFPA4_fQ215EntityBaseClass14eHitObjectTypeQ215EntityBaseClass14eHitWeaponTypeb(void *pThis, float (*pBox)[4], int nObjType, int nWeaponType, bool bFlag);
 extern "C" void SetValue__12HudBossMeterFs(void *pThis, short nValue);
 extern "C" void *GetWaypointGroupInfo__15WaypointManagerFUi(void *pThis, unsigned int nIndex);
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" void *__ct__7PhysicsFv(void *pThis);
-extern "C" void *__ct__6ShadowFQ26Shadow10ShadowTypeUi(void *pThis, int nType, unsigned int nFlags);
-extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *pThis, unsigned int nType, float (*pBox)[4]);
 extern "C" int sprintf(char *pBuf, const char *pFmt, ...);
 extern "C" int printf(const char *pFmt, ...);
-extern "C" float GetFrameTime__6PMNodeFv(void *pThis);
 
 // Stab frame thresholds for the Baron attack sequence; 0xFFFF marks the end of the list.
 static int StabFrames[9] = {0x12, 0x16, 0x1A, 0x1E, 0x22, 0xFFFF, 0x1, 0x10002F5, 0xFF};
@@ -229,7 +225,7 @@ unsigned int *Tinker::GetAnimSequence(unsigned int arg0) {
             var_s0 = (unsigned int *)&Tinker_RunSeq;
             break;
         case 8:
-            bool bRand = (RandomIntRange__7MathAPIFii(0, 100) & 1) != 0;
+            bool bRand = (MathAPI::RandomIntRange(0, 100) & 1) != 0;
             if (bRand) {
                 var_s0 = (unsigned int *)&Tinker_Attack2Seq;
             } else {
@@ -297,7 +293,7 @@ unsigned int *Tinker::GetAnimSequence(unsigned int arg0) {
             var_s0 = (unsigned int *)&Baron_RunSeq;
             break;
         case 8:
-            if ((bool)(RandomIntRange__7MathAPIFii(0, 100) & 1)) {
+            if ((bool)(MathAPI::RandomIntRange(0, 100) & 1)) {
                 var_s0 = (unsigned int *)&Baron_Attack2Seq;
             } else {
                 var_s0 = (unsigned int *)&Baron_AttackSeq;
@@ -638,8 +634,8 @@ int Tinker::MoveTo(float (*arg0)[4], float arg1) {
         sceVu0Normalize(fwd, fwd);
         sceVu0Normalize(path, path);
         sceVu0Normalize(dir, dir);
-        f21 = GetAngleBetweenVectors__7MathAPIFPfPf(path, fwd);
-        if (!(GetAngleBetweenVectors__7MathAPIFPfPf(path, dir) <= 90.0f)) {
+        f21 = MathAPI::GetAngleBetweenVectors(path, fwd);
+        if (!(MathAPI::GetAngleBetweenVectors(path, dir) <= 90.0f)) {
             if (!(f21 <= 120.0f)) {
                 {
                     int nBit = 8;
@@ -882,7 +878,7 @@ public:
 void Tinker::OnTimerEvent(unsigned int arg0) {
     if (arg0 == m_unk2EC) {
         EnableSleep(false, false);
-        StartCutCamera__6CameraFUib(gEng + 0x19760, m_unk218, false);
+        ((Camera *)(gEng + 0x19760))->StartCutCamera(m_unk218, false);
         *(unsigned char *)((char *)this + 0x17A) = 0;
     } else if (arg0 == m_unk278) {
         m_unk2F4 = 1;
@@ -901,7 +897,7 @@ void Tinker::OnTimerEvent(unsigned int arg0) {
         }
     } else if (arg0 == m_unk290) {
         m_unk290 = 0;
-        Kill__6PlayerFv(*(void **)((char *)mpEntMgr__15EntityBaseClass + 0x505C));
+        ((Player *)*(void **)((char *)EntityBaseClass::mpEntMgr + 0x505C))->Kill();
     } else if (arg0 == m_unk294) {
         m_unk294 = 0;
     }
@@ -1006,12 +1002,12 @@ void Tinker::Execute() {
             } else if (!(fPct < 40.0f)) {
                 nSound = 0x15D;
             } else if (((TinkerVirtual *)this)->Slot13() != 0) {
-                nSound = !(RandomIntRange__7MathAPIFii(0, 100) & 1) ? 0x167U : 0x15EU;
+                nSound = !(MathAPI::RandomIntRange(0, 100) & 1) ? 0x167U : 0x15EU;
             }
             if (nSound != 0) {
                 PlaySound(nSound);
             }
-            m_unk284 = EntityManager::mTimerAPI.CreateTimer(m_unk04,RandomIntRange__7MathAPIFii(4, 8), 0);
+            m_unk284 = EntityManager::mTimerAPI.CreateTimer(m_unk04,MathAPI::RandomIntRange(4, 8), 0);
         }
     }
     switch (m_unk20) {
@@ -1019,22 +1015,14 @@ void Tinker::Execute() {
         m_unk10C &= 0xF8FFFFFF;
         m_unk10C |= 0x07000000;
         if (m_unk38 == 0) {
-            void *pPhys = __nw__FUi(0x120);
-            if (pPhys != 0) {
-                pPhys = __ct__7PhysicsFv(pPhys);
-            }
-            m_unk38 = (Physics *)pPhys;
+            m_unk38 = new Physics();
             if (m_unk38 == 0) {
                 CdsAssert("Tinker.cpp", 0x2F5, "mpPhysics");
             }
         }
-        SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x12, 0);
+        m_unk38->SetPhysicsType(0x12, 0);
         if (m_unkD4 == 0) {
-            void *pShadow = __nw__FUi(0x10);
-            if (pShadow != 0) {
-                pShadow = __ct__6ShadowFQ26Shadow10ShadowTypeUi(pShadow, 1, 0x87000006);
-            }
-            m_unkD4 = (char *)pShadow;
+            m_unkD4 = (char *)new Shadow((Shadow::ShadowType)1, 0x87000006);
             if (m_unkD4 == 0) {
                 CdsAssert("Tinker.cpp", 0x2FD, "mpShadow");
             }
@@ -1135,7 +1123,7 @@ void Tinker::Execute() {
                 return;
             }
         } else {
-            if (IsPauseDisabled__6PlayerFv(mPlayerAPI__13EntityManager) != 0 && m_unk230 != 0) {
+            if (((Player *)EntityManager::mPlayerAPI)->IsPauseDisabled() != 0 && m_unk230 != 0) {
                 EnableSleep(false, false);
                 m_unkE8 |= 8;
                 switch (m_unk1B4) {
@@ -1214,7 +1202,7 @@ void Tinker::Execute() {
                     nSound = 0x4E63;
                 }
                 PlaySound(nSound);
-                m_unk294 = EntityManager::mTimerAPI.CreateTimer(m_unk04, RandomIntRange__7MathAPIFii(5, 0xF), 0);
+                m_unk294 = EntityManager::mTimerAPI.CreateTimer(m_unk04, MathAPI::RandomIntRange(5, 0xF), 0);
             }
         }
         FacePlayer(0.04f);
@@ -1236,7 +1224,7 @@ void Tinker::Execute() {
             m_unk274 -= 1;
             if (m_unk274 == 0) {
                 m_unk274 = 5;
-                float fOffset = 180.0f + RandomFloatRange__7MathAPIFff(-20.0f, 20.0f);
+                float fOffset = 180.0f + MathAPI::RandomFloatRange(-20.0f, 20.0f);
                 if (m_unk3C != 0) {
                     ((float *)(m_unk3C + 0x90))[1] = ((float *)(m_unk3C + 0x90))[1] - fOffset;
                 } else {
@@ -1330,7 +1318,7 @@ void Tinker::Execute() {
                 }
                 if (nSnd != 0) {
                     PlaySound(nSnd);
-                    m_unk294 = EntityManager::mTimerAPI.CreateTimer(m_unk04, RandomIntRange__7MathAPIFii(2, 7), 0);
+                    m_unk294 = EntityManager::mTimerAPI.CreateTimer(m_unk04, MathAPI::RandomIntRange(2, 7), 0);
                 }
             }
         }
@@ -1342,7 +1330,7 @@ void Tinker::Execute() {
         AttackSound();
         if (m_unk140 == (int)Baron_AttackSeq) {
             int nStab = m_unk27C;
-            if ((int)GetFrameTime__6PMNodeFv(m_unk3C) >= StabFrames[nStab]) {
+            if ((int)((PMNode *)m_unk3C)->GetFrameTime() >= StabFrames[nStab]) {
                 m_unk27C = nStab + 1;
                 ResetCollisions();
                 if (StabFrames[m_unk27C] == 0xFFFF) {
@@ -1432,7 +1420,7 @@ void Tinker::Execute() {
             m_unk274 -= 1;
             if (m_unk274 == 0) {
                 m_unk274 = 5;
-                float fOffset = 180.0f + RandomFloatRange__7MathAPIFff(-20.0f, 20.0f);
+                float fOffset = 180.0f + MathAPI::RandomFloatRange(-20.0f, 20.0f);
                 float *pTgt = (m_unk3C != 0) ? (float *)(m_unk3C + 0x90) : m_unk1A0;
                 pTgt[1] = pTgt[1] - fOffset;
                 float *pSelf = (m_unk3C != 0) ? (float *)(m_unk3C + 0x90) : m_unk1A0;
@@ -1530,7 +1518,7 @@ void Tinker::Execute() {
                 float fTime = m_unk21C;
                 if (fTime == 0.0f) {
                     EnableSleep(false, false);
-                    StartCutCamera__6CameraFUib(gEng + 0x19760, m_unk218, false);
+                    ((Camera *)(gEng + 0x19760))->StartCutCamera(m_unk218, false);
                 } else {
                     float fFrames = 60.0f * fTime;
                     int nTime;
@@ -1560,17 +1548,17 @@ void Tinker::Execute() {
             }
         }
         FacePlayer(0.04f);
-        if ((m_unk2C1 == 0) && !(GetFrameTime__6PMNodeFv(m_unk3C) < 0.0f)) {
+        if ((m_unk2C1 == 0) && !(((PMNode *)m_unk3C)->GetFrameTime() < 0.0f)) {
             int nPickup = m_unk200;
             if (nPickup != -1) {
-                char *pPickup = (char *)GetPickupData__6PickupFi(nPickup);
+                char *pPickup = (char *)Pickup::GetPickupData(nPickup);
                 int nIndex = 0;
                 while (nIndex < m_unk204) {
                     signed char nVar = *(signed char *)(pPickup + 1);
                     if (nVar != -1) {
-                        GameVarAdd__6PlayerFUiii(*(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C), (unsigned int)nVar, *(short *)(pPickup + 2), 1);
+                        ((Player *)*(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C))->GameVarAdd((unsigned int)nVar, *(short *)(pPickup + 2), 1);
                     } else {
-                        SetAbility__6PlayerFii(*(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C), *(signed char *)(pPickup + 4), 1);
+                        ((Player *)*(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C))->SetAbility(*(signed char *)(pPickup + 4), 1);
                     }
                     nIndex++;
                 }
