@@ -1228,7 +1228,7 @@ void HudCombo::ComboFinish() {
 }
 
 // DRAFT: 0x141AB0 ComboNumber__8HudComboFv
-// note: 11 words: ComboLevel address is materialized before the mpPlayerData+0x50 load (original: after), which swaps a1/a3 in the last loop. Tried: hoisted value, for/do forms, reversed compare, int[2] indexing, decl orders.
+// note: 9 words (was 11): local char *pd for mpPlayerData before the do-loop helped; still a nop/lw order at the loop head and a1/a3 swapped in the last loop. Tried: hoisted value, for/do/while forms, reversed compare, int[2] indexing, decl orders, pd earlier (52), arr in loop (33), el decl placement (9).
 void HudCombo::ComboNumber() {
     if (m_unk3C != 0) {
         ((PArray *)((char *)m_unk38 + 0x14))->Remove(m_unk3C);
@@ -1277,9 +1277,11 @@ void HudCombo::ComboNumber() {
     }
     *(int *)((char *)m_unk48 + 0x2C) = 0x3E99999A;
     *(int *)((char *)m_unk38 + 0x2C) = 0x3E99999A;
+    PMNode *el;
     int count = 0;
+    char *pd = (char *)GameHud::mpPlayerData;
     do {
-        if (*(int *)((char *)GameHud::mpPlayerData + 0x50) < *(int *)(ComboLevel + count * 8)) {
+        if (*(int *)(pd + 0x50) < *(int *)(ComboLevel + count * 8)) {
             break;
         }
         count++;
@@ -1287,7 +1289,7 @@ void HudCombo::ComboNumber() {
     int i;
     PArray *arr = (PArray *)((char *)m_unk48 + 0x14);
     for (i = 0; i < 5; i++) {
-        PMNode *el = ((unsigned int)i < arr->m_unk0) ? (PMNode *)arr->m_unk8[i] : 0;
+        el = ((unsigned int)i < arr->m_unk0) ? (PMNode *)arr->m_unk8[i] : 0;
         if (el != 0) {
             *(int *)((char *)el + 0xC) = (i == count) ? 1 : 0;
         }
