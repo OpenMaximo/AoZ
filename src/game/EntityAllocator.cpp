@@ -5,6 +5,7 @@
 #include "EntityAllocator.h"
 
 // TODO(header): foreign declarations
+// why: the shells below carry the allocated object size; the real class headers are smaller (swapping 14 of them gave 13 changed words in SpawnEntity).
 // local class shells for new expressions
 class Achille {
 public:
