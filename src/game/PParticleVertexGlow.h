@@ -3,19 +3,11 @@
 
 #include "types.h"
 #include "PParticleSystem.h"
+#include "PFxMesh.h"
 
 class PFrustrum;
 class PMNode;
 struct tagParticleVertexGlowParams;
-
-// Placeholder for the PFxMesh subobject: its constructor and destructor are
-// defined elsewhere in the original, and only the 0x18-byte layout is known.
-class PFxMesh {
-public:
-    PFxMesh();
-    ~PFxMesh();
-    char _pad000[0x18];
-};
 
 // Vertex glow particle system. The PParticleSystem base occupies the first
 // 0xE0 bytes; the members below start at 0xE0.

@@ -2,8 +2,10 @@
 #include "types.h"
 #include "Debug.h"
 #include "PParticleVertexGlow.h"
+#include "PFxMesh.h"
+#include "PGfxEngine.h"
 
-// TODO(header): foreign declarations
+// TODO(header): foreign declarations (hand-written ctor/dtor chain and vtable: PParticleSystem has no real ctor/dtor, PFxMesh ctor/dtor are explicit calls)
 extern "C" void *__ct__15PParticleSystemFv(void *);
 extern "C" void *__dt__15PParticleSystemFv(void *, short);
 extern "C" void *__ct__7PFxMeshFv(void *);
@@ -12,10 +14,6 @@ extern "C" void __dl__FPv(void *);
 extern unsigned char __vt__19PParticleVertexGlow[];
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern char gGfxEng[1504384];
-extern "C" void SetGlowSizeAndColor__10PGfxEngineFffPf(void *pThis, float fA, float fB, float *pColor);
-extern "C" void SetMaterial__10PGfxEngineFiPfbUlUl(void *pThis, int nTexture, float *pColor, bool bFlag, unsigned long nArg4, unsigned long nArg5);
-extern "C" void Render__7PFxMeshFv(void *pThis);
-extern "C" bool Init__7PFxMeshFP6PMNodeP6PMNode(void *pThis, PMNode *poGlowObj, PMNode *poAnimObj);
 extern "C" void sceVu0AddVector(void *pDst, void *pA, void *pB);
 extern "C" void sceVu0SubVector(void *pDst, void *pA, void *pB);
 extern "C" void sceVu0ScaleVector(void *pDst, void *pSrc, float fScale);
@@ -61,9 +59,9 @@ void PParticleVertexGlow::Render() {
         return;
     }
     float fSize = m_unk370;
-    SetGlowSizeAndColor__10PGfxEngineFffPf(gGfxEng, fSize, fSize, &m_unk360);
-    SetMaterial__10PGfxEngineFiPfbUlUl(gGfxEng, m_unk10, &m_unkC0, true, m_unk30, 0x50000);
-    Render__7PFxMeshFv(&m_unk340);
+    ((PGfxEngine *)gGfxEng)->SetGlowSizeAndColor(fSize, fSize, &m_unk360);
+    ((PGfxEngine *)gGfxEng)->SetMaterial(m_unk10, &m_unkC0, true, m_unk30, 0x50000);
+    m_unk340.Render();
 }
 
 // DRAFT: 0x001BE900 Animate__19PParticleVertexGlowFf
@@ -123,7 +121,7 @@ bool PParticleVertexGlow::Create(tagParticleVertexGlowParams *pParams, PMNode *p
     if (poGlowObj == 0) CdsAssert("PParticleVertexGlow.cpp", 0x1D, "poGlowObj");
     if (poAnimObj == 0) CdsAssert("PParticleVertexGlow.cpp", 0x1E, "poAnimObj");
     memcpy(&m_unkE0, pParams, 0x260);
-    bool bResult = Init__7PFxMeshFP6PMNodeP6PMNode(&m_unk340, poGlowObj, poAnimObj);
+    bool bResult = m_unk340.Init(poGlowObj, poAnimObj);
     m_unk358 = poAnimObj;
     m_unk374 = 0;
     m_unk378 = 1.0f;
