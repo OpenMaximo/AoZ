@@ -39,21 +39,21 @@ int CBefEntityData::Read(PPakFile *pFile, unsigned int nVersion)
     }
     nCount = m_unk88;
     if (nCount > 0) {
-        m_unk8C = (tagBefEditableVariableData *)__construct_new_array(
+        mpEditVarsData = (tagBefEditableVariableData *)__construct_new_array(
             __nwa__FUi(nCount * 0x58 + 0x10), __ct__26tagBefEditableVariableDataFv, 0, 0x58, nCount);
-        if (m_unk8C == 0) {
+        if (mpEditVarsData == 0) {
             CdsAssert("CBefEntityData.cpp", 0x77, "mpEditVarsData");
         }
-        memset(m_unk8C, 0, m_unk88 * 0x58);
+        memset(mpEditVarsData, 0, m_unk88 * 0x58);
         if (nVersion < 0x10001) {
             CDS_ASSERT(0x7E, !"Out of date BEF. Re-save EIF with latest runtime.");
         } else {
             nBytes = m_unk88 * 0x58;
-            if (Read__7PCDFileFPvUi(pFile, m_unk8C, nBytes) != nBytes) {
-                if (m_unk8C != 0) {
-                    __dla__FPv((char *)m_unk8C - 0x10);
+            if (Read__7PCDFileFPvUi(pFile, mpEditVarsData, nBytes) != nBytes) {
+                if (mpEditVarsData != 0) {
+                    __dla__FPv((char *)mpEditVarsData - 0x10);
                 }
-                m_unk8C = 0;
+                mpEditVarsData = 0;
                 return 0;
             }
         }

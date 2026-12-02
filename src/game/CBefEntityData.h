@@ -18,7 +18,7 @@ public:
     int m_unk4;                                 // 0x04
     char _pad008[0x80];                         // 0x08 record block read as one 0x80-byte record
     int m_unk88;                                // 0x88 edit variable count
-    tagBefEditableVariableData *m_unk8C;        // 0x8C edit variable array (0x58-byte elements)
+    tagBefEditableVariableData *mpEditVarsData; // 0x8C edit variable array (0x58-byte elements)
 };
 
 #endif
