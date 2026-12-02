@@ -533,7 +533,7 @@ void Innocent::Execute() {
         SetState(2);
         return;
     case 2:
-        if (*(unsigned char *)&_pad0E9[0] != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence(&pSeq[0]);
             (*(void (**)(void *))(*(char **)this + 0x78))(this);
             switch (m_unk1B4) {

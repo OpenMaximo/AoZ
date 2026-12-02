@@ -135,7 +135,7 @@ void AnimSegmentTrigger::Execute()
         SetState(1);
         return;
     case 1:
-        if (*(unsigned char *)&_pad0E9[0] != 0) {
+        if (m_unkE9 != 0) {
             if (ReadApparitionData(2, 0) == 0) {
                 if (m_iTriggerType != 0) {
                     if (m_iTriggerType == 1) {
@@ -198,7 +198,7 @@ default:
         }
         break;
     case 2:
-        if (*(unsigned char *)&_pad0E9[0] != 0) {
+        if (m_unkE9 != 0) {
             m_unk228 = 1;
             m_unk218 = m_unk1F4;
             m_unk21A = m_unk1F8;
@@ -219,7 +219,7 @@ default:
         }
         break;
     case 3:
-        if (*(unsigned char *)&_pad0E9[0] != 0) {
+        if (m_unkE9 != 0) {
             if (m_unk210 != 0) {
                 WriteApparitionData(2, 1, 0);
             }

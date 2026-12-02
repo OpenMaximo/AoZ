@@ -114,7 +114,7 @@ void MineableItem::Execute()
         }
         break;
     case 0:
-        if (*(unsigned char *)&_pad0E9[0] != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence(*(unsigned int **)MIT_ENTRY(0));
         }
         if (m_unk1BC != 0) {
@@ -122,7 +122,7 @@ void MineableItem::Execute()
         }
         break;
     case 1:
-        if (*(unsigned char *)&_pad0E9[0] != 0) {
+        if (m_unkE9 != 0) {
             if (m_unk1C0 == 2) {
                 PlaySequence(*(unsigned int **)MIT_ENTRY(0xC));
             } else if (m_unk1C0 == 1) {
@@ -145,7 +145,7 @@ void MineableItem::Execute()
         }
         break;
     case 3:
-        if (*(unsigned char *)&_pad0E9[0] != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence(*(unsigned int **)MIT_ENTRY(0x10));
             if ((m_unk1C8 & ~0x5C0) == 2) {
                 SpawnPickups(0, m_unk1B4 + 3 - m_unk1C0, TreasureVelocity, true);
