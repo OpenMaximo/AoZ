@@ -23,12 +23,12 @@ public:
     void Render();
 
     PMNode *m_unkE0[0x40];      // 0x0E0 cleared by the constructor (memset)
-    void *m_unk1E0;             // 0x1E0 freed with __dla__ by the destructor
+    void *mpInstanceData;       // 0x1E0 freed with __dla__ by the destructor
     int m_unk1E4;               // 0x1E4 cleared by Start and Stop
-    int m_unk1E8;               // 0x1E8
+    int miNumInstances;         // 0x1E8
     void *m_unk1EC;             // 0x1EC shader and fx-instance list, tested by Render
-    void *m_unk1F0;             // 0x1F0 child object; its vtable slots 0x20 and 0x1C are called
-    void *m_unk1F4;             // 0x1F4 freed with __dla__ by the destructor
+    void *mpMasterFx;           // 0x1F0 child object; its vtable slots 0x20 and 0x1C are called
+    void *mpFxInstanceData;     // 0x1F4 freed with __dla__ by the destructor
     int m_unk1F8;               // 0x1F8
     float m_unk1FC;             // 0x1FC
     float m_unk200;             // 0x200

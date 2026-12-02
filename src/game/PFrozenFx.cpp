@@ -29,7 +29,7 @@ extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" void *GetResource__16PParticleManagerFUi(void *pMgr, unsigned int nId);
 extern "C" void *Create__16PParticleManagerFUifffP6PMNodeb(void *pMgr, unsigned int nId, float fA, float fB, float fC, PMNode *pNode, bool bFlag);
 
-// Child object stored at m_unk1F0. Only the slots this file calls are named;
+// Child object stored at mpMasterFx. Only the slots this file calls are named;
 // slot N is virtual number (N - 8) / 4.
 class PFrozenFxChild {
 public:
@@ -66,8 +66,8 @@ void PFrozenFx::UpdateFxInstances() {
     nSrc = 0;
     nDst = 0;
     for (i = 0; i < m_unk1F8; i++) {
-        pDst = (char *)m_unk1F4 + nDst;
-        if (!(nSrc < m_unk1E8)) {
+        pDst = (char *)mpFxInstanceData + nDst;
+        if (!(nSrc < miNumInstances)) {
             CdsAssert("PFrozenFx.cpp", 0x16A, "aiNode < miNumInstances");
         }
         pNode = (char *)m_unkE0[nSrc];
@@ -89,10 +89,10 @@ void PFrozenFx::UpdateMeshInstances() {
     float vec[4];
     int i;
 
-    for (i = 0; i < m_unk1E8; i++) {
+    for (i = 0; i < miNumInstances; i++) {
         PMNode *apNode;
         float (*pBlock)[4][4];
-        pBlock = (float (*)[4][4])((char *)m_unk1E0 + i * 0x60);
+        pBlock = (float (*)[4][4])((char *)mpInstanceData + i * 0x60);
         char *pTab = (char *)this + 0xE0;
         apNode = *(PMNode **)(pTab + i * 4);
         if (apNode == 0) {
@@ -124,11 +124,11 @@ void PFrozenFx::UpdateMeshInstances() {
 // FUNCTION: 0x001FA130 GetValidNodes__9PFrozenFxFP6PMNodePP6PMNode
 void PFrozenFx::GetValidNodes(PMNode *pNode, PMNode **ppOut) {
     if (pNode->m_unk10 != 0) {
-        if (m_unk1E8 >= 0x41) {
+        if (miNumInstances >= 0x41) {
             return;
         }
-        ppOut[m_unk1E8] = pNode;
-        m_unk1E8++;
+        ppOut[miNumInstances] = pNode;
+        miNumInstances++;
     }
     PArray *pList = (PArray *)&pNode->m_unk14;
     if (pList != 0) {
@@ -146,7 +146,7 @@ void PFrozenFx::GetValidNodes(PMNode *pNode, PMNode **ppOut) {
 // FUNCTION: 0x001FA210 Stop__9PFrozenFxFv
 void PFrozenFx::Stop() {
     m_unk18 = 0;
-    void *pChild = m_unk1F0;
+    void *pChild = mpMasterFx;
     if (pChild != 0) {
         ((PFrozenFxChild *)pChild)->Slot6();
         UpdateFxInstances();
@@ -158,7 +158,7 @@ void PFrozenFx::Stop() {
 void PFrozenFx::Start() {
     m_unk15 = 1;
     m_unk18 = 1;
-    void *pChild = m_unk1F0;
+    void *pChild = mpMasterFx;
     if (pChild != 0) {
         ((PFrozenFxChild *)pChild)->Slot6();
         UpdateFxInstances();
@@ -169,9 +169,9 @@ void PFrozenFx::Start() {
 // FUNCTION: 0x001FA2C0 FadeAndDie__9PFrozenFxFUi
 void PFrozenFx::FadeAndDie(unsigned int nFlag) {
     ((PFrozenFxView *)this)->Stop();
-    if (m_unk1F0 != 0) {
+    if (mpMasterFx != 0) {
         UpdateFxInstances();
-        ((PFrozenFxChild *)m_unk1F0)->Slot5(nFlag);
+        ((PFrozenFxChild *)mpMasterFx)->Slot5(nFlag);
     }
 }
 
@@ -200,23 +200,23 @@ void PFrozenFx::Render() {
             int nSize = (i < (unsigned int)pList->nCount) ? pList->pEntries[i].nSize : 0;
             void *pData = (i < (unsigned int)pList->nCount) ? pList->pEntries[i].pData : 0;
             ((PGfxEngine *)gGfxEng)->BeginFxInstances(pData, nSize, false);
-            (*(PDisplayList **)(gGfxEng + 0x154C80))->DrawFxInstances((struct tagVuFxInstance *)m_unk1E0, m_unk1E4, false);
+            (*(PDisplayList **)(gGfxEng + 0x154C80))->DrawFxInstances((struct tagVuFxInstance *)mpInstanceData, m_unk1E4, false);
         }
         ((PGfxEngine *)gGfxEng)->SetZBufferUpdate(false, (eGsContext)0);
     }
-    if (m_unk1F0 != 0 && ((PParticleSystem *)m_unk1F0)->m_unk15 != 0 && m_unkA4 != 0) {
+    if (mpMasterFx != 0 && ((PParticleSystem *)mpMasterFx)->m_unk15 != 0 && m_unkA4 != 0) {
         float aVec[4];
-        sceVu0CopyVector(aVec, &((PParticleSystem *)m_unk1F0)->m_unkC0);
-        ((PGfxEngine *)gGfxEng)->SetMaterial((int)((PParticleSystem *)m_unk1F0)->m_unk10, aVec, true, ((PParticleSystem *)m_unk1F0)->m_unk30, 0x50000);
-        unsigned int nRemain = ((PParticleSystem *)m_unk1F0)->m_unk04;
+        sceVu0CopyVector(aVec, &((PParticleSystem *)mpMasterFx)->m_unkC0);
+        ((PGfxEngine *)gGfxEng)->SetMaterial((int)((PParticleSystem *)mpMasterFx)->m_unk10, aVec, true, ((PParticleSystem *)mpMasterFx)->m_unk30, 0x50000);
+        unsigned int nRemain = ((PParticleSystem *)mpMasterFx)->m_unk04;
         unsigned int nChunks = nRemain / 40 + ((nRemain % 40) ? 1 : 0);
-        char *pBase = (char *)((PParticleSystem *)m_unk1F0)->m_unk08;
+        char *pBase = (char *)((PParticleSystem *)mpMasterFx)->m_unk08;
         int nOff = 0;
         for (unsigned int i = 0; i < nChunks; i++) {
             unsigned int nCount = (nRemain < 0x28) ? nRemain : 0x28;
             nRemain -= nCount;
-            ((PGfxEngine *)gGfxEng)->BeginParticleInstances((struct tagVuParticle *)(pBase + nOff), nCount, ((PParticleSystem *)m_unk1F0)->m_unkB8, ((PParticleSystem *)m_unk1F0)->m_unkBC, false);
-            (*(PDisplayList **)(gGfxEng + 0x154C80))->DrawStaticInstances((struct tagVuStaticInstance *)m_unk1F4, m_unk1F8, 0x28, 0, 1, false);
+            ((PGfxEngine *)gGfxEng)->BeginParticleInstances((struct tagVuParticle *)(pBase + nOff), nCount, ((PParticleSystem *)mpMasterFx)->m_unkB8, ((PParticleSystem *)mpMasterFx)->m_unkBC, false);
+            (*(PDisplayList **)(gGfxEng + 0x154C80))->DrawStaticInstances((struct tagVuStaticInstance *)mpFxInstanceData, m_unk1F8, 0x28, 0, 1, false);
             nOff += 0x500;
         }
     }
@@ -225,19 +225,19 @@ void PFrozenFx::Render() {
 // FUNCTION: 0x001FA590 Animate__9PFrozenFxFf
 void PFrozenFx::Animate(float fArg) {
     float fStep = fArg;
-    if (m_unk1F0 == 0) {
+    if (mpMasterFx == 0) {
         CdsAssert("PFrozenFx.cpp", 0x96, "mpMasterFx");
     }
-    m_unk16 = ((PFrozenFx *)m_unk1F0)->m_unk16;
+    m_unk16 = ((PFrozenFx *)mpMasterFx)->m_unk16;
     m_unk15 = m_unk18;
     m_unkD0 = m_unk204;
     int nStep = m_unk1E4 + 2;
-    m_unk1E4 = (m_unk1E8 < nStep) ? m_unk1E8 : nStep;
+    m_unk1E4 = (miNumInstances < nStep) ? miNumInstances : nStep;
     if (m_unk15 != 0 && m_unk16 == 0 && m_unkA4 != 0) {
         UpdateMeshInstances();
     }
-    if (m_unk1F0 != 0) {
-        ((PFrozenFxChild *)m_unk1F0)->Slot1(fStep);
+    if (mpMasterFx != 0) {
+        ((PFrozenFxChild *)mpMasterFx)->Slot1(fStep);
     }
 }
 
@@ -261,13 +261,13 @@ int PFrozenFx::Create(PMNode *pNode, float *pVec, float fA, float fB, float fC) 
     } else {
         GetValidNodes(pNode, (PMNode **)m_unkE0);
     }
-    PParticleSystem::Create(m_unk1E8, false);
+    PParticleSystem::Create(miNumInstances, false);
     m_unk1EC = GetResource__16PParticleManagerFUi(gGfxEng + 0x154F00, 0x86000003);
     if (m_unk1EC == 0) {
         return 0;
     }
-    m_unk1E0 = __nwa__FUi(m_unk1E8 * 0x60);
-    if (m_unk1E0 == 0) {
+    mpInstanceData = __nwa__FUi(miNumInstances * 0x60);
+    if (mpInstanceData == 0) {
         CdsAssert("PFrozenFx.cpp", 0x54, "mpInstanceData");
     }
     m_unk1E4 = 0;
@@ -275,8 +275,8 @@ int PFrozenFx::Create(PMNode *pNode, float *pVec, float fA, float fB, float fC) 
     m_unk200 = fC;
     int nSrc = 0;
     int nDst = 0;
-    for (int i = 0; i < m_unk1E8; i++) {
-        char *pDst = (char *)m_unk1E0 + nDst;
+    for (int i = 0; i < miNumInstances; i++) {
+        char *pDst = (char *)mpInstanceData + nDst;
         if (*(void **)((char *)this + 0xE0 + nSrc) == 0) {
             CdsAssert("PFrozenFx.cpp", 0x60, "apNode");
         }
@@ -297,21 +297,21 @@ int PFrozenFx::Create(PMNode *pNode, float *pVec, float fA, float fB, float fC) 
     if (pFirst != 0) {
         ((PFrozenFxView *)this)->Slot3((char *)pFirst + 0x40);
     }
-    m_unk1F0 = Create__16PParticleManagerFUifffP6PMNodeb(gInterface + 0x4F0, 0x830001D8, 0.0f, 0.0f, 0.0f, 0, false);
-    if (m_unk1F0 == 0) {
+    mpMasterFx = Create__16PParticleManagerFUifffP6PMNodeb(gInterface + 0x4F0, 0x830001D8, 0.0f, 0.0f, 0.0f, 0, false);
+    if (mpMasterFx == 0) {
         CdsAssert("PFrozenFx.cpp", 0x73, "mpMasterFx");
     }
-    int n = m_unk1E8 / 4;
+    int n = miNumInstances / 4;
     m_unk1F8 = (n < 2) ? 1 : n;
-    m_unk1F4 = __nwa__FUi(m_unk1F8 * 0x50);
-    if (m_unk1F4 == 0) {
+    mpFxInstanceData = __nwa__FUi(m_unk1F8 * 0x50);
+    if (mpFxInstanceData == 0) {
         CdsAssert("PFrozenFx.cpp", 0x77, "mpFxInstanceData");
     }
     nDst = 0;
     nSrc = 0;
     for (int i = 0; i < m_unk1F8; i++) {
-        char *pDst = (char *)m_unk1F4 + nDst;
-        if (!(nSrc < m_unk1E8)) {
+        char *pDst = (char *)mpFxInstanceData + nDst;
+        if (!(nSrc < miNumInstances)) {
             CdsAssert("PFrozenFx.cpp", 0x7E, "aiNode < miNumInstances");
         }
         char *pNodeE = ((char **)((char *)this + 0xE0))[nSrc];
@@ -340,17 +340,17 @@ extern "C" void *__dt__9PFrozenFxFv(void *pThis, short nFlag) {
     if (pThis != 0) {
         PFrozenFx *pSelf = (PFrozenFx *)pThis;
         *(void **)pThis = __vt__9PFrozenFx;
-        if (pSelf->m_unk1E0 != 0) {
-            __dla__FPv(pSelf->m_unk1E0);
-            pSelf->m_unk1E0 = 0;
+        if (pSelf->mpInstanceData != 0) {
+            __dla__FPv(pSelf->mpInstanceData);
+            pSelf->mpInstanceData = 0;
         }
-        if (pSelf->m_unk1F4 != 0) {
-            __dla__FPv(pSelf->m_unk1F4);
-            pSelf->m_unk1F4 = 0;
+        if (pSelf->mpFxInstanceData != 0) {
+            __dla__FPv(pSelf->mpFxInstanceData);
+            pSelf->mpFxInstanceData = 0;
         }
-        if (pSelf->m_unk1F0 != 0) {
-            delete (PFrozenFxChild *)pSelf->m_unk1F0;
-            pSelf->m_unk1F0 = 0;
+        if (pSelf->mpMasterFx != 0) {
+            delete (PFrozenFxChild *)pSelf->mpMasterFx;
+            pSelf->mpMasterFx = 0;
         }
         __dt__15PParticleSystemFv(pThis, 0);
         if (nFlag > 0) {
@@ -363,10 +363,10 @@ extern "C" void *__dt__9PFrozenFxFv(void *pThis, short nFlag) {
 // FUNCTION: 0x001FABA0 __ct__9PFrozenFxFv
 PFrozenFx::PFrozenFx() {
     *(void **)this = __vt__9PFrozenFx;
-    m_unk1E0 = 0;
-    m_unk1E8 = 0;
+    mpInstanceData = 0;
+    miNumInstances = 0;
     m_unk1EC = 0;
-    m_unk1F4 = 0;
+    mpFxInstanceData = 0;
     m_unk1F8 = 0;
     memset(m_unkE0, 0, 0x100);
 }
