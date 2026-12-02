@@ -14,7 +14,8 @@ extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void sceVu0SubVector(float *, float *, float *);
 extern "C" void sceVu0Normalize(float *, float *);
 extern "C" void sceVu0ScaleVector(float *, float *, float);
-// why: a member SetState(0x19) at the ChooseAttack site changes AttachSparkEffect's constant order (4 words)
+// why: member calls at these ChooseAttack sites (SetState 0x19, RandomIntRange) change AttachSparkEffect's constant order (4 words)
+extern "C" int RandomIntRange__7MathAPIFii(int, int);
 extern "C" void SetState__15EntityBaseClassFi(void *, int);
 extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *, void *, unsigned int);
 extern "C" float FastMath_Fabs__Ff(float);
@@ -44,7 +45,6 @@ extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(EntityBaseCla
 extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(MathAPI *, EntityBaseClass *, float (*)[4], float); // MathAPI::FacingPoint is declared bool; the original uses the int result
 extern "C" float Round180__Ff(float);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*)[4], float (*)[4]);
-extern "C" int RandomIntRange__7MathAPIFii(int, int);
 
 extern "C" void *EffectValid__9EffectAPIFUi(EffectAPI *, unsigned int);
 extern "C" void SetVelocity__7PhysicsFff(void *, float, float);
@@ -272,7 +272,7 @@ void ClockworkPuncher::AttachDamageMesh() {
     PMNode *pFound;
     char *pSkeleton;
 
-    m_unk2B8 += RandomIntRange__7MathAPIFii(0, 2);
+    m_unk2B8 += MathAPI::RandomIntRange(0, 2);
     if (m_unk2B8 >= 4) {
         m_unk2B8 -= 4;
     }
@@ -488,7 +488,7 @@ void ClockworkPuncher::CheckBlockAttack() {
             pPlayerPt = pPlayerPt ? pPlayerPt + 0x80 : pPlayer + 0x190;
             if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPt, (float (*)[4])pThisPt) <= 20.0f) {
                 if (PlayerFacingUs()) {
-                    if (RandomIntRange__7MathAPIFii(1, 100) < 0x10) {
+                    if (MathAPI::RandomIntRange(1, 100) < 0x10) {
                         SetState(0xC);
                     }
                 }
@@ -504,17 +504,17 @@ int ClockworkPuncher::CanAttackPlayer() {
         char *pPlayerPt = *(char **)((char *)EntityManager::mPlayerAPI + 0x3C);
         pPlayerPt = pPlayerPt ? pPlayerPt + 0x80 : (char *)EntityManager::mPlayerAPI + 0x190;
         if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPt, (float (*)[4])pThisPt) <= 30.0f) {
-            int nRoll = RandomIntRange__7MathAPIFii(1, 100);
+            int nRoll = MathAPI::RandomIntRange(1, 100);
             if (nRoll < 0x33) {
                 if (RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, EntityManager::mPlayerAPI, 0)) {
                     m_unk272 = 0;
-                    m_unk214 = EntityManager::mTimerAPI.CreateTimer(m_unk04, RandomIntRange__7MathAPIFii(1, 2), false);
+                    m_unk214 = EntityManager::mTimerAPI.CreateTimer(m_unk04, MathAPI::RandomIntRange(1, 2), false);
                     return 1;
                 }
             }
             if (nRoll > 0x32) {
                 m_unk272 = 0;
-                m_unk214 = EntityManager::mTimerAPI.CreateTimer(m_unk04, RandomIntRange__7MathAPIFii(1, 2), false);
+                m_unk214 = EntityManager::mTimerAPI.CreateTimer(m_unk04, MathAPI::RandomIntRange(1, 2), false);
             }
         }
     }
@@ -918,7 +918,7 @@ void ClockworkPuncher::Execute() {
         int nV = m_unk2C8;
         if (nV == 0) {
             AttachSparkEffect();
-            m_unk2C8 = RandomIntRange__7MathAPIFii(5, 0xF);
+            m_unk2C8 = MathAPI::RandomIntRange(5, 0xF);
         } else {
             m_unk2C8 = nV - 1;
         }
@@ -937,7 +937,7 @@ void ClockworkPuncher::Execute() {
                 CdsAssert("ClockworkPuncher.cpp", 0x175, "pSkeleton");
             }
             BuildDispList__9PSkeletonFv(m_unk3C);
-            m_unk2CC = RandomIntRange__7MathAPIFii(0xF, 0x1E);
+            m_unk2CC = MathAPI::RandomIntRange(0xF, 0x1E);
             m_unk2D0 = -1;
         } else if (nV > 0) {
             m_unk2D0 = nV - 1;
@@ -945,7 +945,7 @@ void ClockworkPuncher::Execute() {
         nV = m_unk2CC;
         if (nV == 0) {
             AttachDamageMesh();
-            m_unk2D0 = RandomIntRange__7MathAPIFii(3, 5);
+            m_unk2D0 = MathAPI::RandomIntRange(3, 5);
             m_unk2CC = -1;
         } else if (nV > 0) {
             m_unk2CC = nV - 1;
@@ -1231,7 +1231,7 @@ void ClockworkPuncher::Execute() {
         }
         if (m_unk3C[0x3F] & 4) {
             if (Stalled(2.0f) != 0) {
-                if (RandomIntRange__7MathAPIFii(1, 0x64) & 1) {
+                if (MathAPI::RandomIntRange(1, 0x64) & 1) {
                     SetState(0x13);
                 } else {
                     SetState(0x10);
@@ -1315,7 +1315,7 @@ void ClockworkPuncher::Execute() {
         }
         if (m_unk3C[0x3F] & 4) {
             if (Stalled(2.0f) != 0) {
-                if (RandomIntRange__7MathAPIFii(1, 0x64) & 1) {
+                if (MathAPI::RandomIntRange(1, 0x64) & 1) {
                     SetState(0x13);
                 } else {
                     SetState(0x10);
@@ -1507,7 +1507,7 @@ void ClockworkPuncher::Execute() {
         }
         if (m_unk3C[0x3F] & 4) {
             if (Stalled(2.0f) != 0) {
-                if (RandomIntRange__7MathAPIFii(1, 0x64) & 1) {
+                if (MathAPI::RandomIntRange(1, 0x64) & 1) {
                     SetState(0x13);
                 } else {
                     SetState(0x10);
