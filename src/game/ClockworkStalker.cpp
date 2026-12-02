@@ -7,8 +7,8 @@
 
 // TODO(header): foreign declarations still local to this file: TimerAPI, EffectAPI, EntityManager, PMNodeView,
 // ZinShell and the Physics/Shadow/PMNode/EffectAPI/EntityManager externs, the animation sequence and mesh data symbols,
-// and the libc/sce helpers. EntityBaseClass.h still lacks named members for 0x0E9 (position-block-valid flag) and
-// 0x18C (float copied to the 0x1C4/0x1D4 fields); both are read through a raw (char *)this offset below. Raw
+// and the libc/sce helpers. EntityBaseClass.h names 0x0E9 (m_unkE9, position-block-valid flag) and
+// 0x18C (m_unk18C, copied to the 0x1C4/0x1D4 fields as an int). Raw
 // offsets into other entities (the player's 0x1CC/0x23D2/0x154, m_unk3C + 0x34..0x90, Physics + 0xE4..0x11C) also remain.
 extern char ClockworkStalker_DashShortSeq[60];
 extern char ClockworkStalker_DashShortLoopSeq[60];
@@ -651,7 +651,7 @@ void ClockworkStalker::Execute() {
     static int init;
     switch (m_unk20) {
     case -1:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk200[0] = m_unk1C8;
             m_unk200[1] = m_unk1CC;
             m_unk200[2] = m_unk1D0;
@@ -702,8 +702,8 @@ void ClockworkStalker::Execute() {
                 CdsAssert(lit_0026C030, 0x166, lit_0026C130);
             }
             if (m_unk1D8 != 0) {
-                m_unk1C4 = *(int *)((char *)this + 0x18C);
-                m_unk1D4 = *(int *)((char *)this + 0x18C);
+                m_unk1C4 = *(int *)&m_unk18C;
+                m_unk1D4 = *(int *)&m_unk18C;
             }
             if (m_unk1E0 != 2) {
                 EntityBaseClass *pl = mPlayerAPI__13EntityManager;
@@ -729,7 +729,7 @@ void ClockworkStalker::Execute() {
         }
         break;
     case 10:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             switch (m_unk1E0) {
             case 1:
             case 3:
@@ -805,7 +805,7 @@ block_99:
         break;
     case 18: {
         float sp70[4];
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             MathAPI::GetForwardVector((EntityBaseClass *)this, sp70);
             sceVu0Normalize(sp70, sp70);
             sceVu0ScaleVector(sp70, sp70, *(float *)&m_unk1F8);
@@ -913,7 +913,7 @@ block_150:
         goto block_541;
     }
     case 33:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySound(0x4E3DU);
             PlaySequence((unsigned int *)ClockworkStalker_Taunt2Seq);
             m_unk2E4 = (unsigned int *)ClockworkStalker_Taunt2Seq;
@@ -926,7 +926,7 @@ block_150:
     case 26: {
         int blk[4];
         int t;
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             char *var8 = (m_unk3C != 0) ? m_unk3C + 0x80 : &m_unk190;
             *(u_long128 *)m_unk240 = *(u_long128 *)var8;
             m_unk280 = mTimerAPI__13EntityManager.CreateTimer(m_unk04, MathAPI::RandomIntRange(0x168, 0x258), true);
@@ -1054,7 +1054,7 @@ block_150:
         goto block_541;
     }
     case 25: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             RemoveFromAttackSystem();
             ClockworkShadowShell *shadow = (ClockworkShadowShell *)m_unkD4;
             if (shadow != 0) {
@@ -1084,7 +1084,7 @@ block_231:
         goto block_541;
     }
     case 27:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk270 = (int)Find__6PMNodeFUi(m_unk3C, 0xE1612999U);
             temp_v1_11 = (PMNodeView *)m_unk270;
             *(int *)((char *)temp_v1_11 + 0x94) = m_unk274;
@@ -1106,7 +1106,7 @@ block_231:
         }
         goto block_541;
     case 0: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             int temp_v1_12 = m_unk2A0;
             if (temp_v1_12 != 2) {
                 if (temp_v1_12 == 1) {
@@ -1235,7 +1235,7 @@ block_305:
     }
     case 32: {
         float spA0[4];
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence((unsigned int *)ClockworkStalker_DashShortSeq);
             m_unk2E4 = (unsigned int *)ClockworkStalker_DashShortSeq;
             char *ownSide = (m_unk3C != 0) ? m_unk3C + 0x80 : &m_unk190;
@@ -1310,7 +1310,7 @@ block_319:
     }
     case 34: {
         float spB0[4];
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             *(u_long128 *)spB0 = *(u_long128 *)&m_unk2C0;
             spB0[1] += 10.0f;
             if (MathAPI::GetGroundPos(&spB0) == 0) {
@@ -1351,7 +1351,7 @@ block_365:
         return;
     }
     case 31: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence((unsigned int *)ClockworkStalker_DashBackSeq);
             m_unk2E4 = (unsigned int *)ClockworkStalker_DashBackSeq;
             FacePlayer(0.15f);
@@ -1377,7 +1377,7 @@ block_365:
     }
     case 4: {
         unsigned int *var_v1_6;
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             *(int *)((char *)m_unk38 + 0xEC) = 0x80113F55U;
             EntityBaseClass *player = mPlayerAPI__13EntityManager;
             char *playerSide = (player->m_unk3C != 0) ? player->m_unk3C + 0x80 : (char *)player + 0x190;
@@ -1448,7 +1448,7 @@ block_365:
         goto block_541;
     case 21: {
         unsigned int *var_v0_22;
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             if (m_unk2D4 != 0) {
                 PlaySound(0x4E3CU);
                 PlaySequence((unsigned int *)ClockworkStalker_JuggleInAirSeq);
@@ -1467,7 +1467,7 @@ block_365:
         goto block_541;
     }
     case 12:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             RemoveFromAttackSystem();
             switch (m_unk22C) {
             case 8:
@@ -1492,7 +1492,7 @@ block_365:
         }
         goto block_541;
     case 23:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             *(int *)((char *)m_unk38 + 0xEC) = 0x80113FD5;
             PlaySequence((unsigned int *)ClockworkStalker_GetUpSeq);
             m_unk2E4 = (unsigned int *)ClockworkStalker_GetUpSeq;
@@ -1503,7 +1503,7 @@ block_365:
         }
         goto block_541;
     case 5: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             EntityBaseClass *inst = (EntityBaseClass *)InstanceIsValid(m_unk2DC);
             if (inst != 0) {
                 char *instSide = (inst->m_unk3C != 0) ? inst->m_unk3C + 0x80 : (char *)inst + 0x190;
@@ -1547,7 +1547,7 @@ block_365:
         goto block_541;
     }
     case 6: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence((unsigned int *)ClockworkStalker_LowSweepSeq);
             m_unk2E4 = (unsigned int *)ClockworkStalker_LowSweepSeq;
         }
@@ -1567,7 +1567,7 @@ block_365:
         goto block_541;
     }
     case 7: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             mTimerAPI__13EntityManager.KillTimer(m_unk2D8);
             m_unk2D5 = 0;
             m_unk2D8 = mTimerAPI__13EntityManager.CreateTimer(m_unk04, 1U, false);
@@ -1600,7 +1600,7 @@ block_365:
     }
     case 9:
     {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             float spC0[4];
             *(int *)(m_unk3C + 0x18) = 0;
             char *var_v0_27 = 0;
@@ -1643,7 +1643,7 @@ block_365:
     }
     case 24:
     {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk10C &= 0xF8FFFFFF;
             KillTimers();
             WriteApparitionData(1, -3, 0U);
