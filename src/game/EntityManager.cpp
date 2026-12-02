@@ -175,7 +175,6 @@ public:
 };
 extern MemMgrType MemMgr;
 
-extern char *mpEntMgr__15EntityBaseClass;   // pointer global, its target holds the Player at 0x505C
 
 extern "C" void EnableFxByType__16PParticleManagerF7ePSTypeb(void *pMgr, int theType, bool arg0);
 extern "C" void __dt__6PArrayFv(void *pThis, short destroyFlag);
@@ -1995,8 +1994,7 @@ int EntityBaseClass::GetArenaWaveID() {
 
 // FUNCTION: 0x00149F40 SetArenaRadius__15EntityBaseClassFf
 void EntityBaseClass::SetArenaRadius(float value) {
-    // why: this file declares its own local EntityBaseClass without m_unk18C (not the header class)
-    *(float *)((char *)this + 0x18C) = value;
+    m_unk18C = value;
 }
 
 // FUNCTION: 0x00149F50 ReceivedSpirit__15EntityBaseClassFv
@@ -2157,7 +2155,7 @@ bool EntityBaseClass::CameraLookingAtMe() {
 // FUNCTION: 0x0014A290 PlingInnocent__15EntityBaseClassFv
 void EntityBaseClass::PlingInnocent() {
     float sp40[4];
-    Player *player = *(Player **)(mpEntMgr__15EntityBaseClass + 0x505C);
+    Player *player = *(Player **)((char *)mpEntMgr + 0x505C);
     char *a2 = m_unk3C != 0 ? m_unk3C + 0x80 : (char *)this + 0x190;
     char *a1 = player->m_unk3C != 0 ? (char *)player->m_unk3C + 0x80 : (char *)player->m_unk190;
     sceVu0SubVector(sp40, (float *)a1, (float *)a2);
