@@ -2,24 +2,23 @@
 #include "Debug.h"
 #include "PParticleLiteExplosion.h"
 #include "PMat4.h"
+#include "FastMath.h"
+#include "GsUtils.h"
+#include "PGfxEngine.h"
+#include "PDisplayList.h"
+// libc/SDK, no game owner
 extern "C" void sceVu0CopyVector(float *pDst, float *pSrc);
 
 // TODO(header): foreign declarations
-extern "C" void *__ct__15PParticleSystemFv(void *);
-extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dl__FPv(void *);
 extern "C" int rand(void);
 extern "C" float sqrtf(float x);
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
-void FastMath_VectorFabs(float *pDst, float *pSrc);
 extern unsigned char __vt__22PParticleLiteExplosion[];
-extern char gGfxEng[1504384];
-extern "C" void *AllocParticles__12PDisplayListFii(void *pThis, int nCount, int nSize);
-extern "C" void DmaScratchPadToMainMem__FPvPvsbb(void *pSpad, void *pMain, short nSize, bool bFlagA, bool bFlagB);
+extern PGfxEngine gGfxEng;  // data symbol, tus.tsv maps code only
 extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float fScale);
 extern "C" void Vu0_Normalize_Vector(void);
-extern "C" float FastMath_Sin180__Ff(float fAngle);
+void FastMath_VectorFabs(float *pDst, float *pSrc);  // not in FastMath.h (28 includers)
 extern "C" float FastMath_Cos180__Ff(float fAngle);
 
 #define LITE_ASSERT(line, cond, msg) ((cond) ? (void)0 : CdsAssert("PParticleLiteExplosion.cpp", line, msg))
@@ -57,7 +56,7 @@ void PParticleLiteExplosion::AnimateRotatableParticles(float fDt) {
         return;
     }
     m_unkD0 = m_unk1C0;
-    pOut = AllocParticles__12PDisplayListFii(gGfxEng + 0x154C80, m_unk04, 3);
+    pOut = ((PDisplayList *)((char *)&gGfxEng + 0x154C80))->AllocParticles(m_unk04, 3);
     LITE_ASSERT(0x176, pOut != 0, "apVuParticles");
     m_unk08 = pOut;
     if (m_unk04 < 0xAB) {
@@ -148,7 +147,7 @@ void PParticleLiteExplosion::AnimateRotatableParticles(float fDt) {
         }
     }
     if (((int)pOut & 0x70000000) == 0x70000000) {
-        DmaScratchPadToMainMem__FPvPvsbb(pOut, m_unk08, (short)(m_unk04 * 0x30), false, true);
+        DmaScratchPadToMainMem(pOut, m_unk08, (short)(m_unk04 * 0x30), false, true);
     }
 }
 
@@ -237,7 +236,7 @@ void PParticleLiteExplosion::Animate(float fDt) {
         return;
     }
     m_unkD0 = m_unk1C0;
-    pOut = AllocParticles__12PDisplayListFii(*(void **)(gGfxEng + 0x154C80), m_unk04, 2);
+    pOut = gGfxEng.m_unk154C80->AllocParticles(m_unk04, 2);
     LITE_ASSERT(0x74, pOut != 0, "apVuParticles");
     m_unk08 = pOut;
     pBase = (char *)pOut;
@@ -372,7 +371,7 @@ void PParticleLiteExplosion::Animate(float fDt) {
                 fF21a = 180.0f * (((float)((int)(fF21 * (fF5 + (((0.5f * fF5) - fF5) * LiteRandOf(nSeedA)))) % 360) / 180.0f) - 1.0f);
                 fF22b = fF7 + (fTmp4 + (2.0f * fTmp2 * LiteRandOf(nSeedB)));
                 fF23 = fF7 + (fTmp4 + (2.0f * fTmp2 * LiteRandOf(m_unkD0)));
-                fSin = FastMath_Sin180__Ff(fF21a);
+                fSin = FastMath_Sin180(fF21a);
                 fCos = FastMath_Cos180__Ff(fF21a);
                 pP[4] = fF22b * fCos;
                 pP[5] = fF23 * fSin;
@@ -393,7 +392,7 @@ void PParticleLiteExplosion::Animate(float fDt) {
         }
     }
     if (((unsigned int)pBase & 0x70000000) == 0x70000000) {
-        DmaScratchPadToMainMem__FPvPvsbb(pBase, m_unk08, (short)(m_unk04 * 2), false, true);
+        DmaScratchPadToMainMem(pBase, m_unk08, (short)(m_unk04 * 2), false, true);
     }
 }
 
@@ -429,20 +428,11 @@ int PParticleLiteExplosion::Create(tagParticleLiteExplosionParams *pParams, floa
 }
 
 // FUNCTION: 0x001F77B0 __dt__22PParticleLiteExplosionFv
-extern "C" void *__dt__22PParticleLiteExplosionFv(void *pThis, short nFlag) {
-    if (pThis != 0) {
-        *(void **)pThis = __vt__22PParticleLiteExplosion;
-        __dt__15PParticleSystemFv(pThis, 0);
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
-    }
-    return pThis;
+PParticleLiteExplosion::~PParticleLiteExplosion() {
+    *(unsigned char **)this = __vt__22PParticleLiteExplosion;
 }
 
 // FUNCTION: 0x001F7810 __ct__22PParticleLiteExplosionFv
-extern "C" void *__ct__22PParticleLiteExplosionFv(void *pThis) {
-    __ct__15PParticleSystemFv(pThis);
-    *(void **)pThis = __vt__22PParticleLiteExplosion;
-    return pThis;
+PParticleLiteExplosion::PParticleLiteExplosion() {
+    *(unsigned char **)this = __vt__22PParticleLiteExplosion;
 }

@@ -23,6 +23,8 @@ struct tagParticleLiteExplosionParams {
 // bytes; the members below start at 0xE0.
 class PParticleLiteExplosion : public PParticleSystem {
 public:
+    PParticleLiteExplosion();
+    ~PParticleLiteExplosion();
     int Create(tagParticleLiteExplosionParams *pParams, float fA, float fB, float fC);
     void Start(float fScale);
     void Start();
