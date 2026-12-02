@@ -265,7 +265,6 @@ public:
 
 extern char *mpEntMgr__15EntityBaseClass;   // pointer global, its target holds the Player at 0x505C
 
-extern "C" void EnableFx__6PMNodeFbb(PMNode *pNode, bool arg0, bool arg1);
 extern "C" void EnableFxByType__16PParticleManagerF7ePSTypeb(void *pMgr, int theType, bool arg0);
 extern "C" void __dt__6PArrayFv(void *pThis, short destroyFlag);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
@@ -349,7 +348,7 @@ void EntityManager::EnableParticleFx(bool arg0) {
                     if (!found) {
                         pChild = pNode->m_unk3C;
                         if (pChild != 0) {
-                            EnableFx__6PMNodeFbb(pChild, arg0, 1);
+                            pChild->EnableFx(arg0, true);
                         }
                     }
                     unsigned int nIdx = pList->m_unk04 + 1;
