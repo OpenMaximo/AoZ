@@ -72,7 +72,7 @@ void PParticleBubbles::Render() {
     if (m_unk168 != 0) {
         ((float *)&vConst)[1] = -*(float *)&m_unk114;
     }
-    ((PGfxEngine *)((char *)&gGfxEng + 0x6680))->SetWorldMatrix((PMat4 *)gUnitMatrix);
+    ((PGfxEngine *)((int)&gGfxEng + 0x6680))->SetWorldMatrix((PMat4 *)gUnitMatrix);
     ((PShader *)*(void **)m_unk184)->Render(0x80, true, 0);
     if (nBatches > 0) {
         unsigned int nRemain = m_unk04;
@@ -99,8 +99,8 @@ void PParticleBubbles::Render() {
             for (int k = 0; k < nCnt; k++) {
                 int w0 = (k < nCnt) ? *(int *)(pArr + k * 8) : 0;
                 int w4 = (k < nCnt) ? *(int *)(pArr + k * 8 + 4) : 0;
-                ((PGfxEngine *)((char *)&gGfxEng + 0x6680))->BeginFxInstances((void *)w4, w0, false);
-                ((PDisplayList *)*(void **)((char *)&gGfxEng + 0x15B300))->DrawFxInstances((tagVuFxInstance *)0x70001000, nCount, true);
+                ((PGfxEngine *)((int)&gGfxEng + 0x6680))->BeginFxInstances((void *)w4, w0, false);
+                ((PDisplayList *)*(void **)((int)&gGfxEng + 0x15B300))->DrawFxInstances((tagVuFxInstance *)0x70001000, nCount, true);
             }
         }
     }
@@ -174,7 +174,7 @@ int PParticleBubbles::Create(tagParticleBubblesParams *pParams, float fX, float 
     sceVu0CopyVector((float *)&m_unk90, m_unk130);
     m_unk9C = sqrtf(m_unk90 * m_unk90 + m_unk94 * m_unk94 + m_unk98 * m_unk98);
     m_unkD0 = (int)(0.5f + (41235.0f + (-5823.0f * ((float)rand() / 2147483648.0f))));
-    m_unk184 = (int)((PParticleManager *)((char *)&gGfxEng + 0x154F00))->GetResource(pParams->m_unk44);
+    m_unk184 = (int)((PParticleManager *)&gGfxEng.m_unk154F00)->GetResource(pParams->m_unk44);
     if (m_unk184 == 0) {
         return 0;
     }

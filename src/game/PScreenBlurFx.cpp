@@ -189,7 +189,7 @@ void PScreenBlurFx::Render() {
     if (m_unk84A4) {
         gGfxEng.SetPrevFrameBufferAsTexture();
     } else {
-        ((PParticleManager *)((char *)&gGfxEng + 0x154F00))->UpdateHeatHazeBuffer();
+        ((PParticleManager *)&gGfxEng.m_unk154F00)->UpdateHeatHazeBuffer();
         gGfxEng.SetTexture(*(int *)((char *)&gGfxEng + 0x155570));
     }
     aPkt[0] = 0;
@@ -198,7 +198,7 @@ void PScreenBlurFx::Render() {
     SetGsRegPair(&aPkt[4], 0x44, 0x42);
     SetGsRegPair(&aPkt[6], 0x30000, 0x47);
     SetGsRegPair(&aPkt[8], 5, 8);
-    ((PDisplayList *)*(int *)((char *)&gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)aPkt, 5);
+    gGfxEng.m_unk154C80->SetGsRegisters((u_long128 *)aPkt, 5);
 
     {
         float f = *(float *)&m_unk8480[0];
@@ -240,10 +240,10 @@ void PScreenBlurFx::Render() {
         *(int *)((char *)this + 0x3C) = nByte;
     }
 
-    ((PDisplayList *)*(int *)((char *)&gGfxEng + 0x154C80))->SendGsPacket((char *)this + 0x10, 0x8440, true);
+    gGfxEng.m_unk154C80->SendGsPacket((char *)this + 0x10, 0x8440, true);
     aPkt[0] = 0;
     aPkt[1] = 8;
-    ((PDisplayList *)*(int *)((char *)&gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)aPkt, 1);
+    gGfxEng.m_unk154C80->SetGsRegisters((u_long128 *)aPkt, 1);
 }
 
 // FUNCTION: 0x00216EA0 Animate__13PScreenBlurFxFf

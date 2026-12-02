@@ -414,7 +414,7 @@ int PParticleRain::Create(tagParticleRainParams *arg0, float (*arg1)[4], float (
         float vec[4] = {90.0f, 90.0f, 90.0f, 80.0f};
         m_unk270.Create(0x1E, vec);
     }
-    PR_INT(0x2A0) = ((PParticleManager *)((char *)&gGfxEng + 0x154F00))->GetFxTexture(0x84000003U);
+    PR_INT(0x2A0) = ((PParticleManager *)&gGfxEng.m_unk154F00)->GetFxTexture(0x84000003U);
     return 1;
 }
 #undef PR_INT
