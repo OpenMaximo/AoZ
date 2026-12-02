@@ -3,6 +3,7 @@
 #include "Debug.h"
 #include "EffectAPI.h"
 #include "EntityManager.h"
+#include "PSkeleton.h"
 #include "Shadow.h"
 #include "TimerAPI.h"
 #include "types.h"
@@ -137,7 +138,6 @@ extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(MathAPI *, float (*)[4]);
 extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, void *);
 extern "C" PMNode *Find__6PMNodeFUi(PMNode *, unsigned int);
 extern "C" PMNode *GetResource__16PResourceManagerFUib(void *, unsigned int, bool);
-extern "C" void BuildDispList__9PSkeletonFv(void *);
 extern void *mpResMgr__15EntityBaseClass;
 extern "C" int RandomIntRange__7MathAPIFii(int, int);
 extern unsigned int ClockworkReaper_InitGruntSeq[4];
@@ -706,7 +706,7 @@ void ClockworkReaper::LoadCorrectMesh(bool arg0) {
                     }
                 }
                 AttachSoulStoneEffect(found);
-                BuildDispList__9PSkeletonFv((void *)node);
+                ((PSkeleton *)node)->BuildDispList();
             }
             break;
         case 1: {
@@ -772,7 +772,7 @@ void ClockworkReaper::CheckOnWakeTasks() {
         if (self->m_unk2E0 == 0) {
             self->AttachSoulStoneEffect(pHeadJoint);
         }
-        BuildDispList__9PSkeletonFv(pSkeleton);
+        ((PSkeleton *)pSkeleton)->BuildDispList();
     }
     void *a0 = self->m_unk38;
     *(int *)((char *)a0 + 0x84) = 0x4039999A;
@@ -1101,7 +1101,7 @@ int ClockworkReaper::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
                 }
             }
             AttachSoulStoneEffect(headJoint);
-            BuildDispList__9PSkeletonFv(head);
+            ((PSkeleton *)head)->BuildDispList();
         }
         m_unk22C = arg2;
     } else {
