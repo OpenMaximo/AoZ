@@ -3,20 +3,18 @@
 #include "PParticleTrail.h"
 #include "MinMax.h"
 #include "PMat4.h"
+#include "FastMath.h"
 
 // TODO(header): foreign declarations
 extern unsigned char __vt__14PParticleTrail[];
+// libc/SDK, no game owner
 extern "C" void sceVu0CopyVector(float *pDst, float *pSrc);
-extern "C" void __dla__FPv(void *);
-extern "C" void *__nwa__FUi(unsigned int nSize);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 extern "C" int rand(void);
 extern "C" float sqrtf(float x);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
 extern "C" void sceVu0ScaleVectorXYZ(float *pDst, float *pSrc, float fScale);
-float FastMath_Sin180(float fAngle);
-float FastMath_Cos180(float fAngle);
 
 // Clamp used by AnimateSmoothTrail: returns fVal clamped into [0, fHi] with the
 // same compare order as the original (fHi is the upper bound).
@@ -426,11 +424,11 @@ int PParticleTrail::Create(tagParticleTrailParams *pParams, float fA, float fB, 
     m_unk158 = 1.0f - m_unk158;
     m_unk1B4 = 0;
     if (m_unk160 != 0) {
-        m_unk180 = __nwa__FUi(pParams->m_unk50 * 0x10);
+        m_unk180 = new char[pParams->m_unk50 * 0x10];
         if (m_unk180 == 0) {
             return 0;
         }
-        m_unk184 = __nwa__FUi(pParams->m_unk50 * 0x10);
+        m_unk184 = new char[pParams->m_unk50 * 0x10];
         if (m_unk184 == 0) {
             return 0;
         }
@@ -477,11 +475,11 @@ int PParticleTrail::Create(tagParticleTrailParams *pParams, float fA, float fB, 
 PParticleTrail::~PParticleTrail() {
     *(unsigned char **)this = __vt__14PParticleTrail;
     if (m_unk180) {
-        __dla__FPv(m_unk180);
+        delete[] (char *)m_unk180;
         m_unk180 = 0;
     }
     if (m_unk184) {
-        __dla__FPv(m_unk184);
+        delete[] (char *)m_unk184;
         m_unk184 = 0;
     }
 }
