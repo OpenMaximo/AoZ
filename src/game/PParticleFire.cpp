@@ -3,21 +3,19 @@
 #include "Debug.h"
 #include "PParticleFire.h"
 #include "PMat4.h"
+#include "PGfxEngine.h"
+#include "PDisplayList.h"
+#include "FastMath.h"
 
-// TODO(header): foreign declarations
-extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dla__FPv(void *);
+// TODO(header): the destructor stores __vt__13PParticleFire by hand (PParticleSystem declares no virtuals), so the vtable stays; lit_* are anonymous string literals of the original that CdsAssert is fed by address.
+// libc, SDK and data with no owning file
 extern "C" void sceVu0CopyVector(float *pDst, float *pSrc);
 extern unsigned char __vt__13PParticleFire[];
-extern "C" void *__nwa__FUi(unsigned int nSize);
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern "C" void memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" int rand(void);
 extern "C" float sqrtf(float x);
-extern "C" void *AllocParticles__12PDisplayListFii(void *pThis, unsigned int nCount, int nType);
-extern "C" float FastMath_Sin180__Ff(float fAngle);
-extern "C" float FastMath_Cos180__Ff(float fAngle);
-extern char gGfxEng[1504384];
+extern PGfxEngine gGfxEng;
 extern char lit_00269E30[];
 extern char lit_00269E48[];
 
@@ -183,7 +181,7 @@ block_6:
             pS->m_unkF0 = m_unk04;
             pS->m_unk130 = m_unk2C;
             pS->m_unk134 = m_unk28;
-            pBuf = (char *)AllocParticles__12PDisplayListFii(*(void **)(gGfxEng + 0x154C80), pS->m_unkF0, 2);
+            pBuf = (char *)gGfxEng.m_unk154C80->AllocParticles(pS->m_unkF0, 2);
             if (pBuf == 0) {
                 CdsAssert(lit_00269E30, 0x9B, lit_00269E48);
             }
@@ -249,8 +247,8 @@ block_21:
                 fT2 = 0.5f * fT;
                 PF_STEP(pS);
                 pS->m_unk108 = fT + (-fT2 + (2.0f * fT2 * PF_RND(pS)));
-                pS->m_unk10C = FastMath_Sin180__Ff(pS->m_unk100);
-                pS->m_unk110 = FastMath_Cos180__Ff(pS->m_unk100);
+                pS->m_unk10C = FastMath_Sin180(pS->m_unk100);
+                pS->m_unk110 = FastMath_Cos180(pS->m_unk100);
                 if (m_unkE4 != 0) {
                     PF_STEP(pS);
                     pS->m_unkB0 = pS->m_unk104 * pS->m_unk110 + pS->m_unk108 * pS->m_unk10C;
@@ -297,8 +295,8 @@ block_21:
                     fT1 = 0.2f * fT3;
                     PF_STEP(pS);
                     pS->m_unk12C = fT3 + (-fT1 + (2.0f * fT1 * PF_RND(pS)));
-                    pS->m_unk10C = FastMath_Sin180__Ff(pS->m_unk100);
-                    pS->m_unk110 = FastMath_Cos180__Ff(pS->m_unk100);
+                    pS->m_unk10C = FastMath_Sin180(pS->m_unk100);
+                    pS->m_unk110 = FastMath_Cos180(pS->m_unk100);
                     pS->m_unkC0 = pS->m_unk128 * pS->m_unk110;
                     pS->m_unkC4 = pS->m_unk12C * pS->m_unk10C;
                 } else {
@@ -381,7 +379,7 @@ int PParticleFire::Create(tagParticleFireParams *pParams, float fX, float fY, fl
     if (PParticleSystem::Create(pParams->m_unk50, 0) == 0) {
         return 0;
     }
-    m_unkE0 = __nwa__FUi(pParams->m_unk50 * 4);
+    m_unkE0 = new char[pParams->m_unk50 * 4];
     if (m_unkE0 == 0) {
         return 0;
     }
@@ -397,7 +395,7 @@ int PParticleFire::Create(tagParticleFireParams *pParams, float fX, float fY, fl
     m_unk194 = (int)(0.5f + (23456.0f + 41976.0f * ((float)rand() / 2.1474836e9f)));
     m_unk174 = 1.0f - m_unk174;
     if (!(m_unk160 <= 0.0f)) {
-        m_unkE4 = __nwa__FUi(pParams->m_unk50 * 0x10);
+        m_unkE4 = new char[pParams->m_unk50 * 0x10];
         if (m_unkE4 == 0) {
             return 0;
         }
@@ -445,11 +443,11 @@ int PParticleFire::Create(tagParticleFireParams *pParams, float fX, float fY, fl
 PParticleFire::~PParticleFire() {
     *(unsigned char **)this = __vt__13PParticleFire;
     if (m_unkE0) {
-        __dla__FPv(m_unkE0);
+        delete[] (char *)m_unkE0;
         m_unkE0 = 0;
     }
     if (m_unkE4) {
-        __dla__FPv(m_unkE4);
+        delete[] (char *)m_unkE4;
         m_unkE4 = 0;
     }
 }
