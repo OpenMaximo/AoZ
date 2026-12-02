@@ -46,6 +46,7 @@ public:
     unsigned char m_unk1E0[4];  // 0x1E0 per-texture-slot flags, indexed by texture index
     char m_unk1E4;          // 0x1E4 cleared by ctor
     unsigned char m_unk1E5; // 0x1E5 cleared by ctor
+    char _pad1E6[0x1F0 - 0x1E6];  // allocation size is 0x1F0 (__nw__FUi(0x1F0) in PSkeleton)
 };
 
 #endif

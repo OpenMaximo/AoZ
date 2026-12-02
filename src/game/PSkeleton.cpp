@@ -1,55 +1,35 @@
 // FLAGS: -str readonly
 #include "PSkeleton.h"
+#include "PMNode.h"
+#include "PArray.h"
+#include "PObjectDisplayList.h"
+#include "PGfxEngine.h"
+#include "PDisplayList.h"
+#include "PLightManager.h"
+#include "PAnimFrame.h"
+#include "PPakFile.h"
+#include "Vu1Engine.h"
 #include "Debug.h"
 #include "types.h"
 
-// TODO(header): foreign declarations
-extern unsigned char __vt__9PSkeleton[0x40];
-extern "C" void *Find__6PMNodeFUi(void *pThis, unsigned int nId);
-extern "C" void RecurseEnableBone__6PMNodeFP6PArrayb(void *pNode, void *pArr, bool bFlag);
-extern "C" void __dt__6PArrayFv(void *pThis, short nFlag);
-extern "C" void __dt__9PMeshNodeFv(void *pThis, short nFlag);
-extern "C" void InitMembers__9PMeshNodeFv(void *pThis);
-extern "C" void __dl__FPv(void *pMem);
-extern "C" void Allocate__6PArrayFUi(void *pThis, unsigned int nCount);
-extern "C" void BuildDispList__6PMNodeFP6PArray(void *pThis, void *pArr);
-extern "C" int Create__18PObjectDisplayListFP6PArrayP6PMNodeP5PMeshPb(void *pThis, void *pArr, void *pNode, void *pMesh, bool *pFlag);
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" float sceVu0InnerProduct(float *pA, float *pB);
-extern "C" float sqrtf(float fValue);
-extern "C" PObjectDisplayList *__ct__18PObjectDisplayListFv(PObjectDisplayList *pThis);
-extern "C" void __dt__18PObjectDisplayListFv(PObjectDisplayList *pThis, short nFlag);
-extern "C" void *FindBone__6PMNodeFUi(void *pThis, unsigned int nId);
-extern "C" int Animate__6PMNodeFffP5PMat4ib(void *pThis, float fTime, float fDelta, PMat4 *pMat, int nFlag, bool bFlag);
-extern "C" int GetDeltaMove__6PMNodeFP10PAnimFramePA4_f(void *pThis, void *pFrame, float (*pMat)[4]);
-extern "C" void sceVu0ApplyMatrix(void *pDst, void *pMat, void *pSrc);
-extern "C" void sceVu0UnitMatrix(void *pMat);
-extern "C" void InitMembers__6PMNodeFv(void *pThis);
-extern "C" void __ct__6PArrayFv(void *pThis);
-extern "C" void CopyMNode__6PMNodeFR6PMNodeb(void *pThis, void *pSrc, bool bFlag);
-extern "C" void AddFxTriggers__6PMNodeFP6PArrayb(void *pThis, void *pArr, bool bFlag);
-extern "C" void RecurseDetachAnim__6PMNodeFv(void *pThis);
-extern "C" void *__ct__10PAnimFrameFs(void *pThis, short nFlag);
-extern unsigned char __vt__9PResource[0x40];
-extern unsigned char __vt__6PMNode[0x40];
-extern unsigned char __vt__9PMeshNode[0x40];
-extern char gGfxEng[1504384];
-extern "C" int Render__18PObjectDisplayListF13eBoxIntersect(void *pThis, int nBox);
-extern "C" void BeginMatrixList__12PDisplayListFv(void *pThis);
-extern "C" void EndMatrixList__12PDisplayListFv(void *pThis);
-extern "C" void AddBoneMatrixToDisplayList__6PMNodeFb(void *pThis, bool bFlag);
-extern "C" void BeginSharedMesh__10PGfxEngineF13eBoxIntersectP6PMNode(void *pThis, int nBox, void *pNode);
-extern "C" int Render__5PMeshFiPbb(void *pThis, int nScale, bool *pFlag, bool bFlag);
-extern "C" void ComputeLights__13PLightManagerFP5PMeshP5PMat4bbbP21tagComputedLightCachef(void *pThis, void *pMesh, void *pMat, bool bA, bool bB, bool bC, void *pCache, float fScale);
-extern "C" void vu1SetWorldMatrix__FP5PMat4(void *pMat);
-extern "C" void vu1BeginMesh__F13eBoxIntersect(int nBox);
-extern "C" void vu1EndMesh__Fv(void);
-extern "C" void DebugDrawBox__6PMNodeFi(void *pThis, int nMode);
-extern "C" int LoadBone__6PMNodeFP8PPakFileP6PArray16ePsx2FileVersion(void *pThis, PPakFile *pFile, PArray *pArr, ePsx2FileVersion eVersion);
-extern "C" int LoadFxTriggers__6PMNodeFP8PPakFile(void *pThis, PPakFile *pFile);
-extern "C" int LoadMesh__6PMNodeFP8PPakFileP6PArray16ePsx2FileVersion(void *pThis, PPakFile *pFile, PArray *pArr, ePsx2FileVersion eVersion);
-extern "C" int Read__7PCDFileFPvUi(void *pThis, void *pBuf, unsigned int nSize);
-extern "C" void Add__6PArrayFPv(void *pThis, void *pItem);
+// TODO(header): the rest of this block cannot move; each line has a why.
+extern unsigned char __vt__9PSkeleton[0x40]; // vtable data symbol
+extern unsigned char __vt__9PResource[0x40]; // vtable data symbol
+extern unsigned char __vt__6PMNode[0x40]; // vtable data symbol
+extern unsigned char __vt__9PMeshNode[0x40]; // vtable data symbol
+extern char gGfxEng[1504384]; // data symbol
+extern "C" float sceVu0InnerProduct(float *pA, float *pB); // SDK
+extern "C" float sqrtf(float fValue); // libc
+extern "C" void sceVu0ApplyMatrix(void *pDst, void *pMat, void *pSrc); // SDK
+extern "C" void sceVu0UnitMatrix(void *pMat); // SDK
+extern "C" void __dt__6PArrayFv(void *pThis, short nFlag); // PArray has no inline dtor shell here
+extern "C" void __dt__9PMeshNodeFv(void *pThis, short nFlag); // PMeshNode.h not usable here
+extern "C" void InitMembers__9PMeshNodeFv(void *pThis); // PMeshNode.h not usable here
+extern "C" void InitMembers__6PMNodeFv(void *pThis); // inline-ctor spill pattern needs a void * this
+extern "C" void __ct__6PArrayFv(void *pThis); // manual ctor call inside inline-ctor spill pattern
+extern "C" void __dl__FPv(void *pMem); // raw delete in the extern "C" destructor
+extern "C" void *__nw__FUi(unsigned int nSize); // raw new in the inline-ctor spill pattern
+extern "C" void vu1BeginMesh__F13eBoxIntersect(int nBox); // not declared in Vu1Engine.h
 
 class AnimData;
 
@@ -74,13 +54,10 @@ public:
 int PSkeleton::CreateObjectDisplayList() {
     PObjectDisplayList *p = m_unkF8;
     if (p != 0) {
-        __dt__18PObjectDisplayListFv(p, 1);
+        delete p;
         m_unkF8 = 0;
     }
-    p = (PObjectDisplayList *)__nw__FUi(0x1F0);
-    if (p != 0) {
-        p = __ct__18PObjectDisplayListFv(p);
-    }
+    p = new PObjectDisplayList;
     m_unkF8 = p;
     if (m_unkF8 == 0) {
         CdsAssert("PSkeleton.cpp", 0x2EC, "mpObjDisplayList");
@@ -90,8 +67,8 @@ int PSkeleton::CreateObjectDisplayList() {
     if (m_unk14 != 0) {
         pNode = m_unk1C[0];
     }
-    if (Create__18PObjectDisplayListFP6PArrayP6PMNodeP5PMeshPb(m_unkF8, m_unk150, pNode, m_unk10, &m_unkD4) == 0) {
-        __dt__18PObjectDisplayListFv(m_unkF8, 1);
+    if (m_unkF8->Create((PArray *)m_unk150, (PMNode *)pNode, (PMesh *)m_unk10, &m_unkD4) == 0) {
+        delete m_unkF8;
         m_unkF8 = 0;
         return 0;
     }
@@ -102,9 +79,9 @@ int PSkeleton::CreateObjectDisplayList() {
 void PSkeleton::EnableBone(unsigned int *pIds, bool bEnable) {
     unsigned int nId;
     while ((nId = *pIds++) != 0) {
-        void *pNode = Find__6PMNodeFUi(this, nId);
+        PMNode *pNode = ((PMNode *)this)->Find(nId);
         if (pNode != 0) {
-            RecurseEnableBone__6PMNodeFP6PArrayb(pNode, &m_unk150, bEnable);
+            pNode->RecurseEnableBone((PArray *)m_unk150, bEnable);
         }
     }
     VSlot3(nId);
@@ -140,7 +117,7 @@ void PSkeleton::SetSharedBonePtr(PMesh *pMesh) {
                 CdsAssert("PSkeleton.cpp", 0x2CC, "apRootBone");
             }
             i++;
-            *(void **)(pFrag + 0x64) = FindBone__6PMNodeFUi(pNode, nId);
+            *(void **)(pFrag + 0x64) = ((PMNode *)pNode)->FindBone(nId);
             nOff += 0x90;
         } while (i < nCount);
     }
@@ -191,7 +168,7 @@ int PSkeleton::RecurseAttachAnim(PMeshNodeAnimDataTable *pTable) {
     m_unk30 = 0;
     m_unk34 = 0;
     m_unk38 = 0;
-    RecurseDetachAnim__6PMNodeFv(pNode);
+    ((PMNode *)pNode)->RecurseDetachAnim();
 
     char *pEntries = *(char **)((char *)pTable + 0xC);
     if (pEntries == 0) {
@@ -202,9 +179,9 @@ int PSkeleton::RecurseAttachAnim(PMeshNodeAnimDataTable *pTable) {
     unsigned int nMax = 0;
     for (; i < nCount; i++) {
         char *pEntry = pEntries + i * 0x18;
-        void *pChild = Find__6PMNodeFUi(this, *(unsigned int *)pEntry);
+        PMNode *pChild = ((PMNode *)this)->Find(*(unsigned int *)pEntry);
         if (pChild != 0) {
-            AddFxTriggers__6PMNodeFP6PArrayb(pChild, pEntry + 8, true);
+            pChild->AddFxTriggers((PArray *)(pEntry + 8), true);
             *(void **)((char *)pChild + 0x24) = *(void **)(pEntry + 4);
             short v = *(short *)((char *)*(void **)(pEntry + 4) + 8);
             if (nMax < (unsigned int)v) {
@@ -214,11 +191,7 @@ int PSkeleton::RecurseAttachAnim(PMeshNodeAnimDataTable *pTable) {
     }
 
     if (m_unk24 == 0) {
-        void *p = __nw__FUi(0x34);
-        if (p != 0) {
-            p = __ct__10PAnimFrameFs(p, 0);
-        }
-        m_unk24 = p;
+        m_unk24 = new PAnimFrame((short)0);
         if (m_unk24 == 0) {
             CdsAssert("PSkeleton.cpp", 0x28E, "mpAnim");
         }
@@ -321,14 +294,14 @@ void PSkeleton::BuildDispList() {
     }
     if (pNode != 0) {
         if (m_unk15C == 0) {
-            Allocate__6PArrayFUi(m_unk150, 0x20);
+            ((PArray *)m_unk150)->Allocate(0x20);
         } else if (m_unk158 != 0) {
             *(int *)m_unk150 = 0;
             m_unk154 = 0;
         }
-        BuildDispList__6PMNodeFP6PArray(pNode, m_unk150);
+        ((PMNode *)pNode)->BuildDispList((PArray *)m_unk150);
         if (m_unkF8 != 0) {
-            Create__18PObjectDisplayListFP6PArrayP6PMNodeP5PMeshPb(m_unkF8, m_unk150, pNode, m_unk10, &m_unkD4);
+            m_unkF8->Create((PArray *)m_unk150, (PMNode *)pNode, (PMesh *)m_unk10, &m_unkD4);
         }
     }
 }
@@ -343,10 +316,10 @@ int PSkeleton::Render(PLightManager *pLights, int nFlag, int nMode) {
         if (nScale != 0) {
             nRet = 0;
             if (nScale == 0x80 && nMode != 1 && *(unsigned char *)((char *)gGfxEng + 0x158E21) == 0 && m_unkF8 != 0) {
-                nRet += Render__18PObjectDisplayListF13eBoxIntersect(m_unkF8, m_unk0C);
+                nRet += m_unkF8->Render((eBoxIntersect)m_unk0C);
             } else {
                 if (m_unk10 != 0) {
-                    BeginMatrixList__12PDisplayListFv(*(void **)((char *)gGfxEng + 0x154C80));
+                    ((PDisplayList *)*(void **)((char *)gGfxEng + 0x154C80))->BeginMatrixList();
                     m_unk154 = 0;
                     if (*(unsigned int *)m_unk150 != 0) {
                         pNode = m_unk158[0];
@@ -354,7 +327,7 @@ int PSkeleton::Render(PLightManager *pLights, int nFlag, int nMode) {
                         pNode = 0;
                     }
                     while (pNode != 0) {
-                        AddBoneMatrixToDisplayList__6PMNodeFb(pNode, false);
+                        ((PMNode *)pNode)->AddBoneMatrixToDisplayList(false);
                         m_unk154++;
                         if (m_unk154 < *(unsigned int *)m_unk150) {
                             pNode = m_unk158[m_unk154];
@@ -362,17 +335,17 @@ int PSkeleton::Render(PLightManager *pLights, int nFlag, int nMode) {
                             pNode = 0;
                         }
                     }
-                    EndMatrixList__12PDisplayListFv(*(void **)((char *)gGfxEng + 0x154C80));
+                    ((PDisplayList *)*(void **)((char *)gGfxEng + 0x154C80))->EndMatrixList();
                     m_unk18 = 0;
                     if (m_unk14 != 0) {
-                        BeginSharedMesh__10PGfxEngineF13eBoxIntersectP6PMNode(gGfxEng, m_unk0C, m_unk1C[0]);
+                        ((PGfxEngine *)gGfxEng)->BeginSharedMesh((eBoxIntersect)m_unk0C, (PMNode *)m_unk1C[0]);
                     } else {
-                        BeginSharedMesh__10PGfxEngineF13eBoxIntersectP6PMNode(gGfxEng, m_unk0C, 0);
+                        ((PGfxEngine *)gGfxEng)->BeginSharedMesh((eBoxIntersect)m_unk0C, 0);
                     }
                     if (m_unk3E & 0x80) {
-                        nRet += Render__5PMeshFiPbb(m_unk10, nScale, &m_unkD4, 0);
+                        nRet += ((PMesh *)m_unk10)->Render(nScale, &m_unkD4, 0);
                     } else {
-                        nRet += Render__5PMeshFiPbb(m_unk10, nScale, 0, 0);
+                        nRet += ((PMesh *)m_unk10)->Render(nScale, 0, 0);
                     }
                     *(unsigned char *)((char *)gGfxEng + 0x158E24) = 0;
                     *(unsigned int *)((char *)gGfxEng + 0x16D400) = 0;
@@ -388,20 +361,20 @@ int PSkeleton::Render(PLightManager *pLights, int nFlag, int nMode) {
                     if (pMesh != 0) {
                         void *pMat = (char *)pNode + 0x40;
                         if (pLights != 0) {
-                            ComputeLights__13PLightManagerFP5PMeshP5PMat4bbbP21tagComputedLightCachef(pLights, pMesh, pMat, true, true, true, 0, 1.0f);
+                            pLights->ComputeLights((PMesh *)pMesh, (PMat4 *)pMat, true, true, true, 0, 1.0f);
                         }
-                        vu1SetWorldMatrix__FP5PMat4(pMat);
+                        vu1SetWorldMatrix((PMat4 *)pMat);
                     }
                     vu1BeginMesh__F13eBoxIntersect(m_unk0C);
                     if (m_unk3E & 0x80) {
-                        nRet += Render__5PMeshFiPbb(pMesh, nScale, (bool *)((char *)pNode + 0xD4), 0);
+                        nRet += ((PMesh *)pMesh)->Render(nScale, (bool *)((char *)pNode + 0xD4), 0);
                     } else {
-                        nRet += Render__5PMeshFiPbb(pMesh, nScale, 0, 0);
+                        nRet += ((PMesh *)pMesh)->Render(nScale, 0, 0);
                     }
                     if (nMode == 1) {
-                        DebugDrawBox__6PMNodeFi(pNode, nMode);
+                        ((PMNode *)pNode)->DebugDrawBox(nMode);
                     }
-                    vu1EndMesh__Fv();
+                    vu1EndMesh();
                     m_unk154++;
                     if (m_unk154 < *(unsigned int *)m_unk150) {
                         pNode = m_unk158[m_unk154];
@@ -447,7 +420,7 @@ int PSkeleton::Animate(float fTime, float fDelta, PMat4 *pMat, int nFlag, bool b
     if (fTime > fLimit) {
         fTime = fLimit;
     }
-    int nRet = Animate__6PMNodeFffP5PMat4ib((void *)this, fTime, fDelta, pMat, nFlag, bFlag);
+    int nRet = ((PMNode *)this)->Animate(fTime, fDelta, pMat, nFlag, bFlag);
     m_unk18 = 0;
     void *pChild;
     if (m_unk14 != 0) {
@@ -458,7 +431,7 @@ int PSkeleton::Animate(float fTime, float fDelta, PMat4 *pMat, int nFlag, bool b
     if (pChild == 0) {
         CdsAssert("PSkeleton.cpp", 0xE7, "pHip");
     }
-    if (GetDeltaMove__6PMNodeFP10PAnimFramePA4_f(pChild, m_unk24, (float (*)[4])m_unk140) != 0) {
+    if (((PMNode *)pChild)->GetDeltaMove((PAnimFrame *)m_unk24, (float (*)[4])m_unk140) != 0) {
         sceVu0ApplyMatrix(m_unk80, m_unk40, m_unk140);
     }
     m_unk2C = *(float *)((unsigned char *)pChild + 0x2C);
@@ -485,16 +458,16 @@ int PSkeleton::Load(PPakFile *pFile, PArray *pArr, ePsx2FileVersion eVersion) {
     if (pArr == 0) {
         CdsAssert("PSkeleton.cpp", 0x4E, "poTextureHandles");
     }
-    if (Read__7PCDFileFPvUi(pFile, hdr16, 0x10) != 0x10) {
+    if (pFile->Read(hdr16, 0x10) != 0x10) {
         return 0;
     }
     if ((int)eVersion >= 0x10001) {
-        if (LoadFxTriggers__6PMNodeFP8PPakFile((void *)this, pFile) == 0) {
+        if (((PMNode *)this)->LoadFxTriggers(pFile) == 0) {
             return 0;
         }
     }
     n = 0;
-    if (Read__7PCDFileFPvUi(pFile, &n, 4) != 4) {
+    if (pFile->Read(&n, 4) != 4) {
         return 0;
     }
     if (n != 8) {
@@ -514,13 +487,13 @@ int PSkeleton::Load(PPakFile *pFile, PArray *pArr, ePsx2FileVersion eVersion) {
     if (node == 0) {
         CdsAssert("PSkeleton.cpp", 0x70, "pRootBone");
     }
-    if (LoadBone__6PMNodeFP8PPakFileP6PArray16ePsx2FileVersion(node, pFile, pArr, eVersion) == 0) {
+    if (((PMNode *)node)->LoadBone(pFile, pArr, eVersion) == 0) {
         return 0;
     }
-    Add__6PArrayFPv((void *)&m_unk14, node);
+    ((PArray *)&m_unk14)->Add(node);
     BuildDispList();
     if (*(int *)hdr16 != 0) {
-        if (LoadMesh__6PMNodeFP8PPakFileP6PArray16ePsx2FileVersion((void *)this, pFile, pArr, eVersion) == 0) {
+        if (((PMNode *)this)->LoadMesh(pFile, pArr, eVersion) == 0) {
             return 0;
         }
         ((unsigned char *)m_unk10)[0xE] = 0;
@@ -529,7 +502,7 @@ int PSkeleton::Load(PPakFile *pFile, PArray *pArr, ePsx2FileVersion eVersion) {
         }
     }
     n = 0;
-    if (Read__7PCDFileFPvUi(pFile, &n, 4) != 4) {
+    if (pFile->Read(&n, 4) != 4) {
         return 0;
     }
     if (n != 7) {
@@ -575,15 +548,11 @@ extern "C" PSkeleton *__ct__9PSkeletonFR9PSkeleton(PSkeleton *volatile pThis, PS
     *(void **)pThis = __vt__9PSkeleton;
     __ct__6PArrayFv((char *)pThis + 0x150);
     pThis->InitMembers();
-    CopyMNode__6PMNodeFR6PMNodeb(pThis, &rSrc, true);
+    ((PMNode *)pThis)->CopyMNode(*(PMNode *)&rSrc, true);
     *(u_long128 *)((char *)pThis + 0x110) = *(u_long128 *)((char *)&rSrc + 0x110);
     *(u_long128 *)((char *)pThis + 0x120) = *(u_long128 *)((char *)&rSrc + 0x120);
     pThis->BuildDispList();
-    void *pAnim = __nw__FUi(0x34);
-    if (pAnim != 0) {
-        pAnim = __ct__10PAnimFrameFs(pAnim, 0);
-    }
-    pThis->m_unk24 = pAnim;
+    pThis->m_unk24 = new PAnimFrame((short)0);
     if (pThis->m_unk24 == 0) {
         CdsAssert("PSkeleton.cpp", 0x3B, "mpAnim");
     }
