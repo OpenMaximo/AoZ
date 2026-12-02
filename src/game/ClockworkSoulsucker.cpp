@@ -227,7 +227,7 @@ void ClockworkSoulsucker::SetInnocentInstanceID(unsigned int value) {
 
 // FUNCTION: 0x002042B0 AdjustPhysicsForEweedCheck__19ClockworkSoulsuckerFv
 void ClockworkSoulsucker::AdjustPhysicsForEweedCheck() {
-    char *pPhys = (char *)m_unk38;
+    char *pPhys = (char *)mpPhysics;
     if (pPhys != 0) {
         *(int *)(pPhys + 0x84) = 0x40200000;
         *(int *)(pPhys + 0x94) = 0x40200000;
@@ -259,7 +259,7 @@ void ClockworkSoulsucker::ScaleSpikes(float fArg) {
     if (aNodes[3] == 0) {
         CdsAssert("ClockworkSoulsucker.cpp", 0xA44, "pSpikeJoints[3] != NULL");
     }
-    if (m_unk1B0 != 0) {
+    if (m_iType != 0) {
         CdsAssert("ClockworkSoulsucker.cpp", 0xA46, "mEVars.m_iType == CWSS_TYPE_SMALL");
     }
     i = 0;
@@ -328,38 +328,38 @@ void ClockworkSoulsucker::AttachDamageEffect(PMNode *pNode, unsigned int nId, fl
 void ClockworkSoulsucker::UpdateDamageFx() {
     float fTime = (float)m_unk22C;
     if (fTime < 600.0f) {
-        if (m_unk238 == 0) {
+        if (m_hDamageFx == 0) {
             if (fTime < 240.00002f) {
-                m_unk238 = CreateDamageFx__15EntityBaseClassFfUi(this, 20.0f, (m_unk1B0 == 1) ? 0x830002AAull : 0ull);
-                if (m_unk238 == 0) {
+                m_hDamageFx = CreateDamageFx__15EntityBaseClassFfUi(this, 20.0f, (m_iType == 1) ? 0x830002AAull : 0ull);
+                if (m_hDamageFx == 0) {
                     CdsAssert("ClockworkSoulsucker.cpp", 0x9DB, "m_hDamageFx");
                 }
-                if (m_unk1B0 == 1) {
+                if (m_iType == 1) {
                     AttachSmokeEffect();
                 }
                 m_unk2B4 = 2;
             } else {
-                m_unk238 = CreateDamageFx__15EntityBaseClassFfUi(this, 90.0f, (m_unk1B0 == 1) ? 0x830002AAull : 0ull);
-                if (m_unk238 == 0) {
+                m_hDamageFx = CreateDamageFx__15EntityBaseClassFfUi(this, 90.0f, (m_iType == 1) ? 0x830002AAull : 0ull);
+                if (m_hDamageFx == 0) {
                     CdsAssert("ClockworkSoulsucker.cpp", 0x9E6, "m_hDamageFx");
                 }
                 m_unk2B4 = 1;
             }
         } else if (fTime < 240.00002f && m_unk2B4 != 2) {
-            if (!(ChangeDamageFxInterval__15EntityBaseClassFUif(this, m_unk238, 20.0f) & 0xFF)) {
-                m_unk238 = CreateDamageFx__15EntityBaseClassFfUi(this, 20.0f, (m_unk1B0 == 1) ? 0x830002AAull : 0ull);
-                if (m_unk238 == 0) {
+            if (!(ChangeDamageFxInterval__15EntityBaseClassFUif(this, m_hDamageFx, 20.0f) & 0xFF)) {
+                m_hDamageFx = CreateDamageFx__15EntityBaseClassFfUi(this, 20.0f, (m_iType == 1) ? 0x830002AAull : 0ull);
+                if (m_hDamageFx == 0) {
                     CdsAssert("ClockworkSoulsucker.cpp", 0x9F1, "m_hDamageFx");
                 }
             }
-            if (m_unk1B0 == 1) {
+            if (m_iType == 1) {
                 AttachSmokeEffect();
             }
             m_unk2B4 = 2;
         } else if (m_unk2B4 != 1) {
-            if (!(ChangeDamageFxInterval__15EntityBaseClassFUif(this, m_unk238, 90.0f) & 0xFF)) {
-                m_unk238 = CreateDamageFx__15EntityBaseClassFfUi(this, 90.0f, (m_unk1B0 == 1) ? 0x830002AAull : 0ull);
-                if (m_unk238 == 0) {
+            if (!(ChangeDamageFxInterval__15EntityBaseClassFUif(this, m_hDamageFx, 90.0f) & 0xFF)) {
+                m_hDamageFx = CreateDamageFx__15EntityBaseClassFfUi(this, 90.0f, (m_iType == 1) ? 0x830002AAull : 0ull);
+                if (m_hDamageFx == 0) {
                     CdsAssert("ClockworkSoulsucker.cpp", 0x9FE, "m_hDamageFx");
                 }
             }
@@ -388,7 +388,7 @@ void ClockworkSoulsucker::SetSpawnedFromEntity(float *pPos, float *pAlt, int nTy
     m_unk1D4 = 150.0f;
     m_unk1C4 = 75.0f;
     m_unk1E0 = 0;
-    m_unk1B0 = nType;
+    m_iType = nType;
     u_long128 *pDst;
 
     if (m_unk3C != 0) {
@@ -454,7 +454,7 @@ void ClockworkSoulsucker::SetupType() {
     if (m_unk3C == 0) {
         CdsAssert("ClockworkSoulsucker.cpp", 0x966, "GetMeshNode()");
     }
-    if (m_unk1B0 == 0) {
+    if (m_iType == 0) {
         ((PMNode *)m_unk3C)->ScaleSet(0.5f, 0.5f, 0.5f, 1.0f);
         m_unk104 = 0x40000000;
         m_unk108 = 0x40000000;
@@ -492,12 +492,12 @@ int ClockworkSoulsucker::InBlockableState() {
     int nState;
 
     nState = m_unk20;
-    if (m_unk1B0 == 1) {
+    if (m_iType == 1) {
         if (nState == 4 || nState == 7 || nState == 5) {
             return 1;
         }
     } else {
-        if (nState == 0x10 || (unsigned int)(nState - 0x1B) <= 1U || (nState == 0x17 && m_unk2A0 == 0) || nState == 0x19 || nState == 0x1E) {
+        if (nState == 0x10 || (unsigned int)(nState - 0x1B) <= 1U || (nState == 0x17 && m_bDrainHit == 0) || nState == 0x19 || nState == 0x1E) {
             if (!InJuggleAirspace()) {
                 return 1;
             }
@@ -517,7 +517,7 @@ void ClockworkSoulsucker::CheckBlockAttack() {
     if (m_unk22C > 0 && *((unsigned char *)pPlayer + 0x23D2) != 0 &&
         *((unsigned short *)((char *)pPlayer + 0x15E)) != 0xD &&
         *((int *)((char *)pPlayer + 0x1CC)) == (int)m_unk4) {
-        if (m_unk1B0 == 1) {
+        if (m_iType == 1) {
             if (InBlockableState()) {
                 if (Distance__7MathAPIFPA4_fPA4_f(
                         (*((int *)((char *)pPlayer + 0x3C)) != 0) ? (void *)(*((int *)((char *)pPlayer + 0x3C)) + 0x80) : (void *)((char *)pPlayer + 0x190),
@@ -576,7 +576,7 @@ int ClockworkSoulsucker::DetermineIdleState() {
     int state;
 
     rnd = MathAPI::RandomIntRange(0, 1);
-    if (m_unk1B0 == 0) {
+    if (m_iType == 0) {
         state = rnd == 0 ? 0x1C : 0x1B;
         return state;
     }
@@ -603,7 +603,7 @@ int ClockworkSoulsucker::DetermineNewState() {
         fSelfDist = Distance__7MathAPIFPA4_fPA4_f((char *)this + 0x200, (float (*)[4])((char *)this + 0x190));
     }
 
-    if (m_unk1B0 != 0) {
+    if (m_iType != 0) {
         if (m_bSuckingSemaphoreBusy__19ClockworkSoulsucker == 0 && SoulsInRange()) {
             EnableSleep__15EntityBaseClassFbb(this, 0, 0);
             if (m_bSuckingActive__19ClockworkSoulsucker != 0) {
@@ -672,27 +672,27 @@ void ClockworkSoulsucker::FaceHit() {
     char *pDst = m_unk3C ? (char *)m_unk3C + 0x90 : (char *)this + 0x1A0;
     *(float *)(pDst + 4) = fDelta;
     char *pDst2 = m_unk3C ? (char *)m_unk3C + 0x90 : (char *)this + 0x1A0;
-    char *pObj = (char *)m_unk38;
+    char *pObj = (char *)mpPhysics;
     *(float *)(pObj + 0x11C) = Round180__Ff(*(float *)(pDst2 + 4));
 }
 
 // FUNCTION: 0x00205330 GetTarget__19ClockworkSoulsuckerFv
 void *ClockworkSoulsucker::GetTarget() {
     if (m_unk234 != 0) {
-        m_unk260 = InstanceIsValid__15EntityBaseClassFUi(m_unk234);
-        if (m_unk260 == 0 || ((EntitySlotView *)m_unk260)->Slot13() == 0) {
-            m_unk260 = mPlayerAPI__13EntityManager;
-            if (m_unk260 == 0) {
+        m_pTarget = InstanceIsValid__15EntityBaseClassFUi(m_unk234);
+        if (m_pTarget == 0 || ((EntitySlotView *)m_pTarget)->Slot13() == 0) {
+            m_pTarget = mPlayerAPI__13EntityManager;
+            if (m_pTarget == 0) {
                 CdsAssert("ClockworkSoulsucker.cpp", 0x841, "m_pTarget");
             }
         }
     } else {
-        m_unk260 = mPlayerAPI__13EntityManager;
-        if (m_unk260 == 0) {
+        m_pTarget = mPlayerAPI__13EntityManager;
+        if (m_pTarget == 0) {
             CdsAssert("ClockworkSoulsucker.cpp", 0x848, "m_pTarget");
         }
     }
-    return m_unk260;
+    return m_pTarget;
 }
 
 // FUNCTION: 0x002053F0 FaceTarget__19ClockworkSoulsuckerFf
@@ -716,8 +716,8 @@ void ClockworkSoulsucker::SetDrainHit(unsigned int nArg) {
         CdsAssert("ClockworkSoulsucker.cpp", 0x820, "GetCurrentSequence() == ClockworkSoulsucker_GrabAttemptSeq");
     }
     m_unk10C &= 0xF8FFFFFF;
-    m_unk38->SetPhysicsType(0x812, 0);
-    m_unk2A0 = 1;
+    mpPhysics->SetPhysicsType(0x812, 0);
+    m_bDrainHit = 1;
     m_unk2C4 = nArg;
 }
 
@@ -805,8 +805,8 @@ void ClockworkSoulsucker::OnTimerEvent(unsigned int nTimer) {
 
     if (nTimer == m_unk240) {
         m_unkDC = 0;
-        if (m_unk38) {
-            m_unk38->SetVelocity(0.0f, 0.0f);
+        if (mpPhysics) {
+            mpPhysics->SetVelocity(0.0f, 0.0f);
         }
         if (m_unk3C) {
             if (((PMNode *)m_unk3C)->Find(0x0700104E)) {
@@ -852,7 +852,7 @@ void ClockworkSoulsucker::OnTimerEvent(unsigned int nTimer) {
 }
 
 // DRAFT: 0x00205850 OnHitEvent__19ClockworkSoulsuckerFP15EntityBaseClassiUiUi
-// note: DIFF 93. Float block at 0x138-0x1AC matches. Left: branch offsets at 0x4C/0x70/0xA0/0xD4/0xE8/0x1F0, dead addiu v0,0xB vs 0x2 at 0x90, m_unk1B0 far bne at 0x208, timer block and mask order at 0x210-0x264. Tried: operand swap (102), compound fAngle += 180.0f (93), merged return-0 tails (102), if/else for m_unk1B0 (93, reverted).
+// note: DIFF 93. Float block at 0x138-0x1AC matches. Left: branch offsets at 0x4C/0x70/0xA0/0xD4/0xE8/0x1F0, dead addiu v0,0xB vs 0x2 at 0x90, m_iType far bne at 0x208, timer block and mask order at 0x210-0x264. Tried: operand swap (102), compound fAngle += 180.0f (93), merged return-0 tails (102), if/else for m_iType (93, reverted).
 int ClockworkSoulsucker::OnHitEvent(EntityBaseClass *pAttacker, int nDamage, unsigned int nA, unsigned int nB) {
     int nAnim = m_unk20;
     if (m_unkF4 != 0) {
@@ -876,7 +876,7 @@ int ClockworkSoulsucker::OnHitEvent(EntityBaseClass *pAttacker, int nDamage, uns
     if (nAnim == 0x1D) {
         return 4;
     }
-    if (m_unk1B0 == 0) {
+    if (m_iType == 0) {
         PlaySound__15EntityBaseClassFUi(this, 0x1D6);
     } else {
         PlaySound__15EntityBaseClassFUi(this, 0x5E);
@@ -901,7 +901,7 @@ int ClockworkSoulsucker::OnHitEvent(EntityBaseClass *pAttacker, int nDamage, uns
         return 2;
     }
     UpdateDamageFx();
-    if (m_unk1B0 != 1) {
+    if (m_iType != 1) {
         ReleaseSemaphoreIfOwned();
         SetState__15EntityBaseClassFi(this, 0x1E);
         return 1;
@@ -964,11 +964,11 @@ void ClockworkSoulsucker::Execute() {
             m_unk2C9 = 0;
         }
     }
-    if (m_unk38 != 0 && (*(int *)((char *)m_unk38 + 0x108) & 0x400)) {
+    if (mpPhysics != 0 && (*(int *)((char *)mpPhysics + 0x108) & 0x400)) {
         WriteApparitionData__15EntityBaseClassFicUi(this, 0, 1, 0);
-        if (m_unk38 != 0) {
-            __dl__FPv(m_unk38);
-            m_unk38 = 0;
+        if (mpPhysics != 0) {
+            __dl__FPv(mpPhysics);
+            mpPhysics = 0;
         }
         m_unk10C &= 0xFDFFFFFF;
         EnableSleep__15EntityBaseClassFbb(this, 0, 0);
@@ -1000,15 +1000,15 @@ void ClockworkSoulsucker::Execute() {
             }
         }
         if (ProcessHitBack__15EntityBaseClassFv(this) != 0) {
-            Physics *pPhys = m_unk38;
+            Physics *pPhys = mpPhysics;
             float *pVel = (float *)pPhys;
             if (FastMath_Fabs__Ff(pVel[0]) < 0.05f && FastMath_Fabs__Ff(pVel[1]) < 0.05f && FastMath_Fabs__Ff(pVel[2]) < 0.05f) {
                 pVel[0] = 0.0f;
                 pVel[1] = 0.0f;
                 pVel[2] = 0.0f;
                 m_unkDC = 0;
-                if (m_unk38 != 0) {
-                    m_unk38->SetVelocity(0.0f, 0.0f);
+                if (mpPhysics != 0) {
+                    mpPhysics->SetVelocity(0.0f, 0.0f);
                 }
             }
         }
@@ -1083,24 +1083,24 @@ void ClockworkSoulsucker::Execute() {
                     pPlayerPos = (char *)nPlayer3C + 0x80;
                 }
                 if (Distance__7MathAPIFPA4_fPA4_f(&m_unk210, (float (*)[4])pPlayerPos) <= m_unk1C4) {
-                    if (m_unk38 == 0) {
+                    if (mpPhysics == 0) {
                         void *p = __nw__FUi(0x120U);
                         if (p != 0) {
                             p = __ct__7PhysicsFv(p);
                         }
-                        m_unk38 = (Physics *)p;
-                        if (m_unk38 == 0) {
+                        mpPhysics = (Physics *)p;
+                        if (mpPhysics == 0) {
                             CdsAssert("ClockworkSoulsucker.cpp", 0x239, "mpPhysics");
                         }
                     }
-                    m_unk38->SetPhysicsType(0x12, 0);
-                    if (m_unkD4 == 0) {
+                    mpPhysics->SetPhysicsType(0x12, 0);
+                    if (mpShadow == 0) {
                         void *p = __nw__FUi(0x10U);
                         if (p != 0) {
                             p = __ct__6ShadowFQ26Shadow10ShadowTypeUi(p, 1, 0x87000008U);
                         }
-                        m_unkD4 = (Physics *)p;
-                        if (m_unkD4 == 0) {
+                        mpShadow = (Physics *)p;
+                        if (mpShadow == 0) {
                             CdsAssert("ClockworkSoulsucker.cpp", 0x240, "mpShadow");
                         }
                     }
@@ -1218,17 +1218,17 @@ block_116:
             float sp80[4];
             char *pVel;
             if (m_unkE9 != 0) {
-                *(int *)((char *)m_unk38 + 0x10C) = 0x3E4CCCCD;
+                *(int *)((char *)mpPhysics + 0x10C) = 0x3E4CCCCD;
                 GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, sp80);
                 sceVu0Normalize(sp80, sp80);
                 sceVu0ScaleVector(sp80, sp80, 0.1f);
-                *(u_long128 *)m_unk38 = *(u_long128 *)sp80;
+                *(u_long128 *)mpPhysics = *(u_long128 *)sp80;
                 PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkSoulsucker_LoadMeshSeq);
                 AdjustPhysicsForEweedCheck();
                 SetupType();
                 PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkSoulsucker_JumpFromShellSeq);
             }
-            pVel = (char *)m_unk38;
+            pVel = (char *)mpPhysics;
             if (pVel == 0) {
                 pVel = 0;
             }
@@ -1245,16 +1245,16 @@ block_116:
             if (m_unkE9 != 0) {
                 fCos = cosf(0.017453292f * m_unk228);
                 fSin = sinf(0.017453292f * m_unk228);
-                *(int *)((char *)m_unk38 + 0x10C) = 0x3E4CCCCD;
+                *(int *)((char *)mpPhysics + 0x10C) = 0x3E4CCCCD;
                 sp90[0] = m_vDefaultSpawnVelocity[2] * fSin + m_vDefaultSpawnVelocity[0] * fCos;
                 sp90[1] = m_vDefaultSpawnVelocity[1];
                 sp90[2] = m_vDefaultSpawnVelocity[2] * fCos - m_vDefaultSpawnVelocity[0] * fSin;
-                *(u_long128 *)m_unk38 = *(u_long128 *)sp90;
+                *(u_long128 *)mpPhysics = *(u_long128 *)sp90;
                 PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkSoulsucker_JumpFromShellSeq);
                 AdjustPhysicsForEweedCheck();
                 SetupType();
             }
-            pVel = (char *)m_unk38;
+            pVel = (char *)mpPhysics;
             if (pVel == 0) {
                 pVel = 0;
             }
@@ -1278,7 +1278,7 @@ block_116:
             int nSub;
             void *pDistThis;
             if (m_unkE9 != 0) {
-                pPhys = (char *)m_unkD4;
+                pPhys = (char *)mpShadow;
                 if (pPhys != 0) {
                     *(int *)pPhys = 1;
                     {
@@ -1318,7 +1318,7 @@ block_116:
             int nSub;
             void *pDistThis;
             if (m_unkE9 != 0) {
-                pPhys = (char *)m_unkD4;
+                pPhys = (char *)mpShadow;
                 if (pPhys != 0) {
                     *(int *)pPhys = 1;
                     {
@@ -1420,7 +1420,7 @@ block_116:
             } else if (m_unk25C == 0) {
                 StopAllSoundsByObject__15EntityBaseClassFv(this);
                 if (!(fDist <= 11.0f)) {
-                    if (m_unk2BC == 0 && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_unk260, 0U) != 0) {
+                    if (m_unk2BC == 0 && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_pTarget, 0U) != 0) {
                         SetState__15EntityBaseClassFi(this, 0xA);
                     } else {
                         goto block_210;
@@ -1428,7 +1428,7 @@ block_116:
                 } else {
 block_210:
                     if (fDist <= 11.0f) {
-                        if (!(fDist <= 8.0f) && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_unk260, 0U) != 0) {
+                        if (!(fDist <= 8.0f) && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_pTarget, 0U) != 0) {
                             nRand = MathAPI::RandomIntRange(0, 4);
                             if (nRand >= 2) {
                                 SetState__15EntityBaseClassFi(this, 9);
@@ -1444,7 +1444,7 @@ block_210:
                         }
                     } else {
 block_223:
-                        if (fDist <= 8.0f && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_unk260, 0U) != 0) {
+                        if (fDist <= 8.0f && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_pTarget, 0U) != 0) {
                             nRand = MathAPI::RandomIntRange(0, 4);
                             if (nRand >= 2) {
                                 SetState__15EntityBaseClassFi(this, 8);
@@ -1509,7 +1509,7 @@ block_239:
                 StopAllSoundsByObject__15EntityBaseClassFv(this);
                 SetState__15EntityBaseClassFi(this, DetermineIdleState());
             } else if (m_unk25C == 0) {
-                if (fDist < 11.0f && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_unk260, 0U) != 0) {
+                if (fDist < 11.0f && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_pTarget, 0U) != 0) {
                     StopAllSoundsByObject__15EntityBaseClassFv(this);
                     SetState__15EntityBaseClassFi(this, 0x17);
                 }
@@ -1633,19 +1633,19 @@ block_284:
             }
             fTime = ((PMNode *)m_unk3C)->GetFrameTime();
             if (fTime < 7.0f) {
-                *(u_long128 *)m_unk38 = *(u_long128 *)m_unk280;
+                *(u_long128 *)mpPhysics = *(u_long128 *)m_unk280;
             } else if (!(fTime <= 7.0f)) {
                 if (fTime < 25.0f) {
                     sceVu0ScaleVector(m_unk290, m_unk280, (25.0f - fTime) / 18.0f);
                     FaceTarget(0.13f);
-                    *(u_long128 *)m_unk38 = *(u_long128 *)m_unk290;
+                    *(u_long128 *)mpPhysics = *(u_long128 *)m_unk290;
                 } else {
                     goto block_320;
                 }
             } else {
 block_320:
                 FaceTarget(0.13f);
-                m_unk38->SetVelocity(0.0f, 0.0f);
+                mpPhysics->SetVelocity(0.0f, 0.0f);
             }
             if (m_unk160 == 0) {
                 SetState__15EntityBaseClassFi(this, DetermineNewState());
@@ -1704,8 +1704,8 @@ block_320:
                 if (m_unk22C >= 0x321) {
                     m_unk22C = 0x320;
                 }
-                DestroyDamageFx__15EntityBaseClassFUi(this, m_unk238);
-                m_unk238 = 0;
+                DestroyDamageFx__15EntityBaseClassFUi(this, m_hDamageFx);
+                m_hDamageFx = 0;
                 EnableSleep__15EntityBaseClassFbb(this, 0, 0);
                 m_unk2C8 = 1;
                 PlaySound__15EntityBaseClassFUi(this, 0x1D4U);
@@ -1720,7 +1720,7 @@ block_320:
             if (m_unk160 == 0) {
                 EnableSleep__15EntityBaseClassFbb(this, 1, 0);
                 m_unk2C8 = 0;
-                m_unk1B0 = 1;
+                m_iType = 1;
                 m_unk103 = 0x40;
                 m_unk104 = 0x40600000;
                 m_unk108 = 0x40800000;
@@ -1835,8 +1835,8 @@ block_320:
             }
             if (m_unk160 == 0) {
                 m_unkDC = 0;
-                if (m_unk38 != 0) {
-                    m_unk38->SetVelocity(0.0f, 0.0f);
+                if (mpPhysics != 0) {
+                    mpPhysics->SetVelocity(0.0f, 0.0f);
                 }
                 SetState__15EntityBaseClassFi(this, DetermineNewState());
             }
@@ -1844,8 +1844,8 @@ block_320:
         case 13: {
             if (m_unkE9 != 0) {
                 m_unkDC = 0;
-                if (m_unk38 != 0) {
-                    m_unk38->SetVelocity(0.0f, 0.0f);
+                if (mpPhysics != 0) {
+                    mpPhysics->SetVelocity(0.0f, 0.0f);
                 }
                 DeleteEffects();
                 ReleaseSemaphoreIfOwned();
@@ -1853,7 +1853,7 @@ block_320:
                 EnableSleep__15EntityBaseClassFbb(this, false, false);
                 WriteApparitionData__15EntityBaseClassFicUi(this, 1, -3, 0U);
                 WriteApparitionData__15EntityBaseClassFicUi(this, 0, 1, 0U);
-                if (m_unk1B0 == 0) {
+                if (m_iType == 0) {
                     unsigned int *pFound;
                     float *pVec;
                     if (InJuggleAirspace() != 0) {
@@ -1868,7 +1868,7 @@ block_320:
                     ((PMNode *)m_unk3C)->ScaleSet(0.5f, 0.5f, 0.5f, 1.0f);
                     m_unk10C &= 0xF8FFFFFF;
                     {
-                        Physics *pPhys = m_unkD4;
+                        Physics *pPhys = mpShadow;
                         if (pPhys != 0) {
                             *(char *)pPhys = 0;
                             char *pSub = *(char **)((char *)pPhys + 0xC);
@@ -1898,7 +1898,7 @@ block_320:
             if (m_unkE9 != 0) {
                 m_unk10C &= 0xF8FFFFFF;
                 {
-                    Physics *pPhys = m_unkD4;
+                    Physics *pPhys = mpShadow;
                     if (pPhys != 0) {
                         *(char *)pPhys = 0;
                         char *pSub = *(char **)((char *)pPhys + 0xC);
@@ -1965,10 +1965,10 @@ block_320:
             }
             FaceTarget(0.08f);
             PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x1DF, 0x1E);
-            if (m_unk2A0 != 0) {
+            if (m_bDrainHit != 0) {
                 SetState__15EntityBaseClassFi(this, 0x18);
             } else if (m_unk160 == 0) {
-                if (m_unk2A0 & 0xFF) {
+                if (m_bDrainHit & 0xFF) {
                     CdsAssert("ClockworkSoulsucker.cpp", 0x5B2, "m_bDrainHit == false");
                 }
                 SetState__15EntityBaseClassFi(this, 0x19);
@@ -1993,8 +1993,8 @@ block_320:
                 }
             }
             if (!(((PMNode *)m_unk3C)->GetFrameTime() <= 100.0f)) {
-                if (*(unsigned short *)((char *)m_unk38 + 0x106) & 0x800) {
-                    m_unk38->SetPhysicsType(0x12, 0);
+                if (*(unsigned short *)((char *)mpPhysics + 0x106) & 0x800) {
+                    mpPhysics->SetPhysicsType(0x12, 0);
                     m_unk10C |= 0x071B1902;
                 }
             }
@@ -2006,7 +2006,7 @@ block_320:
                 } else {
                     SetState__15EntityBaseClassFi(this, DetermineNewState());
                 }
-                m_unk2A0 = 0;
+                m_bDrainHit = 0;
             }
             goto block_533;
         }
@@ -2095,8 +2095,8 @@ block_320:
             }
             if (m_unk160 == 0) {
                 m_unkDC = 0;
-                if (m_unk38 != 0) {
-                    m_unk38->SetVelocity(0.0f, 0.0f);
+                if (mpPhysics != 0) {
+                    mpPhysics->SetVelocity(0.0f, 0.0f);
                 }
                 SetState__15EntityBaseClassFi(this, DetermineNewState());
             }
@@ -2111,8 +2111,8 @@ extern "C" void *__dt__19ClockworkSoulsuckerFv(void *pThis, short nFlag) {
         ClockworkSoulsucker *pSelf = (ClockworkSoulsucker *)pThis;
         *(void **)pThis = __vt__19ClockworkSoulsucker;
         pSelf->ReleaseSemaphoreIfOwned();
-        DestroyDamageFx__15EntityBaseClassFUi(pThis, pSelf->m_unk238);
-        pSelf->m_unk238 = 0;
+        DestroyDamageFx__15EntityBaseClassFUi(pThis, pSelf->m_hDamageFx);
+        pSelf->m_hDamageFx = 0;
         __dt__15EntityBaseClassFv(pThis, 0);
         if (nFlag > 0) {
             __dl__FPv(pThis);
@@ -2126,7 +2126,7 @@ ClockworkSoulsucker::ClockworkSoulsucker() {
     __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(this, 3, 0U);
     m_unk0 = __vt__19ClockworkSoulsucker;
     m_unk22C = 0x320;
-    m_unk238 = 0;
+    m_hDamageFx = 0;
     m_unk166 = 1;
     m_unk24C = 0x3F800000;
     m_unk248 = 0.0f;
@@ -2138,7 +2138,7 @@ ClockworkSoulsucker::ClockworkSoulsucker() {
     m_unk264 = 0;
     m_unk268 = 0;
     m_unk258 = 5;
-    m_unk2A0 = 0;
+    m_bDrainHit = 0;
     m_unk2A1 = 0;
     m_unk2A4 = 0;
     m_unk2A8 = 0;

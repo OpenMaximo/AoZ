@@ -53,10 +53,10 @@ public:
     char _pad008[0x20 - 0x08];
     int m_unk20;            // 0x020
     char _pad024[0x38 - 0x24];
-    class Physics *m_unk38; // 0x038 physics object, first argument of SetPhysicsType
+    class Physics *mpPhysics; // 0x038 physics object, first argument of SetPhysicsType
     int m_unk3C;            // 0x03C target entity pointer; +0x80 used when non-null
     char _pad040[0xD4 - 0x40];
-    class Physics *m_unkD4; // 0x0D4 inferred Physics pointer
+    class Physics *mpShadow; // 0x0D4 inferred Physics pointer
     float m_unkD8;          // 0x0D8
     int m_unkDC;            // 0x0DC cleared by OnTimerEvent
     char _pad0E0[0xE9 - 0xE0];
@@ -80,7 +80,7 @@ public:
     float m_unk18C;         // 0x18C
     char m_unk190[0x1A0 - 0x190]; // 0x190 embedded object, address taken by PlayerFacingUs
     float m_unk1A0[4];      // 0x1A0
-    int m_unk1B0;           // 0x1B0 read by DetermineIdleState
+    int m_iType;            // 0x1B0 read by DetermineIdleState
     int m_unk1B4;           // 0x1B4
     float m_unk1B8;         // 0x1B8
     float m_unk1BC;         // 0x1BC
@@ -113,7 +113,7 @@ public:
     int m_unk22C;           // 0x22C soul value, capped at 800 by AddSoulValue
     char _pad230[0x234 - 0x230];
     unsigned int m_unk234;  // 0x234 target handle, resolved by GetTarget
-    unsigned int m_unk238;  // 0x238 handle passed to DestroyDamageFx in the destructor
+    unsigned int m_hDamageFx; // 0x238 handle passed to DestroyDamageFx in the destructor
     float m_unk23C;         // 0x23C frame rate passed to PMNode::SetFrameRate
     unsigned int m_unk240;  // 0x240 timer handle, killed by DeleteTimers
     unsigned int m_unk244;  // 0x244 timer handle, killed by DeleteTimers
@@ -124,7 +124,7 @@ public:
     char _pad255[0x258 - 0x255];
     int m_unk258;           // 0x258 counter, capped at 15 by AddSoulValue
     int m_unk25C;           // 0x25C timer handle from TimerAPI::CreateTimer
-    void *m_unk260;         // 0x260 resolved target pointer, set by GetTarget
+    void *m_pTarget;        // 0x260 resolved target pointer, set by GetTarget
     int m_unk264;           // 0x264
     int m_unk268;           // 0x268
     char _pad26C[0x270 - 0x26C];
@@ -133,7 +133,7 @@ public:
     int m_unk284;           // 0x284
     char _pad288[0x290 - 0x288];
     char m_unk290[0x2A0 - 0x290]; // 0x290 embedded object
-    unsigned char m_unk2A0; // 0x2A0 set to 1 by SetDrainHit
+    unsigned char m_bDrainHit; // 0x2A0 set to 1 by SetDrainHit
     unsigned char m_unk2A1; // 0x2A1
     char _pad2A2[0x2A4 - 0x2A2];
     unsigned int m_unk2A4;  // 0x2A4 effect handle, 0 when none
