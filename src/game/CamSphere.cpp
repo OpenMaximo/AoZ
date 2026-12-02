@@ -2,22 +2,16 @@
 #include "types.h"
 #include "Debug.h"
 #include "CamSphere.h"
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
+#include "Camera.h"
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
 
 // TODO(header): foreign declarations
-extern "C" void __dt__15EntityBaseClassFv(void *pThis, short nFlag);
-extern unsigned char __vt__9CamSphere[0x7C];
-extern unsigned char gEng[0x1A000];
-extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
+extern unsigned char gEng[0x1A000]; // data symbol, no owning header
 
+// PVec3 is owned by PMat4.cpp (PMat4.h has no PVec3 yet), so a stand-in stays.
 class PVec3 {
 public:
     float m_v[4];
-};
-
-class Camera {
-public:
-    void CamCollideSphere(PVec3 arg0, float arg1);
 };
 
 // The game's assert evaluates the condition at runtime, so the literal-address test is kept.
@@ -34,7 +28,7 @@ const char *CamSphere::GetClassName() {
 
 // FUNCTION: 0x001A3170 SetEditableVars__9CamSphereFPc
 void CamSphere::SetEditableVars(char *pSrc) {
-    memcpy((char *)this + 0x1B0, pSrc, 0x10);
+    memcpy(&m_unk1B0, pSrc, 0x10);
 }
 
 // FUNCTION: 0x001A3180 Execute__9CamSphereFv
