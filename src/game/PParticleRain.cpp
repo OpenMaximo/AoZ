@@ -19,7 +19,6 @@ extern "C" void Init__12PFlashScreenFffffUiUiUii(void *pThis, float fA, float fB
 extern "C" int GetGroundPos__11BGCollisionFPA4_f(void *pThis, float (*pPos)[4]);
 extern char mBGCollision__15EntityBaseClass[0x10];
 extern char mPlayerAPI__13EntityManager[0x10];
-extern char gGfxEng[1504384];
 extern PSound gSound;
 extern "C" char __vt__13PParticleRain[0x40];
 extern "C" void __ct__13PRainSplatterFv(void *pThis);
@@ -56,7 +55,7 @@ void PParticleRain::RenderQuadrant(unsigned int nIndex) {
     unsigned int nStart = *(unsigned int *)(((unsigned int)this + 0x140) + nOff);
     void *pBuf = m_unk248;
     unsigned int nCount = *(unsigned int *)(((unsigned int)this + 0x148) + nOff);
-    ((PGfxEngine *)gGfxEng)->DrawFxLines((tagVuFxLine *)((char *)pBuf + (nStart << 5)), nCount, 0.0f, 128.0f, 1);
+    gGfxEng.DrawFxLines((tagVuFxLine *)((char *)pBuf + (nStart << 5)), nCount, 0.0f, 128.0f, 1);
 }
 
 // DRAFT: 0x001CC160 AnimateQuadrant__13PParticleRainFUi
@@ -249,12 +248,12 @@ void PParticleRain::Render() {
     if (!m_unk15 || !m_unk14) {
         return;
     }
-    SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng, (char *)this + 0x40);
-    SetMaterial__10PGfxEngineFiPfbUlUl(gGfxEng, 0, (float *)((char *)this + 0xC0), true, m_unk30, 0x50000);
-    BeginFxLines__10PGfxEngineFv(gGfxEng);
+    SetWorldMatrix__10PGfxEngineFP5PMat4(&gGfxEng, (char *)this + 0x40);
+    SetMaterial__10PGfxEngineFiPfbUlUl(&gGfxEng, 0, (float *)((char *)this + 0xC0), true, m_unk30, 0x50000);
+    BeginFxLines__10PGfxEngineFv(&gGfxEng);
     RenderQuadrant(m_unk240);
     RenderQuadrant(m_unk244);
-    EndFxLines__10PGfxEngineFv(gGfxEng);
+    EndFxLines__10PGfxEngineFv(&gGfxEng);
     m_unk270.Render();
 }
 
@@ -415,7 +414,7 @@ int PParticleRain::Create(tagParticleRainParams *arg0, float (*arg1)[4], float (
         float vec[4] = {90.0f, 90.0f, 90.0f, 80.0f};
         m_unk270.Create(0x1E, vec);
     }
-    PR_INT(0x2A0) = ((PParticleManager *)(gGfxEng + 0x154F00))->GetFxTexture(0x84000003U);
+    PR_INT(0x2A0) = ((PParticleManager *)((char *)&gGfxEng + 0x154F00))->GetFxTexture(0x84000003U);
     return 1;
 }
 #undef PR_INT

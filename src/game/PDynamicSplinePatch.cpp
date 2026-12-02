@@ -24,7 +24,6 @@ union tagLitF4 {
     float f[4];
     u_long128 q;
 };
-extern char gGfxEng[1504384];
 class PMNode;
 
 // FUNCTION: 0x001F3280 InitMatrixCache__19PDynamicSplinePatchFv
@@ -152,10 +151,10 @@ void PDynamicSplinePatch::GenerateAndRenderVuSplinePatch() {
             .set reorder
         }
     }
-    gGfxEng[0x158E22] = 0;
-    ((PGfxEngine *)gGfxEng)->SetMaterial(m_unk1FE0, m_unk2000, m_unk2010, m_unk1FF0, m_unk1FE8);
-    ((PGfxEngine *)gGfxEng)->SetWorldMatrix((PMat4 *)mtx);
-    ((PGfxEngine *)gGfxEng)->BeginSplinePatch();
+    gGfxEng.m_unk158E22 = 0;
+    gGfxEng.SetMaterial(m_unk1FE0, m_unk2000, m_unk2010, m_unk1FF0, m_unk1FE8);
+    gGfxEng.SetWorldMatrix((PMat4 *)mtx);
+    gGfxEng.BeginSplinePatch();
     for (i = 0; i < m_unk00; i++) {
         char *pA = (char *)&qA;
         char *pB = (char *)&qB;
@@ -200,11 +199,11 @@ void PDynamicSplinePatch::GenerateAndRenderVuSplinePatch() {
                 }
             }
         }
-        ((PGfxEngine *)gGfxEng)->DrawSplinePatch((struct tagVuSplinePatchKey *)pKeyBase, m_unk08, m_unk0C + 1, 1.0f / (float)m_unk0C, true);
+        gGfxEng.DrawSplinePatch((struct tagVuSplinePatchKey *)pKeyBase, m_unk08, m_unk0C + 1, 1.0f / (float)m_unk0C, true);
         qA.f[0] += fStepT;
         qB.f[0] = qA.f[0];
     }
-    gGfxEng[0x158E22] = 1;
+    gGfxEng.m_unk158E22 = 1;
 }
 
 // DRAFT: 0x001F3770 ApplyControlMatrices__19PDynamicSplinePatchFv

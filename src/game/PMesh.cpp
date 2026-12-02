@@ -20,8 +20,6 @@ extern "C" void MakePBoundBox__FPfPfPA2_A4_f(float *pMin, float *pMax, float (*p
 // libc
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 
-// gGfxEng is a PGfxEngine object; its display list pointer lives at offset 0x154C80.
-extern char gGfxEng[1504384];
 
 // FUNCTION: 0x0018F590 SetSTAnimFlag__5PMeshFv
 void PMesh::SetSTAnimFlag() {
@@ -178,7 +176,7 @@ int PMesh::RenderAllPolys() {
     nOffset = 0;
     while (nIndex < m_unk4) {
         PMeshFragment *pFrag = (PMeshFragment *)((char *)m_unk0 + nOffset);
-        ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->DrawVertices(pFrag->m_unk0, pFrag->m_unk4);
+        ((PDisplayList *)*(void **)((char *)&gGfxEng + 0x154C80))->DrawVertices(pFrag->m_unk0, pFrag->m_unk4);
         nSum += *(unsigned short *)((char *)m_unk0 + nOffset + 8);
         nOffset += 0x90;
         nIndex++;
@@ -204,7 +202,7 @@ int PMesh::Render(int nArg, bool *pbOut, bool bFlag) {
         nIndex = m_unk4 - m_unk8;
         nOffset = nIndex * 0x90;
         while (nIndex < m_unk4) {
-            ((PGfxEngine *)gGfxEng)->DrawFragment((PMeshFragment *)((char *)m_unk0 + nOffset), 1, nArg, pbOut);
+            gGfxEng.DrawFragment((PMeshFragment *)((char *)m_unk0 + nOffset), 1, nArg, pbOut);
             nIndex++;
             nSum += *(unsigned short *)((char *)m_unk0 + nOffset + 8) * *(int *)((char *)m_unk0 + nOffset + 0x14);
             nOffset += 0x90;
@@ -215,14 +213,14 @@ int PMesh::Render(int nArg, bool *pbOut, bool bFlag) {
     nOffset = 0;
     if (nArg != 0x80) {
         while (nIndex < m_unk4) {
-            ((PGfxEngine *)gGfxEng)->DrawFragment((PMeshFragment *)((char *)m_unk0 + nOffset), 1, nArg, pbOut);
+            gGfxEng.DrawFragment((PMeshFragment *)((char *)m_unk0 + nOffset), 1, nArg, pbOut);
             nIndex++;
             nSum += *(unsigned short *)((char *)m_unk0 + nOffset + 8) * *(int *)((char *)m_unk0 + nOffset + 0x14);
             nOffset += 0x90;
         }
     } else {
         while (nIndex < m_unk4) {
-            ((PGfxEngine *)gGfxEng)->DrawFragment((PMeshFragment *)((char *)m_unk0 + nOffset), nIndex >= m_unk4 - m_unk8, nArg, pbOut);
+            gGfxEng.DrawFragment((PMeshFragment *)((char *)m_unk0 + nOffset), nIndex >= m_unk4 - m_unk8, nArg, pbOut);
             nIndex++;
             nSum += *(unsigned short *)((char *)m_unk0 + nOffset + 8);
             nOffset += 0x90;
