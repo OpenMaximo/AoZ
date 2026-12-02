@@ -6,6 +6,8 @@
 #include "EntityManager.h"
 #include "Player.h"
 #include "PMNode.h"
+#include "TimerAPI.h"
+#include "Physics.h"
 
 // TODO(header): foreign declarations
 extern unsigned char jtbl_00269CE0[64];
@@ -74,7 +76,6 @@ extern "C" void sceVu0SubVector(float *pOut, float *pA, float *pB);
 extern "C" void sceVu0Normalize(float *pOut, float *pIn);
 extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern float mHitPos__15EntityBaseClass[4];
-extern unsigned char mTimerAPI__13EntityManager[40];
 extern unsigned char mEffectAPI__13EntityManager[20];
 extern unsigned int Raven_Idle1[13];
 extern unsigned int Raven_Idle2[13];
@@ -87,17 +88,14 @@ extern unsigned int Raven_Damage[13];
 extern unsigned int BlueRaven_Dead[15];
 extern unsigned int SeaGull_Dead[15];
 extern float BonusSpawnOffset[4];
-extern "C" int CreateTimer__8TimerAPIFUiUib(void *pThis, unsigned int, unsigned int, bool);
 extern "C" int CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(void *pThis, unsigned int, unsigned int, float (*)[4], float (*)[4], void *, float, bool, int, bool);
 extern "C" void *Spawn__13EntityManagerFUibi(void *pThis, unsigned int, bool, int);
-extern "C" void Destroy__13EntityManagerFUiUi(void *pThis, unsigned int, unsigned int);
-extern "C" void *ApparitionIsValid__15EntityBaseClassFUi(unsigned int nId);
+extern "C" void *EntityBaseClass::ApparitionIsValid(unsigned int nId);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pEnt, float (*pPos)[4]);
 extern "C" float FastMath_Fabs__Ff(float fVal);
 extern "C" void PlaySound__15EntityBaseClassFUi(void *pThis, unsigned int nId);
 extern "C" int PlaySoundOnFrame__15EntityBaseClassFUiUi(void *pThis, unsigned int nId, unsigned int nFrame);
-extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *pThis, unsigned int nType, float (*pPos)[4]);
 extern "C" int RandomIntRange__7MathAPIFii(int nMin, int nMax);
 extern "C" void WriteApparitionData__15EntityBaseClassFicUi(void *pThis, int nA, char cB, unsigned int nC);
 extern "C" void SpawnBonus__15EntityBaseClassFPfii(void *pThis, float *pOffset, int nA, int nB);
@@ -395,7 +393,7 @@ void Raven::Execute() {
         if (m_unkE9) {
             m_unk103 = 0xFE;
             m_unk10C |= 0x01000000;
-            SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x10, 0);
+            m_unk38->SetPhysicsType(0x10, 0);
             ((EntityBaseClass *)this)->PlaySequence(Raven_Idle1);
             m_unk1C4 = 0;
         }
@@ -456,7 +454,7 @@ void Raven::Execute() {
             m_unk248 = 0.03f;
             m_unk240 = 0.18f;
             m_unk1C6 = 0;
-            m_unk258 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk4, 5U, false);
+            m_unk258 = EntityManager::mTimerAPI.CreateTimer(m_unk4, 5U, false);
             m_unk260 = 0xF0;
         }
         ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 5U);
@@ -516,7 +514,7 @@ void Raven::Execute() {
             m_unk248 = 0.0f;
             ((EntityBaseClass *)this)->PlaySequence(Raven_Glide);
             m_unk1C7 = 0;
-            m_unk25C = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk4, 2U, false);
+            m_unk25C = EntityManager::mTimerAPI.CreateTimer(m_unk4, 2U, false);
         }
         FlyToFlyToPos(0);
         if (m_unk1C7 != 0) {
@@ -562,7 +560,7 @@ void Raven::Execute() {
     case 5:
         if (m_unkE9) {
             m_unk1C6 = 0;
-            m_unk258 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk4, 3U, false);
+            m_unk258 = EntityManager::mTimerAPI.CreateTimer(m_unk4, 3U, false);
             m_unk248 = 0.02f;
             ((EntityBaseClass *)this)->PlaySequence(Raven_Fly);
         }
@@ -574,8 +572,8 @@ void Raven::Execute() {
             }
         }
         if (DistanceXZ__7MathAPIFPA4_fPA4_f(RAVEN_SELF_POS, &m_unk1E0) < 7.0f) {
-            if (m_unk250 != 0 && ApparitionIsValid__15EntityBaseClassFUi((unsigned int)m_unk254) != 0) {
-                Destroy__13EntityManagerFUiUi(EntityBaseClass::mpEntMgr, (unsigned int)m_unk254, 0U);
+            if (m_unk250 != 0 && EntityBaseClass::ApparitionIsValid((unsigned int)m_unk254) != 0) {
+                EntityBaseClass::mpEntMgr->Destroy((unsigned int)m_unk254, 0U);
                 m_unk250 = 0;
                 m_unk254 = 0;
             }
@@ -595,7 +593,7 @@ void Raven::Execute() {
         pPos = RAVEN_PLAYER_POS;
         if (m_unkE9) {
             ((EntityBaseClass *)this)->PlaySequence(Raven_Land);
-            SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 1, 0);
+            m_unk38->SetPhysicsType(1, 0);
             m_unk210[2] = m_unk210[1] = m_unk210[0] = 0.0f;
             *(float **)m_unk38 = m_unk210;
             *(u_long128 *)m_unk220 = *(u_long128 *)pPos;
@@ -611,7 +609,7 @@ void Raven::Execute() {
                 *(u_long128 *)m_unk190 = *(u_long128 *)m_unk1E0;
             }
             m_unk1C5 = 0;
-            m_unk1C8 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk4, 1U, false);
+            m_unk1C8 = EntityManager::mTimerAPI.CreateTimer(m_unk4, 1U, false);
             ((EntityBaseClass *)this)->RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float *)pPos), m_unk248);
             ((EntityBaseClass *)this)->SetState(1);
             return;
@@ -632,7 +630,7 @@ void Raven::Execute() {
         break;
     case 10:
         if (m_unkE9) {
-            if (m_unk254 != 0 && ApparitionIsValid__15EntityBaseClassFUi((unsigned int)m_unk254) != 0) {
+            if (m_unk254 != 0 && EntityBaseClass::ApparitionIsValid((unsigned int)m_unk254) != 0) {
                 *((unsigned char *)m_unk254 + 0x1EF) = 1;
             }
             m_unk250 = 0;
@@ -661,7 +659,7 @@ void Raven::Execute() {
         break;
     case 12:
         if (m_unkE9) {
-            if (m_unk254 != 0 && ApparitionIsValid__15EntityBaseClassFUi((unsigned int)m_unk254) != 0) {
+            if (m_unk254 != 0 && EntityBaseClass::ApparitionIsValid((unsigned int)m_unk254) != 0) {
                 *((unsigned char *)m_unk254 + 0x1EF) = 1;
             }
             if (m_unk38 != 0) {
