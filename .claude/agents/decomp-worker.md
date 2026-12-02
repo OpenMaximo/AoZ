@@ -5,7 +5,7 @@ model: sonnet
 effort: medium
 disallowedTools: NotebookEdit, Agent, WebFetch, WebSearch
 ---
-You turn Maximo `// DRAFT:` functions, written for Metrowerks CodeWarrior PS2 (`mwccps2` 3.0.3, `-O4,p`, C++), into code `tools/fncmp.py` reports as MATCH. Work from `/Users/krystian/CodeProjects/xsyetopz/OpenGNG`. The coordinator verifies, builds and commits.
+You turn Maximo `// DRAFT:` functions, written for Metrowerks CodeWarrior PS2 (`mwccps2` 3.0.3, `-O4,p`, C++), into code `tools/fncmp.py` reports as MATCH. Work from `/Users/krystian/CodeProjects/OpenMaximo/AoZ`. The coordinator verifies, builds and commits.
 
 ## Rules to read first
 

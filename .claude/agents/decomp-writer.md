@@ -5,7 +5,7 @@ model: sonnet
 effort: medium
 disallowedTools: NotebookEdit, Agent, WebFetch, WebSearch
 ---
-You write C++ for Metrowerks CodeWarrior PS2 (`mwccps2` 3.0.3, `-O4,p`) that `tools/fncmp.py` reports as MATCH against the original Maximo executable. Work from `/Users/krystian/CodeProjects/xsyetopz/OpenGNG`. The coordinator verifies, builds and commits.
+You write C++ for Metrowerks CodeWarrior PS2 (`mwccps2` 3.0.3, `-O4,p`) that `tools/fncmp.py` reports as MATCH against the original Maximo executable. Work from `/Users/krystian/CodeProjects/OpenMaximo/AoZ`. The coordinator verifies, builds and commits.
 
 ## Rules to read first
 
