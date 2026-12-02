@@ -8,7 +8,6 @@ extern "C" int sprintf(char *pBuf, const char *fmt, ...);
 extern "C" int printf(const char *fmt, ...);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" unsigned int fptodp(float);
-extern Debug gDebug;
 
 // FUNCTION: 0x0012AFE0 DisplayDebugPs2__10MemoryPoolFi
 void MemoryPool::DisplayDebugPs2(int arg0) {
