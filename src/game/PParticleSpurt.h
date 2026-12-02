@@ -13,10 +13,11 @@ struct tagParticleSpurtParams {
 
 // Spurt emitter. The PParticleSystem base occupies the first 0xE0 bytes; the
 // members below start at 0xE0. The constructor zeroes the three pointers at
-// 0xE0, 0xE8 and 0xE4, and the destructor releases them with __dla__.
+// 0xE0, 0xE8 and 0xE4, and the destructor releases them with delete[].
 class PParticleSpurt : public PParticleSystem {
 public:
     PParticleSpurt();
+    ~PParticleSpurt();
     int Create(tagParticleSpurtParams *pParams, float fX, float fY, float fZ);
     void ModifyPosition(PMat4 *pMat);
     void Animate(float fDt);

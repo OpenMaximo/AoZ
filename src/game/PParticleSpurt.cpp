@@ -2,28 +2,21 @@
 #include "PRandom.h"
 #include "Debug.h"
 #include "PParticleSpurt.h"
+#include "PMat4.h"
+#include "FastMath.h"
+#include "GsUtils.h"
+#include "PDisplayList.h"
 
 // TODO(header): foreign declarations
-extern "C" void *__ct__15PParticleSystemFv(void *);
-extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dl__FPv(void *);
-extern "C" void __dla__FPv(void *);
-extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
-extern "C" void MulVector__5PMat4FPfPf(PMat4 *pMat, float *pSrc, float *pDst);
-extern unsigned char __vt__14PParticleSpurt[];
-extern "C" float sqrtf(float);
-void FastMath_VectorFabs(float *pDst, float *pSrc);
-extern "C" void *__nwa__FUi(unsigned int nSize);
-extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
-extern "C" void memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern "C" int rand(void);
-extern "C" float FastMath_Fabs__Ff(float fValue);
-extern "C" void *AllocParticles__12PDisplayListFii(void *pThis, unsigned int nCount, int nType);
-extern "C" void DmaScratchPadToMainMem__FPvPvsbb(void *pSpad, void *pMain, short nSize, bool bFlagA, bool bFlagB);
-extern "C" float FastMath_Sin180__Ff(float fAngle);
-extern "C" float FastMath_Cos180__Ff(float fAngle);
-extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
-extern char gGfxEng[1504384];
+extern "C" void sceVu0Normalize(float *pDst, float *pSrc); // SDK
+extern unsigned char __vt__14PParticleSpurt[]; // data symbol, no owning header
+extern "C" float sqrtf(float); // libc
+void FastMath_VectorFabs(float *pDst, float *pSrc); // FastMath.h has 29 includers
+extern "C" void *memset(void *pDst, int nVal, unsigned int nSize); // libc
+extern "C" void memcpy(void *pDst, const void *pSrc, unsigned int nSize); // libc
+extern "C" int rand(void); // libc
+extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB); // SDK
+extern char gGfxEng[1504384]; // data symbol, no owning header
 
 // DRAFT: 0x001CAED0 SetupBoundingBox__14PParticleSpurtFv
 // note: 42 differing words; scale bits need mfc1 (every C float-to-int cast spills, so mfc1 is asm and not counted); VU0 blocks in asm; reg/order differ (0.5 in f2 not f1, sb in v0 not t0)
@@ -112,14 +105,14 @@ void PParticleSpurt::SetupBoundingBox() {
 // FUNCTION: 0x001CB080 ModifyPosition__14PParticleSpurtFP5PMat4
 void PParticleSpurt::ModifyPosition(PMat4 *pMat) {
     if (m_unk19C != 0) {
-        MulVector__5PMat4FPfPf(pMat, m_unk1C0, m_unkF0);
+        pMat->MulVector(m_unk1C0, m_unkF0);
         float mat[4][4];
         sceVu0CopyMatrix(mat, (float (*)[4])pMat);
         mat[3][0] = 0.0f;
         mat[3][1] = 0.0f;
         mat[3][2] = 0.0f;
         mat[3][3] = 1.0f;
-        MulVector__5PMat4FPfPf((PMat4 *)mat, m_unk1B0, m_unk140);
+        ((PMat4 *)mat)->MulVector(m_unk1B0, m_unk140);
         sceVu0Normalize(m_unk1B0, m_unk1B0);
         SetupBoundingBox();
     } else {
@@ -177,7 +170,7 @@ void PParticleSpurt::Animate(float fDt) {
             sceVu0SubVector(spA0, m_unk110, m_unk100);
             sceVu0SubVector(spB0, m_unk120, m_unk110);
             nZero = (m_unk130[0] == 0.0f && m_unk130[1] == 0.0f && m_unk130[2] == 0.0f) ? 1 : 0;
-            pBuf = (char *)AllocParticles__12PDisplayListFii(*(void **)(gGfxEng + 0x154C80), m_unk04, 2);
+            pBuf = (char *)(*(PDisplayList **)(gGfxEng + 0x154C80))->AllocParticles(m_unk04, 2);
             if (pBuf == 0) {
                 CdsAssert("PParticleSpurt.cpp", 0xB2, "apVuParticles");
             }
@@ -287,14 +280,14 @@ void PParticleSpurt::Animate(float fDt) {
                     fT24 = 180.0f * ((((float)((int)((fA7 + ((0.5f * fA7 - fA7) * (0.000030517578f * (float)((nRnd >> 16) & 0x7FFF)))) * *pRnd) % 360)) / 180.0f) - 1.0f);
                     fT22 = fA7b + (fA1n + (fA2 * (0.000030517578f * (float)((nRnd2 >> 16) & 0x7FFF))));
                     fT25 = fA7b + (fA1n + (fA2 * (0.000030517578f * (float)((m_unkD0 >> 16) & 0x7FFF))));
-                    fS = FastMath_Sin180__Ff(fT24);
-                    ((float *)pEl)[4] = fT22 * FastMath_Cos180__Ff(fT24);
+                    fS = FastMath_Sin180(fT24);
+                    ((float *)pEl)[4] = fT22 * FastMath_Cos180(fT24);
                     ((float *)pEl)[5] = fT25 * fS;
                 }
                 i++;
             }
             if (((int)pBuf & 0x70000000) == 0x70000000) {
-                DmaScratchPadToMainMem__FPvPvsbb(pBuf, m_unk08, (short)(m_unk04 * 2), false, false);
+                DmaScratchPadToMainMem(pBuf, m_unk08, (short)(m_unk04 * 2), false, false);
             }
         }
     }
@@ -313,7 +306,7 @@ int PParticleSpurt::Create(tagParticleSpurtParams *pParams, float fX, float fY, 
     if (PParticleSystem::Create(pParams->m_unk80, 0) == 0) {
         return 0;
     }
-    m_unkE0 = __nwa__FUi(pParams->m_unk80 * 4);
+    m_unkE0 = new char[pParams->m_unk80 * 4];
     if (m_unkE0 == 0) {
         return 0;
     }
@@ -324,9 +317,9 @@ int PParticleSpurt::Create(tagParticleSpurtParams *pParams, float fX, float fY, 
     m_unkF0[2] += fZ;
     *(u_long128 *)m_unk1C0 = *(u_long128 *)m_unkF0;
     *(u_long128 *)m_unk1B0 = *(u_long128 *)m_unk140;
-    m_unk1D0[0] = FastMath_Fabs__Ff(m_unk1B0[0]);
-    m_unk1D0[1] = FastMath_Fabs__Ff(m_unk1B0[1]);
-    m_unk1D0[2] = FastMath_Fabs__Ff(m_unk1B0[2]);
+    m_unk1D0[0] = FastMath_Fabs(m_unk1B0[0]);
+    m_unk1D0[1] = FastMath_Fabs(m_unk1B0[1]);
+    m_unk1D0[2] = FastMath_Fabs(m_unk1B0[2]);
     f1 = m_unk1D0[0];
     f2 = m_unk1D0[1];
     if (!(f1 <= f2) && !(f1 <= m_unk1D0[2])) {
@@ -352,11 +345,11 @@ int PParticleSpurt::Create(tagParticleSpurtParams *pParams, float fX, float fY, 
     m_unk1E4 = (int)(0.5f + (24684.0f + (23958.0f * ((float)rand() / 2.1474836e9f))));
     m_unk0C = 7;
     if (m_unk19C != 0) {
-        m_unkE8 = __nwa__FUi(pParams->m_unk80 * 0x10);
+        m_unkE8 = new char[pParams->m_unk80 * 0x10];
         if (m_unkE8 == 0) {
             return 0;
         }
-        m_unkE4 = __nwa__FUi(pParams->m_unk80 * 0x10);
+        m_unkE4 = new char[pParams->m_unk80 * 0x10];
         if (m_unkE4 == 0) {
             return 0;
         }
@@ -392,32 +385,24 @@ int PParticleSpurt::Create(tagParticleSpurtParams *pParams, float fX, float fY, 
 }
 
 // FUNCTION: 0x001CC010 __dt__14PParticleSpurtFv
-extern "C" void *__dt__14PParticleSpurtFv(void *pThis, short nFlag) {
-    if (pThis != 0) {
-        PParticleSpurt *pSelf = (PParticleSpurt *)pThis;
-        *(void **)pThis = __vt__14PParticleSpurt;
-        if (pSelf->m_unkE0 != 0) {
-            __dla__FPv(pSelf->m_unkE0);
-            pSelf->m_unkE0 = 0;
-        }
-        if (pSelf->m_unkE8 != 0) {
-            __dla__FPv(pSelf->m_unkE8);
-            pSelf->m_unkE8 = 0;
-        }
-        if (pSelf->m_unkE4 != 0) {
-            __dla__FPv(pSelf->m_unkE4);
-            pSelf->m_unkE4 = 0;
-        }
-        __dt__15PParticleSystemFv(pThis, 0);
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
+PParticleSpurt::~PParticleSpurt() {
+    *(void **)this = __vt__14PParticleSpurt;
+    if (m_unkE0 != 0) {
+        delete[] (char *)m_unkE0;
+        m_unkE0 = 0;
     }
-    return pThis;
+    if (m_unkE8 != 0) {
+        delete[] (char *)m_unkE8;
+        m_unkE8 = 0;
+    }
+    if (m_unkE4 != 0) {
+        delete[] (char *)m_unkE4;
+        m_unkE4 = 0;
+    }
 }
 
 // FUNCTION: 0x001CC0C0 __ct__14PParticleSpurtFv
-PParticleSpurt::PParticleSpurt() {
+PParticleSpurt::PParticleSpurt() : PParticleSystem() {
     *(void **)this = __vt__14PParticleSpurt;
     m_unkE0 = 0;
     m_unkE8 = 0;
