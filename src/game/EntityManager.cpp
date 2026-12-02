@@ -23,6 +23,7 @@
 #include "Player.h"
 #include "EntityBaseClass.h"
 #include "Overlay.h"
+#include "MemoryManager.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -163,12 +164,7 @@ public:
     virtual unsigned char Slot17();
 };
 
-class MemMgrType {
-public:
-    char _pad000[0x18];
-    int m_unk18;                // 0x18 set around Process
-};
-extern MemMgrType MemMgr;
+extern MemoryManager MemMgr;
 
 
 extern "C" void EnableFxByType__16PParticleManagerF7ePSTypeb(void *pMgr, int theType, bool arg0);
