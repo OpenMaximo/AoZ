@@ -6,7 +6,8 @@ compiled code for it (its relocated bytes equal the original). *Draft* counts
 functions claimed by a `// DRAFT:` tag in a compiling source. Everything else
 is original assembly and never counts toward source-match totals. Categories
 come from config/tus.tsv: `game` (Capcom code), `sdk` (SCE libraries built by
-gcc), `unknown` (not yet attributed).
+gcc), `lib` (compiler runtime code with no obtainable source or object, e.g. the
+soft-double compares; never decompiled), `unknown` (not yet attributed; none remain).
 
 Usage: progress.py [--json]   (--json writes build/progress.json)
 """
@@ -26,9 +27,10 @@ import srcmeta  # noqa: E402
 
 # First time each address was seen matched; feeds the page's "Recent matches".
 SEEN = ROOT / "build/match_times.json"
-CAT = {"game": "Game", "sdk": "SDK", "unknown": "Unattributed"}
+CAT = {"game": "Game", "sdk": "SDK", "lib": "Library", "unknown": "Unattributed"}
 # Only code with no obtainable original source or object is decompiled; the treemap and
-# headline totals cover it alone. SDK code comes from library objects, and unattributed
+# headline totals cover it alone. SDK code comes from library objects, `lib` code is compiler
+# runtime, and unattributed
 # runs join a category once evidence assigns them.
 DECOMP = {"game"}
 

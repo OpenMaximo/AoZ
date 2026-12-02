@@ -6,7 +6,7 @@ from a gp-relative pool (`lwc1` relocated to an `@N` literal). The per-file
 counts are the evidence for the default `-O4,p` in tools/srcmeta.py.
 
 Usage: fltscan.py
-Prints `FILE<TAB>pooled<TAB>inline` for each non-SDK unit in config/tus.tsv.
+Prints `FILE<TAB>pooled<TAB>inline` for each game unit (not `sdk`/`lib`) in config/tus.tsv.
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ def main() -> int:
     rows = (ROOT / "config/tus.tsv").read_text().splitlines()[1:]
     for row in rows:
         start, end, category, name, *_ = row.split("\t")
-        if category != "sdk":
+        if category not in ("sdk", "lib"):
             pooled, inline = counts(int(start, 16), int(end, 16))
             print(f"{name}\t{pooled}\t{inline}")
     return 0
