@@ -14,6 +14,8 @@ public:
 // Read path fills 0x104 bytes at offset 0 and then 0x24 bytes at offset 0x104.
 class CEifInstance {
 public:
+    CEifInstance();
+    ~CEifInstance();
     tagEditableVariableData *GetEditVarData(int nIndex);
     void GetStartOrientation(float &fX, float &fY, float &fZ);
     void GetStartPosition(float &fX, float &fY, float &fZ);

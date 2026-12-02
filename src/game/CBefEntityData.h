@@ -12,6 +12,8 @@ class tagBefEditableVariableData;
 // tagBefEditableVariableData array at offset 0x8C.
 class CBefEntityData {
 public:
+    CBefEntityData();
+    ~CBefEntityData();
     int Read(PPakFile *pFile, unsigned int nVersion);
 
     int m_unk0;                                 // 0x00 header word read as the object start
