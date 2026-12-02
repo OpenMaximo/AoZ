@@ -38,7 +38,6 @@ public:
     void LoadingHangCheckInit();
 };
 
-extern char gGfxEng[1504384];
 
 
 extern unsigned char fst_bUseOldLoadingDisplay;
@@ -526,7 +525,7 @@ void HudGrim::Reset() {
         *(int *)((char *)ring + 0xC) = flag;
     }
     *(int *)((char *)m_unk4 + 0xC) = 1;
-    if (mpFx != 0 && ((PParticleManager *)((int)gGfxEng + 0x154F00))->IsValid(mpFx) == 0) {
+    if (mpFx != 0 && ((PParticleManager *)((int)&gGfxEng + 0x154F00))->IsValid(mpFx) == 0) {
         mpFx = 0;
     }
     if (mpFx == 0) {
@@ -542,7 +541,7 @@ void HudGrim::Reset() {
         aPos[1] = GrimFxPos[i * 2 + 1];
         ((PGrimBarAura *)mpFx)->SetParticlePos(i, aPos);
     }
-    ((PParticleManager *)(gGfxEng + 0x154F00))->Add(mpFx);
+    ((PParticleManager *)&gGfxEng.m_unk154F00)->Add(mpFx);
     s1 = flag ? m_unkC : -1;
     for (int i = 0; i < 40; i++) {
         void *elem = (i < arr->m_unk0) ? arr->m_unk8[i] : 0;
@@ -558,7 +557,7 @@ void HudGrim::Reset() {
 void HudGrim::Delete() {
     PParticleSystem *temp_a1 = mpFx;
     if (temp_a1 != 0) {
-        ((PParticleManager *)(gGfxEng + 0x154F00))->Remove(temp_a1);
+        ((PParticleManager *)&gGfxEng.m_unk154F00)->Remove(temp_a1);
         mpFx = 0;
     }
 }
@@ -949,7 +948,7 @@ int Interface::AbilityScreen() {
     if (m_unk324 < 0) {
         if (buttons & 1) {
             m_unk1C0 &= ~8;
-            gGfxEng[0x1558B0] = 0;
+            gGfxEng.m_unk154F04[0x1558B0 - 0x154F04] = 0;
             SetPause();
             DisplayLevelName(-1, 0xF0);
             ((PVirtObj *)((char *)this + 0x2E8))->Slot05(0);
@@ -2443,7 +2442,7 @@ void Interface::LoadingDisplayGuts(unsigned int arg0) {
     if (st_uCount & 0x10) {
         gDebug.DebugDispPos("LOADING...", 10, 20, 7);
     }
-    ((PGfxEngine *)gGfxEng)->RefreshDisplay();
+    gGfxEng.RefreshDisplay();
 }
 
 // DRAFT: 0x001449C0 LoadingDisplayNew__9InterfaceFUi
@@ -2520,7 +2519,7 @@ void Interface::LoadingDisplayOld(unsigned int arg0, int arg1) {
     }
     ((MaxEngine *)gEng)->SoundOneFrameHasElapsed_R(a, b);
     if (m_unk427 != 0) {
-        ((PGfxEngine *)gGfxEng)->RefreshDisplay();
+        gGfxEng.RefreshDisplay();
     }
     ((MaxEngine *)gEng)->IncrementSecondarySyncCounts();
 }
@@ -2571,7 +2570,7 @@ void Interface::Destroy() {
         mpInterface = 0;
         ((PVirtObj *)((char *)this + 0x22C))->Slot01();
         ((PVirtObj *)((char *)this + 0x290))->Slot01();
-        ((PTextureManager *)((char *)gGfxEng + 0x154C90))->UnloadDynamicTextures((eTextureGroup)0x6A);
+        ((PTextureManager *)gGfxEng.m_unk154C90)->UnloadDynamicTextures((eTextureGroup)0x6A);
     }
     if (m_unk1C8 != 0) {
         delete (PMNode *)m_unk1C8;
@@ -2600,7 +2599,7 @@ PMNode *Interface::Load(const char *pName) {
         ((PVirtObj *)((char *)this + 0x2E8))->Slot01();
         ((PVirtObj *)((char *)this + 0x22C))->Slot01();
         ((PVirtObj *)((char *)this + 0x290))->Slot01();
-        ((PTextureManager *)(gGfxEng + 0x154C90))->UnloadDynamicTextures((eTextureGroup)0x6A);
+        ((PTextureManager *)gGfxEng.m_unk154C90)->UnloadDynamicTextures((eTextureGroup)0x6A);
     }
     if (m_unk1C8 != 0) {
         delete (PDeletable *)m_unk1C8;
@@ -2661,9 +2660,9 @@ void Interface::DisplayFadeRectangle() {
         gs[0] = 0x44;
         gs[1] = 0x42;
     }
-    PDisplayList *pd = *(PDisplayList **)(gGfxEng + 0x154C80);
+    PDisplayList *pd = gGfxEng.m_unk154C80;
     pd->SetGsRegisters((u_long128 *)gs, 3);
-    pd = *(PDisplayList **)(gGfxEng + 0x154C80);
+    pd = gGfxEng.m_unk154C80;
     char *rgb = vFadeRGB[m_unk426];
     pd->ClearFrameBuffer(0x800, 0x800, 0x800, 0x800, rgb[0], rgb[1],
                          rgb[2], *(float *)&m_unk41C, 0x3F800000);
@@ -2746,14 +2745,14 @@ int Interface::Render(int arg0) {
         gs[1] = 0x1A;
         SetGsRegPair(&gs[2], 8, 0x1B);
         SetGsRegPair(&gs[4], 0x44, 0x42);
-        PDisplayList *pd = *(PDisplayList **)(0x154C80 + gGfxEng);
+        PDisplayList *pd = gGfxEng.m_unk154C80;
         pd->SetGsRegisters((u_long128 *)gs, 3);
-        pd = *(PDisplayList **)(gGfxEng + 0x154C80);
+        pd = gGfxEng.m_unk154C80;
         pd->ClearFrameBuffer(0x800, (short)(SCREEN_OFFSET_Y - 0x14 + m_unk416), SCREEN_WIDTH, 0x14, 0, 0, 0, -0x80, 0);
-        pd = *(PDisplayList **)(gGfxEng + 0x154C80);
+        pd = gGfxEng.m_unk154C80;
         pd->ClearFrameBuffer(0x800, (short)(SCREEN_HEIGHT / 2 + 0x814 - m_unk416), SCREEN_WIDTH, 0x14, 0, 0, 0, -0x80, 0);
     }
-    gGfxEng[0x158F01] = 1;
+    gGfxEng.m_unk158F01 = 1;
     gDebug.StartTimer(0xB);
     InitRender();
     if (m_unk1C0 & 0x20) {
@@ -2780,10 +2779,10 @@ int Interface::Render(int arg0) {
         }
         sceVu0CopyVector(vec, (float *)((char *)this + 0x70));
         sceVu0ScaleVectorXYZ(vec, vec, -1.0f);
-        ((PGfxEngine *)gGfxEng)->RenderBlendedFragments(vec);
-        ((PParticleManager *)(gGfxEng + 0x154F00))->Update(1.0f, 0, 0, (ePSLayer)3);
+        gGfxEng.RenderBlendedFragments(vec);
+        ((PParticleManager *)&gGfxEng.m_unk154F00)->Update(1.0f, 0, 0, (ePSLayer)3);
         if (flag && (m_unk1C0 & 0x80) == 0) {
-            ((PGfxEngine *)gGfxEng)->RenderParticleSystems((ePSLayer)3, 0);
+            gGfxEng.RenderParticleSystems((ePSLayer)3, 0);
         }
         if (*(unsigned char *)&m_unk424 == 0) {
             ProcessScreenFade();
@@ -2800,7 +2799,7 @@ int Interface::Render(int arg0) {
             }
         }
     }
-    gGfxEng[0x158F01] = 0;
+    gGfxEng.m_unk158F01 = 0;
     gDebug.StopTimer(0xB);
     return ret;
 }
@@ -2810,13 +2809,13 @@ void Interface::InitRender() {
     float v[4];
     sceVu0CopyVector(v, (float *)((char *)this + 0x70));
     sceVu0ScaleVectorXYZ(v, v, -1.0f);
-    ((PGfxEngine *)gGfxEng)->RenderBlendedFragments(v);
+    gGfxEng.RenderBlendedFragments(v);
     vu1ZBufferUpdate__Fb(true);
     vu1ClearZBuffer__Fv();
     vu1SetScreenMatrix__FP5PMat4(this);
     vu1SetViewMatrix__FP5PMat4((char *)this + 0x40);
     vu1SetClipMatrix__FP5PMat4(gEng + 0x50);
-    gGfxEng[0x158E22] = 0;
+    gGfxEng.m_unk158E22 = 0;
 }
 
 // FUNCTION: 0x1458B0 InitMatrices__9InterfaceFv
