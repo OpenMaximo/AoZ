@@ -17,6 +17,7 @@
 #include "TimerAPI.h"
 #include "PSound.h"
 #include "Camera.h"
+#include "EffectAPI.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -284,17 +285,8 @@ extern char *mpEntMgr__15EntityBaseClass;   // pointer global, its target holds 
 
 extern "C" void EnableFx__6PMNodeFbb(PMNode *pNode, bool arg0, bool arg1);
 extern "C" void EnableFxByType__16PParticleManagerF7ePSTypeb(void *pMgr, int theType, bool arg0);
-class EffectAPI {
-public:
-    char _pad000[20];
-};
-extern "C" void EnableParticleFx__9EffectAPIFb(EffectAPI *pApi, bool arg0);
-extern "C" void Reset__9EffectAPIFv(EffectAPI *pApi);
 extern "C" void __dt__6PArrayFv(void *pThis, short destroyFlag);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
-extern "C" void Animate__9EffectAPIFf(EffectAPI *pApi, float arg0);
-extern "C" int Render__9EffectAPIFP13PLightManager(EffectAPI *pApi, PLightManager *arg0);
-extern EffectAPI mEffectAPI__13EntityManager;
 extern char gGfxEng[1504384];
 
 // FUNCTION: 0x001460C0 BGAnimAdd__13EntityManagerFi
@@ -389,7 +381,7 @@ void EntityManager::EnableParticleFx(bool arg0) {
         } while (pList != 0);
     }
     EnableFxByType__16PParticleManagerF7ePSTypeb((void *)(gGfxEng + 0x154F00), 0x1A, arg0);
-    EnableParticleFx__9EffectAPIFb(&mEffectAPI__13EntityManager, arg0);
+    mEffectAPI.EnableParticleFx(arg0);
 }
 
 // FUNCTION: 0x00146310 UpdateSwordBGAnim__13EntityManagerFv
@@ -1552,7 +1544,7 @@ void EntityManager::Animate(int arg0, float arg1) {
     gDebug.StopTimer(6);
     gDebug.StartTimer(7);
     if (!(flags & 1)) {
-        Animate__9EffectAPIFf(&mEffectAPI__13EntityManager, arg1);
+        mEffectAPI.Animate(arg1);
     }
     gDebug.StopTimer(7);
 }
@@ -1641,7 +1633,7 @@ int EntityManager::Render(PLightManager *arg0) {
     gGfxEng[0x158E21] = 1;
     gDebug.StopTimer(9);
     gDebug.StartTimer(10);
-    total += Render__9EffectAPIFP13PLightManager(&mEffectAPI__13EntityManager, arg0);
+    total += mEffectAPI.Render(arg0);
     gDebug.StopTimer(10);
     gGfxEng[0x158E22] = 0;
     return total;
@@ -1989,7 +1981,7 @@ void EntityManager::Reset(bool arg0) {
         }
         ResetSwordBGAnim();
     }
-    Reset__9EffectAPIFv(&mEffectAPI__13EntityManager);
+    mEffectAPI.Reset();
     m_unk5F5C = m_unk5F54;
     Icon *pIcon = 0;
     if (m_unk5F54 != 0) {
