@@ -24,10 +24,10 @@ struct PScrollingTreeTypeIds {
 
 // One 0x10-byte record of the tree table at 0x34. The dtor frees the pointer at +0x4.
 struct PScrollingTreeEntry {
-    int m_unk0;       // 0x0
-    void *m_unk4;     // 0x4
-    int m_unk8;       // 0x8, element count
-    char _pad0C[4];   // 0xC
+    int pMasterMesh;        // 0x0
+    void *pInstanceData;    // 0x4
+    int m_unk8;             // 0x8, element count
+    char _pad0C[4];          // 0xC
 };
 
 // One 0x50-byte element of a tree record; Animate scrolls the float at +0x38.
@@ -52,10 +52,10 @@ private:
     float m_unk10[4];                  // 0x10
     float m_unk20[4];                  // 0x20
     float m_unk30;                     // 0x30
-    PScrollingTreeEntry m_unk34[3];    // 0x34
+    PScrollingTreeEntry mInstanceData[3]; // 0x34
     char _pad64[0xC];                  // 0x64
     char m_unk70[0x600];               // 0x70
-    PResourceManager *m_unk670;        // 0x670
+    PResourceManager *mpResMgr;        // 0x670
 };
 
 #endif

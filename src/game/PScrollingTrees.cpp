@@ -90,9 +90,9 @@ int PScrollingTrees::Render() {
 void PScrollingTrees::Animate(float fTime) {
     float fStep = m_unk30 * fTime;
     for (int i = 0; i < 3; i++) {
-        PScrollingTreeNode *pNode = (PScrollingTreeNode *)m_unk34[i].m_unk4;
+        PScrollingTreeNode *pNode = (PScrollingTreeNode *)mInstanceData[i].pInstanceData;
         if (pNode != 0) {
-            for (int j = 0; j < m_unk34[i].m_unk8; j++) {
+            for (int j = 0; j < mInstanceData[i].m_unk8; j++) {
                 PScrollingTreeNode *pN = &pNode[j];
                 float fNew = pN->m_unk38 + fStep;
                 pN->m_unk38 = fNew;
@@ -136,7 +136,7 @@ int PScrollingTrees::Create(int nA, int nB, int nType) {
     char *pCell;
     int nOff;
     int nRow;
-    if (m_unk670 == 0) {
+    if (mpResMgr == 0) {
         CdsAssert("PScrollingTrees.cpp", 0x6D, "mpResMgr");
     }
     fStepZ = (m_unk20[2] - m_unk10[2]) / (float)nA;
@@ -150,7 +150,7 @@ int PScrollingTrees::Create(int nA, int nB, int nType) {
     fX = m_unk10[0] + fHalfStepX;
     fZ = m_unk10[2] + 0.5f * fStepZ;
     *(int *)((unsigned int)this + 0x3C + nType * 16) = nCount;
-    *(int *)((unsigned int)this + 0x34 + nType * 16) = (int)m_unk670->GetResource(nId, false);
+    *(int *)((unsigned int)this + 0x34 + nType * 16) = (int)mpResMgr->GetResource(nId, false);
     if (*(int *)((unsigned int)this + 0x34 + nType * 16) == 0) {
         CdsAssert("PScrollingTrees.cpp", 0x7D, "mInstanceData[iType].pMasterMesh");
     }
@@ -213,7 +213,7 @@ int PScrollingTrees::CreateFloor() {
     nOff = 0;
     for (i = 0; i < 8; i++) {
         rec = m_unk70 + nRec;
-        *(PMNode **)rec = m_unk670->GetResource(*(unsigned int *)((unsigned int)&ids + nOff), false);
+        *(PMNode **)rec = mpResMgr->GetResource(*(unsigned int *)((unsigned int)&ids + nOff), false);
         if (*(PMNode **)rec == 0) {
             CdsAssert("PScrollingTrees.cpp", 0x50, "apGroup->pMasterMesh");
         }
@@ -250,22 +250,22 @@ void PScrollingTrees::Init(float *pVecA, float *pVecB, float fScale, PResourceMa
     sceVu0CopyVector(m_unk10, pVecA);
     sceVu0CopyVector(m_unk20, pVecB);
     m_unk30 = fScale;
-    m_unk670 = pResMgr;
+    mpResMgr = pResMgr;
 }
 
 // FUNCTION: 0x1FB530 __dt__15PScrollingTreesFv
 PScrollingTrees::~PScrollingTrees() {
     for (int i = 0; i < 3; i++) {
-        if (m_unk34[i].m_unk4 != 0) {
-            __dla__FPv(m_unk34[i].m_unk4);
-            m_unk34[i].m_unk4 = 0;
+        if (mInstanceData[i].pInstanceData != 0) {
+            __dla__FPv(mInstanceData[i].pInstanceData);
+            mInstanceData[i].pInstanceData = 0;
         }
-        m_unk34[i].m_unk0 = 0;
+        mInstanceData[i].pMasterMesh = 0;
     }
 }
 
 // FUNCTION: 0x1FB5E0 __ct__15PScrollingTreesFv
 PScrollingTrees::PScrollingTrees() {
-    memset(m_unk34, 0, 0x30);
+    memset(mInstanceData, 0, 0x30);
     memset(m_unk70, 0, 0x600);
 }
