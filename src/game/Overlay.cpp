@@ -2,9 +2,9 @@
 #include "types.h"
 #include "Debug.h"
 #include "Overlay.h"
+#include "mwOverlay.h"
 
-// TODO(header): foreign declarations
-extern "C" int mwLoadOverlay(char *pPath, int nGroup);
+// libc and data with no owning file
 extern "C" int sprintf(char *pDst, const char *pFmt, ...);
 extern "C" int strcmp(const char *pA, const char *pB);
 extern "C" char *strcpy(char *pDst, const char *pSrc);
@@ -13,16 +13,16 @@ extern int _overlay_group_addresses[32];
 
 // FUNCTION: 0x0012BD50 LoadOverlay__14OverlayManagerFPCc
 int OverlayManager::LoadOverlay(const char *pName) {
-    char path[0x40];
+    char correctFileName[0x40];
 
     if (strcmp(pName, m_unk4) == 0) {
         return 1;
     }
-    sprintf(path, "%s%sR.BIN", m_unk24 ? "PSXDATA\\OVERLAY\\" : "..\\PROGRAM\\", pName);
-    if (strlen(path) >= 0x40U) {
+    sprintf(correctFileName, "%s%sR.BIN", m_unk24 ? "PSXDATA\\OVERLAY\\" : "..\\PROGRAM\\", pName);
+    if (strlen(correctFileName) >= 0x40U) {
         CdsAssert("Overlay.cpp", 0x3A, "strlen( correctFileName ) < 64");
     }
-    if (mwLoadOverlay(path, m_unk0) != 0) {
+    if (mwLoadOverlay(correctFileName, m_unk0) != 0) {
         strcpy(m_unk4, pName);
         return 1;
     }
