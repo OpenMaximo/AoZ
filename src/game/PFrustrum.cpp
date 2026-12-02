@@ -4,8 +4,8 @@
 #include "PFrustrum.h"
 
 // TODO(header): foreign declarations
+extern "C" void __dl__FPv(void *pMem); // why: delete pThis inside the dtor itself changes bytes
 extern float gUnitMatrix[16];
-extern "C" void __dl__FPv(void *pMem);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" void sceVu0ApplyMatrix(u_long128 *pOut, PMat4 *pMat, float (*pIn)[2][4]);
 extern "C" void sceVu0SubVector(u_long128 *pOut, u_long128 *pA, u_long128 *pB);
