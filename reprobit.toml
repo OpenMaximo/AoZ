@@ -1233,7 +1233,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.PSound"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-Cpp_exceptions", "off", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PSound.o", "${SOURCE}/src/game/PSound.cpp"]
-inputs = ["source/src/game/PSound.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/MathAPI.h", "source/src/game/PCDFile.h", "source/src/game/PIOPFile.h", "source/src/game/PMat4.h", "source/src/game/PSound.h"]
+inputs = ["source/src/game/PSound.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/MathAPI.h", "source/src/game/PCDFile.h", "source/src/game/PIOPFile.h", "source/src/game/PMat4.h", "source/src/game/PSound.h", "source/src/game/SoundRoom.h"]
 outputs = ["obj/src/game/PSound.o"]
 env = { MWCIncludes = "." }
 
