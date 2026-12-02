@@ -206,7 +206,6 @@ extern "C" float cosf(float);
 extern "C" float sinf(float);
 extern "C" int printf(const char *, ...);
 extern "C" void StopSoundBySoundRef__15EntityBaseClassFUi(void *, unsigned int);
-extern "C" void PlaySoundOnFrame__15EntityBaseClassFUiUi(void *, unsigned int, unsigned int);
 extern "C" void FacePlayer__15EntityBaseClassFf(void *, float);
 extern "C" void EnableSleep__15EntityBaseClassFbb(void *, bool, bool);
 extern "C" void TriggerBGAnim__15EntityBaseClassFUiibUi(void *, unsigned int, int, bool, unsigned int);
@@ -1281,7 +1280,7 @@ void ClockworkReaper::Execute() {
                 m_unk2FD = 1;
             }
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x68U, 0x29U);
+        PlaySoundOnFrame(0x68U, 0x29U);
         FacePlayer__15EntityBaseClassFf(this, 0.04f);
         if (m_unk2FD != 0 && PlayerInAttackRadius() != 0) {
             SetState(0x15);
@@ -1351,10 +1350,10 @@ void ClockworkReaper::Execute() {
             m_unk260 = RandomIntRange__7MathAPIFii(1, 2);
             Play(this, ClockworkReaper_WalkBackwardsSeq);
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x10U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x20U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x30U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x40U);
+        PlaySoundOnFrame(0x4E2AU, 0x10U);
+        PlaySoundOnFrame(0x4E2AU, 0x20U);
+        PlaySoundOnFrame(0x4E2AU, 0x30U);
+        PlaySoundOnFrame(0x4E2AU, 0x40U);
         FacePlayer__15EntityBaseClassFf(this, 0.04f);
         if ((((PMNode *)m_unk3C)->m_unk3F & 7) & 4) {
             if (Stalled(2.0f) != 0) {
@@ -1375,10 +1374,10 @@ void ClockworkReaper::Execute() {
             Play(this, ClockworkReaper_WalkForwardsSeq);
         }
         FacePlayer__15EntityBaseClassFf(this, 0.04f);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0xEU);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x20U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x32U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x42U);
+        PlaySoundOnFrame(0x4E2AU, 0xEU);
+        PlaySoundOnFrame(0x4E2AU, 0x20U);
+        PlaySoundOnFrame(0x4E2AU, 0x32U);
+        PlaySoundOnFrame(0x4E2AU, 0x42U);
         if ((((PMNode *)m_unk3C)->m_unk3F & 7) & 4) {
             if (Stalled(2.0f) != 0) {
                 SetState(0x1A);
@@ -1402,10 +1401,10 @@ void ClockworkReaper::Execute() {
                 Play(this, ClockworkReaper_SideStepRightSeq);
             }
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0xEU);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x27U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x40U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x55U);
+        PlaySoundOnFrame(0x4E2AU, 0xEU);
+        PlaySoundOnFrame(0x4E2AU, 0x27U);
+        PlaySoundOnFrame(0x4E2AU, 0x40U);
+        PlaySoundOnFrame(0x4E2AU, 0x55U);
         FacePlayer__15EntityBaseClassFf(this, 0.04f);
         if ((((PMNode *)m_unk3C)->m_unk3F & 7) & 4) {
             if (Stalled(2.0f) != 0) {
@@ -1516,7 +1515,7 @@ void ClockworkReaper::Execute() {
         }
         FacePlayer__15EntityBaseClassFf(this, 0.04f);
         if ((unsigned int *)m_unk140 == ClockworkReaper_Taunt1Seq) {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x67U, 5U);
+            PlaySoundOnFrame(0x67U, 5U);
         }
         if (m_unk160 == 0) {
             SetState(0x15);
@@ -1611,9 +1610,9 @@ void ClockworkReaper::Execute() {
         } else if ((int)GetFrameTime__6PMNodeFv((PMNode *)m_unk3C) >= 0x14) {
             m_unk10C = m_unk10C | 0x06000000;
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0xF1U, 0x16U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x66U, 0x37U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0xF1U, 0x50U);
+        PlaySoundOnFrame(0xF1U, 0x16U);
+        PlaySoundOnFrame(0x66U, 0x37U);
+        PlaySoundOnFrame(0xF1U, 0x50U);
         if (m_unk160 == 0) {
             SetState(0);
         }
@@ -1679,10 +1678,10 @@ void ClockworkReaper::Execute() {
             Play(this, ClockworkReaper_RunSeq);
         }
         FacePlayer__15EntityBaseClassFf(this, 0.04f);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0xDU);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x1AU);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x27U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x34U);
+        PlaySoundOnFrame(0x4E2AU, 0xDU);
+        PlaySoundOnFrame(0x4E2AU, 0x1AU);
+        PlaySoundOnFrame(0x4E2AU, 0x27U);
+        PlaySoundOnFrame(0x4E2AU, 0x34U);
         if (Distance__7MathAPIFPA4_fPA4_f((MathAPI *)PosOf(m_unk3C, &m_unk190), (float (*)[4])PlayerPos()) <= 15.0f) {
             SetState(0x15);
             return;
@@ -1887,15 +1886,15 @@ void ClockworkReaper::Execute() {
             }
         }
         if ((unsigned int *)m_unk140 == ClockworkReaper_RunSeq) {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0xDU);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x1AU);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x27U);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x34U);
+            PlaySoundOnFrame(0x4E2AU, 0xDU);
+            PlaySoundOnFrame(0x4E2AU, 0x1AU);
+            PlaySoundOnFrame(0x4E2AU, 0x27U);
+            PlaySoundOnFrame(0x4E2AU, 0x34U);
         } else {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0xEU);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x20U);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x32U);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2AU, 0x42U);
+            PlaySoundOnFrame(0x4E2AU, 0xEU);
+            PlaySoundOnFrame(0x4E2AU, 0x20U);
+            PlaySoundOnFrame(0x4E2AU, 0x32U);
+            PlaySoundOnFrame(0x4E2AU, 0x42U);
         }
         if (((((PMNode *)m_unk3C)->m_unk3F & 7) & 4) && Stalled(2.0f) != 0) {
             SetState(0x1A);
@@ -1951,8 +1950,8 @@ void ClockworkReaper::Execute() {
             return;
         }
         RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190)), 0.04f);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x71U, 0x16U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x2B9U, 0x19U);
+        PlaySoundOnFrame(0x71U, 0x16U);
+        PlaySoundOnFrame(0x2B9U, 0x19U);
         if (m_unk160 == 0) {
             Play(this, ClockworkReaper_Idle1Seq);
             float fD = Distance__7MathAPIFPA4_fPA4_f((MathAPI *)PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190));
@@ -2064,9 +2063,9 @@ void ClockworkReaper::Execute() {
             m_unk24D = 0;
         }
         if ((unsigned int *)m_unk140 == ClockworkReaper_DeathSplitSeq) {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0xF9U, 1U);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x142U, 0x14U);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x65U, 0x32U);
+            PlaySoundOnFrame(0xF9U, 1U);
+            PlaySoundOnFrame(0x142U, 0x14U);
+            PlaySoundOnFrame(0x65U, 0x32U);
         }
         if (m_unk160 == 0) {
             if (m_unk2B7 != 0) {
@@ -2132,8 +2131,8 @@ void ClockworkReaper::Execute() {
             Play(this, ClockworkReaper_AttackSeq);
             m_unk2EC = mEffectAPI__13EntityManager.CreateOneshot(0x81000081U, 0x820000FDU, 0, 0, 0, 0.5f, 0, 0, 0);
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x71U, 0x16U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x2B9U, 0x19U);
+        PlaySoundOnFrame(0x71U, 0x16U);
+        PlaySoundOnFrame(0x2B9U, 0x19U);
         if (m_unk160 == 0) {
             RemoveFromAttackSystem__15EntityBaseClassFv(this);
             SetState(0x15);
@@ -2144,9 +2143,9 @@ void ClockworkReaper::Execute() {
             Play(this, ClockworkReaper_OverheadAttackSeq);
             m_unk2EC = mEffectAPI__13EntityManager.CreateOneshot(0x81000084U, 0x82000124U, 0, 0, 0, 0.5f, 0, 0, 0);
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0xF1U, 0x16U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x66U, 0x37U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0xF1U, 0x50U);
+        PlaySoundOnFrame(0xF1U, 0x16U);
+        PlaySoundOnFrame(0x66U, 0x37U);
+        PlaySoundOnFrame(0xF1U, 0x50U);
         if (m_unk160 == 0) {
             RemoveFromAttackSystem__15EntityBaseClassFv(this);
             SetState(0x15);
@@ -2158,7 +2157,7 @@ void ClockworkReaper::Execute() {
         }
         m_unk2C8 = (m_unk2C5 == 0) ? 0 : 0xA;
         if (m_unk2C5 != 0) {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x10EU, 2U);
+            PlaySoundOnFrame(0x10EU, 2U);
         }
         FacePlayer__15EntityBaseClassFf(this, 0.04f);
         if (m_unk160 == 0) {
@@ -2170,7 +2169,7 @@ void ClockworkReaper::Execute() {
             Play(this, ClockworkReaper_BlockReactSeq);
         }
         if (m_unk2C8 == 0) {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x10EU, 2U);
+            PlaySoundOnFrame(0x10EU, 2U);
         }
         FacePlayer__15EntityBaseClassFf(this, 0.04f);
         if (m_unk160 == 0) {
@@ -2211,8 +2210,8 @@ void ClockworkReaper::Execute() {
                 m_unk15E = 0;
             }
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x70U, 7U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x70U, 0x23U);
+        PlaySoundOnFrame(0x70U, 7U);
+        PlaySoundOnFrame(0x70U, 0x23U);
         if (m_unk160 == 0) {
             RemoveFromAttackSystem__15EntityBaseClassFv(this);
             SetState(0x15);
@@ -2225,7 +2224,7 @@ void ClockworkReaper::Execute() {
         if (GetFrameTime__6PMNodeFv((PMNode *)m_unk3C) < 30.0f) {
             FacePlayer__15EntityBaseClassFf(this, 0.04f);
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x299U, 0x23U);
+        PlaySoundOnFrame(0x299U, 0x23U);
         if (m_unk160 == 0) {
             RemoveFromAttackSystem__15EntityBaseClassFv(this);
             SetState(0x15);
@@ -2235,8 +2234,8 @@ void ClockworkReaper::Execute() {
         if (*((unsigned char *)this + 0xE9) != 0) {
             Play(this, ClockworkReaper_VeteranDodgeSeq);
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x66U, 6U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0xF1U, 0x15U);
+        PlaySoundOnFrame(0x66U, 6U);
+        PlaySoundOnFrame(0xF1U, 0x15U);
         FacePlayer__15EntityBaseClassFf(this, 0.04f);
         if (m_unk160 == 0) {
             SetState(0x15);
@@ -2293,8 +2292,8 @@ void ClockworkReaper::Execute() {
             Play(this, ClockworkReaper_AttackSeq);
             m_unk2EC = mEffectAPI__13EntityManager.CreateOneshot(0x81000081U, 0x820000FDU, 0, 0, 0, 0.5f, 0, 0, 0);
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x71U, 0x16U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x2B9U, 0x19U);
+        PlaySoundOnFrame(0x71U, 0x16U);
+        PlaySoundOnFrame(0x2B9U, 0x19U);
         if (m_unk160 == 0) {
             RemoveFromAttackSystem__15EntityBaseClassFv(this);
             SetState(0x15);
@@ -2314,8 +2313,8 @@ void ClockworkReaper::Execute() {
                 m_unk15E = 0;
             }
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x70U, 7U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x70U, 0x23U);
+        PlaySoundOnFrame(0x70U, 7U);
+        PlaySoundOnFrame(0x70U, 0x23U);
         if (m_unk160 == 0) {
             RemoveFromAttackSystem__15EntityBaseClassFv(this);
             SetState(0x15);
