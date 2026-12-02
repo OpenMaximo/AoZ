@@ -3,33 +3,24 @@
 #include "Debug.h"
 #include "PParticleSplineTrail.h"
 #include "PMat4.h"
+#include "PDisplayList.h"
+#include "PGfxEngine.h"
 
-// TODO(header): foreign declarations
+// TODO(header): the constructor/destructor are hand-written extern "C" functions over a stored __vt__ pointer (PParticleSystem declares no virtuals), so their __ct__/__dt__/__dl__ calls and the vtable stay.
 extern "C" void *__ct__15PParticleSystemFv(void *);
 extern "C" void *__dt__15PParticleSystemFv(void *, short);
 extern "C" void __dl__FPv(void *);
+// libc, SDK and data with no owning file
 extern "C" void sceVu0CopyVector(void *pDst, float *pSrc);
 extern "C" void sceVu0AddVector(void *pDst, void *pA, void *pB);
 extern "C" void sceVu0SubVector(void *pDst, void *pA, void *pB);
 extern "C" void sceVu0ScaleVector(void *pDst, void *pSrc, float fScale);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern unsigned char __vt__20PParticleSplineTrail[];
-// TODO(header): gGfxEng is the PGfxEngine global; only m_unk154C80 (display list pointer) is used here.
-struct PGfxEngineRef {
-    char _pad000[0x154C80];
-    void *m_unk154C80;
-};
-extern PGfxEngineRef gGfxEng;
+extern PGfxEngine gGfxEng;
 extern unsigned char fx_spline_blurhaze_fan_clip_init[];
 extern unsigned char fx_spline_particle_clip_init[];
 extern "C" int printf(const char *, ...);
-extern "C" void *AllocParticles__12PDisplayListFii(void *, int, int);
-extern "C" void BeginFxLoop__12PDisplayListFUi(void *, unsigned int);
-extern "C" void DrawSplineParticles__12PDisplayListFP14tagVuSplineKeyiifbi(void *, void *, int, int, float, bool, int);
-extern "C" void SetBlurHazeSourcePoint__10PGfxEngineFPff(void *, float *, float);
-extern "C" void SetMaterial__10PGfxEngineFPfbUlUl(void *, float *, bool, unsigned long, unsigned long);
-extern "C" void SetMaterial__10PGfxEngineFiPfbUlUl(void *, int, float *, bool, unsigned long, unsigned long);
-extern "C" void SetWorldMatrix__10PGfxEngineFP5PMat4(void *, void *);
 extern "C" float sqrtf(float);
 extern "C" int rand(void);
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("PParticleSplineTrail.cpp", line, #cond))
@@ -189,7 +180,7 @@ void PParticleSplineTrail::Render() {
     if ((m_unk15 != 0) && (m_unk14 != 0) && (m_unkA4 != 0)) {
         if (m_unk08 != 0) {
         int nCount = m_unk110 + 2;
-        float *pKeys = (float *)AllocParticles__12PDisplayListFii(gGfxEng.m_unk154C80, nCount, 4);
+        float *pKeys = (float *)gGfxEng.m_unk154C80->AllocParticles(nCount, 4);
         if (pKeys == 0) {
             printf("\nToo many particles! Particles pool is full. Spline trail not rendered!\n");
             return;
@@ -199,17 +190,17 @@ void PParticleSplineTrail::Render() {
         sceVu0CopyVector(vec, &m_unkC0);
         vec[3] *= m_unk160;
         if (m_unk19 != 0) {
-            SetMaterial__10PGfxEngineFPfbUlUl(&gGfxEng, vec, true, (unsigned long)m_unk30, 0x50000);
-            SetWorldMatrix__10PGfxEngineFP5PMat4(&gGfxEng, &m_unk40);
-            SetBlurHazeSourcePoint__10PGfxEngineFPff(&gGfxEng, pKeys, pKeys[3]);
-            BeginFxLoop__12PDisplayListFUi(gGfxEng.m_unk154C80, ((unsigned int)fx_spline_blurhaze_fan_clip_init + 0x1C88) >> 3);
-            DrawSplineParticles__12PDisplayListFP14tagVuSplineKeyiifbi(gGfxEng.m_unk154C80, pKeys, nCount, m_unk114, 1.0f / (float)m_unk114, false, 30);
+            gGfxEng.SetMaterial(vec, true, (unsigned long)m_unk30, 0x50000);
+            gGfxEng.SetWorldMatrix((PMat4 *)&m_unk40);
+            gGfxEng.SetBlurHazeSourcePoint(pKeys, pKeys[3]);
+            gGfxEng.m_unk154C80->BeginFxLoop(((unsigned int)fx_spline_blurhaze_fan_clip_init + 0x1C88) >> 3);
+            gGfxEng.m_unk154C80->DrawSplineParticles((tagVuSplineKey *)pKeys, nCount, m_unk114, 1.0f / (float)m_unk114, false, 30);
             return;
         }
-        SetMaterial__10PGfxEngineFiPfbUlUl(&gGfxEng, m_unk10, vec, true, (unsigned long)m_unk30, 0x50000);
-        SetWorldMatrix__10PGfxEngineFP5PMat4(&gGfxEng, &m_unk40);
-        BeginFxLoop__12PDisplayListFUi(gGfxEng.m_unk154C80, ((unsigned int)fx_spline_particle_clip_init + 0x778) >> 3);
-        DrawSplineParticles__12PDisplayListFP14tagVuSplineKeyiifbi(gGfxEng.m_unk154C80, pKeys, nCount, m_unk114, 1.0f / (float)m_unk114, true, 30);
+        gGfxEng.SetMaterial(m_unk10, vec, true, (unsigned long)m_unk30, 0x50000);
+        gGfxEng.SetWorldMatrix((PMat4 *)&m_unk40);
+        gGfxEng.m_unk154C80->BeginFxLoop(((unsigned int)fx_spline_particle_clip_init + 0x778) >> 3);
+        gGfxEng.m_unk154C80->DrawSplineParticles((tagVuSplineKey *)pKeys, nCount, m_unk114, 1.0f / (float)m_unk114, true, 30);
         } else {
             return;
         }
