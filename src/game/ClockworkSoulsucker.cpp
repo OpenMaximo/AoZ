@@ -12,7 +12,7 @@ extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 // EntityBaseClass pads 0xE9 (no typed member to name it)
 #define SS_E9 (*((unsigned char *)this + 0xE9))
 
-// TODO(header): foreign declarations -- left: libc/SDK; sequence tables and data (no owner header); MathAPI::GetAngleYToPoint is still mangled, FacingPoint returns bool but the original uses an int; EntityBaseClass::RequestAttack is void but the original uses an int; Round180/FastMath_Fabs/GetAllActiveApparitionsInRadius/Projectile InitProjectile/mTempArray lack matching declarations; EntitySlotView/PMNodeVirtualView stand in for virtual slots EntityBaseClass.h and PMNode.h lack
+// TODO(header): foreign declarations -- left: libc/SDK; sequence tables and data (no owner header); EntityBaseClass::RequestAttack is void but the original uses an int; Round180/FastMath_Fabs/GetAllActiveApparitionsInRadius/Projectile InitProjectile/mTempArray lack matching declarations; EntitySlotView/PMNodeVirtualView stand in for virtual slots EntityBaseClass.h and PMNode.h lack
 // EffectNode is opaque in EffectAPI.h; only its PMNode at +4 is read here
 class EffectObj {
 public:
@@ -42,7 +42,6 @@ public:
 
 void CdsAssert(char *, int, char *);
 extern "C" int printf(const char *fmt, ...);
-extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(MathAPI *, EntityBaseClass *, float (*)[4], float); // MathAPI::FacingPoint is declared bool; the original uses the int result
 extern "C" float FastMath_Fabs__Ff(float fArg);
 extern "C" int GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(void *pThis, int eLoadClass, void *pArray, float (*pBox)[4], float fRadius, int nFlags, bool bFlagA, bool bFlagB);
 struct ApparitionState {
@@ -401,17 +400,16 @@ void ClockworkSoulsucker::SetupType() {
 
 // FUNCTION: 0x00204BC0 PlayerFacingUs__19ClockworkSoulsuckerFv
 int ClockworkSoulsucker::PlayerFacingUs() {
-    EntityBaseClass *pTarget;
-    float (*pVec)[4];
-    MathAPI *pPlayer;
+    float (*pTarget)[4];
+    EntityBaseClass *pPlayer;
 
-    pPlayer = (MathAPI *)EntityManager::mPlayerAPI;
+    pPlayer = (EntityBaseClass *)EntityManager::mPlayerAPI;
     if (pPlayer != 0) {
-        pTarget = (EntityBaseClass *)((char *)this + 0x190);
+        pTarget = (float (*)[4])((char *)this + 0x190);
         if (m_unk3C != 0) {
-            pTarget = (EntityBaseClass *)(m_unk3C + 0x80);
+            pTarget = (float (*)[4])(m_unk3C + 0x80);
         }
-        if (FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(pPlayer, pTarget, pVec, 45.0f)) {
+        if (MathAPI::FacingPoint(pPlayer, pTarget, 45.0f)) {
             return 1;
         }
     }

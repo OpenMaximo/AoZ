@@ -9,7 +9,7 @@
 #include "Physics.h"
 #include "Shadow.h"
 
-// TODO(header): foreign declarations -- left: SDK/libc symbols; one Distance call in ChooseNextState-adjacent code stays mangled (static call costs AttachSparkEffect 4 words); MathAPI::FacingPoint is declared bool but the original uses the int result; RequestAttack is declared void but the original uses an int; FastMath_Fabs, Round180 and mangled Spawn/GetPtrToApparition/SetVelocity/SetPhysicsType/__nw__/__ct__/PArray/InitProjectile/SetShellStartAndDest/GetResource/BuildDispList/CopyMNode/InitMembers calls are not yet converted
+// TODO(header): foreign declarations -- left: SDK/libc symbols; one Distance call in ChooseNextState-adjacent code stays mangled (static call costs AttachSparkEffect 4 words); RequestAttack is declared void but the original uses an int; FastMath_Fabs, Round180 and mangled Spawn/GetPtrToApparition/SetVelocity/SetPhysicsType/__nw__/__ct__/PArray/InitProjectile/SetShellStartAndDest/GetResource/BuildDispList/CopyMNode/InitMembers calls are not yet converted
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void sceVu0SubVector(float *, float *, float *);
 extern "C" void sceVu0Normalize(float *, float *);
@@ -40,7 +40,6 @@ public:
 };
 
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*)[4], float (*)[4]);
-extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(MathAPI *, EntityBaseClass *, float (*)[4], float); // MathAPI::FacingPoint is declared bool; the original uses the int result
 extern "C" float Round180__Ff(float);
 
 extern "C" void SetVelocity__7PhysicsFff(void *, float, float);
@@ -445,14 +444,13 @@ int ClockworkPuncher::Stalled(float fDist) {
 
 // FUNCTION: 0x001DEB30 PlayerFacingUs__16ClockworkPuncherFv
 int ClockworkPuncher::PlayerFacingUs() {
-    MathAPI *player = (MathAPI *)EntityManager::mPlayerAPI;
+    EntityBaseClass *player = (EntityBaseClass *)EntityManager::mPlayerAPI;
     if (player != 0) {
         char *target = ((char *)this + 0x190);
-        float (*unused)[4];
         if (m_unk3C != 0) {
             target = m_unk3C + 0x80;
         }
-        if (FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(player, (EntityBaseClass *)target, unused, 45.0f) != 0) {
+        if (MathAPI::FacingPoint(player, (float (*)[4])target, 45.0f)) {
             return 1;
         }
     }
