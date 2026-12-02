@@ -487,9 +487,9 @@ float MathAPI::GetRelAngleYToPoint(EntityBaseClass *arg0, float (*arg1)[4]) {
 
 // DRAFT: 0x001584A0 GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f
 // note: 48 words differ. Ternary arms swapped to `(f20 >= f1) ? f20 : f1` (bc1t form, 52 -> 48) and wrap tail duplicated. Remaining: sub result in f0 not f2 for (int)(f2-360), sign-flip tail layout, 0x1F0 vs 0x20C size. Tried: duplicated `f0 = f20+f3` in the >180 arm (55), operand swap in the >180 compare (51), direct `f20 + t` in the wrap arm (48, same).
-float MathAPI::GetAngleYToPoint(EntityBaseClass *arg0, float (*arg1)[4]) {
-    if (arg0 == 0) CdsAssert("MathAPI.cpp", 0x70, "pEnt");
-    char *self = (char *)arg0;
+float MathAPI::GetAngleYToPoint(EntityBaseClass *pEnt, float (*arg1)[4]) {
+    if (pEnt == 0) CdsAssert("MathAPI.cpp", 0x70, "pEnt");
+    char *self = (char *)pEnt;
     float *v0 = (float *)(self + 0x190);
     int obj = *(int *)(self + 0x3C);
     if (obj) v0 = (float *)(obj + 0x80);
