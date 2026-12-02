@@ -7,67 +7,31 @@
 #include "Physics.h"
 #include "PMNode.h"
 #include "Player.h"
+#include "Shadow.h"
+#include "EffectAPI.h"
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("Projectile.cpp", line, #cond))
 // The original names some tested members differently from the header; the message is given explicitly.
 #define CDS_ASSERT_NAMED(line, name, cond) ((cond) ? (void)0 : CdsAssert("Projectile.cpp", line, name))
 
 // TODO(header): foreign declarations
-extern "C" float RandomFloatRange__7MathAPIFff(float fMin, float fMax);
-extern "C" void LoadAnim__15EntityBaseClassFUib(void *pThis, unsigned int nAnim, bool bLoop);
-extern "C" void SetAnimData__15EntityBaseClassFP8AnimData(void *pThis, void *pData);
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" void *__ct__7PhysicsFv(void *pThis);
-extern "C" void *__ct__6ShadowFQ26Shadow10ShadowTypeUi(void *pThis, int nType, unsigned int nFlags);
-extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *pThis, unsigned int nType, float (*pA)[4]);
-extern "C" void SetVelocity__7PhysicsFff(void *pThis, float fA, float fB);
-extern "C" void *GetFirstMesh__6PMNodeFv(void *pThis);
-extern "C" void *Spawn__13EntityManagerFUibi(void *pThis, unsigned int nId, int nA, bool bB);
+// Left mangled: Camera.h/EntityBaseClass.h lack ShakeScreenUsingTable/mbHard/CreateHitMarkFx, the base ctor/dtor are called by hand because Projectile does not derive from EntityBaseClass, and the other owners have no headers.
 extern "C" void ShakeScreenUsingTable__9CameraAPIFiUi(void *pThis, int nA, unsigned int nB);
-extern "C" void DisableAllHitBox__6PMNodeFv(void *pThis);
 extern int mbHard__15EntityBaseClass;
 extern void *mCameraAPI__13EntityManager;
-extern unsigned char mEffectAPI__13EntityManager[];
 extern unsigned char Anim[0x10];
 extern unsigned char __vt__10Projectile[];
 extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
 extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int nLoadClass, unsigned int nFlags);
-extern "C" void EnableSleep__15EntityBaseClassFbb(void *pThis, bool bA, bool bB);
-extern "C" void LoadMesh__15EntityBaseClassFUibb(void *pThis, unsigned int nMesh, bool bA, bool bB);
-extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
-extern "C" void ProcessFxTriggers__6PMNodeFfP5PMat4bb(void *pThis, float fTime, void *pMat, bool bA, bool bB);
 extern "C" void __dl__FPv(void *pMem);
 extern "C" float sinf(float fX);
 extern "C" float cosf(float fX);
 extern float IceDoomPos[5][4];
-extern "C" void FreezeCheck__15EntityBaseClassFP15EntityBaseClassi(void *pThis, void *pArg, int nArg);
-extern "C" void ExtendCombo__6PlayerFv(void *pPlayer);
-extern "C" void GameVarAdd__6PlayerFUiii(void *pPlayer, unsigned int nVar, int nA, int nB);
 extern "C" void CreateHitMarkFx__15EntityBaseClassFPA4_fQ215EntityBaseClass14eHitObjectTypeQ215EntityBaseClass14eHitWeaponTypeb(void *pThis, float (*pFx)[4], int nObjType, int nWeaponType, bool bFlag);
-extern "C" void *ApparitionIsValid__15EntityBaseClassFUi(unsigned int nHandle);
+extern "C" void *EntityBaseClass::ApparitionIsValid(unsigned int nHandle);
 extern "C" void StopShooting__10HighwaymanFv(void *pThis);
-extern "C" unsigned int PlaySound__15EntityBaseClassFUi(void *pThis, unsigned int nSound);
-extern "C" int CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(void *pThis, unsigned int nA, unsigned int nB, void *pA, void *pB, void *pC, float fScale, bool bA, int nC, bool bD);
-extern "C" void *EffectValid__9EffectAPIFUi(void *pThis, unsigned int nHandle);
-extern "C" void DeleteEffect__9EffectAPIFUi(void *pThis, unsigned int nHandle);
-extern "C" void CheckSwordBGAnim__13EntityManagerFP6PMNode(void *pThis, void *pNode);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(void *pA, void *pB);
-extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(void *pA, void *pB);
-extern "C" void VectorRotateY__7MathAPIFPA4_ff(void *pThis, void *pV, float fAngle);
-extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pEnt, void *pPos);
-extern "C" int RandomIntRange__7MathAPIFii(int nMin, int nMax);
-extern "C" int GetGroundPos__11BGCollisionFPA4_f(void *pThis, void *pPos);
-extern "C" void StopShockwaveAttack__13SulfurMonsterFv(void *pThis);
-extern "C" void StopSoundBySoundRef__15EntityBaseClassFUi(void *pThis, unsigned int nSound);
-extern "C" void PlaySequence__15EntityBaseClassFPUi(void *pThis, void *pSeq);
-extern "C" void RegisterPotShotDeath__7AchilleFUi(void *pThis, unsigned int nA);
-extern "C" void sceVu0ScaleVector(float *pOut, float *pIn, float fScale);
-extern "C" void sceVu0AddVector(float *pOut, float *pA, float *pB);
 extern void *mPlayerAPI__13EntityManager;
-extern unsigned char mEffectAPI__13EntityManager[0x100];
-extern unsigned char SiegePuncher_ExplodeSeq[0x10];
 extern unsigned int m_AchilleRef__7Achille;
-extern unsigned char mBGCollision__15EntityBaseClass[0x10];
 extern unsigned char gEng[0x1A000];
 
 // Virtual number 21 (vtable slot 0x5C) is OnAttackEvent. The twenty placeholders
@@ -179,7 +143,7 @@ void Projectile::OnAttackEvent(EntityBaseClass *pArg, int nArg) {
     }
     if (m_unk1B0 == 0x1C) {
         if (*(unsigned char *)((char *)pArg + 0x10C) == 1) {
-            void *pApp = ApparitionIsValid__15EntityBaseClassFUi(*(unsigned int *)((char *)this + 0x1EC));
+            void *pApp = EntityBaseClass::ApparitionIsValid(*(unsigned int *)((char *)this + 0x1EC));
             if (pApp != 0) {
                 ((ProjectileAttackView *)pApp)->OnAttackEvent(this, 0);
             }
@@ -189,7 +153,7 @@ void Projectile::OnAttackEvent(EntityBaseClass *pArg, int nArg) {
         ((EntityBaseClass *)this)->PlaySound(0x165);
     }
     if (nArg < 3) {
-        void *pApp = ApparitionIsValid__15EntityBaseClassFUi(*(unsigned int *)((char *)this + 0x1EC));
+        void *pApp = EntityBaseClass::ApparitionIsValid(*(unsigned int *)((char *)this + 0x1EC));
         if (pApp != 0) {
             StopShooting__10HighwaymanFv(pApp);
         }
@@ -226,7 +190,7 @@ void Projectile::Execute() {
         return;
     case -2:
         if (m_unk1F4 != 0) {
-            DeleteEffect__9EffectAPIFUi(&mEffectAPI__13EntityManager, m_unk1F4);
+            EntityManager::mEffectAPI.DeleteEffect((unsigned int)m_unk1F4);
             m_unk1F4 = 0;
         }
         break;
@@ -291,11 +255,7 @@ void Projectile::InitProjectile(ProjectileType nType, float (*pA)[4], float (*pB
         *(unsigned char *)&m_unk1B8 = 0;
         m_unkE8 = 0xB;
         if (m_unkD4 == 0) {
-            void *pShadow = __nw__FUi(0x10);
-            if (pShadow != 0) {
-                pShadow = __ct__6ShadowFQ26Shadow10ShadowTypeUi(pShadow, 1, 0x87000008);
-            }
-            m_unkD4 = (Shadow *)pShadow;
+            m_unkD4 = new Shadow((Shadow::ShadowType)1, 0x87000008);
             CDS_ASSERT_NAMED(0xB3, "mpShadow", m_unkD4 != 0);
         }
         break;
@@ -336,7 +296,7 @@ void Projectile::InitProjectile(ProjectileType nType, float (*pA)[4], float (*pB
     }
     *(short *)(Anim + 8) = (pRec->m_unk10 == 0.0f) ? 1 : 0;
     *(float *)(Anim + 0xC) = pRec->m_unk1C;
-    SetAnimData__15EntityBaseClassFP8AnimData(this, Anim);
+    ((EntityBaseClass *)this)->SetAnimData((AnimData *)Anim);
     m_unk15C = nDamage;
     m_unk15E = pRec->m_unk1A;
 
