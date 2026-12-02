@@ -3,34 +3,22 @@
 #include "Debug.h"
 #include "PMotionBlur.h"
 #include "PMNode.h"
+#include "PParticleManager.h"
+#include "PGfxEngine.h"
+#include "PDisplayList.h"
+#include "PMesh.h"
+#include "PMat4.h"
 
 // TODO(header): foreign declarations
-extern "C" void __destroy_new_array(void *pArray, void (*pDtor)(void *));
-extern "C" void *__construct_new_array(void *pArray, void (*pCtor)(void *), void (*pDtor)(void *), unsigned int nElemSize, int nCount);
-extern "C" void __ct__5PMat4Fv(void *pThis);
-extern "C" void __dt__5PMat4Fv(void *pThis);
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" void *__nwa__FUi(unsigned int nSize);
-extern "C" void __dl__FPv(void *pMem);
+extern "C" void *__construct_new_array(void *pArray, void (*pCtor)(void *), void (*pDtor)(void *), unsigned int nElemSize, int nCount); // runtime
+extern "C" void __ct__5PMat4Fv(void *pThis); // PMat4.h has no constructor and has too many includers to edit
+extern "C" void __dt__5PMat4Fv(void *pThis); // passed as a function pointer to the runtime array helpers
+extern "C" void *__nwa__FUi(unsigned int nSize); // raw cookie array feeds __construct_new_array
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern char gGfxEng[1504384];
-extern "C" void BeginFxRender__10PGfxEngineFv(void *pThis);
-extern "C" void BeginMesh__10PGfxEngineF13eBoxIntersect(void *pThis, int eBox);
-extern "C" void BeginVertexGlow__10PGfxEngineFv(void *pThis);
-extern "C" void EndVertexGlow__10PGfxEngineFv(void *pThis);
-extern "C" void EndFxRender__10PGfxEngineFv(void *pThis);
-extern "C" void EndMesh__12PDisplayListFv(void *pThis);
-extern "C" void FadeFullScreenMotionBlur__10PGfxEngineFci(void *pThis, char cTarget, int nFrames);
-extern "C" void SetAmbientLight__10PGfxEngineFPf(void *pThis, float *pVec);
-extern "C" void SetGlowSizeAndColor__10PGfxEngineFffPf(void *pThis, float fA, float fB, float *pColor);
-extern "C" void SetMaterial__10PGfxEngineFiPfbUlUl(void *pThis, int nIndex, float *pVec, bool bFlag, unsigned long nA, unsigned long nB);
-extern "C" void SetWorldMatrix__10PGfxEngineFP5PMat4(void *pThis, void *pMat);
-extern "C" void SetZBufferUpdate__10PGfxEngineFb10eGsContext(void *pThis, bool bEnable, int eCtx);
-extern "C" void UpdateLights__10PGfxEngineFv(void *pThis);
-extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float *pScale);
-extern "C" int RenderAllPolys__5PMeshFv(void *pThis);
-extern "C" int Render__5PMeshFiPbb(void *pThis, int nArg, bool *pbOut, bool bFlag);
+extern PGfxEngine gGfxEng; // data symbol; PGfxEngine.h does not declare it
+extern "C" void EndVertexGlow__10PGfxEngineFv(void *pThis); // PGfxEngine.h declares it only under PGFXENGINE_EMBED_DISPLAYLIST
+extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float *pScale); // SDK
 
 // Child-list view of PMNode fields m_unk14 (count), m_unk18 (index), m_unk1C (children).
 struct PMNodeChildList {
@@ -60,7 +48,7 @@ void PMotionBlur::CreateBlurNodes(PMNode *poSourceObj, PMNode *poBlurObj) {
             }
         }
         if (pFound != 0 && nCount != 0) {
-            apData = (PMotionBlurEntry *)__nw__FUi(0xC);
+            apData = new PMotionBlurEntry;
             if (apData == 0) {
                 CdsAssert("PMotionBlur.cpp", 0x12F, "apData");
             }
@@ -106,10 +94,10 @@ void PMotionBlur::Reset() {
         pEntry = (i < moBlurNodes.m_unk0) ? (PMotionBlurEntry *)moBlurNodes.m_unk8[i] : 0;
         if (pEntry != 0) {
             if (pEntry->pMatCache != 0) {
-                __destroy_new_array(pEntry->pMatCache, __dt__5PMat4Fv);
+                delete[] (PMat4 *)pEntry->pMatCache;
                 pEntry->pMatCache = 0;
             }
-            __dl__FPv(pEntry);
+            delete pEntry;
         }
     }
     if (moBlurNodes.m_unk8 != 0) {
@@ -143,7 +131,7 @@ void PMotionBlur::Render() {
 
     fTime = 0.0f;
     if (m_unkA4 == 0) {
-        FadeFullScreenMotionBlur__10PGfxEngineFci(gGfxEng, 0, 0);
+        gGfxEng.FadeFullScreenMotionBlur(0, 0);
         return;
     }
     ((moBlurNodes.m_unk0) ? (void)0 : CdsAssert("PMotionBlur.cpp", 0x91, "moBlurNodes.GetCount()"));
@@ -152,9 +140,9 @@ void PMotionBlur::Render() {
         fTime = ((PMNode *)pEntry->m_pSource)->GetFrameTime();
     }
     if (fTime < m_unk6C || !(fTime <= m_unk70)) {
-        FadeFullScreenMotionBlur__10PGfxEngineFci(gGfxEng, 0, 10);
+        gGfxEng.FadeFullScreenMotionBlur(0, 10);
     } else if (m_unkA5 != 0) {
-        FadeFullScreenMotionBlur__10PGfxEngineFci(gGfxEng, m_unk68, 0);
+        gGfxEng.FadeFullScreenMotionBlur(m_unk68, 0);
         m_unkA5 = 0;
     }
     if (fTime >= m_unk0 && fTime <= m_unk4) {
@@ -174,34 +162,34 @@ void PMotionBlur::Render() {
             float vScale[4] = {1.0f, 1.0f, 1.0f, 0.0f};
             vScale[3] = fTime / 128.0f;
             sceVu0ScaleVector(vBlend, (float *)((char *)this + i * 16 + 0x20), vScale);
-            SetZBufferUpdate__10PGfxEngineFb10eGsContext(gGfxEng, 0, 0);
-            BeginFxRender__10PGfxEngineFv(gGfxEng);
-            SetGlowSizeAndColor__10PGfxEngineFffPf(gGfxEng, 0.6f, 0.6f, vBlend);
-            SetMaterial__10PGfxEngineFiPfbUlUl(gGfxEng, m_unk64, vScale, 1, 0x48, 0x50000);
+            gGfxEng.SetZBufferUpdate(false, (eGsContext)0);
+            gGfxEng.BeginFxRender();
+            gGfxEng.SetGlowSizeAndColor(0.6f, 0.6f, vBlend);
+            gGfxEng.SetMaterial(m_unk64, vScale, true, 0x48, 0x50000);
         } else {
-            SetAmbientLight__10PGfxEngineFPf(gGfxEng, (float *)((char *)this + i * 16 + 0x20));
-            UpdateLights__10PGfxEngineFv(gGfxEng);
+            gGfxEng.SetAmbientLight((float *)((char *)this + i * 16 + 0x20));
+            gGfxEng.UpdateLights();
         }
         nCount = moBlurNodes.m_unk0;
         for (j = 0; j < nCount; j++) {
             pEntry = (j < moBlurNodes.m_unk0) ? (PMotionBlurEntry *)moBlurNodes.m_unk8[j] : 0;
             if (pEntry != 0) {
-                SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng, (char *)pEntry->pMatCache + (nAge << 6));
+                gGfxEng.SetWorldMatrix((PMat4 *)((char *)pEntry->pMatCache + (nAge << 6)));
                 if (m_unk60) {
-                    BeginVertexGlow__10PGfxEngineFv(gGfxEng);
-                    RenderAllPolys__5PMeshFv((void *)pEntry->m_unk4);
-                    EndVertexGlow__10PGfxEngineFv(gGfxEng);
+                    gGfxEng.BeginVertexGlow();
+                    ((PMesh *)pEntry->m_unk4)->RenderAllPolys();
+                    EndVertexGlow__10PGfxEngineFv(&gGfxEng);
                 } else {
-                    BeginMesh__10PGfxEngineF13eBoxIntersect(gGfxEng, 2);
-                    Render__5PMeshFiPbb((void *)pEntry->m_unk4, (int)fTime, 0, 0);
-                    EndMesh__12PDisplayListFv(*(void **)(gGfxEng + 0x154C80));
+                    gGfxEng.BeginMesh((eBoxIntersect)2);
+                    ((PMesh *)pEntry->m_unk4)->Render((int)fTime, 0, false);
+                    gGfxEng.m_unk154C80->EndMesh();
                 }
             }
         }
         if (m_unk60) {
-            SetZBufferUpdate__10PGfxEngineFb10eGsContext(gGfxEng, 1, 0);
+            gGfxEng.SetZBufferUpdate(true, (eGsContext)0);
         }
-        EndFxRender__10PGfxEngineFv(gGfxEng);
+        gGfxEng.EndFxRender();
     }
 }
 
