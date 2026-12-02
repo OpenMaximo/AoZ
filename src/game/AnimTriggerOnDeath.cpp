@@ -1,20 +1,12 @@
 // FLAGS: -str readonly
 #include "types.h"
 #include "AnimTriggerOnDeath.h"
+#include "EntityManager.h"
 #include "PMNode.h"
 
 // TODO(header): foreign declarations
-extern unsigned char __vt__18AnimTriggerOnDeath[];
-extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
-extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int eLoadClass, unsigned int nFlags);
-extern "C" void __dl__FPv(void *pMem);
-extern unsigned char gEng[0x19B90];
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
-extern "C" void EnableSleep__15EntityBaseClassFbb(void *pThis, bool bA, bool bB);
-extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
-extern "C" void *InstanceIsValid__15EntityBaseClassFUi(void *pEntity);
-extern "C" void *GetPtrToInstance__13EntityManagerFUi(void *pThis, unsigned int nID);
-extern "C" void RecurseSetAnimFlagsByID__6PMNodeFUiP8AnimData(void *pThis, unsigned int nID, void *pAnim);
+extern unsigned char gEng[0x19B90]; // data symbol, no owning header
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
 
 // Leading virtuals of PMNode's vtable (__vt__6PMNode): a call through this view
 // loads the slot into $t9 as the original's virtual calls do.
@@ -29,15 +21,7 @@ public:
 };
 
 // FUNCTION: 0x00214890 __dt__18AnimTriggerOnDeathFv
-extern "C" AnimTriggerOnDeath *__dt__18AnimTriggerOnDeathFv(AnimTriggerOnDeath *pThis, short nFlag) {
-    if (pThis != 0) {
-        pThis->m_unk0 = __vt__18AnimTriggerOnDeath;
-        __dt__15EntityBaseClassFv(pThis, 0);
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
-    }
-    return pThis;
+AnimTriggerOnDeath::~AnimTriggerOnDeath() {
 }
 
 // FUNCTION: 0x002148F0 GetClassName__18AnimTriggerOnDeathFv
@@ -79,39 +63,39 @@ void AnimTriggerOnDeath::Execute() {
 
     switch (m_unk20) {
     case -1:
-        EnableSleep__15EntityBaseClassFbb(this, false, false);
-        SetState__15EntityBaseClassFi(this, 1);
+        EnableSleep(false, false);
+        SetState(1);
         break;
     case 1: {
         bool bNoneValid = true;
-        if (InstanceIsValid__15EntityBaseClassFUi(m_unk1B4) != 0) {
+        if (EntityBaseClass::InstanceIsValid(m_unk1B4) != 0) {
             bNoneValid = false;
         }
-        if (InstanceIsValid__15EntityBaseClassFUi(m_unk1B8) != 0) {
+        if (EntityBaseClass::InstanceIsValid(m_unk1B8) != 0) {
             bNoneValid = false;
         }
-        if (InstanceIsValid__15EntityBaseClassFUi(m_unk1BC) != 0) {
+        if (EntityBaseClass::InstanceIsValid(m_unk1BC) != 0) {
             bNoneValid = false;
         }
-        if (InstanceIsValid__15EntityBaseClassFUi(m_unk1C0) != 0) {
+        if (EntityBaseClass::InstanceIsValid(m_unk1C0) != 0) {
             bNoneValid = false;
         }
         if (bNoneValid) {
-            SetState__15EntityBaseClassFi(this, 3);
+            SetState(3);
         }
         break;
     }
     case 3:
         if (m_unk1C4 != 0) {
-            unsigned char *pInst = (unsigned char *)GetPtrToInstance__13EntityManagerFUi(gEng + 0x137E0, m_unk1C4);
+            unsigned char *pInst = (unsigned char *)((EntityManager *)(gEng + 0x137E0))->GetPtrToInstance(m_unk1C4);
             if (pInst != 0) {
                 pInst[0x1A] = 1;
             }
         }
         if (CheckValidAnimID()) {
-            RecurseSetAnimFlagsByID__6PMNodeFUiP8AnimData(*(void **)gEng, m_unk1B0, mAnimData);
+            (*(PMNode **)gEng)->RecurseSetAnimFlagsByID(m_unk1B0, (AnimData *)mAnimData);
         }
-        SetState__15EntityBaseClassFi(this, -2);
+        SetState(-2);
         break;
     case -2:
         break;
@@ -119,8 +103,5 @@ void AnimTriggerOnDeath::Execute() {
 }
 
 // FUNCTION: 0x00214B60 __ct__18AnimTriggerOnDeathFv
-extern "C" AnimTriggerOnDeath *__ct__18AnimTriggerOnDeathFv(AnimTriggerOnDeath *pThis) {
-    __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(pThis, 2, 1);
-    pThis->m_unk0 = __vt__18AnimTriggerOnDeath;
-    return pThis;
+AnimTriggerOnDeath::AnimTriggerOnDeath() : EntityBaseClass((LoadClass)2, 1) {
 }
