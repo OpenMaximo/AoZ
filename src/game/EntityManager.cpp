@@ -20,6 +20,7 @@
 #include "EffectAPI.h"
 #include "PWorld.h"
 #include "PMNode.h"
+#include "Player.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -249,18 +250,6 @@ public:
     char _pad186[0x190 - 0x186];
     float m_unk190[4];          // 0x190
     float m_unk1A0[4];          // 0x1A0
-};
-
-class Player {
-public:
-    enum PlingType {
-        PLING_TYPE_UNUSED = 0
-    };
-    void SetPling(PlingType arg0, EntityBaseClass *arg1, unsigned int arg2);
-    char _pad000[0x3C];
-    char *m_unk3C;              // 0x3C
-    char _pad040[0x190 - 0x40];
-    float m_unk190[4];          // 0x190
 };
 
 extern char *mpEntMgr__15EntityBaseClass;   // pointer global, its target holds the Player at 0x505C
@@ -610,7 +599,7 @@ void EntityManager::WakeUpApparitions() {
                         EntityBaseClass *pOther = (j < m_unk5078) ? (EntityBaseClass *)m_unk5080[j] : 0;
                         if (pOther->m_unk10 == key && pOther->m_unk19 != 0) {
                             Player *pPlayer = (Player *)EntityManager::mPlayerAPI;
-                            float (*pPlayerPt)[4] = (pPlayer->m_unk3C != 0) ? (float (*)[4])(pPlayer->m_unk3C + 0x80) : &pPlayer->m_unk190;
+                            float (*pPlayerPt)[4] = (pPlayer->m_unk3C != 0) ? (float (*)[4])((char *)pPlayer->m_unk3C + 0x80) : &pPlayer->m_unk190;
                             float (*pWakePt)[4] = (pWake->m_unk3C != 0) ? (float (*)[4])(pWake->m_unk3C + 0x80) : &pWake->m_unk190;
                             float fWake = MathAPI::DistanceSquared(pWakePt, pPlayerPt);
                             float (*pOtherPt)[4] = (pOther->m_unk3C != 0) ? (float (*)[4])(pOther->m_unk3C + 0x80) : &pOther->m_unk190;
@@ -816,7 +805,7 @@ void EntityManager::ProcessTrigger() {
     if (pPlayer != 0) {
         float (*pArr)[4] = (float (*)[4])((char *)pPlayer + 0x190);
         if (pPlayer->m_unk3C != 0) {
-            pArr = (float (*)[4])(pPlayer->m_unk3C + 0x80);
+            pArr = (float (*)[4])((char *)pPlayer->m_unk3C + 0x80);
         }
         PMeshNode *pNode = *(PMeshNode **)gEng;
         unsigned int i = 0;
@@ -2247,10 +2236,10 @@ void EntityBaseClass::PlingInnocent() {
     float sp40[4];
     Player *player = *(Player **)(mpEntMgr__15EntityBaseClass + 0x505C);
     char *a2 = m_unk3C != 0 ? m_unk3C + 0x80 : (char *)m_unk190;
-    char *a1 = player->m_unk3C != 0 ? player->m_unk3C + 0x80 : (char *)player->m_unk190;
+    char *a1 = player->m_unk3C != 0 ? (char *)player->m_unk3C + 0x80 : (char *)player->m_unk190;
     sceVu0SubVector(sp40, (float *)a1, (float *)a2);
     if (sceVu0InnerProduct(sp40, sp40) < 36.0f && CameraLookingAtMe()) {
-        char *s2 = player->m_unk3C + 0x40;
+        char *s2 = (char *)player->m_unk3C + 0x40;
         sceVu0Normalize(sp40, sp40);
         if (!(sceVu0InnerProduct((float *)(s2 + 0x20), sp40) <= 0.5f)) {
             player->SetPling((Player::PlingType)6, this, 0U);
