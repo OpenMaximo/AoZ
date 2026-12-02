@@ -178,11 +178,11 @@ int Tinker::GetWokenVarPos() {
 // FUNCTION: 0x00208E10 AttackSound__6TinkerFv
 void Tinker::AttackSound() {
     if (m_unk140 == (int)Tinker_AttackSeq) {
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x2A4, 0xB);
+        PlaySoundOnFrame(0x2A4, 0xB);
     } else if (m_unk140 == (int)Tinker_Attack2Seq) {
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x2A4, 0xB);
+        PlaySoundOnFrame(0x2A4, 0xB);
     } else if ((void *)Manda_AttackSeq != 0) {
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0xD9, 0xE);
+        PlaySoundOnFrame(0xD9, 0xE);
     }
 }
 
@@ -193,32 +193,32 @@ void Tinker::FootstepSound() {
     switch (nType) {
     case 1:
         if (nSeq == (int)Baron_WalkSeq || nSeq == (int)Baron_RunSeq) {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E23, 0x12);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E23, 0x21);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E23, 0x30);
+            PlaySoundOnFrame(0x4E23, 0x12);
+            PlaySoundOnFrame(0x4E23, 0x21);
+            PlaySoundOnFrame(0x4E23, 0x30);
         }
         break;
     case 0:
         if (nSeq == (int)Tinker_RunSeq) {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E22, 5);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E22, 0xE);
+            PlaySoundOnFrame(0x4E22, 5);
+            PlaySoundOnFrame(0x4E22, 0xE);
             return;
         }
         if (nSeq == (int)Tinker_WalkSeq) {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E22, 0xA);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E22, 0x19);
+            PlaySoundOnFrame(0x4E22, 0xA);
+            PlaySoundOnFrame(0x4E22, 0x19);
         }
         break;
     case 2:
         if (nSeq == (int)Manda_RunSeq) {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E24, 0xA);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E24, 0x14);
+            PlaySoundOnFrame(0x4E24, 0xA);
+            PlaySoundOnFrame(0x4E24, 0x14);
         }
         break;
     case 3:
         if (nSeq == (int)BGuard_RunSeq) {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E24, 0xA);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E24, 0x14);
+            PlaySoundOnFrame(0x4E24, 0xA);
+            PlaySoundOnFrame(0x4E24, 0x14);
         }
         break;
     }
@@ -226,67 +226,67 @@ void Tinker::FootstepSound() {
 
 // DRAFT: 0x00208FF0 GetAnimSequence__6TinkerFUi
 // note: 249 words; case 8 duplicates lui s0 and emits a separate b per arm (original shares a tail), so jump-table offsets shift; tried if/else, (bool) cast, local bool, ternary.
-void *Tinker::GetAnimSequence(unsigned int arg0) {
-    void *var_s0 = 0;
+unsigned int *Tinker::GetAnimSequence(unsigned int arg0) {
+    unsigned int *var_s0 = 0;
     if (m_unk1B0 == 0) {
         switch (arg0) {
         case 0:
-            var_s0 = &Tinker_LoadMeshSeq;
+            var_s0 = (unsigned int *)&Tinker_LoadMeshSeq;
             break;
         case 1:
         case 6:
-            var_s0 = &Tinker_IdleSeq;
+            var_s0 = (unsigned int *)&Tinker_IdleSeq;
             break;
         case 7:
         case 15:
         case 18:
-            var_s0 = &Tinker_RunSeq;
+            var_s0 = (unsigned int *)&Tinker_RunSeq;
             break;
         case 8:
             bool bRand = (RandomIntRange__7MathAPIFii(0, 100) & 1) != 0;
             if (bRand) {
-                var_s0 = &Tinker_Attack2Seq;
+                var_s0 = (unsigned int *)&Tinker_Attack2Seq;
             } else {
-                var_s0 = &Tinker_AttackSeq;
+                var_s0 = (unsigned int *)&Tinker_AttackSeq;
             }
             break;
         case 9:
-            var_s0 = &Tinker_AttackShortIdleSeq;
+            var_s0 = (unsigned int *)&Tinker_AttackShortIdleSeq;
             break;
         case 12:
-            var_s0 = &Tinker_WalkSeq;
+            var_s0 = (unsigned int *)&Tinker_WalkSeq;
             break;
         case 11:
-            var_s0 = &Tinker_AttackIdleSeq;
+            var_s0 = (unsigned int *)&Tinker_AttackIdleSeq;
             break;
         case 10:
             if (m_unk140 == (int)&Tinker_Idle2Seq) {
-                var_s0 = &TinkerTransitionFromIdleToAttackSeq;
+                var_s0 = (unsigned int *)&TinkerTransitionFromIdleToAttackSeq;
             } else {
-                var_s0 = &Tinker_AttackIdleSeq;
+                var_s0 = (unsigned int *)&Tinker_AttackIdleSeq;
             }
             break;
         case 14:
         case 16:
-            var_s0 = &Tinker_Idle2Seq;
+            var_s0 = (unsigned int *)&Tinker_Idle2Seq;
             break;
         case 13:
-            var_s0 = &Tinker_AwardSeq;
+            var_s0 = (unsigned int *)&Tinker_AwardSeq;
             break;
         case 3:
-            var_s0 = &Tinker_HitSeq;
+            var_s0 = (unsigned int *)&Tinker_HitSeq;
             break;
         case 4:
-            var_s0 = &Tinker_DieSeq;
+            var_s0 = (unsigned int *)&Tinker_DieSeq;
             break;
         case 19:
-            var_s0 = &Tinker_DeadSeq;
+            var_s0 = (unsigned int *)&Tinker_DeadSeq;
             break;
         case 20:
             if (m_unk140 == (int)&Tinker_AttackIdleSeq || m_unk140 == (int)&TinkerTransitionFromIdleToAttackSeq) {
-                var_s0 = &Tinker_TransitionFromAttackToIdleSeq;
+                var_s0 = (unsigned int *)&Tinker_TransitionFromAttackToIdleSeq;
             } else {
-                var_s0 = &Tinker_TransitionToIdleSeq;
+                var_s0 = (unsigned int *)&Tinker_TransitionToIdleSeq;
             }
             break;
         default:
@@ -296,50 +296,50 @@ void *Tinker::GetAnimSequence(unsigned int arg0) {
     } else if (m_unk1B0 == 1) {
         switch (arg0) {
         case 0:
-            var_s0 = &Baron_LoadMeshSeq;
+            var_s0 = (unsigned int *)&Baron_LoadMeshSeq;
             break;
         case 1:
         case 6:
         case 10:
         case 11:
         case 16:
-            var_s0 = &Baron_IdleSeq;
+            var_s0 = (unsigned int *)&Baron_IdleSeq;
             break;
         case 7:
         case 15:
         case 18:
-            var_s0 = &Baron_RunSeq;
+            var_s0 = (unsigned int *)&Baron_RunSeq;
             break;
         case 8:
             if ((bool)(RandomIntRange__7MathAPIFii(0, 100) & 1)) {
-                var_s0 = &Baron_Attack2Seq;
+                var_s0 = (unsigned int *)&Baron_Attack2Seq;
             } else {
-                var_s0 = &Baron_AttackSeq;
+                var_s0 = (unsigned int *)&Baron_AttackSeq;
             }
             break;
         case 9:
-            var_s0 = &Baron_AttackShortIdleSeq;
+            var_s0 = (unsigned int *)&Baron_AttackShortIdleSeq;
             break;
         case 12:
-            var_s0 = &Baron_WalkSeq;
+            var_s0 = (unsigned int *)&Baron_WalkSeq;
             break;
         case 13:
-            var_s0 = &Baron_AwardSeq;
+            var_s0 = (unsigned int *)&Baron_AwardSeq;
             break;
         case 14:
-            var_s0 = &Baron_TalkSeq;
+            var_s0 = (unsigned int *)&Baron_TalkSeq;
             break;
         case 3:
-            var_s0 = &Baron_HitSeq;
+            var_s0 = (unsigned int *)&Baron_HitSeq;
             break;
         case 4:
-            var_s0 = &Baron_DieSeq;
+            var_s0 = (unsigned int *)&Baron_DieSeq;
             break;
         case 19:
-            var_s0 = &Baron_DeadSeq;
+            var_s0 = (unsigned int *)&Baron_DeadSeq;
             break;
         case 20:
-            var_s0 = &Baron_TransitionToIdleSeq;
+            var_s0 = (unsigned int *)&Baron_TransitionToIdleSeq;
             break;
         default:
             CdsAssert("Tinker.cpp", 0xB96, "false");
@@ -348,45 +348,45 @@ void *Tinker::GetAnimSequence(unsigned int arg0) {
     } else if (m_unk1B0 == 2) {
         switch (arg0) {
         case 0:
-            var_s0 = &Manda_LoadMeshSeq;
+            var_s0 = (unsigned int *)&Manda_LoadMeshSeq;
             break;
         case 1:
         case 6:
         case 16:
-            var_s0 = &Manda_IdleSeq;
+            var_s0 = (unsigned int *)&Manda_IdleSeq;
             break;
         case 7:
         case 12:
         case 15:
         case 18:
-            var_s0 = &Manda_RunSeq;
+            var_s0 = (unsigned int *)&Manda_RunSeq;
             break;
         case 8:
-            var_s0 = &Manda_AttackSeq;
+            var_s0 = (unsigned int *)&Manda_AttackSeq;
             break;
         case 17:
-            var_s0 = &Manda_TrappedSeq;
+            var_s0 = (unsigned int *)&Manda_TrappedSeq;
             break;
         case 9:
         case 10:
         case 11:
-            var_s0 = &Manda_ShortIdleSeq;
+            var_s0 = (unsigned int *)&Manda_ShortIdleSeq;
             break;
         case 13:
         case 14:
-            var_s0 = &Manda_TalkSeq;
+            var_s0 = (unsigned int *)&Manda_TalkSeq;
             break;
         case 3:
-            var_s0 = &Manda_HitSeq;
+            var_s0 = (unsigned int *)&Manda_HitSeq;
             break;
         case 4:
-            var_s0 = &Manda_DieSeq;
+            var_s0 = (unsigned int *)&Manda_DieSeq;
             break;
         case 19:
-            var_s0 = &Manda_DeadSeq;
+            var_s0 = (unsigned int *)&Manda_DeadSeq;
             break;
         case 20:
-            var_s0 = &Manda_TransitionToIdleSeq;
+            var_s0 = (unsigned int *)&Manda_TransitionToIdleSeq;
             break;
         default:
             CdsAssert("Tinker.cpp", 0xBD4, "false");
@@ -395,45 +395,45 @@ void *Tinker::GetAnimSequence(unsigned int arg0) {
     } else if (m_unk1B0 == 3) {
         switch (arg0) {
         case 0:
-            var_s0 = &BGuard_LoadMeshSeq;
+            var_s0 = (unsigned int *)&BGuard_LoadMeshSeq;
             break;
         case 1:
         case 6:
         case 16:
-            var_s0 = &BGuard_IdleSeq;
+            var_s0 = (unsigned int *)&BGuard_IdleSeq;
             break;
         case 7:
         case 12:
         case 15:
         case 18:
-            var_s0 = &BGuard_RunSeq;
+            var_s0 = (unsigned int *)&BGuard_RunSeq;
             break;
         case 8:
-            var_s0 = &BGuard_AttackSeq;
+            var_s0 = (unsigned int *)&BGuard_AttackSeq;
             break;
         case 17:
-            var_s0 = &BGuard_TrappedSeq;
+            var_s0 = (unsigned int *)&BGuard_TrappedSeq;
             break;
         case 9:
         case 10:
         case 11:
-            var_s0 = &BGuard_ShortIdleSeq;
+            var_s0 = (unsigned int *)&BGuard_ShortIdleSeq;
             break;
         case 13:
         case 14:
-            var_s0 = &BGuard_TalkSeq;
+            var_s0 = (unsigned int *)&BGuard_TalkSeq;
             break;
         case 3:
-            var_s0 = &BGuard_HitSeq;
+            var_s0 = (unsigned int *)&BGuard_HitSeq;
             break;
         case 4:
-            var_s0 = &BGuard_DieSeq;
+            var_s0 = (unsigned int *)&BGuard_DieSeq;
             break;
         case 19:
-            var_s0 = &BGuard_DeadSeq;
+            var_s0 = (unsigned int *)&BGuard_DeadSeq;
             break;
         case 20:
-            var_s0 = &BGuard_TransitionToIdleSeq;
+            var_s0 = (unsigned int *)&BGuard_TransitionToIdleSeq;
             break;
         default:
             CdsAssert("Tinker.cpp", 0xC12, "false");
@@ -860,8 +860,8 @@ void Tinker::SetEditableVars(char *arg0) {
         }
     }
     m_unk288 = m_unk1B8;
-    CheckVariable__15EntityBaseClassFii((EntityBaseClass *)this, m_unk1B0, 4);
-    CheckVariable__15EntityBaseClassFii((EntityBaseClass *)this, m_unk1B4, 3);
+    CheckVariable(m_unk1B0, 4);
+    CheckVariable(m_unk1B4, 3);
     m_unk2AC[0] = m_unk1E0[0];
     m_unk2AC[1] = m_unk1E0[1];
     m_unk2AC[2] = m_unk1E0[2];
@@ -895,7 +895,7 @@ public:
 // FUNCTION: 0x0020A2A0 OnTimerEvent__6TinkerFUi
 void Tinker::OnTimerEvent(unsigned int arg0) {
     if (arg0 == m_unk2EC) {
-        EnableSleep__15EntityBaseClassFbb(this, false, false);
+        EnableSleep(false, false);
         StartCutCamera__6CameraFUib(gEng + 0x19760, m_unk218, false);
         *(unsigned char *)((char *)this + 0x17A) = 0;
     } else if (arg0 == m_unk278) {
@@ -923,7 +923,7 @@ void Tinker::OnTimerEvent(unsigned int arg0) {
 
 // FUNCTION: 0x0020A3D0 OnAttackEvent__6TinkerFP15EntityBaseClassi
 void Tinker::OnAttackEvent(EntityBaseClass *pAttacker, int nDamage) {
-    OnInnocentAttack__15EntityBaseClassFP15EntityBaseClassi(this, pAttacker, nDamage);
+    OnInnocentAttack(pAttacker, nDamage);
 }
 
 // DRAFT: 0x0020A3E0 OnHitEvent__6TinkerFP15EntityBaseClassiUiUi
@@ -932,12 +932,12 @@ int Tinker::OnHitEvent(EntityBaseClass *pOther, int arg1, unsigned int arg2, uns
     if (arg2 == 0x1FE) {
         if (m_unk20 != 10) {
             if (m_unk20 == 16 || m_unk20 == 6) {
-                SetState__15EntityBaseClassFi(this, 0xD);
+                SetState(0xD);
             } else {
                 return 5;
             }
         } else {
-            SetState__15EntityBaseClassFi(this, 0x14);
+            SetState(0x14);
         }
         m_unkE8 = 3;
         return 1;
@@ -952,7 +952,7 @@ int Tinker::OnHitEvent(EntityBaseClass *pOther, int arg1, unsigned int arg2, uns
     if (*(int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058) != 0) {
         return 5;
     }
-    FaceHitDirection__15EntityBaseClassFP15EntityBaseClass(this, pOther);
+    FaceHitDirection(pOther);
     CreateHitMarkFx__15EntityBaseClassFPA4_fQ215EntityBaseClass14eHitObjectTypeQ215EntityBaseClass14eHitWeaponTypeb(this, 0, 3, 0, false);
     m_unk1B8 -= arg1;
     if (m_unk1B8 < 0) {
@@ -964,9 +964,9 @@ int Tinker::OnHitEvent(EntityBaseClass *pOther, int arg1, unsigned int arg2, uns
     }
     if (m_unk1B8 > 0) {
         m_unk29C = nPrevState;
-        SetState__15EntityBaseClassFi(this, 3);
+        SetState(3);
     } else {
-        SetState__15EntityBaseClassFi(this, 4);
+        SetState(4);
         if (bFlag) {
             *(unsigned char *)(*(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C) + 0x26D) = 1;
         }
@@ -984,7 +984,7 @@ void Tinker::OnTouchEvent(EntityBaseClass *pOther) {
         switch (m_unk1B4) {
         case 0:
             if (pOther != 0 && (*(unsigned int *)((char *)pOther + 0x10C) & 1) == 0 && m_unk2E4 != *(unsigned int *)((char *)pOther + 0x4) && m_unk20 != 8) {
-                SetState__15EntityBaseClassFi(this, 7);
+                SetState(7);
                 return;
             }
             break;
@@ -1002,7 +1002,7 @@ void Tinker::OnDestroyEvent() {
             *(int *)(pSub + 0xC) = 0;
         }
         if (m_unk1B0 == 0) {
-            WriteApparitionData__15EntityBaseClassFicUi(this, 1, -3, 0);
+            WriteApparitionData(1, -3, 0);
         }
     }
 }
@@ -1023,7 +1023,7 @@ void Tinker::Execute() {
                 nSound = !(RandomIntRange__7MathAPIFii(0, 100) & 1) ? 0x167U : 0x15EU;
             }
             if (nSound != 0) {
-                PlaySound__15EntityBaseClassFUi(this, nSound);
+                PlaySound(nSound);
             }
             m_unk284 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04,RandomIntRange__7MathAPIFii(4, 8), 0);
         }
@@ -1074,7 +1074,7 @@ void Tinker::Execute() {
             } while (nIdx < 4);
         }
         m_unk2C0 = (m_unk2BC != 0) ? 0 : 1;
-        SetState__15EntityBaseClassFi(this, 0);
+        SetState(0);
         if (m_unk1B0 == 0 || m_unk1B0 == 1) {
             m_unk28C = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, 2, 1);
         }
@@ -1123,8 +1123,8 @@ void Tinker::Execute() {
                 }
             }
         }
-        PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
-        SetState__15EntityBaseClassFi(this, 1);
+        PlaySequence(GetAnimSequence(m_unk20));
+        SetState(1);
         return;
     case 1:
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
@@ -1132,7 +1132,7 @@ void Tinker::Execute() {
             if (m_unk1B4 != 2 && m_unk1B4 != 0 && m_unk1B4 != 1) {
                 CdsAssert("Tinker.cpp", 0x3A5, "Invalid Tinker AI mode");
             } else {
-                PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
+                PlaySequence(GetAnimSequence(m_unk20));
             }
         }
         FacePlayer(0.04f);
@@ -1144,23 +1144,23 @@ void Tinker::Execute() {
                 pBox = pTrack + 0x80;
             }
             if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pBox, (float (*)[4])&m_unk240) < m_unk1CC) {
-                EnableSleep__15EntityBaseClassFbb(this, false, false);
+                EnableSleep(false, false);
                 ActivateAttackingEnemies();
                 return;
             }
         } else {
             if (IsPauseDisabled__6PlayerFv(mPlayerAPI__13EntityManager) != 0 && m_unk230 != 0) {
-                EnableSleep__15EntityBaseClassFbb(this, false, false);
+                EnableSleep(false, false);
                 m_unkE8 |= 8;
                 switch (m_unk1B4) {
                 case 2:
-                    SetState__15EntityBaseClassFi(this, 6);
+                    SetState(6);
                     return;
                 case 0:
-                    SetState__15EntityBaseClassFi(this, 0x15);
+                    SetState(0x15);
                     return;
                 case 1:
-                    SetState__15EntityBaseClassFi(this, 0x11);
+                    SetState(0x11);
                     return;
                 }
             }
@@ -1172,16 +1172,16 @@ void Tinker::Execute() {
             m_unk2A4 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, 3, 0);
         }
         if (m_unk2A0 != 0) {
-            SetState__15EntityBaseClassFi(this, 5);
+            SetState(5);
             return;
         }
         break;
     case 5:
         if (EnemiesInCheckRadius() != 0) {
-            SetState__15EntityBaseClassFi(this, 7);
+            SetState(7);
             return;
         }
-        SetState__15EntityBaseClassFi(this, 0xB);
+        SetState(0xB);
         return;
     case 17:
         if (TrappedEntityRemoved() != 0) {
@@ -1207,17 +1207,17 @@ void Tinker::Execute() {
             }
             float (*pBox)[4] = (m_unk3C != 0) ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190);
             if (FindClosestEnemy(pBox, (EntityBaseClass::LoadClass)nLoadClass, nFlags) != 0) {
-                SetState__15EntityBaseClassFi(this, 7);
+                SetState(7);
             } else if (GetNextPosition(m_unk260) != 0) {
-                SetState__15EntityBaseClassFi(this, 0x12);
+                SetState(0x12);
             } else if (ActivatedEnemiesDead() != 0) {
-                SetState__15EntityBaseClassFi(this, (m_unk224 == 0) ? 0x14 : 0xD);
+                SetState((m_unk224 == 0) ? 0x14 : 0xD);
             } else {
-                SetState__15EntityBaseClassFi(this, 0xB);
+                SetState(0xB);
             }
         } else {
             if (*(unsigned char *)((char *)this + 0xE9) != 0) {
-                PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
+                PlaySequence(GetAnimSequence(m_unk20));
             }
             if ((m_unk3C[0x3F] & 4) && m_unk294 == 0) {
                 if (m_unk1B0 != 2 && m_unk1B0 != 3) {
@@ -1227,7 +1227,7 @@ void Tinker::Execute() {
                 if (m_unk1B0 == 2) {
                     nSound = 0x4E63;
                 }
-                PlaySound__15EntityBaseClassFUi(this, nSound);
+                PlaySound(nSound);
                 m_unk294 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, RandomIntRange__7MathAPIFii(5, 0xF), 0);
             }
         }
@@ -1237,13 +1237,13 @@ void Tinker::Execute() {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
             void *pSeq = GetAnimSequence(m_unk20);
             if ((int)pSeq != m_unk140) {
-                PlaySequence__15EntityBaseClassFPUi(this, pSeq);
+                PlaySequence((unsigned int *)pSeq);
             }
         }
         m_unk298 = MoveTo((float (*)[4])m_unk260, 1.0f);
         if (m_unk298 & 2) {
             m_unk270 = 0;
-            SetState__15EntityBaseClassFi(this, 7);
+            SetState(7);
             return;
         }
         if (m_unk298 & 0xC) {
@@ -1276,7 +1276,7 @@ void Tinker::Execute() {
             float (*pBox)[4] = (m_unk3C != 0) ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190);
             EntityBaseClass *pFound = (EntityBaseClass *)FindClosestEnemy(pBox, (EntityBaseClass::LoadClass)nLoadClass, nFlags);
             if (pFound != 0) {
-                PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
+                PlaySequence(GetAnimSequence(m_unk20));
                 int nId = pFound->m_unk04;
                 SetAsEnemyTarget(m_unk2E4, false);
                 m_unk2E4 = nId;
@@ -1288,7 +1288,7 @@ void Tinker::Execute() {
                 if (m_unk1B4 == 1) {
                     nState = 0x11;
                 }
-                SetState__15EntityBaseClassFi(this, nState);
+                SetState(nState);
                 return;
             }
         }
@@ -1299,13 +1299,13 @@ void Tinker::Execute() {
                 m_unk298 = MoveTo(pTarget, 4.0f);
                 if (m_unk298 & 2) {
                     m_unk270 = 0;
-                    SetState__15EntityBaseClassFi(this, 8);
+                    SetState(8);
                     return;
                 }
                 if (m_unk298 & 0xD) {
                     m_unk270 += 1;
                     if ((unsigned int)m_unk270 >= 4U) {
-                        SetState__15EntityBaseClassFi(this, 0xF);
+                        SetState(0xF);
                         return;
                     }
                 }
@@ -1314,7 +1314,7 @@ void Tinker::Execute() {
                 if (m_unk1B4 == 1) {
                     nState = 0x11;
                 }
-                SetState__15EntityBaseClassFi(this, nState);
+                SetState(nState);
                 return;
             }
         }
@@ -1322,7 +1322,7 @@ void Tinker::Execute() {
     case 8: {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
             m_unk2E8 = 0;
-            PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
+            PlaySequence(GetAnimSequence(m_unk20));
             m_unk27C = 0;
             if (m_unk1B4 == 0) {
                 m_unk2C4 = -1;
@@ -1385,7 +1385,7 @@ void Tinker::Execute() {
     }
     case 9:
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
+            PlaySequence(GetAnimSequence(m_unk20));
             m_unk2A0 = 0;
             m_unk2A4 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, 0xF, 1);
         }
@@ -1396,7 +1396,7 @@ void Tinker::Execute() {
         break;
     case 12: {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
+            PlaySequence(GetAnimSequence(m_unk20));
             EntityBaseClass *pPlayer = (EntityBaseClass *)mPlayerAPI__13EntityManager;
             float (*pBox)[4] = (pPlayer->m_unk3C != 0) ? (float (*)[4])(pPlayer->m_unk3C + 0x80) : (float (*)[4])((char *)pPlayer + 0x190);
             *(u_long128 *)m_unk260 = *(u_long128 *)pBox;
@@ -1410,7 +1410,7 @@ void Tinker::Execute() {
     }
     case 15: {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
+            PlaySequence(GetAnimSequence(m_unk20));
             if (!(GetClosestWaypoint(m_unk260, 1) & 0xFF)) {
                 EntityBaseClass *pPlayer = (EntityBaseClass *)mPlayerAPI__13EntityManager;
                 float (*pBox)[4] = (pPlayer->m_unk3C != 0) ? (float (*)[4])(pPlayer->m_unk3C + 0x80) : (float (*)[4])((char *)pPlayer + 0x190);
@@ -1462,7 +1462,7 @@ void Tinker::Execute() {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
             void *pSeq = GetAnimSequence(m_unk20);
             if (m_unk140 != (int)pSeq) {
-                PlaySequence__15EntityBaseClassFPUi(this, pSeq);
+                PlaySequence((unsigned int *)pSeq);
             }
             float (*pBox)[4] = (m_unk3C != 0) ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190);
             m_unk2F4 = (FindClosestEnemy(pBox, (EntityBaseClass::LoadClass)3, 0) != 0);
@@ -1496,8 +1496,8 @@ void Tinker::Execute() {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
             m_unk2F4 = 0;
             m_unk278 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, 2, 0);
-            PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
-            EnableSleep__15EntityBaseClassFbb(this, 1, 0);
+            PlaySequence(GetAnimSequence(m_unk20));
+            EnableSleep(1, 0);
         }
         PlingInnocent__15EntityBaseClassFv(this);
         if (m_unk2F4 != 0 && *(int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058) == 0) {
@@ -1513,7 +1513,7 @@ void Tinker::Execute() {
     }
     case 20: {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
+            PlaySequence(GetAnimSequence(m_unk20));
             if (!(ActivatedEnemiesDead() & 0xFF)) {
                 unsigned int nDialog = m_unk214;
                 if (nDialog < 0x100U) {
@@ -1530,8 +1530,8 @@ void Tinker::Execute() {
     }
     case 13: {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
-            EnableSleep__15EntityBaseClassFbb(this, false, false);
-            PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
+            EnableSleep(false, false);
+            PlaySequence(GetAnimSequence(m_unk20));
             unsigned int nDialog = m_unk20C;
             int nAward = AwardCheck() & 0xFF;
             if ((nDialog < 0x100U) && (m_unk224 == 0)) {
@@ -1543,7 +1543,7 @@ void Tinker::Execute() {
             if ((nAward != 0) && (m_unk218 != 0)) {
                 float fTime = m_unk21C;
                 if (fTime == 0.0f) {
-                    EnableSleep__15EntityBaseClassFbb(this, false, false);
+                    EnableSleep(false, false);
                     StartCutCamera__6CameraFUib(gEng + 0x19760, m_unk218, false);
                 } else {
                     float fFrames = 60.0f * fTime;
@@ -1557,7 +1557,7 @@ void Tinker::Execute() {
                     *(unsigned char *)((char *)this + 0x17A) = 1;
                 }
             } else if (m_unk224 == 0) {
-                SetupInnocentCamera__15EntityBaseClassFv(this);
+                SetupInnocentCamera();
             }
             if (nAward != 0) {
                 EntityBaseClass *pTarget = m_unk220;
@@ -1590,24 +1590,24 @@ void Tinker::Execute() {
                 }
             }
             if (m_unk1B0 == 0 || m_unk1B0 == 1) {
-                WriteApparitionData__15EntityBaseClassFicUi(this, 2, 1, 0U);
+                WriteApparitionData(2, 1, 0U);
             } else {
                 switch (m_unk200) {
                 case 7:
                 case 8:
-                    WriteApparitionData__15EntityBaseClassFicUi(this, 1, 1, 0U);
+                    WriteApparitionData(1, 1, 0U);
                     break;
                 default:
-                    WriteApparitionData__15EntityBaseClassFicUi(this, 3, 1, 0U);
+                    WriteApparitionData(3, 1, 0U);
                     break;
                 }
             }
             int nFlag = ((TinkerVirtual *)this)->Slot1();
             if (nFlag != 0) {
-                WriteApparitionData__15EntityBaseClassFicUi(this, 0, (char)nFlag, 0U);
+                WriteApparitionData(0, (char)nFlag, 0U);
             }
             if (m_unk1B0 == 0) {
-                WriteApparitionData__15EntityBaseClassFicUi(this, 1, -3, 0U);
+                WriteApparitionData(1, -3, 0U);
             }
             *(unsigned char *)(*(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C) + 0x335) &= ~4;
             m_unk2C1 = 1;
@@ -1620,7 +1620,7 @@ void Tinker::Execute() {
     }
     case 14: {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
+            PlaySequence(GetAnimSequence(m_unk20));
         }
         if (*(int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058) == 0) {
             SetState(0xA);
@@ -1630,7 +1630,7 @@ void Tinker::Execute() {
     }
     case 3: {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
+            PlaySequence(GetAnimSequence(m_unk20));
         }
         if (m_unk160 == 0) {
             if (m_unk29C == 0xB || m_unk29C == 0xA) {
@@ -1647,7 +1647,7 @@ void Tinker::Execute() {
     }
     case 4: {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
-            EnableSleep__15EntityBaseClassFbb(this, false, false);
+            EnableSleep(false, false);
             m_unk10C &= 0xF8FFFFFF;
             *(int *)((char *)m_unk38 + 0x118) = 0;
             if (m_unk38 != 0 && *(int *)((char *)m_unk38 + 0xCC) == 0) {
@@ -1657,7 +1657,7 @@ void Tinker::Execute() {
                 m_unk38 = 0;
             }
             m_unk290 = 0;
-            PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
+            PlaySequence(GetAnimSequence(m_unk20));
         }
         if (m_unk160 == 0) {
             if ((m_unk1B0 == 0) || (m_unk1B0 == 1)) {
@@ -1670,8 +1670,8 @@ void Tinker::Execute() {
     }
     case 19: {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
-            EnableSleep__15EntityBaseClassFbb(this, true, false);
-            PlaySequence__15EntityBaseClassFPUi(this, GetAnimSequence(m_unk20));
+            EnableSleep(true, false);
+            PlaySequence(GetAnimSequence(m_unk20));
         }
         break;
     }
