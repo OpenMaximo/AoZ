@@ -6,7 +6,23 @@
 extern "C" void CdsAssert__FPciPc(char *pFile, int nLine, char *pExpr);
 extern "C" void Vu0_Pt_In_MatrixBox(void);
 
+extern "C" float sinf(float x);
+extern "C" float cosf(float x);
+extern "C" void sceGsResetPath(void);
+extern "C" void sceDevVif0Reset(void);
+extern "C" void sceDevVu0Reset(void);
+extern "C" void sceDmaReset(int nFlag);
+extern "C" char vu0_math_microcode_dma_packet[];
+void DmaVu0Microcode(u_long128 *pCode, bool bFlag);
+
 struct tagVuMatrixBox { float m[5][4]; };
+
+static float *gpConstants180;
+static float *gpSineTable180;
+static float *gpCosTable180;
+
+// SKIP: 0x0012F190 InversMatrix__FPA4_A4_fPA4_A4_f
+// note: hand-written VU0 asm in the original: no prologue, t0-t7 used freely, prot3w/vsqrt/vdiv/vwaitq sequence; a whole-asm copy does not count; the original bytes stay linked.
 
 // FUNCTION: 0x0012F2E0 FastMath_PointInSingleMatrixBox__FPfP14tagVuMatrixBox
 bool FastMath_PointInSingleMatrixBox(float *pPoint, tagVuMatrixBox *pBox) {
@@ -53,11 +69,50 @@ void FastMath_PointInMatrixBox(tagVuMatrixBox *pBoxTable, int nBoxes, float *pPo
 // SKIP: 0x0012FB40 FastMath_MatRotateX__FPA4_fPA4_ff
 // note: hand-written VU0 asm in the original: trapping `add`/`addi` (never MWCC output), no prologue, gp tables read into t0-t2 and a VU0 matrix loop. A C body with asm blocks cannot reproduce it, and a whole-asm copy does not count; the original bytes stay linked.
 
+// SKIP: 0x0012FC20 FastMath_MatRotateY__FPA4_fPA4_ff
+// note: hand-written VU0 asm in the original: trapping `addi`/`add` (never MWCC output), no prologue, gp tables read into t0-t2; a whole-asm copy does not count; the original bytes stay linked.
+
 // SKIP: 0x0012FD00 FastMath_MatRotateZ__FPA4_fPA4_ff
 // note: hand-written VU0 asm in the original, same shape as FastMath_MatRotateX (`add`/`addi`, no prologue); a whole-asm copy does not count; the original bytes stay linked.
+
+// FUNCTION: 0x0012FE20 FastMath_IntCos180__Fi
+float FastMath_IntCos180(int nAngle) {
+    return *(float *)((char *)gpCosTable180 + (nAngle << 2) + 720);
+}
+
+// FUNCTION: 0x0012FE40 FastMath_IntSin180__Fi
+float FastMath_IntSin180(int nAngle) {
+    return *(float *)((char *)gpSineTable180 + (nAngle << 2) + 720);
+}
 
 // SKIP: 0x0012FE60 FastMath_Cos180__Ff
 // note: hand-written leaf asm in the original: trapping `add t0,t0,t1` (never MWCC output) and abs.s on f12 in place; plain C calls Fabs and spills ra. A whole-asm copy does not count; the original bytes stay linked.
 
 // SKIP: 0x0012FEB0 FastMath_Sin180__Ff
 // note: hand-written leaf asm in the original, as FastMath_Cos180 plus neg.s; a whole-asm copy does not count; the original bytes stay linked.
+
+// FUNCTION: 0x0012FF00 FastMath_Setup__Fv
+void FastMath_Setup(void) {
+    float *pSin = (float *)0x70000000;
+    int i;
+    gpSineTable180 = pSin;
+    for (i = -180; i < 181; i++) {
+        *pSin++ = sinf(0.017453292f * (float)i);
+    }
+    gpCosTable180 = pSin;
+    for (i = -180; i < 181; i++) {
+        *pSin++ = cosf(0.017453292f * (float)i);
+    }
+    *pSin = 180.0f;
+    gpConstants180 = pSin;
+    for (i = -180; i < 181; i++) {
+        float *pVu = (float *)(0x11004000 + i * 16);
+        pVu[0] = gpSineTable180[i + 180];
+        pVu[1] = gpCosTable180[i + 180];
+    }
+    sceGsResetPath();
+    sceDevVif0Reset();
+    sceDevVu0Reset();
+    sceDmaReset(1);
+    DmaVu0Microcode((u_long128 *)vu0_math_microcode_dma_packet, true);
+}
