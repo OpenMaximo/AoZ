@@ -11,8 +11,10 @@
 #include "PMNode.h"
 #include "Camera.h"
 #include "MathAPI.h"
+#include "WaypointManager.h"
 
 // TODO(header): foreign declarations
+// Left mangled: EntityManager.h (33 includers) lacks GetAllActiveApparitionsInRadius, EntityBaseClass.h lacks PlingInnocent/mTempArray/mbHard/CreateHitMarkFx signatures, MathAPI Distance/GetAngleYToPoint are non-static there; gEng/gInterface are data; HudBossMeter/FontManager have no header.
 class EntityBaseClass;
 class EntityManager;
 class PArray;
@@ -89,10 +91,7 @@ extern unsigned char BGuard_TransitionToIdleSeq[0x10];
 extern "C" int MathAPI::RandomIntRange(int nMin, int nMax);
 extern "C" float MathAPI::RandomFloatRange(float fMin, float fMax);
 extern "C" float Round180__Ff(float);
-struct tagWaypointGroup { char _pad000[4]; unsigned int m_unk4; };
-extern "C" float *GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc(void *pThis, tagWaypointGroup *pGroup, unsigned int nIndex, unsigned char &rbFlag);
 extern "C" int ReadApparitionData__15EntityBaseClassFiUi(void *pThis, int nMode, unsigned int nId);
-extern "C" void Add__6PArrayFPv(void *pThis, void *pItem);
 extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(EntityBaseClass *pEntity, float (*pPos)[4]);
 extern "C" float FastMath_Fabs__Ff(float f);
 extern "C" void memcpy(void *, const void *, unsigned int);
@@ -104,7 +103,6 @@ extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
 extern int mbHard__15EntityBaseClass;
 extern "C" void CreateHitMarkFx__15EntityBaseClassFPA4_fQ215EntityBaseClass14eHitObjectTypeQ215EntityBaseClass14eHitWeaponTypeb(void *pThis, float (*pBox)[4], int nObjType, int nWeaponType, bool bFlag);
 extern "C" void SetValue__12HudBossMeterFs(void *pThis, short nValue);
-extern "C" void *GetWaypointGroupInfo__15WaypointManagerFUi(void *pThis, unsigned int nIndex);
 extern "C" int sprintf(char *pBuf, const char *pFmt, ...);
 extern "C" int printf(const char *pFmt, ...);
 
@@ -491,7 +489,7 @@ int Tinker::GetClosestWaypoint(float (&pos)[4], bool bFlag) {
         bLast = 0;
         fBest = 99999.0f;
         for (i = 0; i < m_unk2C8; i++) {
-            wp = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)EntityBaseClass::mpEntMgr + 0x30, (tagWaypointGroup *)m_unk2A8, i, bWpFlag);
+            wp = (float *)((WaypointManager *)((char *)EntityBaseClass::mpEntMgr + 0x30))->GetWaypoint((tagWaypointGroup *)m_unk2A8, i, bWpFlag);
             if (i == m_unk2C4 || IsBadWaypoint(i)) {
                 continue;
             }
@@ -523,7 +521,7 @@ int Tinker::GetClosestWaypoint(float (&pos)[4], bool bFlag) {
             }
         }
         if (nBest >= 0) {
-            Add__6PArrayFPv((char *)this + 0x2D0, (void *)m_unk2C4);
+            ((PArray *)((char *)this + 0x2D0))->Add((void *)m_unk2C4);
             m_unk2C4 = nBest;
             m_unk2E0 = bLast;
         }
@@ -538,7 +536,7 @@ int Tinker::GetNextPosition(float (&pos)[4]) {
     if (pGroup != 0) {
         if (m_unk2CC < m_unk2C8) {
             unsigned char bPrimary;
-            float *pWp = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)EntityBaseClass::mpEntMgr + 0x30, pGroup, m_unk2CC, bPrimary);
+            float *pWp = (float *)((WaypointManager *)((char *)EntityBaseClass::mpEntMgr + 0x30))->GetWaypoint(pGroup, m_unk2CC, bPrimary);
             pos[0] = pWp[0];
             pos[1] = pWp[1];
             pos[2] = pWp[2];
@@ -546,7 +544,7 @@ int Tinker::GetNextPosition(float (&pos)[4]) {
             return 1;
         }
         unsigned char bFlag;
-        float *pWp = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)EntityBaseClass::mpEntMgr + 0x30, pGroup, m_unk2C8 - 1, bFlag);
+        float *pWp = (float *)((WaypointManager *)((char *)EntityBaseClass::mpEntMgr + 0x30))->GetWaypoint(pGroup, m_unk2C8 - 1, bFlag);
         if (bFlag) {
             pos[0] = pWp[0];
             pos[1] = pWp[1];
@@ -1052,7 +1050,7 @@ void Tinker::Execute() {
             m_unk28C = EntityManager::mTimerAPI.CreateTimer(m_unk04, 2, 1);
         }
         if (m_unk1BC >= 0) {
-            m_unk2A8 = GetWaypointGroupInfo__15WaypointManagerFUi((char *)EntityBaseClass::mpEntMgr + 0x30, (unsigned int)m_unk1BC);
+            m_unk2A8 = ((WaypointManager *)((char *)EntityBaseClass::mpEntMgr + 0x30))->GetWaypointGroupInfo((unsigned int)m_unk1BC);
             if (m_unk2A8 == 0) {
                 char sMsg[0x40];
                 sprintf(sMsg, "Tinker refers to bad waypoint group ( group id = %d )", m_unk1BC);
