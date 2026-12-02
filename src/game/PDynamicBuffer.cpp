@@ -3,8 +3,7 @@
 #include "Debug.h"
 #include "PShader.h"
 
-// TODO(header): foreign declarations
-extern "C" void __dl__FPv(void *pMem);
+// libc and data with no owning file
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern char mBuffer[0x5000];
 extern char shared_vertices_start[];
