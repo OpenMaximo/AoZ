@@ -657,12 +657,11 @@ void CameraFollow::ProcessHeadCam() {
 }
 
 // DRAFT: 0x00174F20 CanDoHeadcam__12CameraFollowFv
-// note: 12 words; abs(m_unk1B8/1B9) beqz targets, float bc1f threaded to epilogue (orig bc1t over shared b), m_unk2C0 tail bnez+b vs orig beqz with addiu in slot.
+// note: 10 words; abs and float tests now match (if (!(idle chain)) return 0); tail differs: original beqz m_unk2C0 with addiu v0,1 in the slot falling into the shared daddu v0,0, ours bnez + b. Tried tails: return && (14), nested ifs (10), ?: (13), !x (13), int/bool result locals (13, 14), early-return 6290 (12), inlined idle helper (23).
 int CameraFollow::CanDoHeadcam() {
     if (m_unk62F0 != 0) { return 0; }
-    if (abs(m_unk1B8) < 0x33 && abs(m_unk1B9) < 0x33 && m_unk1A0 <= 0.01f && m_unk6290 == 0) {
-        if (m_unk2C0 == 0) { return 1; }
-    }
+    if (!(abs(m_unk1B8) < 0x33 && abs(m_unk1B9) < 0x33 && m_unk1A0 <= 0.01f)) { return 0; }
+    if (m_unk6290 == 0 && m_unk2C0 == 0) { return 1; }
     return 0;
 }
 
@@ -723,92 +722,42 @@ int CameraFollow::CalcNewCameraViewpointPos() {
     return 0;
 }
 
-// DRAFT: 0x00175320 CalcNewCameraOffsets__12CameraFollowFv
-// note: DIFF 9 words, register picks and load order in the neg.s blocks (blocks 2 and 6). Tried: a-first scoped locals (20), b-first (9, kept), single-block load flips (11, 12), store-order perms on blocks 0-7 (10, 12, 13, 10, 10, 13).
+static inline void SetVec4(float *v, float x, float y, float z, float w) {
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+    v[3] = w;
+}
+
+// FUNCTION: 0x00175320 CalcNewCameraOffsets__12CameraFollowFv
 void CameraFollow::CalcNewCameraOffsets() {
     float sp50[4];
     float sp60[4];
 
-    {
-        float b = m_unk20[1];
-        float a = m_unk140;
-        sp50[0] = 0.0f;
-        sp50[1] = b;
-        sp50[2] = a;
-        sp50[3] = 1.0f;
-        sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
-        sceVu0CopyVector((float *)(_pad230 + 0x00), sp60);
-    }
-    {
-        float b = m_unk20[1];
-        float a = m_unk140;
-        sp50[0] = -a;
-        sp50[1] = b;
-        sp50[2] = a;
-        sp50[3] = 1.0f;
-        sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
-        sceVu0CopyVector((float *)(_pad230 + 0x10), sp60);
-    }
-    {
-        float b = m_unk20[1];
-        float a = m_unk140;
-        sp50[0] = a;
-        sp50[1] = b;
-        sp50[2] = a;
-        sp50[3] = 1.0f;
-        sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
-        sceVu0CopyVector((float *)(_pad230 + 0x20), sp60);
-    }
-    {
-        float b = m_unk20[1];
-        float a = m_unk140;
-        sp50[0] = -a;
-        sp50[1] = b;
-        sp50[2] = 0.0f;
-        sp50[3] = 1.0f;
-        sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
-        sceVu0CopyVector((float *)(_pad230 + 0x30), sp60);
-    }
-    {
-        float b = m_unk20[1];
-        float a = m_unk140;
-        sp50[0] = a;
-        sp50[1] = b;
-        sp50[2] = 0.0f;
-        sp50[3] = 1.0f;
-        sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
-        sceVu0CopyVector((float *)(_pad230 + 0x40), sp60);
-    }
-    {
-        float b = m_unk20[1];
-        float a = m_unk140;
-        sp50[0] = -a;
-        sp50[1] = b;
-        sp50[2] = -a;
-        sp50[3] = 1.0f;
-        sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
-        sceVu0CopyVector((float *)(_pad230 + 0x50), sp60);
-    }
-    {
-        float b = m_unk20[1];
-        float a = m_unk140;
-        sp50[2] = -a;
-        sp50[0] = a;
-        sp50[1] = b;
-        sp50[3] = 1.0f;
-        sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
-        sceVu0CopyVector((float *)(_pad230 + 0x60), sp60);
-    }
-    {
-        float b = m_unk20[1];
-        float a = m_unk140;
-        sp50[0] = 0.0f;
-        sp50[1] = b;
-        sp50[2] = -a;
-        sp50[3] = 1.0f;
-        sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
-        sceVu0CopyVector((float *)(_pad230 + 0x70), sp60);
-    }
+    SetVec4(sp50, 0.0f, m_unk20[1], m_unk140, 1.0f);
+    sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
+    sceVu0CopyVector((float *)(_pad230 + 0x00), sp60);
+    SetVec4(sp50, -m_unk140, m_unk20[1], m_unk140, 1.0f);
+    sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
+    sceVu0CopyVector((float *)(_pad230 + 0x10), sp60);
+    SetVec4(sp50, m_unk140, m_unk20[1], m_unk140, 1.0f);
+    sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
+    sceVu0CopyVector((float *)(_pad230 + 0x20), sp60);
+    SetVec4(sp50, -m_unk140, m_unk20[1], 0.0f, 1.0f);
+    sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
+    sceVu0CopyVector((float *)(_pad230 + 0x30), sp60);
+    SetVec4(sp50, m_unk140, m_unk20[1], 0.0f, 1.0f);
+    sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
+    sceVu0CopyVector((float *)(_pad230 + 0x40), sp60);
+    SetVec4(sp50, -m_unk140, m_unk20[1], -m_unk140, 1.0f);
+    sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
+    sceVu0CopyVector((float *)(_pad230 + 0x50), sp60);
+    SetVec4(sp50, m_unk140, m_unk20[1], -m_unk140, 1.0f);
+    sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
+    sceVu0CopyVector((float *)(_pad230 + 0x60), sp60);
+    SetVec4(sp50, 0.0f, m_unk20[1], -m_unk140, 1.0f);
+    sceVu0ApplyMatrix(sp60, m_unkA0, sp50);
+    sceVu0CopyVector((float *)(_pad230 + 0x70), sp60);
 }
 
 // FUNCTION: 0x00175540 CamCollideSphere__12CameraFollowF5PVec3f
@@ -869,7 +818,7 @@ float CameraFollow::GetAngleBetweenCamAndPlayer(float &arg0) {
 }
 
 // DRAFT: 0x00175830 PlayerIsIdle__12CameraFollowFv
-// note: 6 words differ; bool return of the && chain gives the original tail (bc1t with addiu v0,1 in the slot). Left: abs tests use v0 not $at, and the 0.01f constant loads into v1 not v0. Tried: <= 0x32 and !(abs>0x32) spellings (6, 12, 24), if-form (11), nested if (12), || early return (25), int locals (31), bool local (30), flipped float compare (8), early-return chain (25). Also tried: nested ifs returning true (11, gives the $at compares but a two-exit tail), ifs around a returned float compare (12), ternary chain (17), bIdle with || (30).
+// note: 6 words differ; bool return of the && chain gives the original tail (bc1t with addiu v0,1 in the slot). Left: abs tests use v0 not $at, and the 0.01f constant loads into v1 not v0. Tried: <= 0x32 and !(abs>0x32) spellings (6, 12, 24), if-form (11), nested if (12), || early return (25), int locals (31), bool local (30), flipped float compare (8), early-return chain (25). Also tried: nested ifs returning true (11, gives the $at compares but a two-exit tail), ifs around a returned float compare (12), ternary chain (17), bIdle with || (30). This round: 0x33 > abs() (6), 0.01f >= m (8), A && (B && C) (6), inline bool StickIdle helpers (33-38), ?: false (23), !(>= || >) (24), result-in-if (11).
 bool CameraFollow::PlayerIsIdle() {
     return abs(m_unk1B8) < 0x33 && abs(m_unk1B9) < 0x33 && m_unk1A0 <= 0.01f;
 }
