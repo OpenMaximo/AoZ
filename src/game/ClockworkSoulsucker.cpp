@@ -12,7 +12,7 @@ extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 // EntityBaseClass pads 0xE9 (no typed member to name it)
 #define SS_E9 (*((unsigned char *)this + 0xE9))
 
-// TODO(header): foreign declarations -- left: libc/SDK; sequence tables and data (no owner header); MathAPI Distance/GetAngleYToPoint/GetRelAngleYToPoint/GetForwardVector are non-static in MathAPI.h but called without this, FacingPoint returns bool but the original uses an int; EntityBaseClass::RequestAttack is void but the original uses an int; Round180/FastMath_Fabs/GetAllActiveApparitionsInRadius/Projectile InitProjectile/mTempArray lack matching declarations; EntitySlotView/PMNodeVirtualView stand in for virtual slots EntityBaseClass.h and PMNode.h lack
+// TODO(header): foreign declarations -- left: libc/SDK; sequence tables and data (no owner header); MathAPI::GetAngleYToPoint is still mangled, FacingPoint returns bool but the original uses an int; EntityBaseClass::RequestAttack is void but the original uses an int; Round180/FastMath_Fabs/GetAllActiveApparitionsInRadius/Projectile InitProjectile/mTempArray lack matching declarations; EntitySlotView/PMNodeVirtualView stand in for virtual slots EntityBaseClass.h and PMNode.h lack
 // EffectNode is opaque in EffectAPI.h; only its PMNode at +4 is read here
 class EffectObj {
 public:
@@ -44,7 +44,6 @@ void CdsAssert(char *, int, char *);
 extern "C" int printf(const char *fmt, ...);
 extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(MathAPI *, EntityBaseClass *, float (*)[4], float); // MathAPI::FacingPoint is declared bool; the original uses the int result
 extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, void *);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(void *pThis, float (*pPos)[4]);
 extern "C" float FastMath_Fabs__Ff(float fArg);
 extern "C" int GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(void *pThis, int eLoadClass, void *pArray, float (*pBox)[4], float fRadius, int nFlags, bool bFlagA, bool bFlagB);
 struct ApparitionState {
@@ -57,11 +56,9 @@ struct TempApparitionArray {
     unsigned int *m_pData;  // 0x08
     char _pad0C[4];
 };
-extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, void *);
 extern unsigned char ClockworkSoulsucker_DeathBottomWiggleSeq[60];
 extern void *mpEntMgr__15EntityBaseClass;
 extern TempApparitionArray mTempArray__15EntityBaseClass;
-extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *, void *);
 extern "C" float Round180__Ff(float);
 extern unsigned char ClockworkSoulsucker_GrabAttemptSeq[0x10];
 extern unsigned char ClockworkSoulsucker_GrabHitSeq[108];
@@ -454,8 +451,8 @@ void ClockworkSoulsucker::CheckBlockAttack() {
         *((int *)((char *)pPlayer + 0x1CC)) == (int)m_unk04) {
         if (m_iType == 1) {
             if (InBlockableState()) {
-                if (Distance__7MathAPIFPA4_fPA4_f(
-                        (*((int *)((char *)pPlayer + 0x3C)) != 0) ? (void *)(*((int *)((char *)pPlayer + 0x3C)) + 0x80) : (void *)((char *)pPlayer + 0x190),
+                if (MathAPI::Distance(
+                        (float (*)[4])((*((int *)((char *)pPlayer + 0x3C)) != 0) ? (void *)(*((int *)((char *)pPlayer + 0x3C)) + 0x80) : (void *)((char *)pPlayer + 0x190)),
                         (float (*)[4])((m_unk3C != 0) ? (char *)(m_unk3C + 0x80) : (char *)this + 0x190)) <= 20.0f &&
                     PlayerFacingUs() != 0 && MathAPI::RandomIntRange(0, 0x63) < 0x28) {
                     m_unk25C = 0;
@@ -463,12 +460,12 @@ void ClockworkSoulsucker::CheckBlockAttack() {
                 }
             }
         } else {
-            if (Distance__7MathAPIFPA4_fPA4_f(
-                    (m_unk3C != 0) ? (void *)(m_unk3C + 0x80) : (void *)((char *)this + 0x190),
+            if (MathAPI::Distance(
+                    (float (*)[4])((m_unk3C != 0) ? (void *)(m_unk3C + 0x80) : (void *)((char *)this + 0x190)),
                     (float (*)[4])((char *)this + 0x200)) < m_unk1D4) {
                 if (InBlockableState()) {
-                    if (Distance__7MathAPIFPA4_fPA4_f(
-                            (*((int *)((char *)pPlayer + 0x3C)) != 0) ? (void *)(*((int *)((char *)pPlayer + 0x3C)) + 0x80) : (void *)((char *)pPlayer + 0x190),
+                    if (MathAPI::Distance(
+                            (float (*)[4])((*((int *)((char *)pPlayer + 0x3C)) != 0) ? (void *)(*((int *)((char *)pPlayer + 0x3C)) + 0x80) : (void *)((char *)pPlayer + 0x190)),
                             (float (*)[4])((m_unk3C != 0) ? (char *)(m_unk3C + 0x80) : (char *)this + 0x190)) <= 20.0f &&
                         PlayerFacingUs() != 0 && MathAPI::RandomIntRange(0, 0x63) < 0x28) {
                         m_unk25C = 0;
@@ -531,11 +528,11 @@ int ClockworkSoulsucker::DetermineNewState() {
     if (nTargetMesh != 0) {
         pTargetPos = (char *)(nTargetMesh + 0x80);
     }
-    fTargetDist = Distance__7MathAPIFPA4_fPA4_f((char *)this + 0x200, (float (*)[4])pTargetPos);
+    fTargetDist = MathAPI::Distance((float (*)[4])((char *)this + 0x200), (float (*)[4])pTargetPos);
     if (m_unk3C != 0) {
-        fSelfDist = Distance__7MathAPIFPA4_fPA4_f((char *)this + 0x200, (float (*)[4])(m_unk3C + 0x80));
+        fSelfDist = MathAPI::Distance((float (*)[4])((char *)this + 0x200), (float (*)[4])(m_unk3C + 0x80));
     } else {
-        fSelfDist = Distance__7MathAPIFPA4_fPA4_f((char *)this + 0x200, (float (*)[4])((char *)this + 0x190));
+        fSelfDist = MathAPI::Distance((float (*)[4])((char *)this + 0x200), (float (*)[4])((char *)this + 0x190));
     }
 
     if (m_iType != 0) {
@@ -586,7 +583,7 @@ void ClockworkSoulsucker::DeleteTimers() {
 void ClockworkSoulsucker::FaceHit() {
     float vFwd[4];
     EntityBaseClass *pPlayer = (EntityBaseClass *)EntityBaseClass::mpEntMgr->m_unk505C;
-    GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(pPlayer, &vFwd);
+    MathAPI::GetForwardVector(pPlayer, vFwd);
     char *pSrc = *(char **)((char *)pPlayer + 0x3C);
     pSrc = pSrc ? pSrc + 0x90 : (char *)pPlayer + 0x1A0;
     float fDelta = *(float *)(pSrc + 4);
@@ -816,7 +813,7 @@ int ClockworkSoulsucker::OnHitEvent(EntityBaseClass *pAttacker, int nDamage, uns
     } else {
         PlaySound(0x5E);
     }
-    float fAngle = GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (void *)(*(int *)((char *)pAttacker + 0x3C) + 0x80));
+    float fAngle = MathAPI::GetRelAngleYToPoint((EntityBaseClass *)this, (float (*)[4])(*(int *)((char *)pAttacker + 0x3C) + 0x80));
     fAngle += 180.0f;
     float *pSrc = (m_unk3C != 0) ? (float *)(m_unk3C + 0x90) : (float *)((char *)this + 0x1A0);
     float fPos = pSrc[1] + fAngle;
@@ -957,7 +954,7 @@ void ClockworkSoulsucker::Execute() {
                 if (m_unk3C != 0) {
                     pA0 = (char *)m_unk3C + 0x80;
                 }
-                if (!(Distance__7MathAPIFPA4_fPA4_f(pA0, (float (*)[4])&m_unk200) <= m_unk1D4)) {
+                if (!(MathAPI::Distance((float (*)[4])pA0, (float (*)[4])&m_unk200) <= m_unk1D4)) {
                     printf("ERROR - Clockwork Soulsucker shutdown as initial position wasn't inside attack radius\n");
                     SetState(-2);
                     return;
@@ -1017,7 +1014,7 @@ void ClockworkSoulsucker::Execute() {
                 if (nPlayer3C != 0) {
                     pPlayerPos = (char *)nPlayer3C + 0x80;
                 }
-                if (Distance__7MathAPIFPA4_fPA4_f(&m_unk210, (float (*)[4])pPlayerPos) <= m_unk1C4) {
+                if (MathAPI::Distance((float (*)[4])&m_unk210, (float (*)[4])pPlayerPos) <= m_unk1C4) {
                     if (m_unk38 == 0) {
                         m_unk38 = new Physics;
                         if (m_unk38 == 0) {
@@ -1146,7 +1143,7 @@ block_116:
             char *pVel;
             if (SS_E9 != 0) {
                 *(int *)((char *)m_unk38 + 0x10C) = 0x3E4CCCCD;
-                GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, sp80);
+                MathAPI::GetForwardVector((EntityBaseClass *)this, sp80);
                 sceVu0Normalize(sp80, sp80);
                 sceVu0ScaleVector(sp80, sp80, 0.1f);
                 *(u_long128 *)m_unk38 = *(u_long128 *)sp80;
@@ -1226,7 +1223,7 @@ block_116:
             if (nSub != 0) {
                 pDistThis = (void *)(nSub + 0x80);
             }
-            if (Distance__7MathAPIFPA4_fPA4_f(pDistThis, (float (*)[4])&m_unk200) < m_unk1D4) {
+            if (MathAPI::Distance((float (*)[4])pDistThis, (float (*)[4])&m_unk200) < m_unk1D4) {
                 SetState(7);
                 return;
             }
@@ -1266,7 +1263,7 @@ block_116:
             if (nSub != 0) {
                 pDistThis = (void *)(nSub + 0x80);
             }
-            if (Distance__7MathAPIFPA4_fPA4_f(pDistThis, (float (*)[4])&m_unk200) < m_unk1D4) {
+            if (MathAPI::Distance((float (*)[4])pDistThis, (float (*)[4])&m_unk200) < m_unk1D4) {
                 SetState(0x10);
                 return;
             }
@@ -1328,7 +1325,7 @@ block_116:
             if (nSub != 0) {
                 pTgtPos = (void *)(nSub + 0x80);
             }
-            fDist = Distance__7MathAPIFPA4_fPA4_f(pTgtPos, pSelfPos);
+            fDist = MathAPI::Distance((float (*)[4])pTgtPos, pSelfPos);
             if (SS_E9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_WalkForwSeq);
                 PlaySound(0x1D8);
@@ -1340,7 +1337,7 @@ block_116:
             if (nSub != 0) {
                 pTgtPos = (void *)(nSub + 0x80);
             }
-            fDist2 = Distance__7MathAPIFPA4_fPA4_f(pTgtPos, (float (*)[4])&m_unk200);
+            fDist2 = MathAPI::Distance((float (*)[4])pTgtPos, (float (*)[4])&m_unk200);
             if (!(fDist2 <= m_unk1D4)) {
                 StopAllSoundsByObject();
                 SetState(DetermineIdleState());
@@ -1419,7 +1416,7 @@ block_239:
             if (nSub != 0) {
                 pTgtPos = (void *)(nSub + 0x80);
             }
-            fDist = Distance__7MathAPIFPA4_fPA4_f(pTgtPos, pSelfPos);
+            fDist = MathAPI::Distance((float (*)[4])pTgtPos, pSelfPos);
             if (SS_E9 != 0) {
                 RemoveFromAttackSystem();
                 PlaySequence((unsigned int *)ClockworkSoulsucker_Small_WalkForwSeq);
@@ -1432,7 +1429,7 @@ block_239:
             if (nSub != 0) {
                 pTgtPos = (void *)(nSub + 0x80);
             }
-            if (!(Distance__7MathAPIFPA4_fPA4_f(pTgtPos, (float (*)[4])&m_unk200) <= m_unk1D4)) {
+            if (!(MathAPI::Distance((float (*)[4])pTgtPos, (float (*)[4])&m_unk200) <= m_unk1D4)) {
                 StopAllSoundsByObject();
                 SetState(DetermineIdleState());
             } else if (m_unk25C == 0) {
@@ -1527,7 +1524,7 @@ block_284:
             if (m_unk3C != 0) {
                 pSelfPos = (float (*)[4])(m_unk3C + 0x80);
             }
-            dDist = Distance__7MathAPIFPA4_fPA4_f(pSelfPos, (float (*)[4])&m_unk200);
+            dDist = MathAPI::Distance(pSelfPos, (float (*)[4])&m_unk200);
             if (dDist < m_unk1D4 * 0.9) {
                 SetState(DetermineNewState());
             }
@@ -1714,7 +1711,7 @@ block_320:
                 if (pPrj == 0) {
                     CdsAssert("ClockworkSoulsucker.cpp", 0x519, "pPrj");
                 }
-                GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, vC0);
+                MathAPI::GetForwardVector((EntityBaseClass *)this, vC0);
                 sceVu0Normalize(vC0, vC0);
                 sceVu0ScaleVector(vC0, vC0, 2.0f);
                 pVec = m_unk3C ? (char *)m_unk3C + 0x80 : m_unk190;
