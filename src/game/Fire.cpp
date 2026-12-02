@@ -55,7 +55,7 @@ void Fire::Execute() {
         }
         break;
     case 0:
-        if (*((unsigned char *)this + 0xE9) != 0) { // 0xE9 is unnamed padding in EntityBaseClass.h
+        if (m_unkE9 != 0) {
             unsigned int *seq;
             if (m_unk1B0 != 0) {
                 seq = Steam_IdleSeq;
