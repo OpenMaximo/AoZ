@@ -2,11 +2,15 @@
 #include "types.h"
 #include "Debug.h"
 #include "CamBox.h"
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
+#include "Camera.h"
+#include "PMat4.h"
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
 
 // TODO(header): foreign declarations
-extern unsigned char gEng[0x1A000];
-extern unsigned char gCamTarget[0x10];
+// MathAPI/CVector3 stand-ins stay: MathAPI.h declares Distance non-static and PointInBoundBox by value,
+// and CVector3 has no header (Camera.h only forward-declares it).
+extern unsigned char gEng[0x1A000]; // data symbol, no owning header
+extern unsigned char gCamTarget[0x10]; // data symbol, no owning header
 struct tagBOX;
 class MathAPI {
 public:
@@ -19,24 +23,9 @@ public:
     float m_unk4;
     float m_unk8;
 };
-class Camera {
-public:
-    char _pad0[0x2BC];
-    int m_unk2BC;
-    int m_unk2C0;
-    float m_unk2C4;
-    CVector3 ClosestPointOnLine(CVector3 a, CVector3 b, CVector3 c);
-    unsigned char PlayingCutCamera();
-    void SetCamBoxData(int arg0, void *arg1);
-    void SetCamMode(short mode, bool flag);
-    void SetCamBoxValue_FollowHeight(float arg0);
-};
-extern char *mPlayerAPI__13EntityManager;
-extern char *mCameraAPI__13EntityManager;
-extern "C" void sceVu0UnitMatrix(float *pMatrix);
-extern "C" void RotateX__5PMat4Ff(float *pMat, float angle);
-extern "C" void RotateY__5PMat4Ff(float *pMat, float angle);
-extern "C" void RotateZ__5PMat4Ff(float *pMat, float angle);
+extern char *mPlayerAPI__13EntityManager; // static member not declared in EntityManager.h
+extern char *mCameraAPI__13EntityManager; // static member declared void* in EntityManager.h; used as char* here
+extern "C" void sceVu0UnitMatrix(float *pMatrix); // SDK, no game owner
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("CamBox.cpp", line, #cond))
 
@@ -150,7 +139,7 @@ void CamBox::Execute() {
                     m_unk2A4 = 1;
                     pCam->m_unk2BC = (int)this;
                     pCam->m_unk2C0 = m_unk20C;
-                    pCam->m_unk2C4 = m_unk1E4;
+                    *(float *)((char *)pCam + 0x2C4) = m_unk1E4; // Camera.h has no m_unk2C4 (pad)
                 }
             } else if (CAMBOX_PIT(pvPlayerPos, pvCamPos) == 0) {
                 m_unk2A4 = 0;
@@ -237,13 +226,13 @@ block48:
                     *(int *)(pCamBoxRail + 0x4C) = 0x3F800000;
                     sceVu0UnitMatrix(sp50);
                     if (m_unk220) {
-                        RotateX__5PMat4Ff(sp50, m_unk220);
+                        ((PMat4 *)sp50)->RotateX(m_unk220);
                     }
                     if (m_unk224) {
-                        RotateY__5PMat4Ff(sp50, m_unk224);
+                        ((PMat4 *)sp50)->RotateY(m_unk224);
                     }
                     if (m_unk228) {
-                        RotateZ__5PMat4Ff(sp50, m_unk228);
+                        ((PMat4 *)sp50)->RotateZ(m_unk228);
                     }
                     *(float *)(pCamBoxRail + 0x70) = -sp50[8];
                     *(float *)(pCamBoxRail + 0x74) = -sp50[9];
