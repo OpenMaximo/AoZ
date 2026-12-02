@@ -777,7 +777,7 @@ int PSound::ProcessTriglets() {
 }
 
 // DRAFT: 0x001A4D80 PointInEnclosure__6PSoundFPfP16tagBOX_OR_SPHEREP14tagVuMatrixBox17EnumEnclosureType
-// note: DIFF 2; bool return (callers mask it with & 0xFF) fixed the daddiu 1. Argument setup for the matrix call places the this adjust before jal, original in its delay slot. Tried: bool nRet with direct return (DIFF 4), function-scope bool and masked bool (4+), bool bIn inside sphere branch with unmasked else (DIFF 14), bool temporary and local MathAPI receiver (no change). Under bool: member-array, & member, uint this, MathAPI local, arg locals and casts (2), direct return in the else (13).; also tried & 0xFF on the call, float*/tagFLOAT3D*/tagVuMatrixBox* locals, third-arg cast (2-13)
+// note: DIFF 2; bool return (callers mask it with & 0xFF) fixed the daddiu 1. Argument setup for the matrix call places the this adjust before jal, original in its delay slot. Tried: bool nRet with direct return (DIFF 4), function-scope bool and masked bool (4+), bool bIn inside sphere branch with unmasked else (DIFF 14), bool temporary and local MathAPI receiver (no change). Under bool: member-array, & member, uint this, MathAPI local, arg locals and casts (2), direct return in the else (13).; also tried & 0xFF on the call, float*/tagFLOAT3D*/tagVuMatrixBox* locals, third-arg cast (2-13); heavy pass: free 4-arg call with the member as first arg, function-scope pPos local, pPoint reassigned, &p[0], temps in arg order, static inline helpers (this or MathAPI* param), base-class and member-object overlays, MathAPI& reference (all 2), swapped branches (24), function-scope MathAPI* (29), switch (32); sizescan +0..64 gains nothing
 bool PSound::PointInEnclosure(float *pPoint, tagBOX_OR_SPHERE *pBox, tagVuMatrixBox *pMatrix, EnumEnclosureType eType) {
     float vDiff[4];
     float vCenter[4];
@@ -2608,7 +2608,7 @@ void PSound::SetMainMusicRelVolume(unsigned int nVolume) {
 }
 
 // DRAFT: 0x001A9470 StopMusic__6PSoundFv
-// note: 3 words after permuter (spelling from build/permuter/001A9470/best.cpp). Earlier: DIFF 12; the second loop increment (addiu s1) lands in the bnez delay slot, original keeps slti/bnez/nop. Tried for-loop, offset-bounded while, reordered increments, unsigned counters; none closed the gap.; int counters in four loop spellings give 12 (second increment fills the bnez slot); the nop before bnez is 011126 short-loop padding
+// note: 3 words after permuter (spelling from build/permuter/001A9470/best.cpp). Earlier: DIFF 12; the second loop increment (addiu s1) lands in the bnez delay slot, original keeps slti/bnez/nop. Tried for-loop, offset-bounded while, reordered increments, unsigned counters; none closed the gap.; int counters in four loop spellings give 12 (second increment fills the bnez slot); the nop before bnez is 011126 short-loop padding; heavy pass (int counters unless noted): m_unk70[i] index, goto loop, goto-test (18: right increment order but keeps entry b), while(1)/break, ++i in condition, swapped increments, continue, unreferenced label, inline body helpers, i<<5 inline accessor, && i>=0 (12-13), for with off in body (14), char* walker (18), p[i*2] (27), #pragma scheduling/peephole/optimization_level (12); sizescan +0..64 gains nothing
 void PSound::StopMusic() {
     SOUND_StopAllMusic();
     unsigned char i = 0;
