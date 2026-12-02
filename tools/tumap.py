@@ -15,6 +15,10 @@ Evidence, strongest first:
      embedded filename takes that file; otherwise `unk_<VRAM>.cpp`, unattributed.
 
 Writes config/tus.tsv: start end category file nfuncs evidence
+
+config/tus.tsv has since been edited by hand (5e7a9ba gave every `unknown` gap a
+game TU or the `lib` category), so a rerun brings the `unk_*` rows back: merge its
+output into the committed file rather than replacing it.
 """
 
 from __future__ import annotations
