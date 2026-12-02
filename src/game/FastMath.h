@@ -9,6 +9,8 @@ void FTOI4(float *pDst, float *pSrc);
 float FastMath_Fabs(float f);
 float FastMath_Sin180(float fAngle);
 float FastMath_Cos180(float fAngle);
+float FastMath_IntSin180(int nAngle);
+float FastMath_IntCos180(int nAngle);
 void FastMath_Vu0SinCos(float fAngle, float *pOut);
 void FastMath_ComputeMatrix(float (*pMat)[4][4], float (*pA)[4], float (*pB)[4], float (*pC)[4], float (*pD)[4], float (*pE)[4], float (*pF)[4][4]);
 void FastMath_ComputeMatrixLite(float (*pOut)[4][4], float (*pA)[4], float (*pB)[4], float (*pC)[4], float (*pD)[4][4]);

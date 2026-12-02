@@ -2,36 +2,28 @@
 #include "types.h"
 #include "Debug.h"
 #include "PParticleRipples.h"
+#include "PGfxEngine.h"
+#include "PDisplayList.h"
+#include "FastMath.h"
+#include "PDisplayList.h"
+#include "PGfxEngine.h"
 
-// TODO(header): foreign declarations
+// TODO(header): PParticleRipples is not derived from PParticleSystem, so the base FadeAndDie/__ct__/__dt__/__dl__ calls and the stored vtable stay as extern "C"; QwordCopy lives in PMat4.cpp whose header (23 includers) is not edited here.
 extern "C" void FadeAndDie__15PParticleSystemFUi(void *, unsigned int);
 extern "C" void *__ct__15PParticleSystemFv(void *);
 extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dla__FPv(void *);
 extern "C" void __dl__FPv(void *);
+// libc, SDK and data with no owning file
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern "C" void sceVu0UnitMatrix(void *pMat);
 extern "C" void sceVu0CopyVector(void *pDst, float *pSrc);
 extern "C" int rand(void);
-extern "C" void *__nwa__FUi(unsigned int nSize);
 void QwordCopy(u_long128 *pDst, u_long128 *pSrc, unsigned int nQwords);
 extern unsigned char __vt__16PParticleRipples[];
 
-struct PGfxEngineRef {
-    char _pad000[0x155570];
-    int m_unk155570;
-};
-extern PGfxEngineRef gGfxEng;
+extern PGfxEngine gGfxEng;
 extern unsigned char gDisplayListPtr[0x10];
-extern "C" void SetMaterial__10PGfxEngineFiPfbUlUl(void *, int, float *, bool, unsigned long, unsigned long);
-extern "C" void BeginFxInstances__10PGfxEngineFPvib(void *, void *, int, bool);
-extern "C" void DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(void *, void *, int, bool);
-float FastMath_Sin180(float fAngle);
-float FastMath_Cos180(float fAngle);
-float FastMath_IntSin180(int nAngle);
-float FastMath_IntCos180(int nAngle);
-extern "C" void *AllocParticles__12PDisplayListFii(void *, int, int);
 
 // DRAFT: 0x001ED740 InitRingMeshPacket__16PParticleRipplesFRiib
 // note: DIFF 90 words; saved-register swap of this/nOut and float-load order unresolved. Tried: nOut-early variant (96), float-typed m_unk898..m_unk8A4 (94 to 90).
@@ -55,7 +47,7 @@ void *PParticleRipples::InitRingMeshPacket(int &nOut, int nArg1, bool bArg2) {
     }
     ((unsigned int *)aTop[nCount])[3] |= 0x8000;
     ((unsigned int *)aTop[nCount + 1])[3] |= 0x8000;
-    void *pPacket = __nwa__FUi(0x970);
+    void *pPacket = new char[0x970];
     if (pPacket == 0) {
         CdsAssert("PParticleRipples.cpp", 0x176, "apPacket");
     }
@@ -137,13 +129,13 @@ void PParticleRipples::Render() {
     if (m_unk8B1 != 0) {
         if (m_unk8B0 != 0) {
             float aMat[4] = {1.1f, 1.1f, 1.1f, 1.0f};
-            SetMaterial__10PGfxEngineFiPfbUlUl(&gGfxEng, m_unk010, aMat, true, 0x44, 0x50000);
+            gGfxEng.SetMaterial(m_unk010, aMat, true, 0x44, 0x50000);
         } else {
             float aMat[4] = {1.0f, 1.0f, 1.0f, 0.8f};
-            SetMaterial__10PGfxEngineFiPfbUlUl(&gGfxEng, m_unk010, aMat, true, 0x48, 0x50000);
+            gGfxEng.SetMaterial(m_unk010, aMat, true, 0x48, 0x50000);
         }
-        BeginFxInstances__10PGfxEngineFPvib(&gGfxEng, mpRippleMeshPacket, m_unk894, m_unk8B0);
-        DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)gDisplayListPtr, (void *)mpFxInstances, m_unk8AC, false);
+        gGfxEng.BeginFxInstances(mpRippleMeshPacket, m_unk894, m_unk8B0);
+        ((PDisplayList *)(*(void **)gDisplayListPtr))->DrawFxInstances((tagVuFxInstance *)mpFxInstances, m_unk8AC, false);
     } else {
         return;
     }
@@ -176,7 +168,7 @@ void PParticleRipples::Animate(float fArg) {
         m_unk8B1 = 0;
         return;
     }
-    mpFxInstances = (char *)AllocParticles__12PDisplayListFii(*(void **)((char *)&gGfxEng + 0x154C80), m_unk860, 6);
+    mpFxInstances = (char *)gGfxEng.m_unk154C80->AllocParticles(m_unk860, 6);
     if (mpFxInstances == 0) {
         CdsAssert("PParticleRipples.cpp", 0xA4, "mpFxInstances");
     }
@@ -273,7 +265,7 @@ int PParticleRipples::Create(float *pArr0, float *pArr1, float fArg2, float fArg
 void PParticleRipples::Init(int nArg0, bool bArg1, bool bArg2) {
     void *pPacket = mpRippleMeshPacket;
     if (pPacket != 0) {
-        __dla__FPv(pPacket);
+        delete[] (char *)pPacket;
         mpRippleMeshPacket = 0;
         m_unk894 = 0;
     }
@@ -292,7 +284,7 @@ void PParticleRipples::Init(int nArg0, bool bArg1, bool bArg2) {
     m_unk00C = 0xB;
     m_unk8B0 = bArg2;
     if (m_unk8B0 != 0) {
-        m_unk010 = gGfxEng.m_unk155570;
+        m_unk010 = *(int *)((char *)&gGfxEng + 0x155570);
     }
 }
 
@@ -302,7 +294,7 @@ extern "C" void *__dt__16PParticleRipplesFv(void *pThis, short nFlag) {
         PParticleRipples *pSelf = (PParticleRipples *)pThis;
         *(void **)pThis = __vt__16PParticleRipples;
         if (pSelf->mpRippleMeshPacket != 0) {
-            __dla__FPv(pSelf->mpRippleMeshPacket);
+            delete[] (char *)pSelf->mpRippleMeshPacket;
             pSelf->mpRippleMeshPacket = 0;
             pSelf->m_unk894 = 0;
         }
