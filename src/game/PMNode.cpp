@@ -6,8 +6,9 @@
 #include "PLightManager.h"
 #include "PArray.h"
 
-// TODO(header): foreign declarations
+// TODO(header): foreign declarations left: PObjectDisplayList.h pulls a PGfxEngine.h whose EndDebugRender is not in the same class (stand-ins kept); free functions, FastMath, vu1*, data and SDK symbols have no usable owner declaration
 extern "C" int Render__18PObjectDisplayListF13eBoxIntersect(PObjectDisplayList *, eBoxIntersect);
+extern "C" int Create__18PObjectDisplayListFP6PMNodePb(PObjectDisplayList *, PMNode *, bool *);
 extern "C" void vu1BeginMesh__F13eBoxIntersect(eBoxIntersect);
 extern "C" void vu1EndMesh__Fv(void);
 extern "C" void vu1SetWorldMatrix__FP5PMat4(PMat4 *);
@@ -16,7 +17,6 @@ extern "C" void sceVu0CopyVector(float *dst, float *src);
 extern "C" void sceVu0SubVector(float *, float *, float *);
 extern "C" float mvTrans__6PMNode[4];
 extern "C" void __dt__5PMeshFv(void *, short);
-extern "C" void SetSTAnimOptions__5PMeshFb(void *, bool);
 extern "C" void *__nw__FUi(unsigned int);
 extern "C" void __dl__FPv(void *);
 extern "C" void memcpy(void *, const void *, unsigned int);
@@ -39,16 +39,11 @@ struct tagParticleFxTrigger {
 extern "C" PObjectDisplayList *__ct__18PObjectDisplayListFv(PObjectDisplayList *);
 extern "C" void __dt__18PObjectDisplayListFv(PObjectDisplayList *, short);
 extern "C" void *__dt__6PArrayFv(void *pThis, short nFlag);
-// TODO(header): PArray::Find is not declared in PArray.h; same declaration as Peddler.cpp.
-extern "C" int Find__6PArrayFPv(void *pThis, void *pItem);
 extern "C" char __vt__9PResource[];
-extern "C" int Create__18PObjectDisplayListFP6PMNodePb(PObjectDisplayList *, PMNode *, bool *);
 extern "C" void sceVu0CopyMatrix(float (*)[4], float (*)[4]);
 extern "C" void *__ct__6PArrayFv(void *);
 extern "C" void *__ct__9PMeshNodeFR9PMeshNode(void *, void *);
 extern "C" char __vt__6PMNode[];
-extern "C" void Allocate__6PArrayFUi(void *, unsigned int);
-extern "C" void Add__6PArrayFPv(void *, void *);
 // TODO(header): PAnimFrame is the 0x34-byte frame object held at PMNode+0x24; only its vtable slots 0x0C and 0x10 are named here.
 class PAnimFrame {
 public:
@@ -87,6 +82,8 @@ struct PGfxEngineRef {
     char _pad04[0x10];
 };
 extern PGfxEngineRef gGfxEng;
+// TODO(header): PParticleManager and PParticleSystem belong to the particle headers; only IsValid is called here.
+// Virtual slots only: the destructor is slot 0 (0x08), Enable is slot 9 (0x2C). Slots 1..8 are placeholders that keep Enable at its offset.
 // PGfxEngine methods used by DebugDrawBox; gGfxEng is passed as (PGfxEngine *)&gGfxEng.
 class PGfxEngine {
 public:
@@ -94,8 +91,6 @@ public:
     void DrawBox(float (*pBox)[2][4], float fA, float fB, float fC);
     void EndDebugRender();
 };
-// TODO(header): PParticleManager and PParticleSystem belong to the particle headers; only IsValid is called here.
-// Virtual slots only: the destructor is slot 0 (0x08), Enable is slot 9 (0x2C). Slots 1..8 are placeholders that keep Enable at its offset.
 class PParticleSystem {
 public:
     virtual ~PParticleSystem();
@@ -960,7 +955,7 @@ PMNode *PMNode::FindBone(unsigned int uID) {
 // FUNCTION: 0x00193450 RecurseEnableBone__6PMNodeFP6PArrayb
 void PMNode::RecurseEnableBone(PArray *pArr, bool bFlag) {
     if (m_unk10 != 0) {
-        if (Find__6PArrayFPv(pArr, this) >= 0) {
+        if (((PArray *)pArr)->Find(this) >= 0) {
             if (!bFlag) {
                 pArr->Remove(this);
             }
@@ -1656,7 +1651,7 @@ unsigned char PMNode::RecurseSetSTAnimOptions(bool bFlag) {
     unsigned char bResult = 0;
     PMNode *pChild;
     if (m_unk10 != 0) {
-        SetSTAnimOptions__5PMeshFb(m_unk10, bFlag);
+        ((PMesh *)m_unk10)->SetSTAnimOptions(bFlag);
         bResult = *((unsigned char *)m_unk10 + 0xC);
     }
     m_unk18 = 0;
@@ -1826,7 +1821,7 @@ int PMNode::LoadBone(PPakFile *poFile, PArray *poTextureHandles, ePsx2FileVersio
             apChildBone = (PMNode *)pThis;
         }
         ((apChildBone) ? (void)0 : CdsAssert("PMNode.cpp", 0x25D, "apChildBone"));
-        Add__6PArrayFPv(&m_unk14, apChildBone);
+        ((PArray *)&m_unk14)->Add(apChildBone);
         if (!apChildBone->LoadBone(poFile, poTextureHandles, eVersion)) { return 0; }
         tag = 0;
         if (((PCDFile *)poFile)->Read(&tag, 4) != 4) { return 0; }
@@ -2236,7 +2231,7 @@ void PMNode::CopyMNode(PMNode &src, bool bFlag) {
     CopyFxTriggers(src);
     if (bFlag) {
         PArray *pSrcArr = (PArray *)&src.m_unk14;
-        Allocate__6PArrayFUi(&m_unk14, pSrcArr->m_unk0);
+        ((PArray *)&m_unk14)->Allocate(pSrcArr->m_unk0);
         pSrcArr->m_unk4 = 0;
         pChild = (pSrcArr->m_unk0 != 0) ? ((PMNode **)pSrcArr->m_unk8)[0] : 0;
         if (pChild) {
@@ -2271,7 +2266,7 @@ void PMNode::CopyMNode(PMNode &src, bool bFlag) {
                     break;
                 }
                 ((apCloneChild) ? (void)0 : CdsAssert("PMNode.cpp", 0xA7, "apCloneChild"));
-                Add__6PArrayFPv(&m_unk14, apCloneChild);
+                ((PArray *)&m_unk14)->Add(apCloneChild);
                 pChild = ((unsigned int)++pSrcArr->m_unk4 < pSrcArr->m_unk0) ? ((PMNode **)pSrcArr->m_unk8)[pSrcArr->m_unk4] : 0;
             } while (pChild);
         }
