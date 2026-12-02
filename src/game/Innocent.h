@@ -2,18 +2,17 @@
 #define INNOCENT_H
 
 #include "types.h"
+#include "EntityBaseClass.h"
 
-class EntityBaseClass;
-class PMNode;
-class Physics;
-class Shadow;
 class Pickup;
 struct tagWaypointGroup;
 
-class Innocent {
+// EntityBaseClass occupies 0x000..0x18F; Innocent adds its fields from 0x190 on.
+class Innocent : public EntityBaseClass {
 public:
     void OnAttackEvent(EntityBaseClass *pAttacker, int nDamage);
     Innocent();
+    virtual ~Innocent();
     int AnimationViewer(int arg0);
     void OnWakeEvent();
     void *FindClosestEnemy(float (*pBox)[4]);
@@ -37,32 +36,6 @@ public:
     int NeedsToBeWoken();
     int GetWokenVarPos();
 
-    void *m_unk0;                   // 0x000 vtable pointer
-    unsigned int m_unk4;
-    char _pad008[0x0C - 0x08];
-    int m_unkC;
-    char _pad010[0x20 - 0x10];
-    int m_unk20;                    // 0x020 state, printed by OutputDebug
-    char _pad024[0x38 - 0x24];
-    Physics *m_unk38;               // 0x038 physics object
-    PMNode *m_unk3C;                // 0x03C
-    char _pad040[0xD4 - 0x40];
-    Shadow *m_unkD4;                // 0x0D4 shadow object, cleared by constructor
-    char _padD8[0xE8 - 0xD8];
-    unsigned char m_unkE8;          // 0x0E8 set to 3 by OnHitEvent
-    unsigned char m_unkE9;          // 0x0E9
-    char _padEA[0x103 - 0xEA];
-    unsigned char m_unk103;         // 0x103 set to 0xFE by constructor
-    int m_unk104;                   // 0x104 set to 2.0f bits by constructor
-    int m_unk108;                   // 0x108 set to 4.0f bits by constructor
-    unsigned int m_unk10C;          // 0x10C flags word
-    char _pad110[0x140 - 0x110];
-    int m_unk140;                   // 0x140 compared with a sequence entry by OnHitEvent
-    char _pad144[0x160 - 0x144];
-    int m_unk160;                   // 0x160
-    char _pad164[0x17A - 0x164];
-    unsigned char m_unk17A;         // 0x17A cleared by OnTimerEvent
-    char _pad17B[0x190 - 0x17B];
     float m_unk190;                 // 0x190 default box, read by SetEditableVars when no box is set
     float m_unk194;                 // 0x194 default box, y
     float m_unk198;                 // 0x198 default box, z

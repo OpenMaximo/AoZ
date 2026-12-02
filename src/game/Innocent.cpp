@@ -3,33 +3,25 @@
 #include "Debug.h"
 #include "Innocent.h"
 
+#include "EntityBaseClass.h"
+#include "EntityManager.h"
+#include "WaypointManager.h"
+#include "Camera.h"
+#include "Physics.h"
+#include "Shadow.h"
+#include "PMNode.h"
+#include "PArray.h"
+
 // TODO(header): foreign declarations
-// Only the fields read by AwardCheck are placed; the rest of EntityBaseClass is unknown.
-class EntityBaseClass { public: char _pad000[4]; unsigned int m_unk4; char _pad008[8]; int m_unk10; char _pad014[0x1A - 0x14]; unsigned char m_unk1A; char _pad01B[0x3C - 0x1B]; unsigned int m_unk3C; };
-class PMNode;
-extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int eLoadClass, unsigned int nFlags);
-extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
-extern "C" void __dl__FPv(void *);
-extern unsigned char __vt__8Innocent[];
+// SequenceViewer, GetAllActiveApparitionsInRadius, mTempArray and mbHard are not declared in the owner headers; ReadApparitionData and GetWaypoint differ in return type.
+// EntityManager::m_unk505C is void* in EntityManager.h; the pointee type is not recovered.
+class EntityManagerState { public: char _pad000[0x229]; signed char m_unk229; };
+// ReadApparitionData returns int in the original; EntityBaseClass.h declares char (sign-extend changes bytes).
+extern "C" int ReadApparitionData__15EntityBaseClassFiUi(void *pThis, int nMode, unsigned int nId);
 extern "C" void SequenceViewer__15EntityBaseClassFPPUii(void *pThis, unsigned int **pTable, int nArg);
 extern unsigned char SequenceTable[0x40];
-// The second argument is not set by the caller; the original passes a1 through unchanged.
-extern "C" EntityBaseClass *InstanceIsValid__15EntityBaseClassFUi(EntityBaseClass *pEntity);
-extern "C" void ScaleSet__6PMNodeFffff(PMNode *pThis, float a, float b, float c, float d);
-extern "C" void EnableSleep__15EntityBaseClassFbb(void *pThis, bool bA, bool bB);
-extern "C" int ReadApparitionData__15EntityBaseClassFiUi(void *pThis, int nMode, unsigned int nId);
-extern Debug gDebug;
-extern "C" int sprintf(char *pDst, const char *pFmt, ...);
-// Engine size is unknown; the placeholder keeps gEng out of small data (threshold 8 bytes).
-class Engine { public: char _pad000[0x1E8]; float m_unk1E8; char _pad1EC[0x10]; };
-extern Engine gEng;
-extern "C" void StartCutCamera__6CameraFUib(void *pThis, unsigned int nId, bool bFlag);
-class PArray;
-class EntityManagerState { public: char _pad000[0x229]; signed char m_unk229; };
-class EntityManager { public: char _pad000[0x505C]; EntityManagerState *m_unk505C; };
-extern EntityManager *mpEntMgr__15EntityBaseClass;
 extern "C" int GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(EntityManager *pThis, int eLoadClass, PArray *pArray, float (*pBox)[4], float fRadius, int nFlags, bool bFlagA, bool bFlagB);
-struct tagWaypointGroup { char _pad000[4]; unsigned int m_unk4; };
+// GetWaypoint returns float* in the original; WaypointManager.h declares it as int.
 extern "C" float *GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc(void *pThis, tagWaypointGroup *pGroup, unsigned int nIndex, unsigned char &rbFlag);
 // Apparition handle list filled by GetAllActiveApparitionsInRadius (same layout as PArray's first words).
 struct TempApparitionArray {
@@ -39,32 +31,21 @@ struct TempApparitionArray {
     char _pad0C[4];
 };
 extern TempApparitionArray mTempArray__15EntityBaseClass;
-extern "C" void *GetPtrToApparition__13EntityManagerFUi(EntityManager *pThis, unsigned int nId);
-extern "C" void Add2DependencyList__13EntityManagerFUiUi(EntityManager *pThis, unsigned int nFrom, unsigned int nTo);
+// Engine size is unknown; the placeholder keeps gEng out of small data (threshold 8 bytes).
+class Engine { public: char _pad000[0x1E8]; float m_unk1E8; char _pad1EC[0x10]; };
+extern Engine gEng;
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
-#define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("Innocent.cpp", line, #cond))
 extern "C" void *memcpy(void *, const void *, unsigned int);
 extern "C" int printf(const char *, ...);
-extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
-extern "C" void PlaySound__15EntityBaseClassFUi(void *pThis, unsigned int nSound);
-extern "C" void FaceHitDirection__15EntityBaseClassFP15EntityBaseClass(void *pThis, EntityBaseClass *pEntity);
-extern "C" void CreateHitMarkFx__15EntityBaseClassFPA4_fQ215EntityBaseClass14eHitObjectTypeQ215EntityBaseClass14eHitWeaponTypeb(void *pThis, void *pPos, int eObjType, int eWeaponType, bool bFlag);
+extern "C" int sprintf(char *pDst, const char *pFmt, ...);
+#define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("Innocent.cpp", line, #cond))
 // Small type keeps mbHard in small data (gp-relative lw in the original).
 extern int mbHard__15EntityBaseClass;
 // Per-type sequence records, 0x4C bytes each, indexed by m_unk1B0; the size covers the ten types.
 extern unsigned char InnocentSeqData[0x2B8];
 extern int InnocentDialogID[0x100];
 extern unsigned char gInterface[2656];
-extern "C" void PlaySequence__15EntityBaseClassFPUi(void *pThis, unsigned int *pSeq);
-extern "C" void WriteApparitionData__15EntityBaseClassFicUi(void *pThis, int nMode, char cValue, unsigned int nId);
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" void *__ct__7PhysicsFv(void *pThis);
-extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *pThis, unsigned int eType, float (*pBox)[4]);
-extern "C" void *__ct__6ShadowFQ26Shadow10ShadowTypeUi(void *pThis, int eType, unsigned int nFlags);
-extern "C" tagWaypointGroup *GetWaypointGroupInfo__15WaypointManagerFUi(void *pThis, unsigned int nGroup);
-extern "C" void FacePlayer__15EntityBaseClassFf(void *pThis, float fAngle);
-extern "C" void PlingInnocent__15EntityBaseClassFv(void *pThis);
 // Leading virtuals of EntityBaseClass's vtable (__vt__15EntityBaseClass), declared in slot order
 // so that GetHealth (slot 0x34, virtual number 11) is called through $t9 as the original does.
 class PLightManager;
@@ -88,18 +69,9 @@ public:
     virtual int IsArenaApparition();
 };
 
-extern "C" void OnInnocentAttack__15EntityBaseClassFP15EntityBaseClassi(void *pThis, EntityBaseClass *pAttacker, int nDamage);
 
 // FUNCTION: 0x0019F260 __dt__8InnocentFv
-extern "C" void *__dt__8InnocentFv(void *pThis, short nFlag) {
-    if (pThis != 0) {
-        *(void **)pThis = __vt__8Innocent;
-        __dt__15EntityBaseClassFv(pThis, 0);
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
-    }
-    return pThis;
+Innocent::~Innocent() {
 }
 
 // FUNCTION: 0x0019F2C0 GetHealth__8InnocentFv
@@ -136,9 +108,9 @@ int Innocent::AnimationViewer(int arg0) {
 // FUNCTION: 0x0019F340 OnWakeEvent__8InnocentFv
 void Innocent::OnWakeEvent() {
     if (m_unk1B0 == 3) {
-        PMNode *pNode = m_unk3C;
+        PMNode *pNode = (PMNode *)m_unk3C;
         if (pNode != 0) {
-            ScaleSet__6PMNodeFffff(pNode, 1.03f, 1.03f, 1.03f, 1.0f);
+            pNode->ScaleSet(1.03f, 1.03f, 1.03f, 1.0f);
         }
     }
 }
@@ -154,14 +126,14 @@ void *Innocent::FindClosestEnemy(float (*pBox)[4]) {
         mTempArray__15EntityBaseClass.m_count = 0;
         mTempArray__15EntityBaseClass.m_unk04 = 0;
     }
-    GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(mpEntMgr__15EntityBaseClass, 3, (PArray *)&mTempArray__15EntityBaseClass, (float (*)[4])this, 14.0f, -2, true, false);
+    GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(mpEntMgr, 3, (PArray *)&mTempArray__15EntityBaseClass, (float (*)[4])this, 14.0f, -2, true, false);
     mTempArray__15EntityBaseClass.m_unk04 = 0;
     if (mTempArray__15EntityBaseClass.m_count != 0) {
         nHandle = *mTempArray__15EntityBaseClass.m_pData;
     }
     if (nHandle != 0) {
         do {
-            void *pApp = GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, nHandle);
+            void *pApp = mpEntMgr->GetPtrToApparition(nHandle);
             if (pApp != 0 && ((EntityBaseClassVirtuals *)pApp)->GetHealth() > 0) {
                 int nNode = *(int *)((char *)pApp + 0x3C);
                 char *pPos;
@@ -190,7 +162,7 @@ void *Innocent::FindClosestEnemy(float (*pBox)[4]) {
 // FUNCTION: 0x0019F520 EnemiesInCheckRadius__8InnocentFv
 int Innocent::EnemiesInCheckRadius() {
     int result;
-    if (mpEntMgr__15EntityBaseClass->m_unk505C->m_unk229 == 4 || ActivatedEnemiesDead() == 0) {
+    if (((EntityManagerState *)mpEntMgr->m_unk505C)->m_unk229 == 4 || ActivatedEnemiesDead() == 0) {
         result = 1;
     } else {
         float box[4];
@@ -198,7 +170,7 @@ int Innocent::EnemiesInCheckRadius() {
         box[1] = m_unk1D4;
         box[2] = m_unk1D8;
         box[3] = m_unk1DC;
-        result = GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(mpEntMgr__15EntityBaseClass, 3, 0, &box, box[3], -2, false, true);
+        result = GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(mpEntMgr, 3, 0, &box, box[3], -2, false, true);
     }
     return result;
 }
@@ -210,7 +182,7 @@ int Innocent::TrappedEntityRemoved() {
     i = 0;
     pEnt = m_unk1EC;
     do {
-        if (*pEnt != 0 && InstanceIsValid__15EntityBaseClassFUi(*pEnt)) {
+        if (*pEnt != 0 && (EntityBaseClass *)InstanceIsValid((unsigned int)*pEnt)) {
             return 0;
         }
         i++;
@@ -228,7 +200,7 @@ int Innocent::ActivatedEnemiesDead() {
             do {
                 EntityBaseClass **pEnt = (EntityBaseClass **)(((unsigned int)this + nOff) + 0x294);
                 if (*pEnt != 0) {
-                    EntityBaseClass *pValid = InstanceIsValid__15EntityBaseClassFUi(*pEnt);
+                    EntityBaseClass *pValid = (EntityBaseClass *)InstanceIsValid((unsigned int)*pEnt);
                     if (pValid != 0 && ((EntityBaseClassVirtuals *)pValid)->GetHealth() > 0) {
                         return 0;
                     }
@@ -269,7 +241,7 @@ void Innocent::SetEditableVars(char *pText) {
     }
     if (*(int *)(InnocentSeqData + m_unk1B0 * 0x4C) == 0) {
         printf("ERROR - Bad Innocent type found - shutting down\n", m_unk1B0);
-        SetState__15EntityBaseClassFi(this, -2);
+        SetState(-2);
         return;
     }
     if (m_unk208 < 0) {
@@ -297,9 +269,9 @@ void Innocent::OnTimerEvent(unsigned int nTimer) {
         return;
     }
     if (nTimer == m_unk2A0) {
-        EnableSleep__15EntityBaseClassFbb(this, false, false);
-        StartCutCamera__6CameraFUib((char *)&gEng + 0x19760, m_unk20C, false);
-        m_unk17A = 0;
+        EnableSleep(false, false);
+        ((Camera *)((char *)&gEng + 0x19760))->StartCutCamera(m_unk20C, false);
+        *(unsigned char *)&_pad179[1] = 0;
         return;
     }
     if (nTimer == m_unk27C) {
@@ -313,7 +285,7 @@ void Innocent::OnTimerEvent(unsigned int nTimer) {
 
 // FUNCTION: 0x0019F9E0 OnAttackEvent__8InnocentFP15EntityBaseClassi
 void Innocent::OnAttackEvent(EntityBaseClass *pAttacker, int nDamage) {
-    OnInnocentAttack__15EntityBaseClassFP15EntityBaseClassi(this, pAttacker, nDamage);
+    OnInnocentAttack(pAttacker, nDamage);
 }
 
 // DRAFT: 0x0019F9F0 OnHitEvent__8InnocentFP15EntityBaseClassiUiUi
@@ -328,7 +300,7 @@ int Innocent::OnHitEvent(EntityBaseClass *pEnt, int nDamage, unsigned int nHitId
     }
     if (nHitId == 0x1FE) {
         m_unkE8 = 3;
-        SetState__15EntityBaseClassFi(this, 8);
+        SetState(8);
         result = 1;
         goto done;
     }
@@ -336,7 +308,7 @@ int Innocent::OnHitEvent(EntityBaseClass *pEnt, int nDamage, unsigned int nHitId
         result = (*(int *)((char *)pEnt + 8) == 3) ? 0 : 4;
         goto done;
     }
-    if (*(int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058) != 0) {
+    if (*(int *)((char *)mpEntMgr + 0x5058) != 0) {
         result = 5;
         goto done;
     }
@@ -352,22 +324,22 @@ int Innocent::OnHitEvent(EntityBaseClass *pEnt, int nDamage, unsigned int nHitId
             }
         }
     }
-    FaceHitDirection__15EntityBaseClassFP15EntityBaseClass(this, pEnt);
+    FaceHitDirection(pEnt);
     if (!(*(unsigned int *)((char *)pEnt + 0x10C) & 1)) {
         m_unk1B8 -= nDamage;
-        CreateHitMarkFx__15EntityBaseClassFPA4_fQ215EntityBaseClass14eHitObjectTypeQ215EntityBaseClass14eHitWeaponTypeb(this, 0, 3, 0, false);
+        CreateHitMarkFx(0, (eHitObjectType)3, (eHitWeaponType)0, false);
     }
     pSeq = InnocentSeqData + m_unk1B0 * 0x4C;
     if (m_unk1B8 > 0) {
         m_unk260 = state;
         m_unk264 = (m_unk140 == *(int *)(pSeq + 4));
-        SetState__15EntityBaseClassFi(this, 6);
-        PlaySound__15EntityBaseClassFUi(this, *(unsigned int *)(pSeq + 0x40));
+        SetState(6);
+        PlaySound(*(unsigned int *)(pSeq + 0x40));
         result = 1;
         goto done;
     }
-    SetState__15EntityBaseClassFi(this, 5);
-    PlaySound__15EntityBaseClassFUi(this, *(unsigned int *)(pSeq + 0x44));
+    SetState(5);
+    PlaySound(*(unsigned int *)(pSeq + 0x44));
     result = 1;
 done:
     return result;
@@ -382,7 +354,7 @@ int Innocent::IsEnemyReady(unsigned int *pOut) {
         EntityBaseClass **pSlot = (EntityBaseClass **)((char *)this + nOff);
         EntityBaseClass *pEnt = *pSlot;
         if (pEnt != 0) {
-            EntityBaseClass *pValid = InstanceIsValid__15EntityBaseClassFUi(pEnt);
+            EntityBaseClass *pValid = (EntityBaseClass *)InstanceIsValid((unsigned int)pEnt);
             if (pValid != 0) {
                 if (pValid->m_unk3C != 0) {
                     return 1;
@@ -416,14 +388,14 @@ void Innocent::ActivateAttackingEnemies() {
     do {
         pEnt = *pSlot;
         if (pEnt != 0) {
-            pValid = InstanceIsValid__15EntityBaseClassFUi(pEnt);
+            pValid = (EntityBaseClass *)InstanceIsValid((unsigned int)pEnt);
             if (pValid != 0) {
                 if (((EntityBaseClassVirtuals *)pValid)->IsArenaApparition() == 0) {
                     pValid->m_unk1A = 1;
                 }
-                ((EntityBaseClassVirtuals *)pValid)->SetInnocentInstanceID(m_unkC);
+                ((EntityBaseClassVirtuals *)pValid)->SetInnocentInstanceID(*(int *)&_pad00C[0]);
                 *(EntityBaseClass **)((char *)this + 0x294 + nOff) = pEnt;
-                Add2DependencyList__13EntityManagerFUiUi(mpEntMgr__15EntityBaseClass, pValid->m_unk4, m_unk4);
+                mpEntMgr->Add2DependencyList(*(unsigned int *)&pValid->m_unk04, *(unsigned int *)&m_unk04);
             }
         }
         nIndex++;
@@ -439,8 +411,8 @@ int Innocent::GetNextPosition(float (&pos)[4]) {
     tagWaypointGroup *pGroup = (tagWaypointGroup *)m_unk290;
     if (pGroup != 0) {
         unsigned int nIndex = m_unk254;
-        if (nIndex < pGroup->m_unk4) {
-            float *pWp = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)mpEntMgr__15EntityBaseClass + 0x30, pGroup, nIndex, bFlag);
+        if (nIndex < pGroup->iNWaypoints) {
+            float *pWp = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)mpEntMgr + 0x30, pGroup, nIndex, bFlag);
             pos[0] = pWp[0];
             pos[1] = pWp[1];
             pos[2] = pWp[2];
@@ -469,9 +441,9 @@ int Innocent::AwardCheck() {
         return 1;
     }
     if (m_unk214 != 0) {
-        EntityBaseClass *pValid = InstanceIsValid__15EntityBaseClassFUi(m_unk214);
+        EntityBaseClass *pValid = (EntityBaseClass *)InstanceIsValid((unsigned int)m_unk214);
         if (pValid != 0 && pValid->m_unk10 == 1) {
-            return (ReadApparitionData__15EntityBaseClassFiUi(this, 0, pValid->m_unk4) != 0) ^ 1;
+            return (ReadApparitionData__15EntityBaseClassFiUi(this, 0, pValid->m_unk04) != 0) ^ 1;
         }
     }
     return (m_unk26C != 0) ^ 1;
@@ -483,26 +455,17 @@ void Innocent::Execute() {
     unsigned int *pSeq = (unsigned int *)((char *)InnocentSeqData + m_unk1B0 * 0x4C);
     switch (m_unk20) {
     case -1: {
-        void *pNew;
-        m_unk10C = (m_unk10C & 0xF8FFFFFF) | 0x03000000;
-        WriteApparitionData__15EntityBaseClassFicUi(this, 3, (char)ReadApparitionData__15EntityBaseClassFiUi(this, 0, 0), 0);
+                m_unk10C = (m_unk10C & 0xF8FFFFFF) | 0x03000000;
+        WriteApparitionData(3, (char)ReadApparitionData__15EntityBaseClassFiUi(this, 0, 0), 0);
         if (m_unk38 == 0) {
-            pNew = __nw__FUi(0x120);
-            if (pNew != 0) {
-                pNew = __ct__7PhysicsFv(pNew);
-            }
-            m_unk38 = (Physics *)pNew;
+            m_unk38 = new Physics();
             if (m_unk38 == 0) {
                 CdsAssert("Innocent.cpp", 0x2C9, "mpPhysics");
             }
         }
-        SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x12, 0);
+        m_unk38->SetPhysicsType(0x12, 0);
         if (m_unkD4 == 0) {
-            pNew = __nw__FUi(0x10);
-            if (pNew != 0) {
-                pNew = __ct__6ShadowFQ26Shadow10ShadowTypeUi(pNew, 1, 0x87000006);
-            }
-            m_unkD4 = (Shadow *)pNew;
+            m_unkD4 = (char *)new Shadow(Shadow::eShadowParticle, 0x87000006);
             if (m_unkD4 == 0) {
                 CdsAssert("Innocent.cpp", 0x2CF, "mpShadow");
             }
@@ -519,15 +482,15 @@ void Innocent::Execute() {
         m_unk271 = 1;
         m_unk25C = 0;
         for (int i = 0; i < 3; i++) {
-            if (m_unk294[i] != 0 && InstanceIsValid__15EntityBaseClassFUi(m_unk294[i]) != 0) {
+            if (m_unk294[i] != 0 && (EntityBaseClass *)InstanceIsValid((unsigned int)m_unk294[i]) != 0) {
                 m_unk25C += 1;
             }
         }
         m_unk270 = (m_unk25C == 0) ? 1 : 0;
-        SetState__15EntityBaseClassFi(this, 1);
+        SetState(1);
         if (m_unk1BC >= 0) {
             char sMsg[0x80];
-            m_unk290 = GetWaypointGroupInfo__15WaypointManagerFUi((char *)mpEntMgr__15EntityBaseClass + 0x30, m_unk1BC);
+            m_unk290 = ((WaypointManager *)((char *)mpEntMgr + 0x30))->GetWaypointGroupInfo(m_unk1BC);
             if (m_unk290 == 0) {
                 sprintf(sMsg, "Innocent refers to bad waypoint group ( group id = %d )", m_unk1BC);
                 CdsAssert("Innocent.cpp", 0x2ED, sMsg);
@@ -540,7 +503,7 @@ void Innocent::Execute() {
             m_unk26C = (ReadApparitionData__15EntityBaseClassFiUi(this, 0, 0) == 0) ? 0 : 1;
         }
         m_unk254 = 0;
-        m_unk258 = (m_unk290 != 0) ? m_unk290->m_unk4 : 0;
+        m_unk258 = (m_unk290 != 0) ? m_unk290->iNWaypoints : 0;
         return;
     }
     case 1:
@@ -550,9 +513,9 @@ void Innocent::Execute() {
                     unsigned char bFlag;
                     float *pWp;
                     float wp[4];
-                    m_unk254 = m_unk290->m_unk4;
+                    m_unk254 = m_unk290->iNWaypoints;
                     m_unk258 = m_unk254;
-                    pWp = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)mpEntMgr__15EntityBaseClass + 0x30, m_unk290, m_unk254 - 1, bFlag);
+                    pWp = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)mpEntMgr + 0x30, m_unk290, m_unk254 - 1, bFlag);
                     wp[0] = pWp[0];
                     wp[1] = pWp[1];
                     wp[2] = pWp[2];
@@ -567,20 +530,20 @@ void Innocent::Execute() {
                 }
             }
         }
-        SetState__15EntityBaseClassFi(this, 2);
+        SetState(2);
         return;
     case 2:
-        if (m_unkE9 != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, &pSeq[0]);
-            (*(void (**)(void *))((char *)m_unk0 + 0x78))(this);
+        if (*(unsigned char *)&_pad0E9[0] != 0) {
+            PlaySequence(&pSeq[0]);
+            (*(void (**)(void *))(*(char **)this + 0x78))(this);
             switch (m_unk1B4) {
             case 1:
             case 0:
             case 3:
-                PlaySequence__15EntityBaseClassFPUi(this, &pSeq[3]);
+                PlaySequence(&pSeq[3]);
                 break;
             case 2:
-                PlaySequence__15EntityBaseClassFPUi(this, &pSeq[12]);
+                PlaySequence(&pSeq[12]);
                 break;
             default:
                 CdsAssert("Innocent.cpp", 0x32C, "Invalid Innocent AI mode");
@@ -594,16 +557,14 @@ void Innocent::Execute() {
 }
 
 // FUNCTION: 0x001A1460 __ct__8InnocentFv
-Innocent::Innocent() {
-    __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(this, 6, 0);
-    m_unk0 = __vt__8Innocent;
+Innocent::Innocent() : EntityBaseClass((LoadClass)6, 0) {
     m_unk274 = 0;
     m_unkD4 = 0;
     m_unk272 = 0;
     m_unk288 = 0;
     m_unk103 = 0xFE;
-    m_unk104 = 0x40000000;
-    m_unk108 = 0x40800000;
+    *(int *)&m_unk104 = 0x40000000;
+    *(int *)&m_unk108 = 0x40800000;
 }
 
 struct DialogSlot {

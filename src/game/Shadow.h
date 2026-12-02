@@ -18,6 +18,8 @@ public:
         eShadowMesh = 2
     };
 
+    Shadow(ShadowType eType, unsigned int nFlags);
+
     unsigned char m_unk0;   // 0x00 flag, cleared by both ctors
     char _pad1[3];
     void *m_unk4;           // 0x04 mesh from PMNode::GetFirstMesh, cleared by dtor
