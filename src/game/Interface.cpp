@@ -283,7 +283,7 @@ extern "C" void vu1ClearZBuffer__Fv(void);
 extern "C" void vu1SetScreenMatrix__FP5PMat4(void *pMat);
 extern "C" void vu1SetViewMatrix__FP5PMat4(void *pMat);
 extern "C" void vu1SetClipMatrix__FP5PMat4(void *pMat);
-extern "C" void sceVu0UnitMatrix(void *pMat);
+#include "libvu0.h"
 extern "C" void __ct__11FontManagerFv(void *pThis);
 extern "C" void __ct__6PArrayFv(void *pThis);
 extern "C" void __ct__12HudInventoryFv(void *pThis);

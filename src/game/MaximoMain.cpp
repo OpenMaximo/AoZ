@@ -121,7 +121,7 @@ extern "C" void *__nw__FUi(unsigned int);
 extern unsigned char __vt__6PMNode[16];
 extern unsigned char __vt__9PMeshNode[16];
 extern "C" void __ct__6PArrayFv(void *pThis);
-extern "C" void sceVu0UnitMatrix(void *pMat);
+#include "libvu0.h"
 extern "C" void InitMembers__6PMNodeFv(void *pThis);
 extern "C" void InitMembers__9PMeshNodeFv(void *pThis);
 extern "C" void CopyMNode__6PMNodeFR6PMNodeb(void *pThis, void *pSrc, bool bFlag);

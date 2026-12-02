@@ -7,7 +7,7 @@
 // why: the real PGrid.h/PTextureManager.h/PTextureDmaChain.h and member calls change the DRAFT score of RenderFullScreenMotionBlur (92 -> 89 words), so those stand-ins and externs stay; the SDK, data symbols, __ct__/__dt__ array helpers and the embedded PDisplayList calls also have no clean owner here
 extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float fScale);
 extern "C" void sceVu0MulVector(float *pDst, float *pSrc, float *pW);
-extern "C" void sceVu0UnitMatrix(void *pMat);
+#include "libvu0.h"
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" void iFlushCache(int nMode);
 extern "C" void FlushCache(int nMode);

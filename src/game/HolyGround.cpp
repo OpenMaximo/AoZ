@@ -22,7 +22,7 @@ extern unsigned int HolyGround_ActiveSeq[0x10];
 extern unsigned int HolyGround_ShatterSeq[0x10];
 extern "C" void *__nw__FUi(unsigned int nSize); // why: new PParticleRipples changes CreateRipplesFx (2 words)
 extern "C" void *__ct__16PParticleRipplesFv(void *pThis);
-extern "C" void sceVu0UnitMatrix(float *pOut);
+#include "libvu0.h"
 extern "C" void sceVu0ScaleVector(float *pOut, float *pIn, float fScale);
 extern "C" void sceVu0AddVector(float *pOut, float *pA, float *pB);
 extern char gGfxEng[1504384];

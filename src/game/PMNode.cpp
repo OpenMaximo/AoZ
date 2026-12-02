@@ -22,7 +22,7 @@ extern "C" void sceVu0SubVector(float *, float *, float *);
 extern "C" void __dt__5PMeshFv(void *, short);
 extern "C" void *__nw__FUi(unsigned int);
 extern "C" void memcpy(void *, const void *, unsigned int);
-extern "C" void sceVu0UnitMatrix(float (*)[4]);
+#include "libvu0.h"
 extern "C" void AddVectorXYZ__FPfPf(float *, float *);
 extern "C" void FastMath_ComputeMatrix__FPA4_A4_fPA4_fPA4_fPA4_fPA4_fPA4_fPA4_A4_f(float (*)[4][4], float *, float *, float *, float *, float *, float (*)[4][4]);
 // TODO(header): tagParticleFxTrigger layout as ClockworkReaper.cpp names it; only the word at 0x20 (the PParticleSystem pointer) is used here.

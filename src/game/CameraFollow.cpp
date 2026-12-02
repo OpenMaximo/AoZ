@@ -13,7 +13,7 @@ extern "C" void sceVu0Normalize(float *dst, float *src);
 extern "C" float GetLength__5PVec3Fv(float *this_vec);
 extern float GAME_FPS;
 extern unsigned char gPad[448];
-extern "C" void sceVu0UnitMatrix(float *pMatrix);
+#include "libvu0.h"
 extern "C" void __dl__FPv(void *pMem);
 extern "C" void GetGroundPos__7PhysicsFv(float *pDst, void *pSrc);
 extern PFrustrum *mpFrustum__15EntityBaseClass;

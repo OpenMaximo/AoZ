@@ -55,7 +55,7 @@ public:
     int m_unk4;
 };
 class PMNode;
-extern "C" void sceVu0UnitMatrix(void *pMat);
+#include "libvu0.h"
 // The identity matrix PMNode's inline ctor builds at 0x40.
 struct PMNodeMatrix {
     PMNodeMatrix() { sceVu0UnitMatrix(m); }
@@ -106,7 +106,7 @@ extern "C" int Load__22PMeshNodeAnimDataTableFP8PPakFile16ePsx2FileVersion(PMesh
 extern "C" PMeshNodeAnimDataTable *__ct__22PMeshNodeAnimDataTableFv(PMeshNodeAnimDataTable *pThis);
 extern "C" void *__ct__6PArrayFv(PArray *pThis);
 extern "C" void *__ct__15PGrimReaperCapeFv(PGrimReaperCape *pThis);
-extern "C" void sceVu0UnitMatrix(void *pMat);
+#include "libvu0.h"
 extern "C" int printf(const char *pFmt, ...);
 extern "C" void __dt__22PMeshNodeAnimDataTableFv(PMeshNodeAnimDataTable *pThis, short nFlag);
 extern "C" void __dl__FPv(void *pMem);

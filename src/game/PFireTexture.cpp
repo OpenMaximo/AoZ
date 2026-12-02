@@ -11,7 +11,7 @@ extern "C" void Reset__16PParticleTextureFv(void *pThis);
 extern "C" void Update__16PParticleTextureFf(void *pThis, float fStep);
 extern "C" void __ct__16PParticleTextureFv(void *pThis);
 extern "C" void __dt__16PParticleTextureFv(void *pThis, short nFlags);
-extern "C" void sceVu0UnitMatrix(float (*pMatrix)[4]);
+#include "libvu0.h"
 
 // Leading virtuals of PParticleSystem's vtable (__vt__15PParticleSystem). Slot 0x20
 // is index 6 counting the destructor as 0; a call through this view loads it into

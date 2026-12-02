@@ -16,7 +16,7 @@ extern float gUnitMatrix[16];
 extern PGfxEngine gGfxEng;
 extern "C" void *__dt__15PParticleSystemFv(void *, short);
 extern "C" void memset(void *pDst, int nVal, unsigned int nSize);
-extern "C" void sceVu0UnitMatrix(float *pMatrix);
+#include "libvu0.h"
 extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
 extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float fScale);
 extern "C" void sceVu0AddVector(float *pDst, float *pSrc1, float *pSrc2);
