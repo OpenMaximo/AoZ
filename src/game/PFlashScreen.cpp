@@ -4,7 +4,7 @@
 #include "PSound.h"
 #include "GsUtils.h"
 
-// TODO(header): foreign declarations
+// Data with no owning file
 extern char gGfxEng[1504384];
 extern short gDebugExportVars;
 extern PSound gSound;
