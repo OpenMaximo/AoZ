@@ -24,14 +24,14 @@ class MathAPI {
 public:
     static int IsESphereWithinESphere(tagSPHERE *arg0, tagSPHERE *arg1);
     static int MakeMatrixBox(tagVuMatrixBox *pMatBox, tagBOX *pOut, tagBOX *pIn, float fGrow);
-    int IsEBoxWithinEBox(tagBOX *arg0, tagBOX *arg1);
-    void MakeVertexList(tagBOX *arg0, float (*arg1)[4]);
+    static int IsEBoxWithinEBox(tagBOX *pA, tagBOX *pB);
+    static void MakeVertexList(tagBOX *pBox, float (*pOut)[4]);
     static void VectorRotateY(float (*arg0)[4], float arg1);
     static int GetGroundPos(float (*pPos)[4]);
     static float SetE_BOX_Radius(tagBOX *pBox);
     static float GetRelAngleYToPoint(EntityBaseClass *arg0, float (*arg1)[4]);
     static bool FacingPoint(EntityBaseClass *arg0, float (*arg1)[4], float arg2);
-    bool PointInMatrixBoxWSphereCheck(float *arg0, tagVuMatrixBox *arg1, tagFLOAT3D *arg2);
+    static bool PointInMatrixBoxWSphereCheck(float *pPos, tagVuMatrixBox *pBox, tagFLOAT3D *pSphere);
     static float DistanceSquared(float (*arg0)[4], float (*arg1)[4]);
     static float DistanceXZ(float (*arg0)[4], float (*arg1)[4]);
     static float Distance(float (*arg0)[4], float (*arg1)[4]);

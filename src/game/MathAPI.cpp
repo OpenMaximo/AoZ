@@ -22,7 +22,7 @@ struct tagFLOAT3D;
 extern "C" void sceVu0UnitMatrix(PMat4 *m);
 // Called with (dst, src); PMat4::Inverse() takes no arguments.
 extern "C" void Inverse__5PMat4Fv(float *dst, float *src);
-extern "C" void sceVu0ApplyMatrix(tagBOX *dst, float *m, float *src);
+extern "C" void sceVu0ApplyMatrix(float *dst, float *m, float *src);
 // FastMath.h declares FastMath_ComputeMatrixLite with different parameter types.
 extern "C" void FastMath_ComputeMatrixLite(float (*)[4], float (*)[4], float (*)[4], float (*)[4], int);
 
@@ -79,8 +79,8 @@ int MathAPI::IsESphereWithinESphere(tagSPHERE *arg0, tagSPHERE *arg1) {
 }
 
 // DRAFT: 0x1576B0 IsEBoxWithinEBox__7MathAPIFP6tagBOXP6tagBOX
-// note: 61 differing words; frame 0x180 vs 0x170, draft saves s0-s2 vs original s0-s1; s2/s1 register assignment differs across sceVu0UnitMatrix. Tried: pointer loop (63->62), local reorder (no change), uninitialized local as MakeVertexList arg2 (62->61), third memcpy from arg0+0x10 (no change, kept as correct source).
-int MathAPI::IsEBoxWithinEBox(tagBOX *arg0, tagBOX *arg1) {
+// note: 16 differing words (61 as a member; static with MakeVertexList(pA, sp60) as the original passes them, 16). Earlier tries as a member: pointer loop (63->62), local reorder (no change), third memcpy from pB+0x10 (no change, kept as correct source).
+int MathAPI::IsEBoxWithinEBox(tagBOX *pA, tagBOX *pB) {
     float sp30[4];
     float sp40[4];
     float sp50[4];
@@ -90,16 +90,15 @@ int MathAPI::IsEBoxWithinEBox(tagBOX *arg0, tagBOX *arg1) {
     float sp160[4];
     int i;
     sceVu0UnitMatrix((PMat4 *)mat1);
-    if (this == 0 || arg0 == 0) {
+    if (pA == 0 || pB == 0) {
         return 0;
     }
-    float (*unset)[4];
-    MakeVertexList((tagBOX *)sp60, unset);
-    memcpy(sp40, (char *)arg0 + 0x20, 0x10);
-    memcpy(sp50, arg0, 0x10);
+    MakeVertexList(pA, sp60);
+    memcpy(sp40, (char *)pB + 0x20, 0x10);
+    memcpy(sp50, pB, 0x10);
     ((PMat4 *)mat1)->InverseByRT(sp40, sp50);
     sceVu0CopyMatrix(mat2, mat1);
-    memcpy(sp160, (char *)arg0 + 0x10, 0x10);
+    memcpy(sp160, (char *)pB + 0x10, 0x10);
     float (*vp)[4] = sp60;
     for (i = 0; i < 8; i++) {
         *(u_long128 *)sp30 = *(u_long128 *)vp;
@@ -113,8 +112,8 @@ int MathAPI::IsEBoxWithinEBox(tagBOX *arg0, tagBOX *arg1) {
 }
 
 // DRAFT: 0x1577A0 MakeVertexList__7MathAPIFP6tagBOXPA4_f
-// note: 28 differing words; this/arg0 registers s1/s0 vs s0/s5 (allocation only, arg0 loop pointer and this both copied at entry), packed 1.0f build (lui/dsll32/or/pcpyld/sq) vs four sw. Tried: local order (42->32), unsigned counters (->31), reversed counter order (->28), separate dst pointer (47, reverted), null guards swapped (32, reverted), u_long128 64-bit constant (62: no pcpyld emitted; 128-bit shift form does not compile), spD0 aggregate init mid-function (70: frame moves), char * source pointer for memcpy (34), static inline StepVertex or CopyBoxRow helpers (28, inlined identically).
-void MathAPI::MakeVertexList(tagBOX *arg0, float (*arg1)[4]) {
+// note: 28 differing words; pBox/pOut registers s1/s0 vs s0/s5 (allocation only, both copied at entry), packed 1.0f build (lui/dsll32/or/pcpyld/sq) vs four sw. Tried: local order (42->32), unsigned counters (->31), reversed counter order (->28), separate dst pointer (47, reverted), null guards swapped (32, reverted), u_long128 64-bit constant (62: no pcpyld emitted; 128-bit shift form does not compile), spD0 aggregate init mid-function (70: frame moves), char * source pointer for memcpy (34), static inline StepVertex or CopyBoxRow helpers (28, inlined identically).
+void MathAPI::MakeVertexList(tagBOX *pBox, float (*pOut)[4]) {
     float sp90[4][4];
     float spD0[4];
     float spE0[4];
@@ -125,15 +124,15 @@ void MathAPI::MakeVertexList(tagBOX *arg0, float (*arg1)[4]) {
     unsigned int j;
     unsigned int i;
 
-    if (this == 0) {
+    if (pBox == 0) {
         return;
     }
-    if (arg0 == 0) {
+    if (pOut == 0) {
         return;
     }
-    memcpy(spF0, this, 0x10);
-    memcpy(spE0, (char *)this + 0x20, 0x10);
-    memcpy(sp100, (char *)this + 0x10, 0x10);
+    memcpy(spF0, pBox, 0x10);
+    memcpy(spE0, (char *)pBox + 0x20, 0x10);
+    memcpy(sp100, (char *)pBox + 0x10, 0x10);
     spD0[0] = 1.0f;
     spD0[1] = 1.0f;
     spD0[2] = 1.0f;
@@ -146,8 +145,8 @@ void MathAPI::MakeVertexList(tagBOX *arg0, float (*arg1)[4]) {
         for (j = 0; j < 2; j++) {
             sp110[2] = -sp100[2];
             for (k = 0; k < 2; k++) {
-                sceVu0ApplyMatrix(arg0, &sp90[0][0], sp110);
-                arg0 = (tagBOX *)((char *)arg0 + 0x10);
+                sceVu0ApplyMatrix(*pOut, &sp90[0][0], sp110);
+                pOut++;
                 sp110[2] = sp100[2];
             }
             sp110[1] = sp100[1];
@@ -263,17 +262,18 @@ bool MathAPI::FacingPoint(EntityBaseClass *arg0, float (*arg1)[4], float arg2) {
 }
 
 // FUNCTION: 0x157D50 PointInMatrixBoxWSphereCheck__7MathAPIFPfP14tagVuMatrixBoxP10tagFLOAT3D
-bool MathAPI::PointInMatrixBoxWSphereCheck(float *arg0, tagVuMatrixBox *arg1, tagFLOAT3D *arg2) {
+bool MathAPI::PointInMatrixBoxWSphereCheck(float *pPos, tagVuMatrixBox *pBox, tagFLOAT3D *pSphere) {
     float sp30[4];
     float sp40[4];
     int sp5C;
-    memcpy(sp40, arg1, 0x10);
-    sceVu0SubVector(sp30, m_unk00, sp40);
+    memcpy(sp40, pSphere, 0x10);
+    sceVu0SubVector(sp30, pPos, sp40);
     sp40[3] = 0.0f;
-    if (sceVu0InnerProduct(sp30, sp30) > arg0[0x4C / 4] * arg0[0x4C / 4]) {
+    float *pBoxF = (float *)pBox;
+    if (sceVu0InnerProduct(sp30, sp30) > pBoxF[0x4C / 4] * pBoxF[0x4C / 4]) {
         return false;
     }
-    FastMath_PointInMatrixBox((tagVuMatrixBox *)arg0, 1, m_unk00, &sp5C);
+    FastMath_PointInMatrixBox(pBox, 1, pPos, &sp5C);
     return sp5C != 0;
 }
 
@@ -349,7 +349,7 @@ int MathAPI::PointInBoundBox(float (*arg0)[4], tagBOX arg1) {
     ((PMat4 *)sp80)->RotateZ(sp40[10]);
     Inverse__5PMat4Fv(sp110, sp80);
     sceVu0CopyMatrix((float (*)[4])spC0, (float (*)[4])sp110);
-    sceVu0ApplyMatrix((tagBOX *)sp100, spC0, sp70);
+    sceVu0ApplyMatrix(sp100, spC0, sp70);
     sp100[0] = sp100[0] + f26;
     sp100[1] = sp100[1] + f27;
     sp100[2] = sp100[2] + f28;

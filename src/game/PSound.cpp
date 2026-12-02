@@ -1,5 +1,6 @@
 // FLAGS: -Cpp_exceptions off -str readonly
 #include "PSound.h"
+#include "SoundRoom.h"
 #include "MathAPI.h"
 #include "PIOPFile.h"
 #include "PCDFile.h"
@@ -75,7 +76,6 @@ extern "C" unsigned int EngGenerateUniqueID__9MaxEngineFv(void *pThis);
 extern unsigned char MODE_PAL;
 extern "C" void SOUND_FadeOutAllMusic(int);
 extern "C" void SOUND_MusicAddExciteHits(int);
-extern "C" bool PointInMatrixBoxWSphereCheck__7MathAPIFPfP14tagVuMatrixBoxP10tagFLOAT3D(float *pPos, void *pBox, void *pSphere);
 extern int fst_ByPositionTypeReverbTable[40];
 extern int dbg_ChangeFromType;
 extern int dbg_ChangeToType;
@@ -147,7 +147,6 @@ extern "C" char *strcpy(char *pDst, const char *pSrc);
 extern "C" char *strcat(char *pDst, const char *pSrc);
 extern "C" int printf(const char *pFmt, ...);
 extern char gszFilePrefix[128];
-extern "C" int IsEBoxWithinEBox__7MathAPIFP6tagBOXP6tagBOX(tagBOX *pA, tagBOX *pB);
 extern "C" unsigned int SOUND_PlayMusicRelVol(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
 extern short gbMusic;
 extern "C" int sceCdStatus();
@@ -777,7 +776,7 @@ bool PSound::PointInEnclosure(float *pPoint, tagBOX_OR_SPHERE *pBox, tagVuMatrix
             nRet = true;
         }
     } else {
-        nRet = ((MathAPI *)((char *)this + 0x2E90))->PointInMatrixBoxWSphereCheck((float *)pMatrix, (tagVuMatrixBox *)pBox, (tagFLOAT3D *)pMatrix);
+        nRet = MathAPI::PointInMatrixBoxWSphereCheck((float *)((char *)this + 0x2E90), pMatrix, (tagFLOAT3D *)pBox);
     }
     return nRet;
 }
@@ -872,7 +871,7 @@ int PSound::RegisterSoundTrigletPawn(EntityBaseClass *pEntity, EnumSoundTrigletP
         ((PMat4 *)mat)->InverseByRT((float *)(pRec + 0x60), (float *)(pRec + 0x40));
         sceVu0CopyMatrix((float (*)[4])(pRec + 0xC0), mat);
         *(u_long128 *)(pRec + 0x100) = *(u_long128 *)(pRec + 0x50);
-        bWithin = IsEBoxWithinEBox__7MathAPIFP6tagBOXP6tagBOX((tagBOX *)(pRec + 0x10), (tagBOX *)(pRec + 0x40));
+        bWithin = MathAPI::IsEBoxWithinEBox((tagBOX *)(pRec + 0x10), (tagBOX *)(pRec + 0x40));
         break;
     default:
         CdsAssert("PSound.cpp", 0x206D, "0");
@@ -913,18 +912,17 @@ void PSound::RegisterSoundEntityAmounts(unsigned int p0, unsigned int p1, unsign
     m_unk79E0[2] = 0;
 }
 
-// DRAFT: 0x001A5290 RegisterRoom__6PSoundFP9SoundRoom
-// note: 38 words; frame 0x50 vs 0x40 (pRoom+0x1B0 hoisted to s0, extra s3); third MakeMatrixBox arg is an uninit local that lands on pRoom reg, original leaves a3 untouched; dead lw pRoom+0xC missing (keeps pRoom in s0). Tried block-scope/function-scope uninit, literal 0, unsigned compare, volatile pRoom (57).
+// FUNCTION: 0x001A5290 RegisterRoom__6PSoundFP9SoundRoom
 int PSound::RegisterRoom(SoundRoom *pRoom) {
-    tagBOX *pUnset;
     if (!((unsigned int)mNSoundRooms < 0x28)) {
         CdsAssert("PSound.cpp", 0x1FE7, "0");
         return -1;
     }
     char *pRec = m_unk5460 + mNSoundRooms * 0xF0;
-    memcpy(pRec + 0xA0, (char *)pRoom + 0x1B0, 0x40);
-    *(int *)(pRec + 0xE0) = ((MathAPI *)pRec)->MakeMatrixBox((tagVuMatrixBox *)(pRec + 0xA0), (tagBOX *)((char *)pRoom + 0x1B0), pUnset, 0.0f);
-    ((MathAPI *)(pRec + 0x50))->MakeMatrixBox(0, (tagBOX *)((char *)pRoom + 0x1B0), pUnset, 1.0f);
+    memcpy(pRec + 0xA0, pRoom->m_unk1B0, 0x40);
+    *(int *)(pRec + 0xE0) = *(int *)((char *)pRoom + 0xC);
+    MathAPI::MakeMatrixBox((tagVuMatrixBox *)pRec, (tagBOX *)(pRec + 0xA0), (tagBOX *)pRoom->m_unk1B0, 0.0f);
+    MathAPI::MakeMatrixBox((tagVuMatrixBox *)(pRec + 0x50), 0, (tagBOX *)pRoom->m_unk1B0, 1.0f);
     mNSoundRooms += 1;
     return 0;
 }
@@ -937,11 +935,11 @@ void PSound::SetReverbByPosition(float *pPos)
     unsigned int off;
     char *rec;
     int prev = m_unk5444;
-    if (!((unsigned int)prev < (unsigned int)mNSoundRooms && (rec = m_unk5460 + prev * 0xF0,PointInMatrixBoxWSphereCheck__7MathAPIFPfP14tagVuMatrixBoxP10tagFLOAT3D(pPos, rec + 0x50, rec + 0xA0)))) {
+    if (!((unsigned int)prev < (unsigned int)mNSoundRooms && (rec = m_unk5460 + prev * 0xF0,MathAPI::PointInMatrixBoxWSphereCheck(pPos, (tagVuMatrixBox *)(rec + 0x50), (tagFLOAT3D *)(rec + 0xA0))))) {
         m_unk5444 = -1;
         for (i = 0, off = 0; i < mNSoundRooms; off += 0xF0, i++) {
             char *rec = m_unk5460 + off;
-            if (PointInMatrixBoxWSphereCheck__7MathAPIFPfP14tagVuMatrixBoxP10tagFLOAT3D(pPos, rec + 0x50, rec + 0xA0)) {
+            if (MathAPI::PointInMatrixBoxWSphereCheck(pPos, (tagVuMatrixBox *)(rec + 0x50), (tagFLOAT3D *)(rec + 0xA0))) {
                 m_unk5444 = i;
                 unsigned int p1 = *(unsigned int *)(m_unk5460 + i * 0xF0 + 0xD0);
                 unsigned int v = *(unsigned int *)(m_unk5460 + i * 0xF0 + 0xD4);
