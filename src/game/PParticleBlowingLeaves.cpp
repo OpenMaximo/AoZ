@@ -4,6 +4,7 @@
 #include "PParticleBlowingLeaves.h"
 #include "PGfxEngine.h"
 #include "PDisplayList.h"
+#include "FastMath.h"
 
 // TODO(header): foreign declarations
 extern PGfxEngine gGfxEng;  // data symbol, tus.tsv maps code only
@@ -17,7 +18,6 @@ extern "C" void sceVu0ApplyMatrix(float *, float (*)[4], float *);
 extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
 extern "C" void sceVu0AddVector(float *pDst, float *pA, float *pB);
 extern "C" void sceVu0ScaleVectorXYZ(float *, float *, float);
-void FastMath_RotateMatrix(float (*)[4][4], float (*)[4][4], float (*)[4], float (*)[4][4]);
 void FastMath_ComputeMatrixLite(float (*)[4][4], float (*)[4], float (*)[4], float (*)[4], float (*)[4][4]);
 
 // FUNCTION: 0x001FD130 GenerateLeafMeshData__22PParticleBlowingLeavesFv
