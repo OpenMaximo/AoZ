@@ -54,10 +54,10 @@ public:
     char _pad00C[0x20 - 0xC];
     int m_unk20;           // 0x020 state
     char _pad024[0x38 - 0x24];
-    Physics *m_unk38;       // 0x038 physics object
+    Physics *mpPhysics;     // 0x038 physics object
     PMNode *m_unk3C;        // 0x03C node whose frame time and flags OutputDebug reads
     char _pad040[0xD4 - 0x40];
-    Shadow *m_unkD4;        // 0x0D4 shadow object, LoadCorrectMesh
+    Shadow *mpShadow;       // 0x0D4 shadow object, LoadCorrectMesh
     char _pad0D8[0xE9 - 0xD8];
     unsigned char m_unkE9;  // 0x0E9 set on the first frame of a state
     char _pad0EA[0xF4 - 0xEA];
@@ -79,7 +79,7 @@ public:
     float m_unk18C;         // 0x18C
     u_long128 m_unk190;     // 0x190 spawn copy target, SetSpawnedFromEntity
     u_long128 m_unk1A0;     // 0x1A0 second spawn copy target, SetSpawnedFromEntity
-    int m_unk1B0;           // 0x1B0 render pass selector
+    int m_iType;            // 0x1B0 render pass selector
     char _pad1B4[0x1B8 - 0x1B4];
     float m_unk1B8[3];      // 0x1B8, written by SetRiseAndAttack
     float m_unk1C4;         // 0x1C4
