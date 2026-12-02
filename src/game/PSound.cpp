@@ -4,24 +4,15 @@
 #include "PIOPFile.h"
 #include "PCDFile.h"
 #include "PMat4.h"
+#include "Debug.h"
 
 // TODO(header): foreign declarations
-void CdsAssert(char *pFile, int nLine, char *pExpr);
 extern "C" float atan2f(float, float);
 extern "C" float Round180__Ff(float);
 extern "C" float sqrtf(float);
 extern "C" void SOUND_PlaySFXRelVol(int, unsigned int, int, int, unsigned int);
 extern "C" void SOUND_SetChannelPitch(unsigned int, int);
 extern "C" void SOUND_SetChanRelVol(unsigned int, int, int);
-class Debug {
-public:
-    // Debug size is unknown; the placeholder keeps gDebug out of small data (threshold 8 bytes).
-    char _pad000[0x10];
-    void DebugDisp(char *pStr);
-    void DebugColorDisp(char *pStr, unsigned char nColor);
-    void DebugDispPos(char *pStr, unsigned int nX, unsigned int nY, int nColor);
-};
-extern Debug gDebug;
 extern int fst_bProcessTriglets;
 extern "C" void SOUND_StopAllSounds();
 extern "C" void SOUND_SetGlobalRelVols(int, int, int, int, int, int, int, int);
