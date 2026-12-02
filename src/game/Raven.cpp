@@ -179,7 +179,7 @@ void Raven::OutputDebug() {
     char buf[0x100];
     PMNode *node = m_unk3C;
     if (node != 0) {
-        sprintf(buf, "Anim Frame = %f\n", (double)(GetFrameTime__6PMNodeFv(node)));
+        sprintf(buf, "Anim Frame = %f\n", (double)(node->GetFrameTime()));
         gDebug.DebugDisp(buf);
     }
 }
@@ -206,20 +206,20 @@ void Raven::FlyAway() {
         if (m_unk3C == 0) {
             switch (m_unk1C0) {
             case 0:
-                PlaySequence__15EntityBaseClassFPUi(this, BlueRaven_Init);
+                ((EntityBaseClass *)this)->PlaySequence(BlueRaven_Init);
                 break;
             case 1:
-                PlaySequence__15EntityBaseClassFPUi(this, BlueRaven_Init);
+                ((EntityBaseClass *)this)->PlaySequence(BlueRaven_Init);
                 break;
             case 2:
-                PlaySequence__15EntityBaseClassFPUi(this, SeaGull_Init);
+                ((EntityBaseClass *)this)->PlaySequence(SeaGull_Init);
                 break;
             default:
                 CdsAssert("Raven.cpp", 0x3B9, "false");
                 break;
             }
         }
-        SetState__15EntityBaseClassFi(this, 3);
+        ((EntityBaseClass *)this)->SetState(3);
     }
     m_unk10C &= 0xF8FFFFFF;
     GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, vec);
@@ -249,7 +249,7 @@ void Raven::FlyToFlyToPos(int nMode) {
         sceVu0Normalize(m_unk210, m_unk210);
         vec[1] = m_unk210[1] * 0.1f;
         vec[1] = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, m_unk1E0);
-        RotateTo__15EntityBaseClassFff(this, vec[1], m_unk248);
+        ((EntityBaseClass *)this)->RotateTo(vec[1], m_unk248);
     } else if (nMode == 0) {
         float *pSrc = mPlayerAPI__13EntityManager->m_unk3C ? (float *)((char *)mPlayerAPI__13EntityManager->m_unk3C + 0x80) : mPlayerAPI__13EntityManager->m_unk190;
         *(u_long128 *)tgt0 = *(u_long128 *)pSrc;
@@ -258,7 +258,7 @@ void Raven::FlyToFlyToPos(int nMode) {
         sceVu0Normalize(m_unk210, m_unk210);
         vec[1] = m_unk210[1] * 0.2f;
         vec[1] = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, tgt0);
-        RotateTo__15EntityBaseClassFff(this, vec[1], m_unk248);
+        ((EntityBaseClass *)this)->RotateTo(vec[1], m_unk248);
     }
     float keep = vec[1];
     sceVu0ScaleVector(vec, vec, m_unk240);
@@ -285,7 +285,7 @@ void Raven::SetEditableVars(char *pArg) {
         sprintf(buf, "Warning: Raven (%d), activation radius (%3.2f) <= minimum (%3.2f). Please fix!\n", m_unk4, (double)m_unk1BC, 10.0);
         printf(buf);
     }
-    CheckVariable__15EntityBaseClassFii(this, m_unk1C0, 3);
+    ((EntityBaseClass *)this)->CheckVariable(m_unk1C0, 3);
 }
 
 // FUNCTION: 0x001B2C70 OnTimerEvent__5RavenFUi
@@ -308,11 +308,11 @@ int Raven::OnHitEvent(EntityBaseClass *pAttacker, int nDamage, unsigned int nA, 
     m_unk244 -= nDamage;
     if (m_unk244 <= 0) {
         m_unk10C &= 0xF8FFFFFF;
-        EnableSleep__15EntityBaseClassFbb(this, 0, 0);
-        SetState__15EntityBaseClassFi(this, 0xC);
+        ((EntityBaseClass *)this)->EnableSleep(0, 0);
+        ((EntityBaseClass *)this)->SetState(0xC);
         return 2;
     }
-    SetState__15EntityBaseClassFi(this, 0xA);
+    ((EntityBaseClass *)this)->SetState(0xA);
     return 1;
 }
 
@@ -323,7 +323,7 @@ void Raven::OnTouchEvent(EntityBaseClass *pArg) {
     if (pArg != 0 && *(int *)((char *)pArg + 0x8) == 3 && m_unk20 == 0xD) {
         float *pSrc = mPlayerAPI__13EntityManager->m_unk3C ? (float *)((char *)mPlayerAPI__13EntityManager->m_unk3C + 0x80) : mPlayerAPI__13EntityManager->m_unk190;
         if (DistanceXZ__7MathAPIFPA4_fPA4_f((float (*)[4])pSrc, (float (*)[4])m_unk1E0) > 10.0f) {
-            SetState__15EntityBaseClassFi(this, 7);
+            ((EntityBaseClass *)this)->SetState(7);
             m_unk10C &= 0xFBFFFFFF;
             Player *pPlayer = (Player *)EntityBaseClass::mpEntMgr->m_unk505C;
             if (pPlayer == 0) {
@@ -354,7 +354,7 @@ void Raven::Execute() {
         m_unk254 = 0;
         m_unk15C = 0;
         m_unk15E = 0;
-        SetState__15EntityBaseClassFi(this, 0);
+        ((EntityBaseClass *)this)->SetState(0);
         return;
     case 0:
         m_unk10C &= 0xF8FFFFFF;
@@ -375,10 +375,10 @@ void Raven::Execute() {
         switch (m_unk1C0) {
         case 0:
         case 1:
-            PlaySequence__15EntityBaseClassFPUi(this, BlueRaven_Init);
+            ((EntityBaseClass *)this)->PlaySequence(BlueRaven_Init);
             break;
         case 2:
-            PlaySequence__15EntityBaseClassFPUi(this, SeaGull_Init);
+            ((EntityBaseClass *)this)->PlaySequence(SeaGull_Init);
             break;
         default:
             CDS_ASSERT(0xD0, 0);
@@ -389,32 +389,32 @@ void Raven::Execute() {
         m_unk1C6 = 0;
         m_unk248 = 0.01f;
         m_unk244 = 100;
-        SetState__15EntityBaseClassFi(this, 1);
+        ((EntityBaseClass *)this)->SetState(1);
         return;
     case 1:
         if (m_unkE9) {
             m_unk103 = 0xFE;
             m_unk10C |= 0x01000000;
             SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x10, 0);
-            PlaySequence__15EntityBaseClassFPUi(this, Raven_Idle1);
+            ((EntityBaseClass *)this)->PlaySequence(Raven_Idle1);
             m_unk1C4 = 0;
         }
         if (CanAttack() && m_unk1C5) {
             if (Distance__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1D0) <= m_unk1CC &&
                 !(DistanceXZ__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1E0) <= 10.0f)) {
                 m_unk103 = 0x10;
-                SetState__15EntityBaseClassFi(this, 2);
+                ((EntityBaseClass *)this)->SetState(2);
                 return;
             }
         }
         if (m_unk160 == 0) {
-            PlaySound__15EntityBaseClassFUi(this, GetSoundID(m_unk20));
+            ((EntityBaseClass *)this)->PlaySound(GetSoundID(m_unk20));
         }
         if (m_unk1C4) {
-            PlaySequence__15EntityBaseClassFPUi(this, Raven_Idle1);
+            ((EntityBaseClass *)this)->PlaySequence(Raven_Idle1);
             m_unk1C4 = 0;
         } else {
-            PlaySequence__15EntityBaseClassFPUi(this, Raven_Idle2);
+            ((EntityBaseClass *)this)->PlaySequence(Raven_Idle2);
             m_unk1C4 = 1;
         }
         return;
@@ -424,88 +424,88 @@ void Raven::Execute() {
     case 2:
         if (m_unkE9) {
             m_unk10C &= 0xFEFFFFFF;
-            PlaySequence__15EntityBaseClassFPUi(this, Raven_Rise);
+            ((EntityBaseClass *)this)->PlaySequence(Raven_Rise);
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, GetSoundID(m_unk20), 9U);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, GetSoundID(m_unk20), 0xFU);
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, GetSoundID(m_unk20), 0x18U);
+        ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 9U);
+        ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 0xFU);
+        ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 0x18U);
         if (m_unk160 == 0) {
-            SetState__15EntityBaseClassFi(this, 4);
+            ((EntityBaseClass *)this)->SetState(4);
             return;
         }
         break;
     case 3:
         if (m_unkE9) {
-            PlaySequence__15EntityBaseClassFPUi(this, Raven_Rise);
+            ((EntityBaseClass *)this)->PlaySequence(Raven_Rise);
         }
         if (m_unk160 == 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, Raven_Fly);
+            ((EntityBaseClass *)this)->PlaySequence(Raven_Fly);
         }
         if (m_unk140 == Raven_Fly) {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, GetSoundID(m_unk20), 5U);
+            ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 5U);
         } else {
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, GetSoundID(m_unk20), 9U);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, GetSoundID(m_unk20), 0xFU);
-            PlaySoundOnFrame__15EntityBaseClassFUiUi(this, GetSoundID(m_unk20), 0x18U);
+            ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 9U);
+            ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 0xFU);
+            ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 0x18U);
         }
         FlyAway();
         return;
     case 4:
         if (m_unkE9) {
-            PlaySequence__15EntityBaseClassFPUi(this, Raven_Fly);
+            ((EntityBaseClass *)this)->PlaySequence(Raven_Fly);
             m_unk248 = 0.03f;
             m_unk240 = 0.18f;
             m_unk1C6 = 0;
             m_unk258 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk4, 5U, false);
             m_unk260 = 0xF0;
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, GetSoundID(m_unk20), 5U);
+        ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 5U);
         FlyToFlyToPos(0);
         if (!(m_unk1C6 == 0 && Distance__7MathAPIFPA4_fPA4_f(RAVEN_SELF_POS, &m_unk1D0) <= m_unk1CC)) {
             if (!(Distance__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1D0) <= m_unk1CC)) {
-                SetState__15EntityBaseClassFi(this, 5);
+                ((EntityBaseClass *)this)->SetState(5);
                 return;
             }
         }
         if (GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, RAVEN_PLAYER_POS) < 45.0f &&
             DistanceXZ__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1E0) <= 10.0f) {
-            SetState__15EntityBaseClassFi(this, 6);
+            ((EntityBaseClass *)this)->SetState(6);
             return;
         }
         if (RAVEN_PM_BITS4 && (RandomIntRange__7MathAPIFii(0, 100) & 1)) {
-            PlaySound__15EntityBaseClassFUi(this, GetSoundID(1U));
+            ((EntityBaseClass *)this)->PlaySound(GetSoundID(1U));
         }
         if (m_unk260 != 0) {
             m_unk260--;
             return;
         }
-        SetState__15EntityBaseClassFi(this, 5);
+        ((EntityBaseClass *)this)->SetState(5);
         return;
     case 6:
         if (m_unkE9) {
             if (m_unk140 != Raven_Fly) {
-                PlaySequence__15EntityBaseClassFPUi(this, Raven_Fly);
+                ((EntityBaseClass *)this)->PlaySequence(Raven_Fly);
             }
             m_unk248 = 0.05f;
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, GetSoundID(m_unk20), 5U);
+        ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 5U);
         FlyToFlyToPos(0);
         if (!(m_unk1C6 == 0 && Distance__7MathAPIFPA4_fPA4_f(RAVEN_SELF_POS, &m_unk1D0) <= m_unk1CC)) {
             if (!(Distance__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1D0) <= m_unk1CC)) {
-                SetState__15EntityBaseClassFi(this, 5);
+                ((EntityBaseClass *)this)->SetState(5);
                 return;
             }
             if (!(FastMath_Fabs__Ff(GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, RAVEN_PLAYER_POS)) <= 55.0f)) {
-                SetState__15EntityBaseClassFi(this, 5);
+                ((EntityBaseClass *)this)->SetState(5);
                 return;
             }
         }
         if (Distance__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, RAVEN_SELF_POS) < 10.0f) {
-            SetState__15EntityBaseClassFi(this, 0xD);
+            ((EntityBaseClass *)this)->SetState(0xD);
             return;
         }
         if (RAVEN_PM_BITS4 && (RandomIntRange__7MathAPIFii(0, 100) & 1)) {
-            PlaySound__15EntityBaseClassFUi(this, GetSoundID(1U));
+            ((EntityBaseClass *)this)->PlaySound(GetSoundID(1U));
             return;
         }
         break;
@@ -514,20 +514,20 @@ void Raven::Execute() {
             m_unk10C |= 0x04000000;
             m_unk240 = 0.18f;
             m_unk248 = 0.0f;
-            PlaySequence__15EntityBaseClassFPUi(this, Raven_Glide);
+            ((EntityBaseClass *)this)->PlaySequence(Raven_Glide);
             m_unk1C7 = 0;
             m_unk25C = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk4, 2U, false);
         }
         FlyToFlyToPos(0);
         if (m_unk1C7 != 0) {
             m_unk10C &= 0xFBFFFFFF;
-            SetState__15EntityBaseClassFi(this, 5);
+            ((EntityBaseClass *)this)->SetState(5);
             return;
         }
         break;
     case 7:
         if (m_unkE9) {
-            PlaySequence__15EntityBaseClassFPUi(this, Raven_Grab);
+            ((EntityBaseClass *)this)->PlaySequence(Raven_Grab);
         }
         if (!(GetFrameTime__6PMNodeFv(m_unk3C) <= 5.0f)) {
             if (CanAttack()) {
@@ -555,7 +555,7 @@ void Raven::Execute() {
                 *((unsigned char *)m_unk250 + 0x1EE) = 1;
                 m_unk240 = 0.12f;
             }
-            SetState__15EntityBaseClassFi(this, 5);
+            ((EntityBaseClass *)this)->SetState(5);
             return;
         }
         break;
@@ -564,12 +564,12 @@ void Raven::Execute() {
             m_unk1C6 = 0;
             m_unk258 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk4, 3U, false);
             m_unk248 = 0.02f;
-            PlaySequence__15EntityBaseClassFPUi(this, Raven_Fly);
+            ((EntityBaseClass *)this)->PlaySequence(Raven_Fly);
         }
-        PlaySoundOnFrame__15EntityBaseClassFUiUi(this, GetSoundID(m_unk20), 5U);
+        ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 5U);
         if (m_unk250 == 0 && m_unk1C6 != 0 && CanAttack()) {
             if (Distance__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1D0) <= m_unk1CC) {
-                SetState__15EntityBaseClassFi(this, 4);
+                ((EntityBaseClass *)this)->SetState(4);
                 return;
             }
         }
@@ -582,19 +582,19 @@ void Raven::Execute() {
         }
         if (!(DistanceXZ__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1E0) <= 5.0f)) {
             m_unk248 = 0.1f;
-            SetState__15EntityBaseClassFi(this, 8);
+            ((EntityBaseClass *)this)->SetState(8);
             return;
         }
         FlyToFlyToPos(1);
         if (RAVEN_PM_BITS4 && (RandomIntRange__7MathAPIFii(0, 100) & 1)) {
-            PlaySound__15EntityBaseClassFUi(this, GetSoundID(1U));
+            ((EntityBaseClass *)this)->PlaySound(GetSoundID(1U));
             return;
         }
         break;
     case 8:
         pPos = RAVEN_PLAYER_POS;
         if (m_unkE9) {
-            PlaySequence__15EntityBaseClassFPUi(this, Raven_Land);
+            ((EntityBaseClass *)this)->PlaySequence(Raven_Land);
             SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 1, 0);
             m_unk210[2] = m_unk210[1] = m_unk210[0] = 0.0f;
             *(float **)m_unk38 = m_unk210;
@@ -612,8 +612,8 @@ void Raven::Execute() {
             }
             m_unk1C5 = 0;
             m_unk1C8 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk4, 1U, false);
-            RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float *)pPos), m_unk248);
-            SetState__15EntityBaseClassFi(this, 1);
+            ((EntityBaseClass *)this)->RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float *)pPos), m_unk248);
+            ((EntityBaseClass *)this)->SetState(1);
             return;
         }
         if (m_unk24C <= 1.0f) {
@@ -637,7 +637,7 @@ void Raven::Execute() {
             }
             m_unk250 = 0;
             m_unk254 = 0;
-            PlaySound__15EntityBaseClassFUi(this, GetSoundID(m_unk20));
+            ((EntityBaseClass *)this)->PlaySound(GetSoundID(m_unk20));
             switch (m_unk1C0) {
             case 0:
             case 1:
@@ -653,9 +653,9 @@ void Raven::Execute() {
             CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(mEffectAPI__13EntityManager, nSound, 0x020005E7U,
                 RAVEN_PLAYER_POS, &m_unk1E0, this, 0.5f, false, 0, false);
         }
-        PlaySequence__15EntityBaseClassFPUi(this, Raven_Damage);
+        ((EntityBaseClass *)this)->PlaySequence(Raven_Damage);
         if (m_unk160 == 0) {
-            SetState__15EntityBaseClassFi(this, 5);
+            ((EntityBaseClass *)this)->SetState(5);
             return;
         }
         break;
@@ -668,25 +668,25 @@ void Raven::Execute() {
                 __dl__FPv(m_unk38);
                 m_unk38 = 0;
             }
-            PlaySound__15EntityBaseClassFUi(this, GetSoundID(m_unk20));
+            ((EntityBaseClass *)this)->PlaySound(GetSoundID(m_unk20));
             switch (m_unk1C0) {
             case 0:
             case 1:
-                PlaySequence__15EntityBaseClassFPUi(this, BlueRaven_Dead);
+                ((EntityBaseClass *)this)->PlaySequence(BlueRaven_Dead);
                 break;
             case 2:
-                PlaySequence__15EntityBaseClassFPUi(this, SeaGull_Dead);
+                ((EntityBaseClass *)this)->PlaySequence(SeaGull_Dead);
                 break;
             default:
                 CDS_ASSERT(0x2DB, 0);
                 break;
             }
         }
-        WriteApparitionData__15EntityBaseClassFicUi(this, 1, -3, 0U);
-        WriteApparitionData__15EntityBaseClassFicUi(this, 0, 1, 0U);
-        SpawnBonus__15EntityBaseClassFPfii(this, BonusSpawnOffset, 1, 1);
+        ((EntityBaseClass *)this)->WriteApparitionData(1, -3, 0U);
+        ((EntityBaseClass *)this)->WriteApparitionData(0, 1, 0U);
+        ((EntityBaseClass *)this)->SpawnBonus(BonusSpawnOffset, 1, 1);
         if (m_unk160 == 0) {
-            SetState__15EntityBaseClassFi(this, -2);
+            ((EntityBaseClass *)this)->SetState(-2);
         }
         break;
     }
