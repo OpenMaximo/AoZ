@@ -4,7 +4,7 @@
 #include "PCDFile.h"
 #include "PMeshNode.h"
 
-// TODO(header): foreign declarations
+// SDK/libc and data symbol declarations (no owning header)
 extern "C" void sceVu0CopyVector(float *dst, float *src);
 extern "C" void sceVu0SubVector(float *dst, float *a, float *b);
 extern "C" float sceVu0InnerProduct(float *a, float *b);
@@ -12,7 +12,6 @@ extern "C" void sceVu0ScaleVectorXYZ(float *dst, float *src, float scale);
 extern "C" float sqrtf(float x);
 extern "C" void memcpy(void *dst, const void *src, unsigned int n);
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
-extern "C" void __dl__FPv(void *pMem);
 extern float gUnitMatrix[16];
 
 // FUNCTION: 0x0018E520 ComputeColor__6PLightFPfPf
