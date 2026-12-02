@@ -54,7 +54,9 @@ public:
     /* 0x137DC */ PScrollingTrees *mpScrollingTrees;
     char _pad137E0[0x19784 - 0x137E0];
     /* 0x19784 */ float m_unk19784;
-    char _pad19788[0x19A80 - 0x19788];
+    char _pad19788[0x19A78 - 0x19788];
+    /* 0x19A78 */ int m_unk19A78;
+    char _pad19A7C[0x19A80 - 0x19A7C];
     /* 0x19A80 */ int m_unk19A80;
     char _pad19A84[0x19B50 - 0x19A84];
 };
