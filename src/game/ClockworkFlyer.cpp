@@ -40,11 +40,8 @@ public:
     virtual void Slot0C();
     virtual int IsValidTarget();
 };
-extern "C" void *InstanceIsValid__15EntityBaseClassFUi(unsigned int nInstance);
 extern "C" float sinf(float fX);
 extern "C" float sqrtf(float fX);
-extern "C" unsigned int CreateDamageFx__15EntityBaseClassFfUi(void *pThis, float fInterval, unsigned int nFlag);
-extern "C" void ChangeDamageFxInterval__15EntityBaseClassFUif(void *pThis, unsigned int nFx, float fInterval);
 extern "C" float *GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc(void *pThis, struct tagWaypointGroup *pGroup, unsigned int nIndex, unsigned char &rbFlag);
 extern void *mpEntMgr__15EntityBaseClass;
 extern void *mPlayerAPI__13EntityManager;
@@ -54,11 +51,6 @@ extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *pThis, unsigned int nType
 extern "C" void *__ct__7PhysicsFv(void *pThis);
 extern "C" void *__nw__FUi(unsigned int nSize);
 extern "C" void *__ct__6ShadowFQ26Shadow10ShadowTypeUi(void *pThis, int nType, unsigned int nArg);
-extern "C" void WriteApparitionData__15EntityBaseClassFicUi(void *pThis, int nA, char cB, unsigned int nC);
-extern "C" void PlaySequence__15EntityBaseClassFPUi(void *pThis, unsigned int *pSeq);
-extern "C" void PlaySound__15EntityBaseClassFUi(void *pThis, unsigned int nSound);
-extern "C" void StopAllSoundsByObject__15EntityBaseClassFv(void *pThis);
-extern "C" void SpawnBonus__15EntityBaseClassFPfii(void *pThis, float *pOffset, int nA, int nB);
 extern float m_vBonusSpawnOffset[4];
 extern "C" struct tagWaypointGroup *GetWaypointGroupInfo__15WaypointManagerFUi(void *pThis, unsigned int nGroupId);
 extern "C" int sprintf(char *pBuf, const char *pFmt, ...);
@@ -96,11 +88,8 @@ public:
 };
 struct PosBlock { float x; float y; float z; };
 extern "C" ZinShell *Spawn__13EntityManagerFUibi(void *, unsigned int, int, bool);
-extern "C" void EnableSleep__15EntityBaseClassFbb(void *, bool, bool);
 extern "C" void SetShellStartAndDest__8ZinShellFRA4_fRA4_f(void *, float (*)[4], float (*)[4]);
-extern "C" void TriggerBGAnim__15EntityBaseClassFUiibUi(void *, unsigned int, int, bool, unsigned int);
 extern "C" ZinShell *GetPtrToApparition__13EntityManagerFUi(void *, unsigned int);
-extern "C" void RemoveFromAttackSystem__15EntityBaseClassFv(void *);
 extern "C" float Round180__Ff(float f);
 struct tagWaypointGroup {
     char _pad000[4];
@@ -362,7 +351,7 @@ void ClockworkFlyer::FaceTarget(float fAngle) {
 // FUNCTION: 0x001E9520 GetTarget__14ClockworkFlyerFv
 ClockworkFlyer *ClockworkFlyer::GetTarget() {
     if (m_unk248 != 0) {
-        m_pTarget = InstanceIsValid__15EntityBaseClassFUi((unsigned int)m_unk248);
+        m_pTarget = InstanceIsValid((unsigned int)m_unk248);
         if (m_pTarget == 0 || ((EntityBaseVtSlots *)m_pTarget)->IsValidTarget() == 0) {
             m_pTarget = mPlayerAPI__13EntityManager;
             if (m_pTarget == 0) {
@@ -595,11 +584,11 @@ int ClockworkFlyer::OnHitEvent(EntityBaseClass *pOther, int nDmg, unsigned int a
         return 2;
     }
     if ((float)m_unk284 < 213.75f && m_unk28C == 0) {
-        m_unk28C = (char *)CreateDamageFx__15EntityBaseClassFfUi(this, 90.0f, 0);
+        m_unk28C = (char *)CreateDamageFx(90.0f, 0);
     }
     if ((float)m_unk284 < 85.5f) {
         if (m_unk28C != 0) {
-            ChangeDamageFxInterval__15EntityBaseClassFUif(this, (unsigned int)m_unk28C, 20.0f);
+            ChangeDamageFxInterval((unsigned int)m_unk28C, 20.0f);
         }
     }
     m_unk238 = a;
@@ -658,7 +647,7 @@ void ClockworkFlyer::Execute() {
     GetGroundPos__7PhysicsFv(sp1E0, *(void **)(*(char **)(gEng + 0x1883C) + 0x38));
     m_unk240 = sp1E0[1];
     if (m_unk38 != 0 && SulfurCheck__7PhysicsFv(m_unk38) != 0) {
-        WriteApparitionData__15EntityBaseClassFicUi(this, 0, 1, 0U);
+        WriteApparitionData(0, 1, 0U);
         if (m_unk38 != 0) {
             __dl__FPv(m_unk38);
         }
@@ -768,9 +757,9 @@ void ClockworkFlyer::Execute() {
                     SetState(0);
                     return;
                 }
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_LoadMeshSeq);
+                PlaySequence((unsigned int *)ClockworkFlyer_LoadMeshSeq);
                 *(int *)((char *)m_unk38 + 0x84) = 0x40000000;
-                PlaySound__15EntityBaseClassFUi(this, 0x4DU);
+                PlaySound(0x4DU);
                 nState = DetermineStateByDistance();
                 SetState(nState);
                 return;
@@ -789,10 +778,10 @@ void ClockworkFlyer::Execute() {
                     CdsAssert(lit_0026C2B0, 0x1C5, lit_0026C340);
                 }
                 m_unk23C = temp_v0_11->m_unk4;
-                EnableSleep__15EntityBaseClassFbb(this, 0, 0);
+                EnableSleep(0, 0);
                 if (m_unk1E4 == 3) {
                     temp_v0_11->m_unk22C = 1;
-                    PlaySound__15EntityBaseClassFUi(this, 0x4DU);
+                    PlaySound(0x4DU);
                 }
                 temp_v0_12 = m_unk3C;
                 var_v1 = (float *)&_pad190;
@@ -826,28 +815,28 @@ void ClockworkFlyer::Execute() {
                 }
                 goto block_95;
             case 2:
-                TriggerBGAnim__15EntityBaseClassFUiibUi(this, m_unk1F8, -1, 0, 0);
+                TriggerBGAnim(m_unk1F8, -1, 0, 0);
                 SetState(1);
-                PlaySound__15EntityBaseClassFUi(this, 0x4DU);
+                PlaySound(0x4DU);
                 return;
             case 5:
-                TriggerBGAnim__15EntityBaseClassFUiibUi(this, m_unk1F8, -1, 0, 0);
+                TriggerBGAnim(m_unk1F8, -1, 0, 0);
                 SetState(2);
-                PlaySound__15EntityBaseClassFUi(this, 0x4DU);
+                PlaySound(0x4DU);
                 return;
             case 4:
-                PlaySound__15EntityBaseClassFUi(this, 0x4DU);
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_LoadMeshSeq);
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_IdleSeq);
+                PlaySound(0x4DU);
+                PlaySequence((unsigned int *)ClockworkFlyer_LoadMeshSeq);
+                PlaySequence((unsigned int *)ClockworkFlyer_IdleSeq);
                 *(int *)((char *)m_unk38 + 0x84) = 0x40000000;
                 nState = DetermineStateByDistance();
                 SetState(nState);
                 return;
             case 7:
-                TriggerBGAnim__15EntityBaseClassFUiibUi(this, m_unk1F8, -1, 0, 0);
+                TriggerBGAnim(m_unk1F8, -1, 0, 0);
                 SetState(2);
-                PlaySound__15EntityBaseClassFUi(this, 0x4DU);
-                PlaySound__15EntityBaseClassFUi(this, 0x1F9U);
+                PlaySound(0x4DU);
+                PlaySound(0x1F9U);
                 return;
             case 0:
             case 6:
@@ -864,8 +853,8 @@ void ClockworkFlyer::Execute() {
             temp_v0_28 = GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, m_unk23C);
             if (temp_v0_28 == 0 || temp_v0_28->m_unk22D != 0) {
                 SetState(3);
-                EnableSleep__15EntityBaseClassFbb(this, 1, 0);
-                PlaySound__15EntityBaseClassFUi(this, 0x4DU);
+                EnableSleep(1, 0);
+                PlaySound(0x4DU);
                 return;
             }
         }
@@ -873,7 +862,7 @@ void ClockworkFlyer::Execute() {
     case 1:
     case 11:
         if (*((unsigned char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_JumpFromShellSeq);
+            PlaySequence((unsigned int *)ClockworkFlyer_JumpFromShellSeq);
         }
         FaceTarget(0.05f);
         if (m_unk160 == 0) {
@@ -885,7 +874,7 @@ void ClockworkFlyer::Execute() {
     case 2:
     case 12:
         if (*((unsigned char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_DiveDownFromCheeseSeq);
+            PlaySequence((unsigned int *)ClockworkFlyer_DiveDownFromCheeseSeq);
         }
         FaceTarget(0.05f);
         if (m_unk160 == 0) {
@@ -897,7 +886,7 @@ void ClockworkFlyer::Execute() {
     case 3:
     case 13:
         if (*((unsigned char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_JumpFromShellSeq);
+            PlaySequence((unsigned int *)ClockworkFlyer_JumpFromShellSeq);
         }
         FaceTarget(0.05f);
         if (m_unk160 == 0) {
@@ -909,7 +898,7 @@ void ClockworkFlyer::Execute() {
     case 4:
     case 14:
         if (*((unsigned char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_DartSeq);
+            PlaySequence((unsigned int *)ClockworkFlyer_DartSeq);
         }
         RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])&m_unk2B0), 0.05f);
         if ((FlyerFlyTo(&m_unk2B0, 0.5f, 0.2f) != 0) && (GetNextPosition(m_unk2B0) == 0)) {
@@ -920,9 +909,9 @@ void ClockworkFlyer::Execute() {
     case 5:
     case 15:
         if (*((unsigned char *)this + 0xE9) != 0) {
-            RemoveFromAttackSystem__15EntityBaseClassFv(this);
-            EnableSleep__15EntityBaseClassFbb(this, 1, 0);
-            PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_IdleSeq);
+            RemoveFromAttackSystem();
+            EnableSleep(1, 0);
+            PlaySequence((unsigned int *)ClockworkFlyer_IdleSeq);
             temp_v1_7 = (float *)m_unk38;
             if (temp_v1_7 != 0) {
                 *(u_long128 *)temp_v1_7 = sp40;
@@ -938,8 +927,8 @@ void ClockworkFlyer::Execute() {
     case 6:
     case 16:
         if (*((unsigned char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_TauntSeq);
-            PlaySound__15EntityBaseClassFUi(this, 0x4E56U);
+            PlaySequence((unsigned int *)ClockworkFlyer_TauntSeq);
+            PlaySound(0x4E56U);
         }
         PitchLevelOut();
         FaceTarget(0.05f);
@@ -951,7 +940,7 @@ void ClockworkFlyer::Execute() {
     case 7:
     case 17:
         if (*((unsigned char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_FlyNoZSeq);
+            PlaySequence((unsigned int *)ClockworkFlyer_FlyNoZSeq);
         }
         {
             ClockworkFlyer *pTgt = GetTarget();
@@ -998,7 +987,7 @@ void ClockworkFlyer::Execute() {
     case 8:
     case 18:
         if (*((unsigned char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_FlyNoZSeq);
+            PlaySequence((unsigned int *)ClockworkFlyer_FlyNoZSeq);
         }
         {
             char *pDist = (m_unk3C != 0) ? m_unk3C + 0x80 : (char *)this + 0x190;
@@ -1042,11 +1031,11 @@ void ClockworkFlyer::Execute() {
             sceVu0SubVector(sp1C0, m_unk290, (float *)var_a2_3);
             sceVu0OuterProduct(sp1D0, sp1C0, sp1B0);
             if (sp1D0[1] < 0.0f) {
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_DartLeftSeq);
+                PlaySequence((unsigned int *)ClockworkFlyer_DartLeftSeq);
             } else {
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_DartRightSeq);
+                PlaySequence((unsigned int *)ClockworkFlyer_DartRightSeq);
             }
-            PlaySound__15EntityBaseClassFUi(this, 0x46U);
+            PlaySound(0x46U);
         }
         if (DoDartTasks() == 0 && m_unk160 == 0) {
             SetState(0xA);
@@ -1056,7 +1045,7 @@ void ClockworkFlyer::Execute() {
     }
     case 20: {
         if (*((unsigned char *)this + 0xE9) != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_DartSeq);
+            PlaySequence((unsigned int *)ClockworkFlyer_DartSeq);
         }
         if (DoDartTasks() != 0) {
             return;
@@ -1071,8 +1060,8 @@ void ClockworkFlyer::Execute() {
             if (temp_a0_4 != 0 && (*(unsigned short *)((char *)temp_a0_4 + 0x106) & 2)) {
                 SetPhysicsType__7PhysicsFUiPA4_f(temp_a0_4, 0x10U, 0);
             }
-            PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_DivePrepSeq);
-            PlaySound__15EntityBaseClassFUi(this, 0x4BU);
+            PlaySequence((unsigned int *)ClockworkFlyer_DivePrepSeq);
+            PlaySound(0x4BU);
         }
         FaceTarget(0.05f);
         if (m_unk160 == 0) {
@@ -1084,9 +1073,9 @@ void ClockworkFlyer::Execute() {
     case 23: {
         if (*((unsigned char *)this + 0xE9) != 0) {
             if (MathAPI::RandomIntRange(0, 1) == 0) {
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_DiveFinishLeftSeq);
+                PlaySequence((unsigned int *)ClockworkFlyer_DiveFinishLeftSeq);
             } else {
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_DiveFinishRightSeq);
+                PlaySequence((unsigned int *)ClockworkFlyer_DiveFinishRightSeq);
             }
         }
         PitchLevelOut();
@@ -1133,7 +1122,7 @@ void ClockworkFlyer::Execute() {
                 SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x12U, 0);
                 *(int *)((char *)m_unk38 + 0x110) = 0x3DCCCCCD;
                 m_unk10C &= 0xFEFFFFFF;
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_SlamFirstSeq);
+                PlaySequence((unsigned int *)ClockworkFlyer_SlamFirstSeq);
                 break;
             default:
             case 0x1:
@@ -1143,7 +1132,7 @@ void ClockworkFlyer::Execute() {
             case 0x8:
             case 0xC:
             case 0x4:
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_HitSeq);
+                PlaySequence((unsigned int *)ClockworkFlyer_HitSeq);
                 break;
             }
         }
@@ -1160,9 +1149,9 @@ void ClockworkFlyer::Execute() {
             } else {
 block_236:
                 SetPhysicsType__7PhysicsFUiPA4_f(pPh, 0x10U, 0);
-                StopAllSoundsByObject__15EntityBaseClassFv(this);
-                PlaySound__15EntityBaseClassFUi(this, 0x47U);
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_SlamSecondSeq);
+                StopAllSoundsByObject();
+                PlaySound(0x47U);
+                PlaySequence((unsigned int *)ClockworkFlyer_SlamSecondSeq);
             }
         }
         {
@@ -1179,7 +1168,7 @@ block_236:
             if (m_unk160 == 0) {
                 if (pCur == (void *)&ClockworkFlyer_SlamSecondSeq) {
                     m_unk10C |= 0x01000000;
-                    PlaySound__15EntityBaseClassFUi(this, 0x4DU);
+                    PlaySound(0x4DU);
                     SetState(DetermineStateByDistance());
                     return;
                 }
@@ -1193,7 +1182,7 @@ block_236:
     }
     case 26: {
         if (*((unsigned char *)this + 0xE9) != 0) {
-            SpawnBonus__15EntityBaseClassFPfii(this, m_vBonusSpawnOffset, 1, 1);
+            SpawnBonus(m_vBonusSpawnOffset, 1, 1);
             m_unk10C &= 0xF8FFFFFF;
             if (MathAPI::RandomIntRange(0, 1) == 0) {
                 SetState(0x11);
@@ -1202,7 +1191,7 @@ block_236:
             if (m_unk38 != 0) {
                 SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x12U, 0);
             }
-            PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_DeadSeq);
+            PlaySequence((unsigned int *)ClockworkFlyer_DeadSeq);
         }
         if (m_unk160 == 0) {
             SetState(0x11);
@@ -1213,11 +1202,11 @@ block_236:
     case 27: {
         if (*((unsigned char *)this + 0xE9) != 0) {
             m_unk10C &= 0xF8FFFFFF;
-            EnableSleep__15EntityBaseClassFbb(this, false, false);
-            WriteApparitionData__15EntityBaseClassFicUi(this, 1, -3, 0U);
-            WriteApparitionData__15EntityBaseClassFicUi(this, 0, 1, 0U);
-            StopAllSoundsByObject__15EntityBaseClassFv(this);
-            PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_DestroyedSeq);
+            EnableSleep(false, false);
+            WriteApparitionData(1, -3, 0U);
+            WriteApparitionData(0, 1, 0U);
+            StopAllSoundsByObject();
+            PlaySequence((unsigned int *)ClockworkFlyer_DestroyedSeq);
             DestroyDamageFx((unsigned int)m_unk28C);
             m_unk28C = 0;
             if (m_unkD4 != 0) {
