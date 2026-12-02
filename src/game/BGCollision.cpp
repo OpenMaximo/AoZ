@@ -874,16 +874,25 @@ int BGCollision::GridCheck(float (*pArr)[2][4], PMat4 *pMat, STCollisionNode **p
 }
 #undef GC_NEIGHBOUR
 
-// FUNCTION: 0x0016F340 FindGroundPos__FP15STCollisionPolyPA4_f
+// DRAFT: 0x0016F340 FindGroundPos__FP15STCollisionPolyPA4_f
+// note: DIFF 72 words; the original is hand-written leaf asm (bc1tl with nop slots, addi v0, paddub v0 for 0, lw interleaved with VU0 ops, no mtc1/c.lt.s hazard nops), which MWCC never emits; tried early returns (77), paddub for nRet (72), hoisted pV1/pV2 loads (75), hoisted fEps (72).
+// Ray (vf26 origin, vf27 direction, set by the caller) against triangle pPoly; vf3..vf14 are scratch.
 static int FindGroundPos(STCollisionPoly *pPoly, float (*pOut)[4])
 {
+    u_long128 *pV0 = pPoly->m_unk0;
+    float *pV1;
+    float *pV2;
+    float fEps;
+    float fU;
+    float fV;
+    float fW;
+    int nBits;
+    int nRet;
+
     asm {
-        .set noreorder
-        lw v1, 0x0(a0)
-        lqc2 vf3, 0x10(a0)
-        lqc2 vf4, 0x0(v1)
+        lqc2 vf3, 0x10(pPoly)
+        lqc2 vf4, 0x0(pV0)
         vmul.xyz vf9, vf27, vf3
-        lw v1, 0x4(a0)
         vsub.xyz vf7, vf26, vf4
         vmul.xyz vf8, vf7, vf3
         vaddy.x vf9, vf9, vf9y
@@ -891,9 +900,12 @@ static int FindGroundPos(STCollisionPoly *pPoly, float (*pOut)[4])
         vaddy.x vf8, vf8, vf8y
         vaddz.x vf8, vf8, vf8z
         vdiv Q, vf8x, vf9x
-        lqc2 vf5, 0x0(v1)
-        lw v1, 0x8(a0)
-        lqc2 vf6, 0x0(v1)
+    }
+    pV1 = pPoly->m_unk4;
+    pV2 = pPoly->m_unk8;
+    asm {
+        lqc2 vf5, 0x0(pV1)
+        lqc2 vf6, 0x0(pV2)
         vsub.xyz vf5, vf5, vf4
         vsub.xyz vf6, vf6, vf4
         vwaitq
@@ -907,9 +919,9 @@ static int FindGroundPos(STCollisionPoly *pPoly, float (*pOut)[4])
         vaddz.x vf13, vf13, vf13z
         vmax.x vf3, vf9, vf13
         vrsqrt Q, vf5w, vf3x
-        lui v1, 0xB3D6
-        ori v1, v1, 0xBF95
-        mtc1 v1, f1
+    }
+    fEps = -1.0e-7f;
+    asm {
         vwaitq
         vmulq.xyz vf5, vf5, Q
         vmulq.xyz vf6, vf6, Q
@@ -928,43 +940,44 @@ static int FindGroundPos(STCollisionPoly *pPoly, float (*pOut)[4])
         vaddz.x vf11, vf11, vf11z
         vmula.x ACC, vf9, vf10
         vmsub.x vf12, vf8, vf11
-        qmfc2.ni v1, vf12
-        mtc1 v1, f0
-        paddub v0, zero, zero
-        c.lt.s f0, f1
-        bc1tl fgp_ret
-        nop
-        vmul.xyz vf13, vf5, vf5
-        vaddy.x vf13, vf13, vf13y
-        vaddz.x vf13, vf13, vf13z
-        vmula.x ACC, vf13, vf11
-        vmsub.x vf14, vf8, vf10
-        qmfc2.ni v1, vf14
-        mtc1 v1, f0
-        c.lt.s f0, f1
-        bc1tl fgp_ret
-        nop
-        vaddx.x vf12, vf12, vf14x
-        vmula.x ACC, vf13, vf9
-        vmsub.x vf13, vf8, vf8
-        vabs.x vf13, vf13
-        vsub.x vf10, vf13, vf12
-        qmfc2.ni v1, vf10
-        mtc1 v1, f0
-        c.lt.s f0, f1
-        bc1tl fgp_ret
-        nop
-        .word 0x4A0303BD
-        addi v0, zero, 0x1
-        vwaitq
-        vmulq.xyz vf7, vf7, Q
-        vadd.xyzw vf7, vf7, vf4
-        vmove.w vf7, vf0
-        sqc2 vf7, 0x0(a1)
-    fgp_ret:
-        jr ra
-        nop
+        qmfc2.ni nBits, vf12
+        mtc1 nBits, fU
     }
+    nRet = 0;
+    if (!(fU < fEps)) {
+        asm {
+            vmul.xyz vf13, vf5, vf5
+            vaddy.x vf13, vf13, vf13y
+            vaddz.x vf13, vf13, vf13z
+            vmula.x ACC, vf13, vf11
+            vmsub.x vf14, vf8, vf10
+            qmfc2.ni nBits, vf14
+            mtc1 nBits, fV
+        }
+        if (!(fV < fEps)) {
+            asm {
+                vaddx.x vf12, vf12, vf14x
+                vmula.x ACC, vf13, vf9
+                vmsub.x vf13, vf8, vf8
+                vabs.x vf13, vf13
+                vsub.x vf10, vf13, vf12
+                qmfc2.ni nBits, vf10
+                mtc1 nBits, fW
+            }
+            if (!(fW < fEps)) {
+                asm {
+                    vsqrt Q, vf3x
+                    vwaitq
+                    vmulq.xyz vf7, vf7, Q
+                    vadd.xyzw vf7, vf7, vf4
+                    vmove.w vf7, vf0
+                    sqc2 vf7, 0x0(pOut)
+                }
+                nRet = 1;
+            }
+        }
+    }
+    return nRet;
 }
 
 // DRAFT: 0x0016F490 GetGround__11BGCollisionFPA4_fUi
@@ -1454,16 +1467,23 @@ int BGCollision::CheckIntersect(float (&pA)[4], float (&pB)[4], float (*pC)[4], 
     return ret;
 }
 
-// FUNCTION: 0x00170910 BoxLineCheck__FPA2_A4_f
+// DRAFT: 0x00170910 BoxLineCheck__FPA2_A4_f
+// note: DIFF 8 words; the original is hand-written leaf asm: mask in t0 (ours v1, also tried long) and `addi v0,zero,0` (MWCC emits daddu); single exit (27, early returns 31) and lui after vmove (23), vsub before the 2nd test (8, compiler fills the delay slot).
+// Segment (vf26 start, vf27 delta, set by the caller) against the box centre pBox[0] / half-extent pBox[1].
 static int BoxLineCheck(float (*pBox)[2][4])
 {
+    int nHalf;
+    int nMask;
+    int nRet;
+
     asm {
-        .set noreorder
-        lqc2 vf3, 0x0(a0)
-        lqc2 vf8, 0x10(a0)
+        lqc2 vf3, 0x0(pBox)
+        lqc2 vf8, 0x10(pBox)
         vmove.xyzw vf4, vf27
-        lui v0, 0x3F00
-        qmtc2.ni v0, vf1
+    }
+    nHalf = 0x3F000000; // 0.5f
+    asm {
+        qmtc2.ni nHalf, vf1
         vmulx.xyz vf4, vf4, vf1x
         vadd.xyz vf1, vf4, vf26
         vsub.xyz vf1, vf1, vf3
@@ -1471,30 +1491,36 @@ static int BoxLineCheck(float (*pBox)[2][4])
         vabs.xyz vf9, vf4
         vadd.xyz vf9, vf9, vf8
         vsub.xyz vf9, vf9, vf2
-        qmfc2.ni t0, vf9
-        pcgtw t0, zero, t0
-        bnez t0, box_ret
-        addi v0, zero, 0x0
-        prot3w t0, t0
-        bnez t0, box_ret
-        vsub.xyz vf3, vf26, vf3
-        vopmula.xyz ACC, vf4, vf3
-        vopmsub.xyz vf3, vf3, vf4
-        vabs.xyz vf6, vf4
-        vabs.xyz vf7, vf3
-        vopmula.xyz ACC, vf8, vf6
-        vsub.xyz vf9, vf0, vf6
-        vopmsub.xyz vf6, vf9, vf8
-        vsub.xyz vf9, vf7, vf6
-        qmfc2.ni t0, vf9
-        pcgtw v0, zero, t0
-        bnez v0, box_ret
-        nop
-        prot3w v0, v0
-    box_ret:
-        jr ra
-        nop
+        qmfc2.ni nMask, vf9
+        pcgtw nMask, zero, nMask
     }
+    nRet = 0;
+    if (nMask == 0) {
+        asm {
+            prot3w nMask, nMask
+            vsub.xyz vf3, vf26, vf3
+        }
+        if (nMask == 0) {
+            asm {
+                vopmula.xyz ACC, vf4, vf3
+                vopmsub.xyz vf3, vf3, vf4
+                vabs.xyz vf6, vf4
+                vabs.xyz vf7, vf3
+                vopmula.xyz ACC, vf8, vf6
+                vsub.xyz vf9, vf0, vf6
+                vopmsub.xyz vf6, vf9, vf8
+                vsub.xyz vf9, vf7, vf6
+                qmfc2.ni nMask, vf9
+                pcgtw nRet, zero, nMask
+            }
+            if (nRet == 0) {
+                asm {
+                    prot3w nRet, nRet
+                }
+            }
+        }
+    }
+    return nRet;
 }
 
 // FUNCTION: 0x001709A0 GetGroundPos__11BGCollisionFPA4_f
