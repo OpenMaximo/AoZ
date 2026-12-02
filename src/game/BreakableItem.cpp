@@ -6,7 +6,7 @@
 #include "PMNode.h"
 #include "pad.h"
 
-// TODO(header): foreign declarations
+// TODO(header): foreign declarations -- left: class is a stand-in without the EntityBaseClass base; MathAPI::Distance is non-static in MathAPI.h; statics/data not declared in batch-01 headers; libc/SDK has no game owner
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 extern "C" int printf(const char *pFmt, ...);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
