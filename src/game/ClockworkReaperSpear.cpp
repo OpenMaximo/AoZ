@@ -6,18 +6,16 @@
 #include "PMNode.h"
 #include "PParticleManager.h"
 #include "Debug.h"
+#include "MathAPI.h"
 #include "types.h"
 
 // TODO(header): foreign declarations
-// Round180 is a free function in PMat4.cpp; MathAPI.h declares DistanceXZ and GetForwardVector non-static,
-// but the original calls pass no object (static), so the mangled calls stay.
+// Round180 is a free function in PMat4.cpp
 extern "C" void sceVu0Normalize(float *pDst, float *pSrc); // SDK, no game owner
 extern "C" float atan2f(float fY, float fX); // libm/SDK, no game owner
 extern "C" float sqrtf(float fX); // libm/SDK, no game owner
 extern "C" float Round180__Ff(float fAngle);
 extern u_long128 mHitPos__15EntityBaseClass; // EntityBaseClass static, not declared in EntityBaseClass.h
-extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(void *pA, void *pB);
-extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *pThis, float *pOut);
 // Data symbols with no owning file.
 extern char gGfxEng[1504384];
 extern char gEng[105360];
@@ -135,7 +133,7 @@ void ClockworkReaperSpear::Execute() {
         m_unk10C &= 0xF8FFFFFF;
         m_unk10C |= 0x041B1902;
         m_unk38->SetPhysicsType(0x12, 0);
-        GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, vec);
+        MathAPI::GetForwardVector(this, vec);
         vec[0] *= 0.8f;
         vec[2] *= 0.8f;
         *(unsigned int *)((char *)m_unk38 + 0x110) = 0;
@@ -156,7 +154,7 @@ void ClockworkReaperSpear::Execute() {
         void *pPlayerNode = *(void **)((char *)pPlayer + 0x3C);
         void *pPlayerPos = (pPlayerNode != 0) ? (void *)((char *)pPlayerNode + 0x80) : (void *)((char *)pPlayer + 0x190);
         void *pThisPos = (m_unk3C != 0) ? (void *)((char *)m_unk3C + 0x80) : (void *)((char *)this + 0x190);
-        if (DistanceXZ__7MathAPIFPA4_fPA4_f(pThisPos, pPlayerPos) < 10.0f) {
+        if (MathAPI::DistanceXZ((float (*)[4])pThisPos, (float (*)[4])pPlayerPos) < 10.0f) {
             *(unsigned int *)((char *)m_unk38 + 0x110) = 0x3CF5C28F;
         }
         OrientSpear();

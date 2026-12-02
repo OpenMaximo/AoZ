@@ -20,7 +20,6 @@ extern unsigned char __vt__11SpitterItem[];
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
 extern "C" float FastMath_Fabs__Ff(float fValue);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(void *pThis, float (*pA)[4], float (*pB)[4]);
 extern "C" int GetGroundPos__7MathAPIFPA4_f(void *pThis, float (*pPos)[4]);
 extern "C" void SetFrameRate__6PMNodeFfb(void *pThis, float fRate, bool bFlag);
 extern "C" tagWaypointGroup *GetWaypointGroupInfo__15WaypointManagerFUi(void *pThis, unsigned int nGroupId);
@@ -282,7 +281,7 @@ void SpitterItem::Execute() {
             }
             void *pNode2 = *(void **)((char *)this + 0x3C);
             float *pDst2 = (pNode2 != 0) ? *(float **)((char *)pNode2 + 0x80) : *(float **)((char *)this + 0x190);
-            if (Distance__7MathAPIFPA4_fPA4_f((void *)((char *)this + 0x1F0), (float (*)[4])pDst2, (float (*)[4])((char *)this + 0x1F0)) <= aReachDst) {
+            if (MathAPI::Distance((float (*)[4])((char *)this + 0x1F0), (float (*)[4])pDst2) <= aReachDst) {
                 if (GetNextPosition(*(float (*)[4])((char *)this + 0x1F0)) == 0) {
                     SetState__15EntityBaseClassFi(this, -2);
                     return;

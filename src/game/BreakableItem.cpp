@@ -7,12 +7,11 @@
 #include "CameraAPI.h"
 #include "PMNode.h"
 #include "pad.h"
+#include "MathAPI.h"
 
-// TODO(header): foreign declarations -- left: libc/SDK symbols; MathAPI::Distance/GetForwardVector are non-static in MathAPI.h but the original calls them without this; gPad and tables are data
+// TODO(header): foreign declarations -- left: libc/SDK symbols; gPad and tables are data
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 extern "C" int printf(const char *pFmt, ...);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
-extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(EntityBaseClass *pOwner, float (*pOut)[4]);
 extern "C" void sceVu0SubVector(float *pOut, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
 extern Pad gPad;
@@ -189,7 +188,7 @@ void BreakableItem::Execute() {
             } else {
                 pEnt = (char *)this + 0x190;
             }
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pEnt, (float (*)[4])pPos) <= m_unk1B4) {
+            if (MathAPI::Distance((float (*)[4])pEnt, (float (*)[4])pPos) <= m_unk1B4) {
                 PlaySequence(pEntry->m_unk0);
                 WriteApparitionData(2, 1, 0);
                 gPad.SetVibrate((Pad::VibType)1, 10);
@@ -220,7 +219,7 @@ void BreakableItem::Execute() {
             RemoveFromBGAnimList();
             WriteApparitionData(1, -3, 0);
             if (m_unk1B0 == 4) {
-                GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, (float (*)[4])fVec);
+                MathAPI::GetForwardVector(this, fVec);
                 fScale = 0.1f;
                 fVec[0] *= fScale;
                 fVec[2] *= fScale;
