@@ -23,12 +23,12 @@ int PMeshNodeAnimDataTable::Load(PPakFile *pFile, ePsx2FileVersion eVersion) {
     if (((PCDFile *)pFile)->Read(&m_unk10, 0x20) != 0x20) {
         return 0;
     }
-    m_unk0C = (PMeshNodeAnimData *)__construct_new_array(__nwa__FUi(m_unk08 * 0x18 + 0x10), (void (*)(void *))__ct__17PMeshNodeAnimDataFv, (void (*)(void *, short))__dt__17PMeshNodeAnimDataFv, 0x18, m_unk08);
-    if (m_unk0C == 0) {
+    mpAnimTable = (PMeshNodeAnimData *)__construct_new_array(__nwa__FUi(m_unk08 * 0x18 + 0x10), (void (*)(void *))__ct__17PMeshNodeAnimDataFv, (void (*)(void *, short))__dt__17PMeshNodeAnimDataFv, 0x18, m_unk08);
+    if (mpAnimTable == 0) {
         CdsAssert("PMeshNodeAnimDataTable.cpp", 0x2F, "mpAnimTable");
     }
     for (unsigned int i = 0; i < m_unk08; i++) {
-        if (m_unk0C[i].Load(pFile, eVersion) == 0) {
+        if (mpAnimTable[i].Load(pFile, eVersion) == 0) {
             return 0;
         }
     }
@@ -42,9 +42,9 @@ int PMeshNodeAnimDataTable::Load(PPakFile *pFile, ePsx2FileVersion eVersion) {
 // FUNCTION: 0x00191700 __dt__22PMeshNodeAnimDataTableFv
 PMeshNodeAnimDataTable::~PMeshNodeAnimDataTable() {
     *(unsigned char **)this = __vt__22PMeshNodeAnimDataTable;
-    if (m_unk0C != 0) {
-        __destroy_new_array(m_unk0C, (void (*)(void *, short))__dt__17PMeshNodeAnimDataFv);
-        m_unk0C = 0;
+    if (mpAnimTable != 0) {
+        __destroy_new_array(mpAnimTable, (void (*)(void *, short))__dt__17PMeshNodeAnimDataFv);
+        mpAnimTable = 0;
     }
     m_unk08 = 0;
     if (this != 0) {
@@ -59,7 +59,7 @@ PMeshNodeAnimDataTable::PMeshNodeAnimDataTable() {
     m_unk04 = 0;
     *(unsigned char **)this = __vt__22PMeshNodeAnimDataTable;
     m_unk08 = 0;
-    m_unk0C = 0;
+    mpAnimTable = 0;
     m_unk04 = 5;
     m_unk10 = 0x44FFE000;
 }

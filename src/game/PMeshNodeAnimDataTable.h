@@ -18,7 +18,7 @@ public:
     char _pad00[4];                  // 0x00 vtable pointer
     int m_unk04;                     // 0x04 PResource field
     unsigned int m_unk08;            // 0x08 record count
-    PMeshNodeAnimData *m_unk0C;      // 0x0C record array
+    PMeshNodeAnimData *mpAnimTable;  // 0x0C record array
     unsigned int m_unk10;            // 0x10 first word of the pak block
     char _pad14[0x1C];               // 0x14
 };
