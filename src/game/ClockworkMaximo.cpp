@@ -7,8 +7,13 @@
 #include "PMNode.h"
 #include "PSkeleton.h"
 #include "Physics.h"
+#include "Shield.h"
+#include "Projectile.h"
+#include "EntityManager.h"
+#include "PResourceManager.h"
+#include "TimerAPI.h"
 
-// TODO(header): foreign declarations
+// TODO(header): foreign declarations -- left: ClockworkMaximoVirtuals/VirtualSlots (vtable views, ClockworkMaximo does not derive from EntityBaseClass), Shadow stand-in (Shadow.h lacks ctor and field 0x0C), non-static MathAPI decls in MathAPI.h, RequestAttack (header returns void, call uses the int), Round180 (PMat4.h lacks it), EntityBaseClass ctor/dtor (base subobject), data/SDK symbols
 // Leading virtuals of ClockworkMaximo's vtable (__vt__15ClockworkMaximo); a call
 // through this view loads the slot into $t9 as the original's virtual calls do.
 class PLightManager;
@@ -40,12 +45,6 @@ extern unsigned int CMaximo_HammerWalkSeq[];
 extern "C" void __dt__15EntityBaseClassFv(void *, short);
 extern "C" void __dl__FPv(void *);
 extern unsigned char __vt__15ClockworkMaximo[0x40];
-extern "C" void *InstanceIsValid__15EntityBaseClassFUi(unsigned int);
-extern MathAPI *mPlayerAPI__13EntityManager;
-extern "C" void *Spawn__13EntityManagerFUibi(void *, unsigned int, bool, int);
-extern "C" void InitProjectile__10ProjectileFQ210Projectile14ProjectileTypePA4_fPA4_fPA4_f(void *, int, float (*)[4], float (*)[4], float (*)[4]);
-extern void *mpEntMgr__15EntityBaseClass;
-extern "C" void *GetResource__16PResourceManagerFUib(void *, unsigned int, bool);
 extern void *mpResMgr__15EntityBaseClass;
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *, float *);
@@ -57,10 +56,7 @@ extern "C" void sceVu0AddVector(float *, float *, float *);
 extern "C" void sceVu0SubVector(float *, float *, float *);
 extern "C" float sceVu0InnerProduct(float *, float *);
 extern "C" float sqrtf(float);
-extern "C" void InitShield__6ShieldFP15EntityBaseClassfPA4_fPA4_fUiPbi(void *, void *, float, float (*)[4], float (*)[4], unsigned int, bool *, int);
 extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *, int, unsigned int);
-extern "C" unsigned int CreateDamageFx__15EntityBaseClassFfUi(void *, float, unsigned int);
-extern "C" void ChangeDamageFxInterval__15EntityBaseClassFUif(void *, unsigned int, float);
 extern unsigned int CMaximo_HitOnGroundSeq[];
 extern unsigned int CMaximo_IdleSeq[];
 extern unsigned int CMaximo_HammerIdleSeq[];
@@ -103,9 +99,6 @@ extern unsigned int CMaximo_LaunchSeq[];
 extern unsigned int CMaximo_HammerLaunchSeq[];
 extern unsigned int CMaximo_JuggleSeq[];
 extern unsigned int CMaximo_JuggleInAirSeq[];
-extern char mTimerAPI__13EntityManager[0x28];
-extern "C" int CreateTimer__8TimerAPIFUiUib(void *, unsigned int, unsigned int, bool);
-extern "C" unsigned int GetAttackTimeOut__15ClockworkMaximoFv(void *);
 extern "C" int printf(const char *, ...);
 extern unsigned int CMaximo_SingleSlashAttackSeq[];
 extern unsigned int CMaximo_360AttackSeq[];
@@ -288,7 +281,7 @@ void ClockworkMaximo::ThrowShield() {
     if (mpShield != 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA69, "mpShield == NULL");
     }
-    mpShield = (Shield *)Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 5, false, 0);
+    mpShield = (Shield *)EntityBaseClass::mpEntMgr->Spawn(5, false, 0);
     if (mpShield == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA6C, "mpShield");
     }
@@ -328,7 +321,7 @@ void ClockworkMaximo::ThrowShield() {
     float yaw = Round180__Ff(pSrc2[1]);
     pState->m_unk11C = yaw;
     sp30[3] = 1.0f;
-    InitShield__6ShieldFP15EntityBaseClassfPA4_fPA4_fUiPbi(mpShield, this, 22.142857f, (float (*)[4])sp40, (float (*)[4])sp30, 0, (bool *)0, 0);
+    ((Shield *)mpShield)->InitShield((EntityBaseClass *)this, 22.142857f, (float (*)[4])sp40, (float (*)[4])sp30, 0, (bool *)0, 0);
     Shield *pShield = mpShield;
     char *pDst = *(char **)((char *)pShield + 0x38);
     float *pPos = (float *)((char *)m_unk3C + 0x80);
@@ -346,11 +339,11 @@ void ClockworkMaximo::SetShockwave() {
     void *pPrj;
     float (*pVel)[4] = (float (*)[4])(pNode + 0x80);
     float (*pPos)[4] = (float (*)[4])(pNode + 0x90);
-    pPrj = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0x2D, false, 0);
+    pPrj = EntityBaseClass::mpEntMgr->Spawn(0x2D, false, 0);
     if (pPrj == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA5F, "pPrj");
     }
-    InitProjectile__10ProjectileFQ210Projectile14ProjectileTypePA4_fPA4_fPA4_f(pPrj, 0x1E, pVel, pPos, 0);
+    ((Projectile *)pPrj)->InitProjectile((Projectile::ProjectileType)0x1E, pVel, pPos, 0);
 }
 
 // FUNCTION: 0x00210AF0 DetachWeapon__15ClockworkMaximoFQ215ClockworkMaximo11WEAPON_TYPE
@@ -412,7 +405,7 @@ void ClockworkMaximo::AttachWeapon(WEAPON_TYPE arg0) {
     if (apBone == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA20, "apBone");
     }
-    void *apResource = GetResource__16PResourceManagerFUib(mpResMgr__15EntityBaseClass, res, true);
+    void *apResource = ((PResourceManager *)mpResMgr__15EntityBaseClass)->GetResource(res, true);
     if (apResource == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA26, "apResource");
     }
@@ -590,7 +583,7 @@ bool ClockworkMaximo::InBlockableState() {
 
 // FUNCTION: 0x002111B0 CheckBlockAttack__15ClockworkMaximoFv
 void ClockworkMaximo::CheckBlockAttack() {
-    EntityBaseClass *pPlayer = (EntityBaseClass *)mPlayerAPI__13EntityManager;
+    EntityBaseClass *pPlayer = (EntityBaseClass *)EntityManager::mPlayerAPI;
     if (pPlayer == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0x924, "pPlayer");
     }
@@ -618,13 +611,13 @@ void ClockworkMaximo::CheckBlockAttack() {
 ClockworkMaximo *ClockworkMaximo::GetTarget() {
     VirtualSlots *apTarget = 0;
     if (m_unk24C != 0) {
-        apTarget = (VirtualSlots *)InstanceIsValid__15EntityBaseClassFUi(m_unk24C);
+        apTarget = (VirtualSlots *)EntityBaseClass::InstanceIsValid(m_unk24C);
         if (apTarget == 0 || apTarget->Slot13() == 0) {
             apTarget = 0;
         }
     }
     if (apTarget == 0) {
-        apTarget = (VirtualSlots *)mPlayerAPI__13EntityManager;
+        apTarget = (VirtualSlots *)EntityManager::mPlayerAPI;
         if (apTarget == 0) {
             CdsAssert("ClockworkMaximo.cpp", 0x91A, "apTarget");
         }
@@ -844,17 +837,17 @@ int ClockworkMaximo::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
             }
         } else {
             if ((m_unk250 == 0) && ((float)m_unk240 <= (0.75f * (float)*(int *)((char *)this + 0x244)))) {
-                m_unk250 = CreateDamageFx__15EntityBaseClassFfUi(this, 90.0f, 0U);
+                m_unk250 = (unsigned int)((EntityBaseClass *)this)->CreateDamageFx(90.0f, 0U);
             }
             temp_a1 = m_unk250;
             if ((temp_a1 != 0) && ((float)m_unk240 <= (0.5f * (float)*(int *)((char *)this + 0x244)))) {
-                ChangeDamageFxInterval__15EntityBaseClassFUif(this, temp_a1, 20.0f);
+                ((EntityBaseClass *)this)->ChangeDamageFxInterval(temp_a1, 20.0f);
             }
             m_unk240 -= arg1;
             if (m_unk240 > 0) {
                 temp_v1_2 = *(int *)((char *)arg0 + 0x8);
                 if ((temp_v1_2 == 0x2D) || (temp_v1_2 == 5)) {
-                    var_s4 = *(EntityBaseClass **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+                    var_s4 = (EntityBaseClass *)EntityBaseClass::mpEntMgr->m_unk505C;
                 }
                 FaceHit(var_s4);
                 ((EntityBaseClass *)this)->SetState(4);
@@ -887,7 +880,7 @@ void ClockworkMaximo::Execute() {
     case -2:
         {
             if (m_unkE9 != 0 && m_unk1E0 != 0) {
-                char *apKey = (char *)Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 8, false, 0);
+                char *apKey = (char *)EntityBaseClass::mpEntMgr->Spawn(8, false, 0);
                 if (apKey == 0) {
                     CdsAssert("ClockworkMaximo.cpp", 0x740, "apKey");
                 }
@@ -961,7 +954,7 @@ void ClockworkMaximo::Execute() {
             m_unk244 = m_unk240;
         }
         {
-            EntityBaseClass *target = (EntityBaseClass *)mPlayerAPI__13EntityManager;
+            EntityBaseClass *target = (EntityBaseClass *)EntityManager::mPlayerAPI;
             float (*a1)[4] = (float (*)[4])((char *)target + 0x190);
             int t3C_t = *(int *)((char *)target + 0x3C);
             if (t3C_t != 0) {
@@ -1482,7 +1475,7 @@ block_389:
     case 16:
         {
             if (m_unkE9 != 0) {
-                m_unk274 = CreateTimer__8TimerAPIFUiUib((void *)&mTimerAPI__13EntityManager, m_unk4, GetAttackTimeOut__15ClockworkMaximoFv(this), 0);
+                m_unk274 = EntityManager::mTimerAPI.CreateTimer(m_unk4, GetAttackTimeOut(), 0);
                 if (m_unk27C != 0) {
                     ((EntityBaseClass *)this)->SetState(0x22);
                 } else {
@@ -1684,7 +1677,7 @@ block_389:
                 if (m_unk240 >= 0x97) {
                     var_a2 = 0;
                 }
-                m_unk278 = CreateTimer__8TimerAPIFUiUib((void *)&mTimerAPI__13EntityManager, m_unk4, var_a2, 0);
+                m_unk278 = EntityManager::mTimerAPI.CreateTimer(m_unk4, var_a2, 0);
             }
             if (m_unk278 == 0) {
                 m_unk10C |= 0x01000000;
