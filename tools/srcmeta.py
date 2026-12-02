@@ -26,7 +26,10 @@ from pathlib import Path
 DEFAULT_COMPILER = "mwcps2-3.0.3-020716"
 # Exceptions off: frameless `j` tail calls match only without EH tables, and a
 # regression over every tag found no function that needs them on.
-DEFAULT_FLAGS = ["-O4,p", "-Cpp_exceptions", "off", "-Iinclude", "-Isrc/game"]
+DEFAULT_FLAGS = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game"]
+ROOT = Path(__file__).resolve().parent.parent
+INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
+INCDIRS = (ROOT / "src/game", ROOT / "include")
 TAG = re.compile(r"^\s*//\s*(FUNCTION|DRAFT):\s*(0x[0-9A-Fa-f]+)(?:\s+(\S+))?")
 
 
@@ -39,12 +42,31 @@ def header(src: Path) -> dict[str, str]:
     return out
 
 
-def compile_args(src: Path) -> list[str]:
-    h = header(src)
-    args = ["--compiler", h.get("COMPILER", DEFAULT_COMPILER), *DEFAULT_FLAGS]
-    if "FLAGS" in h:
-        args += h["FLAGS"].split()
-    return args
+def compiler(src: Path) -> str:
+    return header(src).get("COMPILER", DEFAULT_COMPILER)
+
+
+def flags(src: Path) -> list[str]:
+    """mwccps2 options for src; `${SOURCE}` is the tree root as rbit shows it to the compiler."""
+    return [*DEFAULT_FLAGS, *header(src).get("FLAGS", "").split()]
+
+
+def headers(src: Path, seen: set[Path] | None = None, base: Path | None = None) -> set[Path]:
+    """Every quoted header src reaches, resolved from base (default: src's directory).
+
+    rbit copies only declared inputs into a compile, and ninja recompiles a
+    source only when an input changes, so both need the full header set."""
+    seen = set() if seen is None else seen
+    for name in INCLUDE.findall(src.read_text(errors="replace")):
+        for d in (base or src.parent, *INCDIRS):
+            h = d / name
+            if h.is_file():
+                h = h.resolve()
+                if h not in seen:
+                    seen.add(h)
+                    headers(h, seen)
+                break
+    return seen
 
 
 def tags(src: Path) -> list[tuple[str, int, str | None, int]]:

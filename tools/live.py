@@ -81,7 +81,10 @@ def sync(sha: str) -> None:
         (MIRROR / gone).unlink(missing_ok=True)
     for rel in LINKS:
         link = MIRROR / rel
-        if not link.is_symlink() and (ROOT / rel).exists():
+        # Relink a link left pointing elsewhere, as after the checkout moved.
+        stale = link.is_symlink() and link.readlink() != ROOT / rel
+        if (ROOT / rel).exists() and (stale or not link.is_symlink() and not link.exists()):
+            link.unlink(missing_ok=True)
             link.parent.mkdir(parents=True, exist_ok=True)
             link.symlink_to(ROOT / rel)
     seen = MIRROR / "build/match_times.json"

@@ -4,8 +4,7 @@
 Usage: fncmp.py [-q] [--obj OBJ] [--as REAL] SOURCE NAME|0xADDR
 --as names the source file SOURCE stands in for (a permuter candidate, a scratch
 copy): mwccps2 codegen depends on the source and object path lengths, so SOURCE
-is compiled from a path as long as REAL into an object path as long as ninja's
-build/obj/REAL.o.
+compiles alone in a scratch ReproBit project under REAL's path (tools/rbitproj.py).
 Exit 0 = MATCH: every instruction word is identical outside relocated fields,
 and every relocation in the compiled function names the same symbol that the
 original executable's `.relmain` names at that offset, with the same in-place
@@ -24,7 +23,7 @@ from __future__ import annotations
 
 import os
 import re
-import subprocess
+import shutil
 import sys
 from pathlib import Path
 
@@ -35,7 +34,7 @@ from elftools.elf.relocation import RelocationSection
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import disasm  # noqa: E402
 import link  # noqa: E402
-import srcmeta  # noqa: E402
+import rbitproj  # noqa: E402
 
 ROOT = disasm.ROOT
 LOCAL_STATIC = re.compile(r"\$\d+$")
@@ -89,43 +88,25 @@ def original_offset(a: int, want: int, ofull, symaddr) -> int | None:
     return None
 
 
-SCRATCH = "build/q/"
-
-
-def scratch_path(length: int, suffix: str) -> str:
-    """A per-process path relative to ROOT, padded to exactly `length` characters."""
-    tag = f"{SCRATCH}{os.getpid():x}"
-    pad = length - len(tag) - len(suffix)
-    if pad < 0:
-        raise SystemExit(f"fncmp: no {length}-character scratch path fits {tag}{suffix}")
-    return tag + "_" * pad + suffix
+SCRATCH = ROOT / "build/q"
 
 
 def compile_as(src: Path, real: Path) -> Path:
-    """Compile src exactly as ninja compiles real (a path relative to ROOT); return the object.
+    """Compile src alone as rbit compiles real (a path relative to ROOT); return the object.
 
     mwccps2 codegen depends on the lengths of the source and -o path strings
-    (GuardMove__6PlayerFv schedules differently with a shorter path), so the compile
-    mirrors the ninja command: cwd ROOT, the source path and an object path of the
-    same lengths as `real` and `build/obj/<real>.o`."""
-    if src.resolve() == (ROOT / real).resolve():
-        cpp = str(real)
-    else:
-        cpp = scratch_path(len(str(real)), real.suffix)
-        (ROOT / cpp).parent.mkdir(parents=True, exist_ok=True)
-        (ROOT / cpp).write_bytes(src.read_bytes())
-    out = scratch_path(len(str(Path("build/obj") / real.with_suffix(".o"))), ".o")
-    (ROOT / out).parent.mkdir(parents=True, exist_ok=True)
-    cmd = [sys.executable, str(ROOT / "tools/mwcc.py"), *srcmeta.compile_args(src), "-c", "-o", out, cpp]
+    (GuardMove__6PlayerFv schedules differently with a shorter path), so the
+    scratch project compiles src under real's path, as the build does."""
+    home = SCRATCH / f"{os.getpid():x}"
+    out = SCRATCH / f"{os.getpid():x}.o"
     try:
-        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=ROOT)
-    finally:
-        if cpp != str(real):
-            (ROOT / cpp).unlink(missing_ok=True)
-    if p.returncode:
-        sys.stdout.write(p.stdout.decode(errors="replace"))
+        shutil.copyfile(rbitproj.compile_one(src, real, home), out)
+    except RuntimeError as e:
+        sys.stdout.write(str(e))
         raise SystemExit(2)
-    return ROOT / out
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+    return out
 
 
 def object_function(obj: Path, name: str):
