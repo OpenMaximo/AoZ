@@ -913,7 +913,7 @@ int PSound::RegisterSoundTrigletPawn(EntityBaseClass *pEntity, EnumSoundTrigletP
 
 // FUNCTION: 0x001A51C0 RegisterSoundEntityAmounts__6PSoundFUiUiUiUi
 void PSound::RegisterSoundEntityAmounts(unsigned int p0, unsigned int p1, unsigned int p2, unsigned int p3) {
-    ((m_unk544C == 0) ? (void)0 : CdsAssert("PSound.cpp", 0x1FFE, "0 == mNSoundRooms"));
+    ((mNSoundRooms == 0) ? (void)0 : CdsAssert("PSound.cpp", 0x1FFE, "0 == mNSoundRooms"));
     ((m_unk79E0[0] == 0) ? (void)0 : CdsAssert("PSound.cpp", 0x1FFF, "0 == mNTrigletPawns"));
     ((m_unk79E0[4] == 0) ? (void)0 : CdsAssert("PSound.cpp", 0x2000, "0 == mNTrigletMasters"));
     m_unk5450 = p0;
@@ -929,15 +929,15 @@ void PSound::RegisterSoundEntityAmounts(unsigned int p0, unsigned int p1, unsign
 // note: 38 words; frame 0x50 vs 0x40 (pRoom+0x1B0 hoisted to s0, extra s3); third MakeMatrixBox arg is an uninit local that lands on pRoom reg, original leaves a3 untouched; dead lw pRoom+0xC missing (keeps pRoom in s0). Tried block-scope/function-scope uninit, literal 0, unsigned compare, volatile pRoom (57).
 int PSound::RegisterRoom(SoundRoom *pRoom) {
     tagBOX *pUnset;
-    if (!((unsigned int)m_unk544C < 0x28)) {
+    if (!((unsigned int)mNSoundRooms < 0x28)) {
         CdsAssert("PSound.cpp", 0x1FE7, "0");
         return -1;
     }
-    char *pRec = m_unk5460 + m_unk544C * 0xF0;
+    char *pRec = m_unk5460 + mNSoundRooms * 0xF0;
     memcpy(pRec + 0xA0, (char *)pRoom + 0x1B0, 0x40);
     *(int *)(pRec + 0xE0) = ((MathAPI *)pRec)->MakeMatrixBox((tagVuMatrixBox *)(pRec + 0xA0), (tagBOX *)((char *)pRoom + 0x1B0), pUnset, 0.0f);
     ((MathAPI *)(pRec + 0x50))->MakeMatrixBox(0, (tagBOX *)((char *)pRoom + 0x1B0), pUnset, 1.0f);
-    m_unk544C += 1;
+    mNSoundRooms += 1;
     return 0;
 }
 
@@ -949,9 +949,9 @@ void PSound::SetReverbByPosition(float *pPos)
     unsigned int off;
     char *rec;
     int prev = m_unk5444;
-    if (!((unsigned int)prev < (unsigned int)m_unk544C && (rec = m_unk5460 + prev * 0xF0,PointInMatrixBoxWSphereCheck__7MathAPIFPfP14tagVuMatrixBoxP10tagFLOAT3D(pPos, rec + 0x50, rec + 0xA0)))) {
+    if (!((unsigned int)prev < (unsigned int)mNSoundRooms && (rec = m_unk5460 + prev * 0xF0,PointInMatrixBoxWSphereCheck__7MathAPIFPfP14tagVuMatrixBoxP10tagFLOAT3D(pPos, rec + 0x50, rec + 0xA0)))) {
         m_unk5444 = -1;
-        for (i = 0, off = 0; i < m_unk544C; off += 0xF0, i++) {
+        for (i = 0, off = 0; i < mNSoundRooms; off += 0xF0, i++) {
             char *rec = m_unk5460 + off;
             if (PointInMatrixBoxWSphereCheck__7MathAPIFPfP14tagVuMatrixBoxP10tagFLOAT3D(pPos, rec + 0x50, rec + 0xA0)) {
                 m_unk5444 = i;
@@ -972,13 +972,13 @@ void PSound::SetReverbByPosition(float *pPos)
             }
         }
     }
-    if ((unsigned int)m_unk5444 >= (unsigned int)m_unk544C) {
+    if ((unsigned int)m_unk5444 >= (unsigned int)mNSoundRooms) {
         SetProposedReverbParams(fst_ReverbRecOff[0], fst_ReverbRecOff[1], fst_ReverbRecOff[2], fst_ReverbRecOff[3], fst_ReverbRecOff[4]);
     }
     if (prev != m_unk5444) {
         ChangeReverb();
     }
-    if ((unsigned int)m_unk5444 < (unsigned int)m_unk544C) {
+    if ((unsigned int)m_unk5444 < (unsigned int)mNSoundRooms) {
         if (gPSndDbg[39]) {
             m_unk18080 = 0x62;
             m_unk18084 = 1;
@@ -2993,7 +2993,7 @@ void PSound::PSoundReInitTriglets() {
 // FUNCTION: 0x001AA0F0 PSoundReInitSoundRooms__6PSoundFv
 void PSound::PSoundReInitSoundRooms() {
     memset(m_unk5460, 0, 0x2580);
-    m_unk544C = 0;
+    mNSoundRooms = 0;
     m_unk5444 = -1;
 }
 

@@ -382,7 +382,7 @@ public:
     int m_unk5440;          // 0x5440, PSoundRestart copies 0x543C here
     int m_unk5444;          // 0x5444, PSoundReInitSoundRooms sets -1
     char _pad5448[0x544C - 0x5448];
-    int m_unk544C;          // 0x544C, PSoundReInitSoundRooms clears it
+    int mNSoundRooms;   // 0x544C, PSoundReInitSoundRooms clears it
     unsigned int m_unk5450; // 0x5450, RegisterSoundEntityAmounts sets it
     char _pad5454[0x5460 - 0x5454];
     char m_unk5460[0x2580]; // 0x5460, PSoundReInitSoundRooms clears it
