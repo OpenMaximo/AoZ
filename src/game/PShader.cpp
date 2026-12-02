@@ -12,7 +12,6 @@
 // why: PSTAnim.h declares no destructor; adding one makes PSTAnim.cpp's own __dt__PSTAnim differ
 extern "C" void __dt__7PSTAnimFv(void *pThis, short nFlag);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
-extern "C" void __dt__7PSTAnimFv(void *pThis, short nFlag);
 extern unsigned int guNumShadersInCurModel;
 extern int guGlobalShaderIDOffset;
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
