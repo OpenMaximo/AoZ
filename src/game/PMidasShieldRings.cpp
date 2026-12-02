@@ -157,8 +157,8 @@ void PMidasShieldRings::Render() {
         float b[4] = {1.0f, 1.0f, 1.0f, 0.8f};
         SetMaterial__10PGfxEngineFiPfbUlUl(gGfxEng, m_unk10, b, true, m_unk30, 0x50000);
     }
-    BeginFxInstances__10PGfxEngineFPvib(gGfxEng, m_unk1F4, m_unk1F8, m_unk19);
-    DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)gDisplayListPtr, m_unk1FC, m_unk200, false);
+    BeginFxInstances__10PGfxEngineFPvib(gGfxEng, mpRingMeshPacket, m_unk1F8, m_unk19);
+    DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)gDisplayListPtr, mpFxInstances, m_unk200, false);
 done:
     return;
 }
@@ -212,8 +212,8 @@ void PMidasShieldRings::Animate(float fA) {
         m_unk15 = m_unk18;
         return;
     }
-    m_unk1FC = AllocParticles__12PDisplayListFii((void *)(gGfxEng + 0x154C80), m_unk1EC, 6);
-    if (m_unk1FC == 0) {
+    mpFxInstances = AllocParticles__12PDisplayListFii((void *)(gGfxEng + 0x154C80), m_unk1EC, 6);
+    if (mpFxInstances == 0) {
         CdsAssert("PMidasShieldRings.cpp", 0x93, "mpFxInstances");
     }
     m_unk200 = 0;
@@ -238,7 +238,7 @@ void PMidasShieldRings::Animate(float fA) {
             }
         }
         if (slot[0x10] != 0) {
-            s2 = (char *)m_unk1FC + m_unk200 * 0x60;
+            s2 = (char *)mpFxInstances + m_unk200 * 0x60;
             if (*(float *)slot < 0.5f) {
                 scale = 2.0f * *(float *)slot;
                 asm { mfc1 sb, scale }
@@ -358,19 +358,19 @@ void PMidasShieldRings::FrustrumTest(PFrustrum *, float *, float, float) {
 
 // FUNCTION: 0x001F9440 Create__17PMidasShieldRingsFfffPfPfPffffiibb
 void PMidasShieldRings::Create(float fA, float fB, float fC, float *pA, float *pB, float *pC, float fD, float fE, float fF, int nA, int nB, bool bA, bool bB) {
-    if (m_unk1F4 != 0) {
-        __dla__FPv(m_unk1F4);
-        m_unk1F4 = 0;
+    if (mpRingMeshPacket != 0) {
+        __dla__FPv(mpRingMeshPacket);
+        mpRingMeshPacket = 0;
         m_unk1F8 = 0;
     }
-    m_unk1F4 = InitRingMeshPacket(m_unk1F8, nB, bA);
-    if (m_unk1F4 == 0) {
+    mpRingMeshPacket = InitRingMeshPacket(m_unk1F8, nB, bA);
+    if (mpRingMeshPacket == 0) {
         CdsAssert("PMidasShieldRings.cpp", 0x46, "mpRingMeshPacket");
     }
     memset((char *)this + 0x14C, 0, 0xA0);
     m_unk1EC = 0;
     m_unk1F0 = 0;
-    m_unk1FC = 0;
+    mpFxInstances = 0;
     m_unk15 = 1;
     m_unk18 = 1;
     m_unk14 = 1;
@@ -442,13 +442,13 @@ extern "C" void *__dt__17PMidasShieldRingsFv(void *pThis, short nFlag) {
     if (pThis != 0) {
         PMidasShieldRings *pSelf = (PMidasShieldRings *)pThis;
         *(void **)pThis = __vt__17PMidasShieldRings;
-        if (pSelf->m_unk1F4 != 0) {
-            __dla__FPv(pSelf->m_unk1F4);
-            pSelf->m_unk1F4 = 0;
+        if (pSelf->mpRingMeshPacket != 0) {
+            __dla__FPv(pSelf->mpRingMeshPacket);
+            pSelf->mpRingMeshPacket = 0;
             pSelf->m_unk1F8 = 0;
         }
         pSelf->m_unk1EC = 0;
-        pSelf->m_unk1FC = 0;
+        pSelf->mpFxInstances = 0;
         __dt__15PParticleSystemFv(pThis, 0);
         if (nFlag > 0) {
             __dl__FPv(pThis);
@@ -461,8 +461,8 @@ extern "C" void *__dt__17PMidasShieldRingsFv(void *pThis, short nFlag) {
 PMidasShieldRings::PMidasShieldRings() {
     __ct__15PParticleSystemFv(this);
     m_unk000 = __vt__17PMidasShieldRings;
-    m_unk1F4 = 0;
+    mpRingMeshPacket = 0;
     m_unk1F8 = 0;
     m_unk1EC = 0;
-    m_unk1FC = 0;
+    mpFxInstances = 0;
 }

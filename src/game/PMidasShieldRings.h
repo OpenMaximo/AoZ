@@ -59,9 +59,9 @@ public:
     unsigned char m_unk15C[0x90];
     int m_unk1EC;
     int m_unk1F0;
-    void *m_unk1F4;
+    void *mpRingMeshPacket;
     int m_unk1F8;
-    void *m_unk1FC;
+    void *mpFxInstances;
     int m_unk200;
     unsigned char m_unk204;
 };
