@@ -13,8 +13,9 @@
 #include "MaxEngine.h"
 #include "MaximoMain.h"
 #include "PGfxEngine.h"
+#include "PWorld.h"
 
-// TODO(header): foreign declarations
+// TODO(header): the GameHud/HudInventory/PMNode views and vtable externs below have no owner header with matching layout; node InitMembers/CopyMNode and PGfxEngine/gEng globals are untyped char blobs, so they stay.
 extern "C" void *__nw__FUi(unsigned int nSize);
 // TODO(header): HudCombo::Update bytes change when its SetFrameRate calls use the PMNode method.
 extern "C" void SetFrameRate__6PMNodeFfb(PMNode *pThis, float rate, bool flag);
@@ -185,13 +186,10 @@ extern int SCREEN_HEIGHT;
 extern int SCREEN_OFFSET_Y;
 extern "C" void RenderAnimation__Fv(void);
 extern "C" int Find__6PArrayFPv(void *pThis, void *pItem);
-extern "C" void RenderParticleSystems__10PGfxEngineF8ePSLayerP11PZBufferFog(void *pThis, int nLayer, void *pZBuffer);
-extern "C" void Update__16PParticleManagerFfP6CameraP9PFrustrum8ePSLayer(void *pThis, float fDelta, void *pCamera, void *pFrustum, int nLayer);
 extern "C" void Render__11FontManagerFbb(void *pThis, bool bA, bool bB);
 // PMat4 member; the call passes the matrix object as pThis. PMat4.h has no declaration for it.
 extern "C" void MakeParallelProjectionMatrix__5PMat4Fffffffffffff(void *pThis, float, float, float, float, float, float, float, float, float, float, float, float);
 extern "C" void EnableAllText__11FontManagerFb(void *pThis, bool bFlag);
-extern "C" void SetColor__8FontNodeF9FontColor(void *pThis, int nColor);
 extern "C" void *DisplayString__11FontManagerFPcffi9FontColor9FontAlign(void *pThis, char *pStr, float fX, float fY, int nZ, int nColor, int nAlign);
 extern "C" unsigned short *JapanAddNumber__11FontManagerFPUsPUsi(unsigned short *pDst, unsigned short *pSrc, int nVal);
 extern "C" int printf(const char *fmt, ...);
@@ -200,7 +198,6 @@ extern "C" unsigned int strlen(const char *pStr);
 extern "C" char *strcpy(char *pDst, const char *pSrc);
 extern "C" void scePcStart(int nMode, int nA, int nB);
 extern "C" void scePcStop(void);
-extern "C" PMNode *Load__6PWorldFPCcb13eTextureGroup(void *pThis, const char *pName, bool bFlag, eTextureGroup eGroup);
 // Owns a virtual destructor as its first slot (slot 8); delete through it reaches the deleting destructor.
 class PDeletable {
 public:
@@ -2073,11 +2070,11 @@ int HudHint::HintScreen() {
                 DisplayTitle(page * 5);
             } else {
                 s2 = (oldIdx % 5) * 8;
-                SetColor__8FontNodeF9FontColor(*(void **)(base + 0x10 + s2), 7);
-                SetColor__8FontNodeF9FontColor(*(void **)(base + 0x14 + s2), 7);
+                ((FontNode *)*(void **)(base + 0x10 + s2))->SetColor((FontColor)7);
+                ((FontNode *)*(void **)(base + 0x14 + s2))->SetColor((FontColor)7);
                 s0b = (var % 5) * 8;
-                SetColor__8FontNodeF9FontColor(*(void **)(base + 0x10 + s0b), 4);
-                SetColor__8FontNodeF9FontColor(*(void **)(base + 0x14 + s0b), 4);
+                ((FontNode *)*(void **)(base + 0x10 + s0b))->SetColor((FontColor)4);
+                ((FontNode *)*(void **)(base + 0x14 + s0b))->SetColor((FontColor)4);
             }
             WriteHint();
         }
@@ -2614,7 +2611,7 @@ PMNode *Interface::Load(const char *pName) {
     }
     strcpy(mName, pName);
     SoundGainEEControl();
-    mpInterface = Load__6PWorldFPCcb13eTextureGroup(gEng, pName, false, (eTextureGroup)0x6A);
+    mpInterface = ((PWorld *)gEng)->Load(pName, false, (eTextureGroup)0x6A);
     if (mpInterface == 0) {
         printf("%s Load Error\n", pName);
         CdsAssert("Interface.cpp", 0x1B4, "0");
@@ -2784,9 +2781,9 @@ int Interface::Render(int arg0) {
         sceVu0CopyVector(vec, (float *)((char *)this + 0x70));
         sceVu0ScaleVectorXYZ(vec, vec, -1.0f);
         ((PGfxEngine *)gGfxEng)->RenderBlendedFragments(vec);
-        Update__16PParticleManagerFfP6CameraP9PFrustrum8ePSLayer(gGfxEng + 0x154F00, 1.0f, 0, 0, 3);
+        ((PParticleManager *)(gGfxEng + 0x154F00))->Update(1.0f, 0, 0, (ePSLayer)3);
         if (flag && (m_unk1C0 & 0x80) == 0) {
-            RenderParticleSystems__10PGfxEngineF8ePSLayerP11PZBufferFog(gGfxEng, 3, 0);
+            ((PGfxEngine *)gGfxEng)->RenderParticleSystems((ePSLayer)3, 0);
         }
         if (*(unsigned char *)&m_unk424 == 0) {
             ProcessScreenFade();
