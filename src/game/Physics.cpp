@@ -4,14 +4,12 @@
 #include "EntityBaseClass.h"
 #include "PParticleManager.h"
 #include "PMeshNode.h"
+#include "PMNode.h"
+#include "PArray.h"
+#include "Debug.h"
+#include "FastMath.h"
 
 // TODO(header): foreign declarations
-class PMNode;
-extern "C" int Find__6PArrayFPv(PArray *pArr, void *pItem);
-extern "C" void BuildAnimList__6PMNodeFP6PArrayUi(PMNode *pNode, PArray *pArr, unsigned int uID);
-extern "C" float FastMath_Sin180__Ff(float fAngle);
-extern "C" float FastMath_Cos180__Ff(float fAngle);
-void CdsAssert(char *pFile, int nLine, char *pExpr);
 extern float gUnitMatrix[16];
 extern "C" float sceVu0InnerProduct(float *, float *);
 extern "C" void sceVu0Normalize(float *, float *);
@@ -20,10 +18,8 @@ extern "C" void sceVu0SubVector(float *, float *, float *);
 extern "C" void sceVu0ApplyMatrix(float *, float (*)[4], float *);
 extern "C" void sceVu0AddVector(float *, float *, float *);
 extern "C" float Round180__Ff(float fAngle);
-extern "C" float FastMath_Fabs__Ff(float fAngle);
 extern "C" void sceVu0UnitMatrix(float (*)[4]);
 extern "C" float atan2f(float y, float x);
-extern char mBGCollision__15EntityBaseClass[0x20];
 extern char StaticBox[0x20];
 extern float SandSpeed[8];
 extern "C" void sceVu0CopyMatrix(float (*)[4], float (*)[4]);
@@ -51,7 +47,7 @@ int Physics::SulfurCheck()
 // FUNCTION: 0x00170EE0 AddBGAnimNode__7PhysicsFP9PMeshNode
 void Physics::AddBGAnimNode(PMeshNode *pNode)
 {
-    if (Find__6PArrayFPv(&mBGAnimList__7Physics, this) < 0) {
+    if (mBGAnimList__7Physics.Find(this) < 0) {
         if (mBGAnimList__7Physics.m_unk0 >= 0x40) {
             CdsAssert("Physics.cpp", 0x387, "mBGAnimList.GetCount() < MAX_BGANIM");
         }
@@ -62,7 +58,7 @@ void Physics::AddBGAnimNode(PMeshNode *pNode)
 // FUNCTION: 0x00170F50 BuildBGAnimList__7PhysicsFP9PMeshNode
 void Physics::BuildBGAnimList(PMeshNode *pNode)
 {
-    BuildAnimList__6PMNodeFP6PArrayUi((PMNode *)this, &mBGAnimList__7Physics, 0x1FE);
+    ((PMNode *)this)->BuildAnimList(&mBGAnimList__7Physics, 0x1FE);
     if (mBGAnimList__7Physics.m_unk0 > 0x40) {
         CdsAssert("Physics.cpp", 0x37E, "mBGAnimList.GetCount() <= MAX_BGANIM");
     }
@@ -71,8 +67,8 @@ void Physics::BuildBGAnimList(PMeshNode *pNode)
 // FUNCTION: 0x00170FA0 SetVelocity__7PhysicsFff
 void Physics::SetVelocity(float fAngle, float fSpeed)
 {
-    m_unk0 = fSpeed * -FastMath_Sin180__Ff(fAngle);
-    m_unk8 = fSpeed * -FastMath_Cos180__Ff(fAngle);
+    m_unk0 = fSpeed * -FastMath_Sin180(fAngle);
+    m_unk8 = fSpeed * -FastMath_Cos180(fAngle);
 }
 
 // Local view of a PMNode with the virtual slots and fields CheckBGAnim and ApplyGroundMove use.
@@ -591,13 +587,13 @@ void Physics::AdjustFaceAngle(PMeshNode *pNode, float fRate)
             float fNew;
             if (m_unk118 <= 1.0f) {
                 float fStep = m_unk118 * fRate;
-                if (FastMath_Fabs__Ff(fDiff) <= 2.0f || !(fStep < 1.0f)) {
+                if (FastMath_Fabs(fDiff) <= 2.0f || !(fStep < 1.0f)) {
                     fNew = m_unk11C;
                 } else {
                     fNew = fCur + fDiff * fStep;
                     m_unk108 |= 0x800;
                 }
-            } else if (FastMath_Fabs__Ff(fDiff) <= fRate) {
+            } else if (FastMath_Fabs(fDiff) <= fRate) {
                 fNew = m_unk11C;
             } else {
                 float fStep = fRate;
@@ -693,7 +689,7 @@ void Physics::SetPhysicsType(unsigned int nType, float (*pPos)[4])
         }
         sceVu0UnitMatrix(aMat);
         *(u_long128 *)aMat[3] = *(u_long128 *)pPos;
-        ((BGCollision *)mBGCollision__15EntityBaseClass)->BGDetection((float (*)[2][4])StaticBox, (PMat4 *)aMat, 0.0f, (SurfaceInfo &)m_unkA0, 1, 0);
+        EntityBaseClass::mBGCollision.BGDetection((float (*)[2][4])StaticBox, (PMat4 *)aMat, 0.0f, (SurfaceInfo &)m_unkA0, 1, 0);
         if (m_unkCC == 0) {
             m_unk106 = 0x800;
             if (m_unkC0 != 0) {
