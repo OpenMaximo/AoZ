@@ -5,24 +5,21 @@
 #include "EntityManager.h"
 #include "TimerAPI.h"
 #include "Camera.h"
+#include "MathAPI.h"
 
 // TODO(header): foreign declarations
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
-extern "C" void sceVu0UnitMatrix(float (*m)[4]);
-extern "C" void sceVu0SubVector(float *v0, float *v1, float *v2);
-extern "C" void sceVu0AddVector(float *v0, float *v1, float *v2);
-extern "C" void sceVu0ScaleVector(float *v0, float *v1, float s);
-extern "C" float sceVu0InnerProduct(float *v0, float *v1);
-extern "C" float sinf(float x);
-extern "C" float sqrtf(float x);
-extern "C" float atan2f(float y, float x);
-extern "C" float Round180__Ff(float f);
-extern unsigned int AmbientZinShell_InitShellSeq[];
-extern char gEng[];
-class MathAPI {
-public:
-    static float RandomFloatRange(float fMin, float fMax);
-};
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
+extern "C" void sceVu0UnitMatrix(float (*m)[4]); // SDK, no game owner
+extern "C" void sceVu0SubVector(float *v0, float *v1, float *v2); // SDK, no game owner
+extern "C" void sceVu0AddVector(float *v0, float *v1, float *v2); // SDK, no game owner
+extern "C" void sceVu0ScaleVector(float *v0, float *v1, float s); // SDK, no game owner
+extern "C" float sceVu0InnerProduct(float *v0, float *v1); // SDK, no game owner
+extern "C" float sinf(float x); // libm, no game owner
+extern "C" float sqrtf(float x); // libm, no game owner
+extern "C" float atan2f(float y, float x); // libm, no game owner
+extern "C" float Round180__Ff(float f); // owned by PMat4.cpp (0x1305F0); PMat4.h is in another batch
+extern unsigned int AmbientZinShell_InitShellSeq[]; // data symbol, no owning header
+extern char gEng[]; // data symbol, no owning header
 
 // FUNCTION: 0x001BF1D0 __dt__13AmbientEntityFv
 AmbientEntity::~AmbientEntity() {
