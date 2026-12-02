@@ -46,7 +46,6 @@ public:
     virtual int IsValidTarget();
 };
 extern "C" void *InstanceIsValid__15EntityBaseClassFUi(unsigned int nInstance);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(void *pThis, float (*pPos)[4]);
 extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
 extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *pThis, void *pOther, unsigned int nArg);
 extern "C" float sinf(float fX);
@@ -109,7 +108,6 @@ extern "C" void SetShellStartAndDest__8ZinShellFRA4_fRA4_f(void *, float (*)[4],
 extern "C" void TriggerBGAnim__15EntityBaseClassFUiibUi(void *, unsigned int, int, bool, unsigned int);
 extern "C" ZinShell *GetPtrToApparition__13EntityManagerFUi(void *, unsigned int);
 extern "C" void RemoveFromAttackSystem__15EntityBaseClassFv(void *);
-extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *, float *);
 extern "C" float Round180__Ff(float f);
 struct tagWaypointGroup {
     char _pad000[4];
@@ -203,7 +201,7 @@ int ClockworkFlyer::DoDartTasks() {
         } else {
             pTgtPoint = (char *)pTarget + 0x190;
         }
-        float fToTarget = Distance__7MathAPIFPA4_fPA4_f((char *)this + 0x220, (float (*)[4])pTgtPoint);
+        float fToTarget = MathAPI::Distance((float (*)[4])((char *)this + 0x220), (float (*)[4])pTgtPoint);
         if (!(fToTarget <= *(float *)&m_unk1D8)) {
             SetState__15EntityBaseClassFi(this, 5);
             return 1;
@@ -220,7 +218,7 @@ int ClockworkFlyer::DoDartTasks() {
         } else {
             pSelfPos = (char *)this + 0x190;
         }
-        float fSelf = Distance__7MathAPIFPA4_fPA4_f(pSelfPos, (float (*)[4])pTgtPoint);
+        float fSelf = MathAPI::Distance((float (*)[4])pSelfPos, (float (*)[4])pTgtPoint);
         if (!(fSelf <= 15.0f)) {
             SetState__15EntityBaseClassFi(this, 7);
             return 1;
@@ -396,7 +394,7 @@ int ClockworkFlyer::DetermineStateByDistance() {
     } else {
         pTargetPos = (char *)pTarget + 0x190;
     }
-    float fToTarget = Distance__7MathAPIFPA4_fPA4_f((char *)this + 0x220, (float (*)[4])pTargetPos);
+    float fToTarget = MathAPI::Distance((float (*)[4])((char *)this + 0x220), (float (*)[4])pTargetPos);
     pTarget = GetTarget();
     if (pTarget->m_unk3C != 0) {
         pTargetPos = pTarget->m_unk3C + 0x80;
@@ -409,7 +407,7 @@ int ClockworkFlyer::DetermineStateByDistance() {
     } else {
         pSelfPos = (char *)this + 0x190;
     }
-    float fSelf = Distance__7MathAPIFPA4_fPA4_f(pSelfPos, (float (*)[4])pTargetPos);
+    float fSelf = MathAPI::Distance((float (*)[4])pSelfPos, (float (*)[4])pTargetPos);
     if (fToTarget < *(float *)&m_unk1D8) {
         if (fSelf < 15.0f) {
             return 9;
@@ -433,7 +431,7 @@ void ClockworkFlyer::EscapeIfApproachStalled() {
     } else {
         pPos = (char *)this + 0x190;
     }
-    float fDist = Distance__7MathAPIFPA4_fPA4_f(&m_unk250, (float (*)[4])pPos);
+    float fDist = MathAPI::Distance((float (*)[4])&m_unk250, (float (*)[4])pPos);
     if (fDist <= 0.9f) {
         SetState__15EntityBaseClassFi(this, 9);
         return;
@@ -458,7 +456,7 @@ void ClockworkFlyer::EscapeIfStalled() {
     } else {
         pPos = (char *)this + 0x190;
     }
-    float fDist = Distance__7MathAPIFPA4_fPA4_f(&m_unk250, (float (*)[4])pPos);
+    float fDist = MathAPI::Distance((float (*)[4])&m_unk250, (float (*)[4])pPos);
     if (fDist <= 0.9f) {
         SetState__15EntityBaseClassFi(this, DetermineStateByDistance());
         return;
@@ -535,7 +533,7 @@ int ClockworkFlyer::FlyerFlyTo(float (*pDest)[4], float fDist, float fSpeed) {
     float (*pTgt)[4];
 
     pTgt = m_unk3C != 0 ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])(char *)_pad190;
-    if (Distance__7MathAPIFPA4_fPA4_f(pDest, pTgt) > fDist) {
+    if (MathAPI::Distance(pDest, pTgt) > fDist) {
         pTgt = m_unk3C != 0 ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])(char *)_pad190;
         sceVu0SubVector(vDir, (float *)pDest, (float *)pTgt);
         sceVu0Normalize(vDir, vDir);
@@ -654,7 +652,7 @@ void ClockworkFlyer::Execute() {
         if (pTarget != 0) {
             var_a0 = pTarget + 0x80;
         }
-        if (!(Distance__7MathAPIFPA4_fPA4_f(var_a0, (float (*)[4])m_unk220) <= (15.0f + *(float *)&m_unk1D8))) {
+        if (!(MathAPI::Distance((float (*)[4])var_a0, (float (*)[4])m_unk220) <= (15.0f + *(float *)&m_unk1D8))) {
             nState = m_unk20;
             if (nState != 8 && nState != 0x11 && nState != 0x10 && nState != 0xE) {
                 SetState__15EntityBaseClassFi(this, 8);
@@ -739,7 +737,7 @@ void ClockworkFlyer::Execute() {
             if (*(char **)(pPl + 0x3C) != 0) {
                 var_a1_2 = *(char **)(pPl + 0x3C) + 0x80;
             }
-            if (Distance__7MathAPIFPA4_fPA4_f(m_unk210, (float (*)[4])var_a1_2) <= *(float *)&m_unk1C8) {
+            if (MathAPI::Distance((float (*)[4])m_unk210, (float (*)[4])var_a1_2) <= *(float *)&m_unk1C8) {
                 if (m_unk38 == 0) {
                     p = __nw__FUi(0x120U);
                     if (p != 0) {
@@ -965,7 +963,7 @@ void ClockworkFlyer::Execute() {
         {
             ClockworkFlyer *pTgt = GetTarget();
             char *pQ = (pTgt->m_unk3C != 0) ? pTgt->m_unk3C + 0x80 : (char *)pTgt + 0x190;
-            if (!(Distance__7MathAPIFPA4_fPA4_f(m_unk220, (float (*)[4])pQ) <= *(float *)&m_unk1D8)) {
+            if (!(MathAPI::Distance((float (*)[4])m_unk220, (float (*)[4])pQ) <= *(float *)&m_unk1D8)) {
                 SetState__15EntityBaseClassFi(this, 5);
                 return;
             }
@@ -974,13 +972,13 @@ void ClockworkFlyer::Execute() {
             ClockworkFlyer *pTgt2 = GetTarget();
             char *pQ2 = (pTgt2->m_unk3C != 0) ? pTgt2->m_unk3C + 0x80 : (char *)pTgt2 + 0x190;
             char *pR = (m_unk3C != 0) ? m_unk3C + 0x80 : (char *)this + 0x190;
-            if (Distance__7MathAPIFPA4_fPA4_f(pR, (float (*)[4])pQ2) < 15.0f) {
+            if (MathAPI::Distance((float (*)[4])pR, (float (*)[4])pQ2) < 15.0f) {
                 SetState__15EntityBaseClassFi(this, 9);
                 return;
             }
         }
         PitchLevelOut();
-        GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, sp190);
+        MathAPI::GetForwardVector((EntityBaseClass *)this, sp190);
         sp1A0[0] = sp190[0];
         sp1A0[2] = sp190[2];
         {
@@ -1011,12 +1009,12 @@ void ClockworkFlyer::Execute() {
         }
         {
             char *pDist = (m_unk3C != 0) ? m_unk3C + 0x80 : (char *)this + 0x190;
-            if (Distance__7MathAPIFPA4_fPA4_f(pDist, (float (*)[4])m_unk220) <= 0.9f * *(float *)&m_unk1D8) {
+            if (MathAPI::Distance((float (*)[4])pDist, (float (*)[4])m_unk220) <= 0.9f * *(float *)&m_unk1D8) {
                 SetState__15EntityBaseClassFi(this, DetermineStateByDistance());
             }
         }
         PitchLevelOut();
-        GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, sp190);
+        MathAPI::GetForwardVector((EntityBaseClass *)this, sp190);
         sp1A0[0] = sp190[0];
         sp1A0[2] = sp190[2];
         *(u_long128 *)sp170 = *(u_long128 *)m_unk220;
@@ -1042,7 +1040,7 @@ void ClockworkFlyer::Execute() {
             char *var_a2_3;
 
             SetupDartDest();
-            GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, sp1B0);
+            MathAPI::GetForwardVector((EntityBaseClass *)this, sp1B0);
             temp_v0_20 = m_unk3C;
             var_a2_3 = (char *)&_pad190;
             if (temp_v0_20 != 0) {
