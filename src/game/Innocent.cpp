@@ -16,7 +16,7 @@
 // SequenceViewer, GetAllActiveApparitionsInRadius, mTempArray and mbHard are not declared in the owner headers; ReadApparitionData and GetWaypoint differ in return type.
 // EntityManager::m_unk505C is void* in EntityManager.h; the pointee type is not recovered.
 class EntityManagerState { public: char _pad000[0x229]; signed char m_unk229; };
-// ReadApparitionData returns int in the original; EntityBaseClass.h declares char (sign-extend changes bytes).
+// ReadApparitionData's body returns char (ends in lb), but these callers match only against an int return; the char declaration in EntityBaseClass.h costs AwardCheck 16+ words.
 extern "C" int ReadApparitionData__15EntityBaseClassFiUi(void *pThis, int nMode, unsigned int nId);
 extern "C" void SequenceViewer__15EntityBaseClassFPPUii(void *pThis, unsigned int **pTable, int nArg);
 extern unsigned char SequenceTable[0x40];
