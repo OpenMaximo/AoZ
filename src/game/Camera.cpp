@@ -541,8 +541,8 @@ void Camera::UpdateFromApparition() {
 
 // DRAFT: 0x00179930 SetupShakeScreen__6CameraFfffiiUi
 // note: 24 diff lines; original keeps idx*4 in a0 and does addiu/addu/lw(0) without folding the 0x17C displacement, and its bne skip is one insn longer. Tried: m_unk17C[idx], explicit pointer, idx*4 local, this+0x17C base, typed int* base (24), arg3 test (44).
-void Camera::SetupShakeScreen(float arg0, float arg1, float arg2, int arg3, int arg4, unsigned int arg5) {
-    int idx = arg4;
+void Camera::SetupShakeScreen(float arg0, float arg1, float arg2, int arg3, int iTableIdx, unsigned int arg5) {
+    int idx = iTableIdx;
     m_unk179 = 1;
     m_unk170 = 0;
     m_unk148 = arg3;
@@ -982,27 +982,27 @@ extern "C" Camera *__ct__6CameraFv(Camera *volatile pThis)
 {
     sceVu0UnitMatrix(pThis->m_unk30);
     sceVu0UnitMatrix(pThis->m_unk70);
-    void *pm_unkBC = __nw__FUi(0x64A0);
-    if (pm_unkBC != 0) {
-        pm_unkBC = __ct__12CameraFollowFP6Camera(pm_unkBC, pThis);
+    void *pFollowCam = __nw__FUi(0x64A0);
+    if (pFollowCam != 0) {
+        pFollowCam = __ct__12CameraFollowFP6Camera(pFollowCam, pThis);
     }
-    pThis->m_unkBC = pm_unkBC;
+    pThis->m_unkBC = pFollowCam;
     if (pThis->m_unkBC == 0) {
         CdsAssert("Camera.cpp", 0x18, "m_pFollowCam");
     }
-    void *pm_unkC0 = __nw__FUi(0xD0);
-    if (pm_unkC0 != 0) {
-        pm_unkC0 = __ct__16CameraCutManagerFP6Camera(pm_unkC0, pThis);
+    void *pCutManager = __nw__FUi(0xD0);
+    if (pCutManager != 0) {
+        pCutManager = __ct__16CameraCutManagerFP6Camera(pCutManager, pThis);
     }
-    pThis->m_unkC0 = pm_unkC0;
+    pThis->m_unkC0 = pCutManager;
     if (pThis->m_unkC0 == 0) {
         CdsAssert("Camera.cpp", 0x1B, "m_pCutManager");
     }
-    void *pm_unkC4 = __nw__FUi(0x250);
-    if (pm_unkC4 != 0) {
-        pm_unkC4 = __ct__11CameraDebugFP6Camera(pm_unkC4, pThis);
+    void *pDebugCam = __nw__FUi(0x250);
+    if (pDebugCam != 0) {
+        pDebugCam = __ct__11CameraDebugFP6Camera(pDebugCam, pThis);
     }
-    pThis->m_unkC4 = pm_unkC4;
+    pThis->m_unkC4 = pDebugCam;
     if (pThis->m_unkC4 == 0) {
         CdsAssert("Camera.cpp", 0x1E, "m_pDebugCam");
     }
