@@ -5,10 +5,7 @@
 #include "PMNode.h"
 #include "PParticleManager.h"
 
-// TODO(header): foreign declarations
-class PParticleSystem;
-class PParticleOneShot;
-extern "C" void __dl__FPv(void *pMem);
+// libc and data with no owning file
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern "C" int rand(void);
 extern char gGfxEng[1504384];
@@ -23,6 +20,7 @@ struct CharacterInfo {
 };
 extern CharacterInfo gCharacterInfoTable[13];
 
+// TODO(header): PParticleSystem.h declares no virtuals; adding them changes every includer's layout use, so this view stays local.
 // Virtual view of a PParticleSystem subobject. Slot 0x08 is the virtual
 // destructor and Start sits at slot 0x20; the slots in between are unnamed.
 class PFireDamageFxView {
