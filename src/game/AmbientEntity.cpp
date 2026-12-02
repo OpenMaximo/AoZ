@@ -62,6 +62,7 @@ void AmbientEntity::Execute() {
         }
         break;
     case 1:
+        // why: m_unkE9 here (alone or with case 0) costs 16 words in Execute
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
             PlaySequence(AmbientZinShell_InitShellSeq);
             Camera *pCam = (Camera *)(gEng + 0x19760);

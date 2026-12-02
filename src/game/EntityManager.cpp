@@ -2213,6 +2213,7 @@ int EntityBaseClass::GetArenaWaveID() {
 
 // FUNCTION: 0x00149F40 SetArenaRadius__15EntityBaseClassFf
 void EntityBaseClass::SetArenaRadius(float value) {
+    // why: this file declares its own local EntityBaseClass without m_unk18C (not the header class)
     *(float *)((char *)this + 0x18C) = value;
 }
 
