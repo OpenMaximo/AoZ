@@ -5,6 +5,8 @@
 
 #include "PArray.h"
 #include "PDynamicBuffer.h"
+#include "PDisplayList.h"
+#include "MemoryManager.h"
 
 // TODO(header): foreign declarations
 class PShader {
@@ -23,11 +25,6 @@ public:
     unsigned int m_unk4;    // 0x04 element count
     unsigned short m_unk8;  // 0x08
     int Render(int nFlags, bool *pFlags, bool bFlag);
-};
-
-class PDisplayList {
-public:
-    void EndMesh();
 };
 
 class PMNodeChildList {
@@ -49,13 +46,6 @@ public:
     int m_unkD0;            // 0x0D0
 };
 
-class MemoryManager {
-public:
-    void DeAllocateAligned(void *pMem);
-    void *AllocateAligned(int nSize, unsigned int nAlign);
-    char _pad000[0x38C];    // MemMgr is 908 bytes
-};
-
 class PFragment {
 public:
     void *m_unk0;           // 0x00
@@ -68,8 +58,6 @@ public:
 
 extern "C" void UploadTextures__15PTextureManagerFPiiP12PDisplayList(void *pThis, int *pTextures, int nCount, void *pDisplayList);
 extern "C" void *GetTexEnv__15PTextureManagerFi(void *pThis, int nHandle);
-extern "C" void AddVifDmaPacket__12PDisplayListFP1i(void *pThis, void *pPacket, int nNumQW);
-extern "C" void SetVu1Microcode__12PDisplayListFPv(void *pThis, void *pData);
 extern MemoryManager MemMgr;
 extern PGfxEngine gGfxEng;
 extern PDynamicBuffer gPDynamicBuffer;
@@ -627,7 +615,7 @@ int PObjectDisplayList::Render(eBoxIntersect eBox) {
     nOffset = 0;
     pMicro = gGfxEng.ComputeMicrocodeOffset(eBox, nOffset);
     if (pMicro != gGfxEng.m_unk158E1C) {
-        SetVu1Microcode__12PDisplayListFPv(gGfxEng.m_unk154C80, pMicro);
+        gGfxEng.m_unk154C80->SetVu1Microcode(pMicro);
     }
     gGfxEng.m_unk158E1C = pMicro;
     if (gGfxEng.m_unk16D408 != 0) {
@@ -743,7 +731,7 @@ int PObjectDisplayList::Render(eBoxIntersect eBox) {
             }
         }
     }
-    AddVifDmaPacket__12PDisplayListFP1i(gGfxEng.m_unk154C80, m_unk0, m_unk4);
+    gGfxEng.m_unk154C80->AddVifDmaPacket((u_long128 *)m_unk0, m_unk4);
     if ((unsigned char)m_unk1E4 != 0) {
         nTotal += RenderBlendedFragments(eBox);
     }
