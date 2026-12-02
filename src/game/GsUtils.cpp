@@ -59,6 +59,46 @@ extern "C" void exit(int nCode);
 extern "C" int sceGsGetIMR(void);
 extern "C" int sceGsPutIMR(int nVal);
 
+extern "C" volatile unsigned int *gDnCHCR[10];
+struct b {
+    int m_unk0;
+};
+
+// FUNCTION: 0x0017D440 DmaWaitForCompletion__Fib
+void DmaWaitForCompletion(int nChannel, bool bFlag) {
+    *(volatile unsigned int *)0x1000E010 = 1 << nChannel;
+    *(volatile unsigned int *)0x1000E020 = 1 << nChannel;
+    if (*gDnCHCR[nChannel] & 0x100) {
+        asm {
+            .set noreorder
+            sync
+            sync.p
+        L1: bc0t L2
+            nop
+            bc0t L2
+            nop
+            bc0t L2
+            nop
+            bc0f L1
+            nop
+        L2:
+            .set reorder
+        }
+    }
+}
+
+// FUNCTION: 0x0017D5D0 DmaVu0Microcode__FP1b
+void DmaVu0Microcode(b *pCode) {
+    GsDmaTag tag[2];
+    tag[0].m_unk0 = ((unsigned long long)(unsigned int)pCode << 32) | 0x50000000ULL;
+    tag[0].m_unk8 = 0;
+    tag[0].m_unkC = 0;
+    tag[1].m_unk0 = 0x70000000ULL;
+    tag[1].m_unk8 = 0;
+    tag[1].m_unkC = 0;
+    DmaSendSrcChain(0, tag, true, false, true);
+}
+
 // DRAFT: 0x0017D630 GsSwizzleClut__FP12tagGsClut256
 // note: ~64 words; scratch 0x70001000 not hoisted to s1 (rematerialised), 9 not held in a0 for EIntr, DIntr/EIntr relocs; tried goto loops, nEnd local, pMap pointer
 void GsSwizzleClut(tagGsClut256 *pClut) {
@@ -927,4 +967,37 @@ void GsInitFrameBufferCopyInfo(tagGsFrameBufferCopy *pInfo, int nA1, int nA2, in
 void GsSetTCC(tagGsTextureEnvironment *pTexEnv, bool bFlag) {
     CDS_ASSERT(0x10E, pTexEnv);
     pTexEnv->m_bTCC = bFlag;
+}
+
+// FUNCTION: 0x00180130 GsSetClutBaseAddr__FP23tagGsTextureEnvironmentUi
+void GsSetClutBaseAddr(tagGsTextureEnvironment *pTexEnv, unsigned int nAddr) {
+    unsigned long *pTex0 = (unsigned long *)((char *)pTexEnv + 0x30);
+    unsigned long nBase = nAddr >> 8;
+    *pTex0 &= ~(0x3FFFUL << 37);
+    *pTex0 |= (nBase & 0x3FFF) << 37;
+}
+
+// FUNCTION: 0x00180180 GsSetTexBaseAddr__FP23tagGsTextureEnvironmentUi
+void GsSetTexBaseAddr(tagGsTextureEnvironment *pTexEnv, unsigned int nAddr) {
+    unsigned long *pTex0 = (unsigned long *)((char *)pTexEnv + 0x30);
+    unsigned long nBase = nAddr >> 8;
+    *pTex0 &= ~0x3FFFUL;
+    *pTex0 |= nBase & 0x3FFF;
+}
+
+// DRAFT: 0x001801E0 GsGetBufferWidth__FUiUi
+// note: 12 words; branch layout differs (original keeps "b end" after each clamp and hoists sltiu psm<3 into bne delay); tried switch, early returns, ternary, else-return variants
+unsigned int GsGetBufferWidth(unsigned int nWidth, unsigned int nPsm) {
+    unsigned int nBw = nWidth >> 6;
+    if (nPsm == 0x13 || nPsm == 0x14) {
+        if (nBw < 2) {
+            nBw = 2;
+        }
+    } else if (nPsm < 3 || nPsm == 0xA) {
+        if (nBw == 0) {
+            nBw = 1;
+        }
+        return nBw;
+    }
+    return nBw;
 }
