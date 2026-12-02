@@ -195,4 +195,6 @@ typedef struct tagShadowVolumeBuffer {
 
 void Gs16BitShadowBufferSetup(tagGs16BitShadowBufferSetup *pInfo, tagShadowVolumeBuffer *pBufferInfo);
 
+void GsClearVRAM(unsigned char, unsigned char, unsigned char, unsigned char, short, short, short);
+
 #endif

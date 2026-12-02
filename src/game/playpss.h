@@ -29,4 +29,6 @@ struct PlayPssRsrcs {
     int m_unk30;
 };
 
+int playPss(int (*arg0)(void *, int), PlayPssRsrcs *arg1, int arg2, unsigned int arg3);
+
 #endif

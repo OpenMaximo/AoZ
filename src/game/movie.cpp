@@ -3,30 +3,24 @@
 #include "movie.h"
 #include "MemoryManager.h"
 #include "PSound.h"
+#include "Debug.h"
+#include "GsUtils.h"
+#include "PResourceManager.h"
+#include "RemoteVolume.h"
+#include "playNTSCtoPAL.h"
+#include "playpss.h"
+#include "strFile.h"
 
 // TODO(header): foreign declarations
-extern "C" void RemoteChangePCMVolume(int);
-extern "C" int printf(const char *pFmt, ...);
-extern "C" unsigned int sceSifAllocIopHeap(int);
-extern "C" void sceSifFreeIopHeap(unsigned int);
-extern "C" void sceGsSyncPath(int, int);
-extern "C" void sceGsSyncV(int);
-class PResourceManager {
-public:
-    void Unload();
-};
-extern PSound gSound;
+extern "C" int printf(const char *pFmt, ...); // libc/SDK, no game owner
+extern "C" unsigned int sceSifAllocIopHeap(int); // libc/SDK, no game owner
+extern "C" void sceSifFreeIopHeap(unsigned int); // libc/SDK, no game owner
+extern "C" void sceGsSyncPath(int, int); // libc/SDK, no game owner
+extern "C" void sceGsSyncV(int); // libc/SDK, no game owner
+extern PSound gSound; // data symbol, tus.tsv maps code only
 #define MOVIE_LAST 6
 #define PAL_MOVIE 6
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert((char *)"movie.cpp", line, (char *)#cond))
-void CdsAssert(char *, int, char *);
-void GsClearVRAM(unsigned char, unsigned char, unsigned char, unsigned char, short, short, short);
-int strFileOpen(const char *);
-int strFileRead(void *, int);
-void strFileClose();
-struct PlayPssRsrcs;
-int playPss(int (*)(void *, int), PlayPssRsrcs *, int, unsigned int);
-void playNTSCtoPAL(PlayPssRsrcs *, int, unsigned int);
 extern MemoryManager MemMgr;
 extern char gEng[105360];
 extern char *gPssFilenames[64];
