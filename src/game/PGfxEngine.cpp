@@ -181,17 +181,17 @@ static void ComputeDistanceSq(float *pA, float *pB, float (*pMatA)[4][4], float 
 {
     asm {
         .set noreorder
-        lqc2 vf1, 0x0(a2)
-        lqc2 vf2, 0x10(a2)
-        lqc2 vf3, 0x20(a2)
-        lqc2 vf4, 0x30(a2)
-        lqc2 vf5, 0x0(a0)
-        lqc2 vf7, 0x0(a3)
-        lqc2 vf8, 0x10(a3)
-        lqc2 vf9, 0x20(a3)
-        lqc2 vf10, 0x30(a3)
-        lqc2 vf11, 0x0(a1)
-        lqc2 vf13, 0x0(t0)
+        lqc2 vf1, 0x0(pMatA)
+        lqc2 vf2, 0x10(pMatA)
+        lqc2 vf3, 0x20(pMatA)
+        lqc2 vf4, 0x30(pMatA)
+        lqc2 vf5, 0x0(pA)
+        lqc2 vf7, 0x0(pMatB)
+        lqc2 vf8, 0x10(pMatB)
+        lqc2 vf9, 0x20(pMatB)
+        lqc2 vf10, 0x30(pMatB)
+        lqc2 vf11, 0x0(pB)
+        lqc2 vf13, 0x0(pSrc)
         vmulax.xyzw ACC, vf1, vf5x
         vmadday.xyzw ACC, vf2, vf5y
         vmaddaz.xyzw ACC, vf3, vf5z
@@ -211,9 +211,8 @@ static void ComputeDistanceSq(float *pA, float *pB, float (*pMatA)[4][4], float 
         vnop
         vnop
         vnop
-        sqc2 vf31, 0x0(t1)
-        jr ra
-        nop
+        sqc2 vf31, 0x0(pDst)
+        .set reorder
     }
 }
 
