@@ -126,7 +126,6 @@ public:
     virtual void Slot25();
 };
 
-class Player;
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("EntityManager.cpp", line, #cond))
 extern "C" int printf(const char *fmt, ...);
@@ -803,7 +802,7 @@ void *EntityManager::FindTrigger(unsigned int arg0, int arg1) {
 void EntityManager::ProcessTrigger() {
     Player *pPlayer = *(Player **)((char *)this + 0x505C);
     if (pPlayer != 0) {
-        float (*pArr)[4] = (float (*)[4])((char *)pPlayer + 0x190);
+        float (*pArr)[4] = &pPlayer->m_unk190;
         if (pPlayer->m_unk3C != 0) {
             pArr = (float (*)[4])((char *)pPlayer->m_unk3C + 0x80);
         }
