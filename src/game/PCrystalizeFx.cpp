@@ -4,19 +4,19 @@
 #include "PRandom.h"
 #include "Debug.h"
 #include "PCrystalizeFx.h"
+#include "PParticleManager.h"
 #include "PGfxEngine.h"
+#include "PShader.h"
+#include "PDisplayList.h"
+#include "FastMath.h"
 
 // TODO(header): foreign declarations
+// SDK/libc, data symbols and the explicit PParticleSystem destructor call (PCrystalizeFx is not a C++ derived destructor here) have no owning header
 extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dl__FPv(void *);
-extern "C" void __dla__FPv(void *);
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern unsigned char __vt__13PCrystalizeFx[];
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern "C" void *__nwa__FUi(unsigned int nSize);
-extern "C" void *GetResource__16PParticleManagerFUi(void *pThis, unsigned int nId);
 extern "C" float sqrtf(float);
-extern "C" void DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(void *pThis, void *pData, int nCount, bool bFlag);
 extern char gUnk45B300[16];
 extern float gUnitMatrix[16];
 // TODO(header): PGfxEngine.h does not declare the global gGfxEng; declared here by name.
@@ -24,15 +24,8 @@ extern PGfxEngine gGfxEng;
 extern "C" void Vu0_Set_Identity_Matrix(void);
 extern "C" int rand(void);
 extern "C" void sceVu0ScaleVectorXYZ(void *pDst, void *pSrc, float fScale);
-void FastMath_RotateMatrix(float (*)[4][4], float (*)[4][4], float (*)[4], float (*)[4][4]);
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("PCrystalizeFx.cpp", line, #cond))
-
-// TODO(header): PShader has no header in the repo; minimal view of its Render entry.
-class PShader {
-public:
-    void Render(int nFlags, bool bFlag, bool *pOut);
-};
 
 // Effect block at m_unk1E8: shader pointer, entry count and entry array.
 struct PCrystalizeFxEntry {
@@ -173,7 +166,7 @@ void PCrystalizeFx::Render() {
                 (i < ((PCrystalizeFxBlock *)m_unk1E8)->nCount) ? ((PCrystalizeFxBlock *)m_unk1E8)->pEntries[i].pData : 0,
                 (i < ((PCrystalizeFxBlock *)m_unk1E8)->nCount) ? ((PCrystalizeFxBlock *)m_unk1E8)->pEntries[i].nSize : 0,
                 false);
-            DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)gUnk45B300, m_unk1E0, m_unk1E4, false);
+            ((PDisplayList *)*(void **)gUnk45B300)->DrawFxInstances((tagVuFxInstance *)m_unk1E0, m_unk1E4, false);
         }
         gGfxEng.SetZBufferUpdate(false, (eGsContext)0);
     }
@@ -205,11 +198,11 @@ int PCrystalizeFx::Create(PMNode *pNode, tagCrystalizeFxParams *pParams) {
     }
     GetValidNodes(pNode, (PMNode **)m_unkE0);
     PParticleSystem::Create(m_unk1E4, false);
-    m_unk1E8 = GetResource__16PParticleManagerFUi(&gGfxEng, pParams->m_unk1C);
+    m_unk1E8 = ((PParticleManager *)&gGfxEng)->GetResource(pParams->m_unk1C);
     if (m_unk1E8 == 0) {
         return 0;
     }
-    m_unk1E0 = __nwa__FUi(m_unk1E4 * 0x60);
+    m_unk1E0 = new char[m_unk1E4 * 0x60];
     CDS_ASSERT(0x42, m_unk1E0);
     m_unk1EC = pParams->m_unk14;
     m_unk1F0 = pParams->m_unk18;
@@ -250,12 +243,12 @@ extern "C" void *__dt__13PCrystalizeFxFv(void *pThis, short nFlag) {
         PCrystalizeFx *pSelf = (PCrystalizeFx *)pThis;
         *(void **)pThis = __vt__13PCrystalizeFx;
         if (pSelf->m_unk1E0 != 0) {
-            __dla__FPv(pSelf->m_unk1E0);
+            delete[] (char *)pSelf->m_unk1E0;
             pSelf->m_unk1E0 = 0;
         }
         __dt__15PParticleSystemFv(pThis, 0);
         if (nFlag > 0) {
-            __dl__FPv(pThis);
+            delete (char *)pThis;
         }
     }
     return pThis;
