@@ -1,15 +1,17 @@
 // FLAGS: -str readonly
 #include "types.h"
 #include "EffectAPI.h"
+#include "EntityBaseClass.h"
+#include "EntityManager.h"
+#include "PArray.h"
+#include "PFrustrum.h"
+#include "PMesh.h"
+#include "Vu1Engine.h"
 
-// TODO(header): foreign declarations
+// TODO(header): foreign declarations -- left: PMNode/PResourceManager/EffectTarget/EffectDrawable/EffectEntry stand-ins (real PMNode.h has a different vtable layout), eBoxIntersect and vu1BeginMesh (enum has no owner header), PArray constructor (EffectAPI does not derive from PArray), data/libc symbols
 extern char gEng[105360];
 extern char gGfxEng[1504384];
-
-class EntityManager {
-public:
-    void *GetPtrToApparition(unsigned int arg0);
-};
+extern "C" void __ct__6PArrayFv(void *);
 
 // The apparition's delete-event handler sits at vtable byte offset 0x60.
 // Slots 0..21 are placeholders; the emitted offset is 0x60 with this layout.
@@ -79,23 +81,8 @@ public:
 
 class PMat4;
 
-class PFrustrum {
-public:
-    int IntersectBox(float (*arg0)[2][4], PMat4 *arg1);
-};
-
 enum eBoxIntersect {
     eBoxIntersect_Unknown = 0
-};
-
-class EntityBaseClass {
-public:
-    char _pad00[4];
-    int m_unk4;
-    char _pad08[0x34];
-    void *m_unk3C;
-    char _pad40[0x127];
-    unsigned char m_unk167;
 };
 
 class PMNode {
@@ -134,27 +121,14 @@ extern PFrustrum *mpFrustum__15EntityBaseClass;
 extern PResourceManager *mpResMgr__15EntityBaseClass;
 extern unsigned char __vt__11PlingEffect[0x20];
 
-extern "C" void __ct__6PArrayFv(void *);
-extern "C" void Allocate__6PArrayFUi(void *, unsigned int);
-extern "C" void Remove__6PArrayFPv(void *, void *);
-extern "C" int Find__6PArrayFPv(void *pThis, void *pItem);
-extern "C" void RemoveAt__6PArrayFi(void *pThis, int nIndex);
-extern "C" void RemoveCurrent__6PArrayFv(void *pThis);
 extern "C" int printf(const char *fmt, ...);
-extern "C" void Add__6PArrayFPv(void *pThis, void *pItem);
 void *operator new(unsigned int nSize);
 extern "C" GhostEffect *__ct__11GhostEffectFP9PMeshNode(GhostEffect *pThis, PMeshNode *arg0);
 extern "C" OneshotEffect *__ct__13OneshotEffectFUiUiP5PMat4P15EntityBaseClassfib(OneshotEffect *pThis, unsigned int arg0, unsigned int arg1, PMat4 *arg2, EntityBaseClass *arg3, float arg4, int arg5, bool arg6);
 extern "C" OneshotEffect *__ct__13OneshotEffectFUiUiPA4_fPA4_fP15EntityBaseClassfbib(OneshotEffect *pThis, unsigned int arg0, unsigned int arg1, float (*arg2)[4], float (*arg3)[4], EntityBaseClass *arg4, float arg5, bool arg6, int arg7, bool arg8);
 extern "C" PlingEffect *__ct__11PlingEffectFP15EntityBaseClassPA4_fUiUib(PlingEffect *pThis, EntityBaseClass *arg0, float (*arg1)[4], unsigned int arg2, unsigned int arg3, bool arg4);
-class PMesh {
-public:
-    int Render(int arg0, bool *arg1, bool arg2);
-};
 extern "C" void sceVu0UnitMatrix(PMat4 *arg0);
-void vu1SetWorldMatrix(PMat4 *arg0);
 void vu1BeginMesh(eBoxIntersect arg0);
-void vu1EndMesh();
 float Round180(float arg0);
 void CdsAssert(char *pFile, int nLine, char *pExpr);
 extern unsigned char mEffectAPI__13EntityManager[0x10];
@@ -186,7 +160,7 @@ MotionBlurEffect *EffectAPI::CreateMotionBlurEffect(PMNode *arg0, unsigned int a
             delete pEffect;
             return 0;
         }
-        Add__6PArrayFPv(this, pEffect);
+        ((PArray *)this)->Add(pEffect);
         int nId = m_unk10;
         m_unk10 = nId + 1;
         pEffect->m_unk8 = nId;
@@ -270,7 +244,7 @@ int EffectNode::GetType() {
 PlingEffect::PlingEffect(EntityBaseClass *arg0, float (*arg1)[4], unsigned int arg2, unsigned int arg3, bool arg4) {
     m_unkC = arg4;
     m_unk10 = arg0;
-    m_unk18 = (arg0 != 0) ? arg0->m_unk4 : 0;
+    m_unk18 = (arg0 != 0) ? arg0->m_unk04 : 0;
     m_unk14 = 0;
     mpMeshNode = (int)mpResMgr__15EntityBaseClass->GetResource(arg2, 0);
     if (mpMeshNode == 0) {
@@ -311,7 +285,7 @@ PlingEffect *EffectAPI::CreatePling(EntityBaseClass *arg0, float (*arg1)[4], uns
             if (m_unk0 >= 0x80) {
                 CdsAssert("EffectAPI.cpp", 0x1AD, "mEffectList.GetCount() < MAX_EFFECTS");
             }
-            Add__6PArrayFPv(this, pPling);
+            ((PArray *)this)->Add(pPling);
         }
     }
     return pPling;
@@ -436,7 +410,7 @@ GhostEffect *EffectAPI::CreateGhost(PMeshNode *arg0) {
         if (m_unk0 >= 0x80) {
             CdsAssert("EffectAPI.cpp", 0x142, "mEffectList.GetCount() < MAX_EFFECTS");
         }
-        Add__6PArrayFPv(this, pGhost);
+        ((PArray *)this)->Add(pGhost);
         int nId = m_unk10;
         m_unk10 = nId + 1;
         pGhost->m_unk8 = nId;
@@ -488,7 +462,7 @@ int EffectAPI::CreateOneshot(unsigned int arg0, unsigned int arg1, PMat4 *arg2, 
         if (m_unk0 >= 0x80) {
             CdsAssert("EffectAPI.cpp", 0x10E, "mEffectList.GetCount() < MAX_EFFECTS");
         }
-        Add__6PArrayFPv(this, pOneshot);
+        ((PArray *)this)->Add(pOneshot);
         nId = m_unk10;
         m_unk10 = nId + 1;
         pOneshot->m_unk8 = nId;
@@ -501,7 +475,7 @@ OneshotEffect::OneshotEffect(unsigned int arg0, unsigned int arg1, PMat4 *arg2, 
     m_unkC = 0;
     m_unk1C = arg6;
     m_unk14 = arg3;
-    m_unk18 = (arg3 != 0) ? arg3->m_unk4 : 0;
+    m_unk18 = (arg3 != 0) ? arg3->m_unk04 : 0;
     m_unk10 = (int)arg2;
     mpMeshNode = (int)mpResMgr__15EntityBaseClass->GetResource(arg0, 0);
     if (mpMeshNode == 0) {
@@ -528,7 +502,7 @@ int EffectAPI::CreateOneshot(unsigned int arg0, unsigned int arg1, float (*arg2)
         if (m_unk0 >= 0x80) {
             CdsAssert("EffectAPI.cpp", 0xEC, "mEffectList.GetCount() < MAX_EFFECTS");
         }
-        Add__6PArrayFPv(this, pOneshot);
+        ((PArray *)this)->Add(pOneshot);
         nId = m_unk10;
         m_unk10 = nId + 1;
         pOneshot->m_unk8 = nId;
@@ -559,7 +533,7 @@ OneshotEffect::OneshotEffect(unsigned int arg0, unsigned int arg1, float (*arg2)
             ((unsigned char *)node)[0x3E] |= 8;
         }
     } else {
-        m_unk18 = arg4->m_unk4;
+        m_unk18 = arg4->m_unk04;
         void *pNode = arg4->m_unk3C;
         if (pNode == 0) {
             CdsAssert("EffectAPI.cpp", 0xD6, "pNode");
@@ -616,7 +590,7 @@ extern "C" void *__dt__10EffectNodeFv(void *pThis, short nFlag) {
             }
             pNode->mpMeshNode = 0;
         }
-        Remove__6PArrayFPv(&mEffectAPI__13EntityManager, pThis);
+        ((PArray *)&mEffectAPI__13EntityManager)->Remove(pThis);
         if (nFlag > 0) {
             ::operator delete(pThis);
         }
@@ -660,7 +634,7 @@ void EffectAPI::Animate(float arg0) {
             nDead++;
             *(EffectAnimNode **)((unsigned int)aDead + nOff) = pNode;
             nOff += 4;
-            RemoveCurrent__6PArrayFv(this);
+            ((PArray *)this)->RemoveCurrent();
         }
         pNode = (++m_unk4 < m_unk0) ? (EffectAnimNode *)m_ppEntries[m_unk4] : 0;
     }
@@ -697,9 +671,9 @@ EffectNode *EffectAPI::EffectValid(unsigned int arg0) {
 
 // FUNCTION: 0x156FD0 DeleteEffect__9EffectAPIFP10EffectNode
 void EffectAPI::DeleteEffect(EffectNode *arg0) {
-    int nIndex = Find__6PArrayFPv(this, arg0);
+    int nIndex = ((PArray *)this)->Find(arg0);
     if (nIndex >= 0) {
-        RemoveAt__6PArrayFi(this, nIndex);
+        ((PArray *)this)->RemoveAt(nIndex);
         if (arg0 != 0) {
             ((EffectDrawable *)arg0)->Slot0(1);
         }
@@ -714,7 +688,7 @@ void EffectAPI::DeleteEffect(unsigned int arg0) {
     EffectNode *pNode = (m_unk0 != 0) ? m_ppEntries[0] : 0;
     while (pNode != 0) {
         if (arg0 == pNode->m_unk8) {
-            RemoveCurrent__6PArrayFv(this);
+            ((PArray *)this)->RemoveCurrent();
             if (pNode != 0) {
                 ((EffectDrawable *)pNode)->Slot0(1);
             }
@@ -733,7 +707,7 @@ void EffectAPI::DeleteEffect(EntityBaseClass *arg0) {
     if (pNode != 0) {
         do {
             if (((EffectEntry *)pNode)->Slot4() == arg0) {
-                RemoveCurrent__6PArrayFv(this);
+                ((PArray *)this)->RemoveCurrent();
                 if (pNode != 0) {
                     ((EffectDrawable *)pNode)->Slot0(1);
                 }
@@ -782,7 +756,7 @@ void EffectAPI::Reset() {
 extern "C" EffectAPI *__ct__9EffectAPIFv(EffectAPI *volatile pThis)
 {
     __ct__6PArrayFv(pThis);
-    Allocate__6PArrayFUi(pThis, 0x80);
+    ((PArray *)pThis)->Allocate(0x80);
     return pThis;
 }
 

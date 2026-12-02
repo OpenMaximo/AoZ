@@ -6,5 +6,7 @@
 class PMat4;
 
 void vu1SetScreenMatrix(PMat4 *pMat);
+void vu1SetWorldMatrix(PMat4 *pMat);
+void vu1EndMesh();
 
 #endif
