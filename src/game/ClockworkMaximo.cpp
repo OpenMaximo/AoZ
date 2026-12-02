@@ -1004,7 +1004,7 @@ void ClockworkMaximo::Execute() {
             if (s != 0 && (s->m_unk108 & 0x400)) {
                 ((EntityBaseClass *)this)->WriteApparitionData(0, 1, 0U);
                 if (mpPhysics != 0) {
-                    __dl__FPv(mpPhysics);
+                    delete mpPhysics;
                 }
                 mpPhysics = 0;
                 m_unk10C &= 0xFDFFFFFF;
