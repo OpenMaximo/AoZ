@@ -5618,18 +5618,17 @@ PMNode *Player::IsPlayerOnNode(PMeshNode *arg0, bool arg1) {
     return node;
 }
 
-// note: 67 words differ: sqrtf(d2)/sqrtf(d2) is CSE'd to one sqrt.s plus div.s f3,f3,f3 (original: two sqrt.s then div.s f4,f4,f0), so later branch offsets and loads shift; prologue zero lands in f1 (original f0). Tried split sqrt locals (67), reversed 0.0f compare (67), unsigned epilogue pointer (67, kept).
-// DRAFT: 0x00163700 SphereCheck__6PlayerFv
+// FUNCTION: 0x00163700 SphereCheck__6PlayerFv
 void Player::SphereCheck() {
     float sp60[4];
     float sp70[4];
     *(u_long128 *)sp60 = *(u_long128 *)((char *)m_unk3C + 0x80);
-    if (*(float *)&m_unk344 != 0.0f) {
+    if (*(float *)&m_unk344) {
         sceVu0SubVector(sp70, sp60, m_unk350);
         sp70[1] = 0.0f;
         float d2 = sceVu0InnerProduct(sp70, sp70);
         if (d2 > *(float *)&m_unk344) {
-            float f4 = sqrtf(d2) / sqrtf(d2);
+            float f4 = sqrtf(*(float *)&m_unk344) / sqrtf(d2);
             sp60[0] = m_unk350[0] + sp70[0] * f4;
             sp60[2] = m_unk350[2] + sp70[2] * f4;
         }
@@ -5641,7 +5640,7 @@ void Player::SphereCheck() {
             sceVu0SubVector(sp70, sp60, c);
             float d2 = sceVu0InnerProduct(sp70, sp70);
             if (d2 < m_unk360[i].r2) {
-                float f4 = sqrtf(d2) / sqrtf(d2);
+                float f4 = sqrtf(m_unk360[i].r2) / sqrtf(d2);
                 sp60[0] = c[0] + sp70[0] * f4;
                 sp60[2] = c[2] + sp70[2] * f4;
             }
