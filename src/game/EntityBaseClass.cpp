@@ -751,11 +751,11 @@ int EntityBaseClass::PlaySoundOnFrame(unsigned int arg0, unsigned int arg1) {
 }
 
 // FUNCTION: 0x0014B080 FlashTexture__15EntityBaseClassFUii
-void EntityBaseClass::FlashTexture(unsigned int arg0, int arg1) {
-    if (arg0 == 0) {
+void EntityBaseClass::FlashTexture(unsigned int iTextureID, int arg1) {
+    if (iTextureID == 0) {
         CdsAssert("EntityBaseClass.cpp", 0xA16, "iTextureID");
     }
-    this->m_unk30 = mpResMgr__15EntityBaseClass->GetResource(arg0, false);
+    this->m_unk30 = mpResMgr__15EntityBaseClass->GetResource(iTextureID, false);
     this->m_unk34 = arg1;
 }
 
@@ -1982,10 +1982,10 @@ inline char *GetApparitionSlot(void *pMgr, unsigned int i) {
 }
 
 // FUNCTION: 0x0014DAA0 WriteApparitionData__15EntityBaseClassFicUi
-void EntityBaseClass::WriteApparitionData(int arg0, char arg1, unsigned int arg2) {
+void EntityBaseClass::WriteApparitionData(int iOffset, char arg1, unsigned int arg2) {
     char *slot;
     if (m_unk18 == 0 && 0 == arg2) {
-        if (0 != arg0) {
+        if (0 != iOffset) {
             return;
         }
         if (m_unk10 == 3) {
@@ -1993,7 +1993,7 @@ void EntityBaseClass::WriteApparitionData(int arg0, char arg1, unsigned int arg2
         }
         return;
     } else {
-        if (!(arg0 < 4)) {
+        if (!(iOffset < 4)) {
             CdsAssert("EntityBaseClass.cpp", 0x3AB, "iOffset < STATIC_APPARITION_DATA_SIZE");
         }
     }
@@ -2004,15 +2004,15 @@ void EntityBaseClass::WriteApparitionData(int arg0, char arg1, unsigned int arg2
     if (slot == 0) {
         return;
     }
-    if (arg0 >= 0) {
-        slot[arg0] = arg1;
-        if (arg1 != -2 || arg0 != 1) {
+    if (iOffset >= 0) {
+        slot[iOffset] = arg1;
+        if (arg1 != -2 || iOffset != 1) {
             goto check;
         }
     }
     *(char *)((unsigned int)mpEntMgr__15EntityBaseClass + 0x59A0 + arg2) = arg1;
 check:
-    if (arg0 != 0) {
+    if (iOffset != 0) {
         return;
     }
     if (!arg1) {
@@ -2233,12 +2233,12 @@ void EntityBaseClass::ProcessSequence() {
 }
 
 // FUNCTION: 0x0014E250 PlaySequence__15EntityBaseClassFPUi
-int EntityBaseClass::PlaySequence(unsigned int *arg0) {
-    if (arg0 == 0) {
+int EntityBaseClass::PlaySequence(unsigned int *pSeq) {
+    if (pSeq == 0) {
         CdsAssert("EntityBaseClass.cpp", 0x28D, "pSeq");
     }
-    if ((int)arg0 != m_unk13C) {
-        m_unk13C = (int)arg0;
+    if ((int)pSeq != m_unk13C) {
+        m_unk13C = (int)pSeq;
         m_unk140 = m_unk13C;
         m_unk14C = 0;
         m_unk148 = 0;
