@@ -95,7 +95,6 @@ extern MathAPI *mPlayerAPI__13EntityManager;
 
 extern "C" int SequenceViewer__15EntityBaseClassFPPUii(void *, unsigned int **, int);
 extern unsigned int ClockworkReaper_JoltOnGround[];
-extern void *mpEntMgr__15EntityBaseClass;
 extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *, float *);
 extern "C" float Round180__Ff(float);
 extern "C" float FastMath_Fabs__Ff(float f);
@@ -174,7 +173,6 @@ extern "C" void sceVu0Normalize(float *, float *);
 extern "C" float cosf(float);
 extern "C" float sinf(float);
 extern "C" int printf(const char *, ...);
-extern "C" void *GetPtrToApparition__13EntityManagerFUi(void *, unsigned int);
 class ZinShell {
 public:
     char _pad000[4];
@@ -196,7 +194,6 @@ public:
     signed char m_unk22C;
     unsigned char m_unk22D;
 };
-extern "C" ZinShell *Spawn__13EntityManagerFUibi(void *, unsigned int, bool, int);
 extern "C" void SetShellStartAndDest__8ZinShellFRA4_fRA4_f(ZinShell *, float *, float *);
 extern int fst_TestAmbientSounds;
 extern float gUnitMatrix[16];
@@ -413,7 +410,7 @@ int ClockworkReaper::CheckBlockAttack() {
 // note: 39 words; mode-chain blocks inline, original places 4316/C316 out of line with beq (tried switch with default first, outer if + switch, pExt local, case order 0x07/0x0E/default (40), earlier if-chain, else-if, 0x10 wrap, 0xE/0x7 inversions).
 void ClockworkReaper::FaceHit() {
     float dir[4];
-    MathAPI *api = *(MathAPI **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+    MathAPI *api = *(MathAPI **)((char *)mpEntMgr + 0x505C);
     GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(api, dir);
     char *src;
     if (api->m_unk3C != 0) {
@@ -423,7 +420,7 @@ void ClockworkReaper::FaceHit() {
     }
     float f0;
     float f1 = *(float *)(src + 4);
-    int mode = (*(MathAPI **)((char *)mpEntMgr__15EntityBaseClass + 0x505C))->m_unk154;
+    int mode = (*(MathAPI **)((char *)mpEntMgr + 0x505C))->m_unk154;
     if (mode != 0x82000010) {
         switch (mode) {
         default:
@@ -1482,7 +1479,7 @@ void ClockworkReaper::Execute() {
                 switch (m_unk1E0) {
                 case 1:
                 case 3: {
-                    ZinShell *pShell = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0xFU, false, 0);
+                    ZinShell *pShell = (ZinShell *)mpEntMgr->Spawn(0xFU, false, 0);
                     if (pShell == 0) {
                         CdsAssert("ClockworkReaper.cpp", 0x420, "pContainerEnt");
                     }
@@ -1549,7 +1546,7 @@ void ClockworkReaper::Execute() {
         if (m_unk1E0 != 1) {
             CdsAssert("ClockworkReaper.cpp", 0x48C, "\0");
         } else {
-            void *pApp = GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, m_unk23C);
+            void *pApp = mpEntMgr->GetPtrToApparition(m_unk23C);
             if (pApp == 0 || ((ZinShell *)pApp)->m_unk22D != 0) {
                 m_unk238 = RandomFloatRange__7MathAPIFff(0.0f, 360.0f);
                 SetState(7);
@@ -2203,7 +2200,7 @@ void ClockworkReaper::Execute() {
         if (m_unk2B9 == 0) {
             if (!(GetFrameTime__6PMNodeFv((PMNode *)m_unk3C) < 24.0f)) {
                 PlaySound(0xDEU);
-                ZinShell *pSpear = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0x69U, false, 0);
+                ZinShell *pSpear = (ZinShell *)mpEntMgr->Spawn(0x69U, false, 0);
                 if (pSpear == 0) {
                     CdsAssert("ClockworkReaper.cpp", 0x90B, "pSpearEnt");
                 }
@@ -2276,7 +2273,7 @@ void ClockworkReaper::Execute() {
         break;
     case -2:
         if (*((unsigned char *)this + 0xE9) != 0 && m_unk1FC != 0) {
-            ZinShell *pKey = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 8U, false, 0);
+            ZinShell *pKey = (ZinShell *)mpEntMgr->Spawn(8U, false, 0);
             if (pKey == 0) {
                 CdsAssert("ClockworkReaper.cpp", 0x96F, "pKey");
             }
