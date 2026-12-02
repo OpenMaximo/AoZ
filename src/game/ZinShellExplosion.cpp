@@ -3,8 +3,8 @@
 #include "ZinShellExplosion.h"
 
 // TODO(header): foreign declarations
-extern unsigned int ZinShellExplosion_ShellExplose[0x12];
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
+extern unsigned int ZinShellExplosion_ShellExplose[0x12]; // data symbol, not in tus.tsv
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc
 
 // FUNCTION: 0x001AFEE0 __dt__17ZinShellExplosionFv
 ZinShellExplosion::~ZinShellExplosion() {

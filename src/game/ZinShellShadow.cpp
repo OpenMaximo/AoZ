@@ -4,8 +4,8 @@
 #include "PMNode.h"
 
 // TODO(header): foreign declarations
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
-extern unsigned int ZinShellShadow_InitShadowSeq[0x3];
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc
+extern unsigned int ZinShellShadow_InitShadowSeq[0x3]; // data symbol, not in tus.tsv
 
 // FUNCTION: 0x001B0040 __dt__14ZinShellShadowFv
 ZinShellShadow::~ZinShellShadow() {

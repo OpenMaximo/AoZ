@@ -3,7 +3,7 @@
 #include "SoundTriggerPlainSphere.h"
 
 // TODO(header): foreign declarations
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc
 
 // FUNCTION: 0x0020D930 __dt__23SoundTriggerPlainSphereFv
 SoundTriggerPlainSphere::~SoundTriggerPlainSphere() {
