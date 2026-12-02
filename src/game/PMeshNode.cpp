@@ -2,77 +2,23 @@
 #include "types.h"
 #include "Debug.h"
 #include "PMeshNode.h"
+#include "PArray.h"
+#include "PLight.h"
+#include "PAnim.h"
+#include "PFrustrum.h"
+#include "PMNode.h"
+#include "PMat4.h"
+#include "PPakFile.h"
 
-// TODO(header): foreign declarations
-class PArray {
-public:
-    unsigned int count;
-    int index;
-    void *table;
-    unsigned int size;          // 0x0C GetSize()
-    int Find(void *pItem);
-    void RemoveAt(int idx);
-    void Remove(void *pItem);
-    void Add(void *pItem);
-};
-
-class PLight {
-public:
-    char _pad00[0x4C];
-    int m_unk4C;
-};
-
-class PAnim {
-public:
-    char _pad00[8];
-    short m_unk8;
-};
-
-enum eBoxIntersect { eBoxIntersect_Placeholder = 0 };
-
-class PMat4;
-
-// PFrustrum.h does not declare IntersectBox or the member at 0xE0; only those are named here.
-class PFrustrum {
-public:
-    int IntersectBox(float (*pArr)[2][4], PMat4 *pMat);
-    char _pad000[0xE0];
-    float m_unkE0;
-};
-
-class PMNode {
-public:
-    void InitMembers();
-    PMNode *Find(unsigned int uID);
-    void RecurseDetachAnim();
-    void AttachAnim(PAnim *pAnim, bool bFlag);
-    void AddFxTriggers(PArray *pArr, bool bFlag);
-    void CopyMNode(PMNode &src, bool bFlag);
-    void SetAllFrustrumTest(eBoxIntersect eType);
-    int LoadFxTriggers(PPakFile *pFile);
-    int LoadMesh(PPakFile *pFile, PArray *pArr, ePsx2FileVersion eVersion);
-    int LoadAnim(PPakFile *pFile);
-};
-
-extern "C" void *__ct__6PArrayFv(void *pThis);
-extern "C" void __dt__6PArrayFv(void *pThis, short flags);
-extern "C" void __dt__6PMNodeFv(void *pThis, short flags);
-extern "C" void __dla__FPv(void *pMem);
-extern "C" void __dl__FPv(void *pMem);
+// SDK, libc and data with no owning file
 extern "C" void sceVu0UnitMatrix(float *pMatrix);
-extern "C" void *__nwa__FUi(unsigned int size);
 extern "C" void FlushCache(int mode);
 extern "C" void sceVu0AddVector(float *pDst, float *pA, float *pB);
-extern "C" void PBoundBoxToBoundBox__FPA2_A4_fPA2_A4_f(float (*pSrc)[2][4], float (*pDst)[2][4]);
-extern "C" void MakePBoundBox__FPfPfPA2_A4_f(float *pMin, float *pMax, float (*pBox)[2][4]);
-extern "C" void *__nw__FUi(unsigned int nSize);
 extern "C" void memcpy(void *pDst, const void *pSrc, unsigned int size);
 
-class PCDFile {
-public:
-    int Read(void *pBuf, unsigned int size);
-};
-
+// TODO(header): the extern "C" constructors below store vtables by hand and call __ct__6PArrayFv directly; a placement new of PArray there changes the bytes (52 and 41 words).
+extern "C" void *__ct__6PArrayFv(void *pThis);
+extern "C" void __dt__6PMNodeFv(void *pThis, short flags);
 extern unsigned char __vt__9PMeshNode[];
 extern unsigned char __vt__6PMNode[];
 extern unsigned char __vt__9PResource[];
@@ -109,8 +55,8 @@ void PMeshNode::TestMeshNodeInFrustum(PFrustrum *pFrustrum) {
         return;
     }
     if (m_unk3E & 0x20) {
-        if (result == 4 && pFrustrum->m_unkE0 > FADE_DISTANCE) {
-            float d = TRANS_DISTANCE - pFrustrum->m_unkE0;
+        if (result == 4 && *(float *)((char *)pFrustrum + 0xE0) > FADE_DISTANCE) {
+            float d = TRANS_DISTANCE - *(float *)((char *)pFrustrum + 0xE0);
             m_unk2C = (d > 0.0f) ? d / (TRANS_DISTANCE - FADE_DISTANCE) : 0.0f;
         } else {
             m_unk2C = 1.0f;
@@ -170,15 +116,15 @@ void PMeshNode::DetachLight(PLight *pLight) {
         ((PArray *)&m_unk130)->RemoveAt(idx);
         pLight->m_unk4C = 0;
     }
-    if (((PArray *)&m_unk130)->count == 0) {
+    if (((PArray *)&m_unk130)->m_unk0 == 0) {
         m_unk102 = 0;
     }
 }
 
 // FUNCTION: 0x00190510 RemoveFromCollisionArray__9PMeshNodeFP6PArray
-void PMeshNode::RemoveFromCollisionArray(PArray *pArr) {
+void PMeshNode::RemoveFromCollisionArray(PArray *pArray) {
     if (m_unk104 != 0) {
-        pArr->Remove(this);
+        pArray->Remove(this);
     }
     m_unk18 = 0;
     PMeshNode *var = (m_unk14 != 0) ? m_unk1C[0] : 0;
@@ -187,7 +133,7 @@ void PMeshNode::RemoveFromCollisionArray(PArray *pArr) {
             if (var->m_unk04 == 3) {
                 return;
             }
-            var->RemoveFromCollisionArray(pArr);
+            var->RemoveFromCollisionArray(pArray);
             unsigned int next = m_unk18 + 1;
             m_unk18 = next;
             var = (next < m_unk14) ? m_unk1C[m_unk18] : 0;
@@ -196,13 +142,13 @@ void PMeshNode::RemoveFromCollisionArray(PArray *pArr) {
 }
 
 // FUNCTION: 0x001905D0 BuildCollisionArray__9PMeshNodeFP6PArrayUi
-bool PMeshNode::BuildCollisionArray(PArray *pArr, unsigned int flag) {
+bool PMeshNode::BuildCollisionArray(PArray *pArray, unsigned int flag) {
     bool result = false;
     if (m_unk104 != 0) {
-        if (pArr->size <= pArr->count) {
+        if (pArray->m_unkC <= pArray->m_unk0) {
             CdsAssert("PMeshNode.cpp", 0x202, "pArray->GetSize() > pArray->GetCount()");
         }
-        pArr->Add(this);
+        pArray->Add(this);
         m_unk100 = (short)flag;
         result = true;
     }
@@ -213,7 +159,7 @@ bool PMeshNode::BuildCollisionArray(PArray *pArr, unsigned int flag) {
             if (var->m_unk04 == 3) {
                 return result;
             }
-            if (var->BuildCollisionArray(pArr, flag)) {
+            if (var->BuildCollisionArray(pArray, flag)) {
                 result = true;
             }
             unsigned int next = m_unk18 + 1;
@@ -226,16 +172,16 @@ bool PMeshNode::BuildCollisionArray(PArray *pArr, unsigned int flag) {
 
 // DRAFT: 0x001906F0 LoadCollision__9PMeshNodeFP8PPakFile
 // note: 12 words differ; FlushCache(int) one arg and tbase built then |= tag fixed 14; remaining: tag should be in a1 (we use v1), -4 mask in v1 (ours a0), count+6 in a0 (ours a1), loop value in v1 (ours a1). Tried tag at 5 positions/literal/int, count unsigned, -4 spelling, count before table.
-void PMeshNode::LoadCollision(PPakFile *pPak) {
+void PMeshNode::LoadCollision(PPakFile *poFile) {
     unsigned int size;
     unsigned int tag = 0x20000000;
-    if (((PCDFile *)pPak)->Read(&size, 4) == 4) {
-        int *block = (int *)__nwa__FUi(size);
+    if (poFile->Read(&size, 4) == 4) {
+        int *block = (int *)new char[size];
         if (block == 0) {
             CdsAssert("PMeshNode.cpp", 0x1E0, "p");
         }
-        if (size != (unsigned int)((PCDFile *)pPak)->Read(block, size)) {
-            __dla__FPv(block);
+        if (size != (unsigned int)poFile->Read(block, size)) {
+            delete[] (char *)block;
             return;
         }
         m_unk104 = (void *)((unsigned int)block | 0x30000000);
@@ -266,13 +212,13 @@ void PMeshNode::LoadCollision(PPakFile *pPak) {
 }
 
 // FUNCTION: 0x00190840 Load__9PMeshNodeFP8PPakFileP6PArray16ePsx2FileVersion
-int PMeshNode::Load(PPakFile *pPak, PArray *pArr, ePsx2FileVersion ver) {
-    ((pPak) ? (void)0 : CdsAssert("PMeshNode.cpp", 0x148, "poFile"));
+int PMeshNode::Load(PPakFile *poFile, PArray *pArray, ePsx2FileVersion ver) {
+    ((poFile) ? (void)0 : CdsAssert("PMeshNode.cpp", 0x148, "poFile"));
     unsigned char rec0[0xD0];
     unsigned char rec1[0xB4];
     int tag;
     if (ver >= 0x20000) {
-        if (((PCDFile *)pPak)->Read(rec1, 0xB4) != 0xB4) {
+        if (poFile->Read(rec1, 0xB4) != 0xB4) {
             return 0;
         }
         m_unk8 = *(int *)rec1;
@@ -284,7 +230,7 @@ int PMeshNode::Load(PPakFile *pPak, PArray *pArr, ePsx2FileVersion ver) {
         memcpy(m_unk110, rec1 + 0x94, 16);
         memcpy(m_unk120, rec1 + 0xA4, 16);
     } else {
-        if (((PCDFile *)pPak)->Read(rec0, 0xD0) != 0xD0) {
+        if (poFile->Read(rec0, 0xD0) != 0xD0) {
             return 0;
         }
         m_unk8 = *(int *)rec0;
@@ -297,29 +243,29 @@ int PMeshNode::Load(PPakFile *pPak, PArray *pArr, ePsx2FileVersion ver) {
         memcpy(m_unk120, rec0 + 0xC0, 16);
     }
     if (ver >= 0x10001) {
-        if (!((PMNode *)this)->LoadFxTriggers(pPak)) {
+        if (!((PMNode *)this)->LoadFxTriggers(poFile)) {
             return 0;
         }
     }
-    ((PMNode *)this)->LoadMesh(pPak, pArr, ver);
+    ((PMNode *)this)->LoadMesh(poFile, pArray, ver);
     tag = 0;
-    if (((PCDFile *)pPak)->Read(&tag, 4) != 4) {
+    if (poFile->Read(&tag, 4) != 4) {
         return 0;
     }
     if (tag == 4) {
-        if (!((PMNode *)this)->LoadAnim(pPak)) {
+        if (!((PMNode *)this)->LoadAnim(poFile)) {
             return 0;
         }
         m_unk3E |= 2;
         tag = 0;
-        if (((PCDFile *)pPak)->Read(&tag, 4) != 4) {
+        if (poFile->Read(&tag, 4) != 4) {
             return 0;
         }
     }
     if (tag == 0x10) {
-        LoadCollision(pPak);
+        LoadCollision(poFile);
         tag = 0;
-        if (((PCDFile *)pPak)->Read(&tag, 4) != 4) {
+        if (poFile->Read(&tag, 4) != 4) {
             return 0;
         }
     }
@@ -332,11 +278,11 @@ int PMeshNode::Load(PPakFile *pPak, PArray *pArr, ePsx2FileVersion ver) {
             return 0;
         }
         ((PArray *)&m_unk14)->Add(child);
-        if (!child->Load(pPak, pArr, ver)) {
+        if (!child->Load(poFile, pArray, ver)) {
             return 0;
         }
         tag = 0;
-        if (((PCDFile *)pPak)->Read(&tag, 4) != 4) {
+        if (poFile->Read(&tag, 4) != 4) {
             return 0;
         }
         if (tag == 2) {
@@ -372,7 +318,7 @@ void PMeshNode::ComputeBoundingBox() {
 
     pSrc = (m_unk10 != 0) ? ((m_unk10->m_unk0D != 0) ? &m_unk10->m_unk10 : 0) : 0;
     if (pSrc != 0) {
-        PBoundBoxToBoundBox__FPA2_A4_fPA2_A4_f((m_unk10->m_unk0D != 0) ? &m_unk10->m_unk10 : 0, &box);
+        PBoundBoxToBoundBox((m_unk10->m_unk0D != 0) ? &m_unk10->m_unk10 : 0, &box);
         bounds[0][0] = box[0][0];
         bounds[0][1] = box[0][1];
         bounds[0][2] = box[0][2];
@@ -401,7 +347,7 @@ void PMeshNode::ComputeBoundingBox() {
         *(u_long128 *)pts[0] = *(u_long128 *)pm;
         sceVu0AddVector(pts[0], pts[0], child->m_unk80);
         *(u_long128 *)pts[1] = *(u_long128 *)(pm + 4);
-        PBoundBoxToBoundBox__FPA2_A4_fPA2_A4_f(&pts, &box);
+        PBoundBoxToBoundBox(&pts, &box);
         for (i = 0; i < 3; i++) {
             if (box[0][i] < bounds[0][i]) {
                 bounds[0][i] = box[0][i];
@@ -413,7 +359,7 @@ void PMeshNode::ComputeBoundingBox() {
         m_unk18++;
         child = (m_unk18 < m_unk14) ? m_unk1C[m_unk18] : 0;
     }
-    MakePBoundBox__FPfPfPA2_A4_f(bounds[0], bounds[1], (float (*)[2][4])m_unk110);
+    MakePBoundBox(bounds[0], bounds[1], (float (*)[2][4])m_unk110);
 }
 
 // One 0x18-byte entry of a PMeshNodeAnimDataTable: key, anim, then a PArray at +8.
@@ -424,20 +370,20 @@ struct AnimTableEntry {
 };
 
 // DRAFT: 0x00190DC0 RecurseAttachAnim__9PMeshNodeFP22PMeshNodeAnimDataTable
-// note: 76 words differ; the frame is 0x80 not 0x90 and the original keeps this in s6, entries in s7, pAnimDataTable in s0. Tried a do-while, a for loop over entries[i], and a for loop with an offset.
+// note: 76 words differ; the frame is 0x80 not 0x90 and the original keeps this in s6, apAnimTable in s7, pAnimDataTable in s0. Tried a do-while, a for loop over apAnimTable[i], and a for loop with an offset.
 int PMeshNode::RecurseAttachAnim(PMeshNodeAnimDataTable *pAnimDataTable) {
     if (pAnimDataTable == 0) {
         CdsAssert("PMeshNode.cpp", 0x50, "pAnimDataTable");
     }
     ((PMNode *)this)->RecurseDetachAnim();
-    AnimTableEntry *entries = (AnimTableEntry *)pAnimDataTable->m_unk0C;
-    if (entries == 0) {
+    AnimTableEntry *apAnimTable = (AnimTableEntry *)pAnimDataTable->m_unk0C;
+    if (apAnimTable == 0) {
         CdsAssert("PMeshNode.cpp", 0x56, "apAnimTable");
     }
     unsigned int count = pAnimDataTable->m_unk08;
     unsigned int off = 0;
     for (unsigned int i = 0; i < count; i++, off += 0x18) {
-        AnimTableEntry *e = (AnimTableEntry *)((char *)entries + off);
+        AnimTableEntry *e = (AnimTableEntry *)((char *)apAnimTable + off);
         PMNode *found = ((PMNode *)this)->Find(e->key);
         if (found != 0) {
             found->AttachAnim(e->anim, true);
@@ -457,11 +403,11 @@ PMeshNode::~PMeshNode() {
     m_unk00 = __vt__9PMeshNode;
     DetachAllLights();
     if (m_unk103) {
-        __dla__FPv(m_unk104);
+        delete[] (char *)m_unk104;
         m_unk104 = 0;
         m_unk103 = 0;
     }
-    __dt__6PArrayFv(&m_unk130, -1);
+    ((PArray *)&m_unk130)->~PArray();
     __dt__6PMNodeFv(this, 0);
 }
 

@@ -33,4 +33,7 @@ public:
     float m_unk00[4][4];
 };
 
+void PBoundBoxToBoundBox(float (*pSrc)[2][4], float (*pDst)[2][4]);
+void MakePBoundBox(float *pMin, float *pMax, float (*pBox)[2][4]);
+
 #endif
