@@ -93,7 +93,6 @@ extern "C" int ReadApparitionData__15EntityBaseClassFiUi(void *pThis, int nMode,
 extern "C" float FastMath_Fabs__Ff(float f);
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" float MathAPI::GetAngleBetweenVectors(float *pA, float *pB);
-extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pThis, float (*pPos)[4]);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
 extern int mbHard__15EntityBaseClass;
@@ -642,16 +641,16 @@ int Tinker::MoveTo(float (*arg0)[4], float arg1) {
     }
     *(int *)((char *)m_unk38 + 0x118) = 0;
     if (f20 > arg1 + 6.0f) {
-        f21 = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])pos);
+        f21 = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pos);
         if (FastMath_Fabs__Ff(f21) > 45.0f) {
             RotateTo(f21, 0.16f);
         } else {
             pDst = (m_unk3C != 0) ? (float *)(m_unk3C + 0x90) : (float *)((char *)this + 0x1A0);
-            pDst[1] = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])pos);
+            pDst[1] = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pos);
         }
     } else {
         pDst = (m_unk3C != 0) ? (float *)(m_unk3C + 0x90) : (float *)((char *)this + 0x1A0);
-        pDst[1] = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])pos);
+        pDst[1] = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pos);
     }
     {
         signed char c = m_unk3C[0x3F] & 7;
@@ -1318,7 +1317,7 @@ void Tinker::Execute() {
         EntityBaseClass *pApp = (EntityBaseClass *)EntityBaseClass::mpEntMgr->GetPtrToApparition(m_unk2E4);
         if (pApp != 0) {
             float (*pAppBox)[4] = (pApp->m_unk3C != 0) ? (float (*)[4])(pApp->m_unk3C + 0x80) : (float (*)[4])((char *)pApp + 0x190);
-            RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pAppBox), 0.04f);
+            RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, pAppBox), 0.04f);
         }
         AttackSound();
         if (m_unk140 == (int)Baron_AttackSeq) {
@@ -1335,7 +1334,7 @@ void Tinker::Execute() {
             int nOk = 1;
             if (pApp != 0 && pApp->m_unk163 != 6 && *(int *)((char *)pApp + 0x1C) == 0) {
                 float (*pAppBox2)[4] = (pApp->m_unk3C != 0) ? (float (*)[4])(pApp->m_unk3C + 0x80) : (float (*)[4])((char *)pApp + 0x190);
-                RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pAppBox2), 0.04f);
+                RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, pAppBox2), 0.04f);
                 float (*pSelfBox)[4] = (m_unk3C != 0) ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190);
                 if (MathAPI::Distance(pSelfBox, pAppBox2) <= 6.0f) {
                     nOk = 0;

@@ -22,7 +22,6 @@ public:
 
 extern TimerAPI mTimerAPI__13EntityManager;
 extern unsigned char __vt__14ClockworkFlyer[];
-extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, void *);
 extern "C" void RotateTo__15EntityBaseClassFff(void *, float, float);
 extern "C" void DestroyDamageFx__15EntityBaseClassFUi(void *, unsigned int);
 extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
@@ -362,7 +361,7 @@ void ClockworkFlyer::FaceTarget(float fAngle) {
     } else {
         pPoint = (char *)pTarget + 0x190;
     }
-    float fYaw = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pPoint);
+    float fYaw = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pPoint);
     RotateTo__15EntityBaseClassFff(this, fYaw, fAngle);
 }
 
@@ -726,7 +725,7 @@ void ClockworkFlyer::Execute() {
             if (m_unk3C != 0) {
                 var_s0 = (float *)(m_unk3C + 0x90);
             }
-            var_s0[1] = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, var_a1);
+            var_s0[1] = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])var_a1);
         }
         m_unk210[0] = m_unk1BC;
         m_unk210[1] = m_unk1C0;
@@ -918,7 +917,7 @@ void ClockworkFlyer::Execute() {
         if (m_unkE9 != 0) {
             PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkFlyer_DartSeq);
         }
-        RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, &m_unk2B0), 0.05f);
+        RotateTo__15EntityBaseClassFff(this, MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])&m_unk2B0), 0.05f);
         if ((FlyerFlyTo(&m_unk2B0, 0.5f, 0.2f) != 0) && (GetNextPosition(m_unk2B0) == 0)) {
             SetState__15EntityBaseClassFi(this, DetermineStateByDistance());
             return;
@@ -1025,7 +1024,7 @@ void ClockworkFlyer::Execute() {
         }
         sceVu0Normalize(sp180, sp180);
         sp1A0[1] = 0.2f * sp180[1];
-        RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, m_unk220), 0.05f);
+        RotateTo__15EntityBaseClassFff(this, MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])m_unk220), 0.05f);
         fSave = sp1A0[1];
         sceVu0ScaleVector(sp1A0, sp1A0, 0.2f);
         sp1A0[1] = fSave;
@@ -1134,7 +1133,7 @@ void ClockworkFlyer::Execute() {
             if (m_unk3C != 0) {
                 var_s0_3 = (float *)(m_unk3C + 0x90);
             }
-            var_s0_3[1] = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, var_a1_6);
+            var_s0_3[1] = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])var_a1_6);
             switch (m_unk238 & ~0x180) {
             case 0x220:
                 SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x12U, 0);

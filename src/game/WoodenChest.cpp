@@ -18,8 +18,6 @@
 // Left mangled: MathAPI GetAngleYToPoint/RandomIntRange (not in this pass) and PParticleManager.h lacks Create; gEng/gGfxEng are data symbols.
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" int printf(const char *pFmt, ...);
-extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pThis, void *pEnt, float (*pVec)[4]);
-extern "C" int RandomIntRange__7MathAPIFii(void *pThis, int nMin, int nMax);
 extern "C" void *Create__16PParticleManagerFUifffP6PMNodeb(void *pThis, unsigned int nId, float fX, float fY, float fZ, void *pNode, bool bA);
 extern "C" int IsValid__16PParticleManagerFP15PParticleSystem(void *pThis, void *pSys);
 extern "C" float atan2f(float fY, float fX);
@@ -146,7 +144,7 @@ int WoodenChest::HaveKeys()
     }
 
 // DRAFT: 0x001A17F0 OnHitEvent__11WoodenChestFP15EntityBaseClassiUiUi
-// note: DIFF 233 words. Frame 0x60 vs original 0x50, this in s4 not s3; goto-based switch fall-through and the duplicated setup macro differ. Tried nState removal and nB in the tail; no change in count.
+// note: DIFF 207 words. Frame 0x60 vs original 0x50, this in s4 not s3; goto-based switch fall-through and the duplicated setup macro differ. Tried nState removal and nB in the tail; no change in count.
 int WoodenChest::OnHitEvent(EntityBaseClass *pEntity, int nEvent, unsigned int nA, unsigned int nB)
 {
     char *pBase;
@@ -168,7 +166,7 @@ int WoodenChest::OnHitEvent(EntityBaseClass *pEntity, int nEvent, unsigned int n
             if (m_unk1C8 == 2) {
                 SetState(6);
             } else if (HaveKeys() == 0 && (signed char)ReadApparitionData(3, 0) == 2) {
-                if (RandomIntRange__7MathAPIFii(0, 1, 20) < 15) {
+                if (MathAPI::RandomIntRange(1, 20) < 15) {
                     SetState(3);
                 } else {
                     SetState(6);
@@ -192,7 +190,7 @@ int WoodenChest::OnHitEvent(EntityBaseClass *pEntity, int nEvent, unsigned int n
 block_49:
         if (m_unk20 == 6 || (unsigned int)(m_unk20 - 7) < 3U || m_unk20 == 0xC || m_unk20 == 0xA) {
             pTarget = (m_unk3C != 0) ? m_unk3C + 0x80 : (char *)pEntity + 0x190;
-            RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pTarget, 0), 1.0f);
+            RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pTarget), 1.0f);
             m_unk1E0 -= nB;
             if (m_unk1E0 > 0) {
                 SetState(9);
@@ -222,7 +220,7 @@ void WoodenChest::OnAttackEvent(class EntityBaseClass *pEntity, int nEvent)
 #define WCX_VCALL(b, o) (((int (*)(void *))(((void **)*(void **)(b))[(o) / 4]))(b))
 
 // DRAFT: 0x001A1BF0 Execute__11WoodenChestFv
-// note: DIFF 1286 words, size 0x1424 vs 0x14C0. Frame 0xD0 saves s0-s5 vs original 0xE0 saves s0-s4 with this in s0; switch range -1..13 vs original -2..13 (case -2 tried, count unchanged); case 4 loop, case 6 and 7 pointer ternaries and sequence picks differ.
+// note: DIFF 1285 words, size 0x1424 vs 0x14C0. Frame 0xD0 saves s0-s5 vs original 0xE0 saves s0-s4 with this in s0; switch range -1..13 vs original -2..13 (case -2 tried, count unchanged); case 4 loop, case 6 and 7 pointer ternaries and sequence picks differ.
 void WoodenChest::Execute()
 {
     switch (this->m_unk20) {
@@ -653,7 +651,7 @@ void WoodenChest::Execute()
             PlaySoundOnFrame(0x339U, 0x23U);
         }
         RotateTo(
-            GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f((void *)this, (void *)((char *)this + 0x200), 0),
+            MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])((char *)this + 0x200)),
             0.04f);
         char *pA = this->m_unk3C;
         float *pTgt = (pA != 0) ? (float *)(pA + 0x80) : (float *)((char *)this + 0x190);
@@ -707,7 +705,7 @@ void WoodenChest::Execute()
             char *pPlA = *(char **)(pPl + 0x3C);
             float *pPlPos = (pPlA != 0) ? (float *)(pPlA + 0x80) : (float *)(pPl + 0x190);
             Physics *pPh = this->m_unk38;
-            WCX_F32(pPh, 0x11C) = Round180(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f((void *)this, (void *)pPlPos, 0));
+            WCX_F32(pPh, 0x11C) = Round180(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pPlPos));
             PlaySequence(Mimic_Damaged_Seq);
             PlaySound(0x55U);
         }

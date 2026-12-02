@@ -20,7 +20,6 @@ extern unsigned char __vt__11SpitterItem[];
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
 extern "C" float FastMath_Fabs__Ff(float fValue);
-extern "C" int GetGroundPos__7MathAPIFPA4_f(void *pThis, float (*pPos)[4]);
 extern "C" void SetFrameRate__6PMNodeFfb(void *pThis, float fRate, bool bFlag);
 extern "C" tagWaypointGroup *GetWaypointGroupInfo__15WaypointManagerFUi(void *pThis, unsigned int nGroupId);
 extern "C" int sprintf(char *pBuf, const char *pFmt, ...);
@@ -34,8 +33,6 @@ extern "C" void RotateTo__15EntityBaseClassFff(void *pThis, float fAngle, float 
 extern "C" void CheckVariable__15EntityBaseClassFii(void *pThis, int nA, int nB);
 extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *pThis, unsigned int nType, float (*pMat)[4]);
 extern "C" void SetVelocity__7PhysicsFff(void *pThis, float fX, float fY);
-extern "C" float GetAngleBetweenVectors__7MathAPIFPfPf(float *pA, float *pB);
-extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pArg, float (*pPos)[4]);
 extern unsigned char jtbl_0026B8E0[];
 
 // FUNCTION: 0x001D9450 __dt__11SpitterItemFv
@@ -135,7 +132,7 @@ void SpitterItem::OnAttackEvent(EntityBaseClass *pArg, int nType) {
 #define SI_MGR_FLAGS (*(unsigned int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058))
 
 // DRAFT: 0x001D9750 Execute__11SpitterItemFv
-// note: switch dispatch matches; frame 0xD0 vs 0x190, extra s2 save, this in s0 not s1, jump-table lui/addiu reloc differs (DIFF 520).
+// note: switch dispatch matches; frame 0xD0 vs 0x190, extra s2 save, this in s0 not s1, jump-table lui/addiu reloc differs (DIFF 514).
 void SpitterItem::Execute() {
     static unsigned char init523;
     static float aReachDst;
@@ -223,7 +220,7 @@ void SpitterItem::Execute() {
                         SetState__15EntityBaseClassFi(this, 1);
                     }
                     sp140 = *(u_long128 *)mpPhysics;
-                    float fAng = GetAngleBetweenVectors__7MathAPIFPfPf((float *)&sp140, (float *)((char *)this + 0x1D0));
+                    float fAng = MathAPI::GetAngleBetweenVectors((float *)&sp140, (float *)((char *)this + 0x1D0));
                     RotateTo__15EntityBaseClassFff(this, *(float *)((char *)mpPhysics + 0x11C) + fAng, 1.0f);
                     *(u_long128 *)((char *)this + 0x1D0) = sp140;
                 }
@@ -266,7 +263,7 @@ void SpitterItem::Execute() {
                 fRate = 0.5f;
             }
             SetFrameRate__6PMNodeFfb(*(void **)((char *)this + 0x3C), fRate, true);
-            RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])((char *)this + 0x1F0)), 0.04f);
+            RotateTo__15EntityBaseClassFff(this, MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])((char *)this + 0x1F0)), 0.04f);
             void *pNode = *(void **)((char *)this + 0x3C);
             float *pDst = (pNode != 0) ? *(float **)((char *)pNode + 0x80) : *(float **)((char *)this + 0x190);
             sceVu0SubVector((float *)&sp160, (float *)((char *)this + 0x1F0), pDst);
@@ -286,7 +283,7 @@ void SpitterItem::Execute() {
                     SetState__15EntityBaseClassFi(this, -2);
                     return;
                 }
-                RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])((char *)this + 0x1F0)), 0.04f);
+                RotateTo__15EntityBaseClassFff(this, MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])((char *)this + 0x1F0)), 0.04f);
                 void *pNode3 = *(void **)((char *)this + 0x3C);
                 float *pDst3 = (pNode3 != 0) ? *(float **)((char *)pNode3 + 0x80) : *(float **)((char *)this + 0x190);
                 sceVu0SubVector((float *)&sp170, (float *)((char *)this + 0x1F0), pDst3);
@@ -303,7 +300,7 @@ void SpitterItem::Execute() {
             float *pPos = (pNode != 0) ? *(float **)((char *)pNode + 0x80) : *(float **)((char *)this + 0x190);
             sp180 = *(u_long128 *)pPos;
             ((float *)&sp180)[1] += 10.0f;
-            GetGroundPos__7MathAPIFPA4_f(&sp180, (float (*)[4])jtbl_0026B8E0);
+            MathAPI::GetGroundPos((float (*)[4])&sp180);
             SI_FIELD(float, 0x208) = ((float *)&sp180)[1];
             return;
         }
@@ -312,7 +309,7 @@ void SpitterItem::Execute() {
             float *pPos = (pNode != 0) ? *(float **)((char *)pNode + 0x80) : *(float **)((char *)this + 0x190);
             sp180 = *(u_long128 *)pPos;
             ((float *)&sp180)[1] += 10.0f;
-            if (GetGroundPos__7MathAPIFPA4_f(&sp180, (float (*)[4])jtbl_0026B8E0) != 0) {
+            if (MathAPI::GetGroundPos((float (*)[4])&sp180) != 0) {
                 if (init536 == 0) {
                     aPhysicsOnDelta = 10.0f;
                     init536 = 1;

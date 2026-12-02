@@ -43,7 +43,6 @@ public:
 void CdsAssert(char *, int, char *);
 extern "C" int printf(const char *fmt, ...);
 extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(MathAPI *, EntityBaseClass *, float (*)[4], float); // MathAPI::FacingPoint is declared bool; the original uses the int result
-extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, void *);
 extern "C" float FastMath_Fabs__Ff(float fArg);
 extern "C" int GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(void *pThis, int eLoadClass, void *pArray, float (*pBox)[4], float fRadius, int nFlags, bool bFlagA, bool bFlagB);
 struct ApparitionState {
@@ -639,7 +638,7 @@ void ClockworkSoulsucker::FaceTarget(float fArg) {
     if (nOwner != 0) {
         pPos = (char *)nOwner + 0x80;
     }
-    RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pPos), fArg);
+    RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pPos), fArg);
 }
 
 // FUNCTION: 0x00205450 SetDrainHit__19ClockworkSoulsuckerFUi
@@ -994,7 +993,7 @@ void ClockworkSoulsucker::Execute() {
                     if (nTarget3C != 0) {
                         pA1 = (char *)nTarget3C + 0x80;
                     }
-                    m_unk224 = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pA1);
+                    m_unk224 = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pA1);
                     char *pV4;
                     if (m_unk3C != 0) {
                         pV4 = *(char **)((char *)m_unk3C + 0x90);
@@ -1471,7 +1470,7 @@ block_265:
                         pSelfPos = (float (*)[4])(m_unk3C + 0x80);
                     }
                     sceVu0AddVector(m_unk270, m_unk270, pSelfPos);
-                    RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, m_unk270), 1.0f);
+                    RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])m_unk270), 1.0f);
                     SetState(0x14);
                 } else if (m_unk264 == 0 && MathAPI::RandomIntRange(0, 3) != 0) {
                     SetState(0x15);
@@ -1504,7 +1503,7 @@ block_284:
                         pSelfPos = (float (*)[4])(m_unk3C + 0x80);
                     }
                     sceVu0AddVector(m_unk270, m_unk270, pSelfPos);
-                    RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, m_unk270), 1.0f);
+                    RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])m_unk270), 1.0f);
                     SetState(0x13);
                 }
             }
@@ -1519,7 +1518,7 @@ block_284:
                 PlaySequence((unsigned int *)ClockworkSoulsucker_Small_WalkForwSeq);
                 PlaySound(0x1D8);
             }
-            RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, &m_unk200), 0.08f);
+            RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])&m_unk200), 0.08f);
             pSelfPos = (float (*)[4])m_unk190;
             if (m_unk3C != 0) {
                 pSelfPos = (float (*)[4])(m_unk3C + 0x80);
