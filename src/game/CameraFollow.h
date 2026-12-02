@@ -239,6 +239,7 @@ public:
     float m_unk6394;        // 0x6394
     float m_unk6398;        // 0x6398
     char m_unk639C[0x40];   // 0x639C debug text buffer for DrawTextDebug; size not verified
+    char _pad63DC[0x64A0 - 0x63DC]; // object size 0x64A0 from Camera::Camera operator new
 };
 
 #endif

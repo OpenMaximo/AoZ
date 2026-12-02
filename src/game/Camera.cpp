@@ -18,12 +18,9 @@ extern "C" int printf(const char *fmt, ...);
 extern "C" void *__dt__12CameraFollowFv(void *pThis, short nFlag);
 extern "C" void *__dt__16CameraCutManagerFv(void *pThis, short nFlag);
 extern "C" void *__dt__11CameraDebugFv(void *pThis, short nFlag);
-extern "C" void __dl__FPv(void *pMem);
-extern "C" void *__nw__FUi(unsigned int nSize);
 extern "C" void *__ct__12CameraFollowFP6Camera(void *pThis, Camera *pCamera);
 extern "C" void *__ct__16CameraCutManagerFP6Camera(void *pThis, Camera *pCamera);
 extern "C" void *__ct__11CameraDebugFP6Camera(void *pThis, Camera *pCamera);
-extern "C" void sceVu0UnitMatrix(float (*pMatrix)[4]);
 extern "C" void InitFrustrum__6PWorldFP5PMat4PA4_f(void *pWorld, PMat4 *pMat, float (*pVec)[4]);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern unsigned char gEng[0x1A000];
@@ -76,59 +73,9 @@ public:
 
 extern Debug gDebug;
 
-class CameraCutManager {
-public:
-    void CleanUpCutCameras();
-    int CutCameraExists(unsigned int arg0);
-    void StartCutCamera(unsigned int arg0, bool arg1);
-    void SetupCutCamera_Fixed(unsigned int arg0, unsigned int arg1, float arg2, float arg3, unsigned int arg4, PVec3 arg5, PVec3 arg6, unsigned int arg7, unsigned int arg8, unsigned int arg9, unsigned int arg10, bool arg11, PVec3 arg12, bool arg13, unsigned int arg14);
-    void SetupCutCamera_MoveTo(unsigned int arg0, unsigned int arg1, float arg2, float arg3, unsigned int arg4, PVec3 arg5, PVec3 arg6, PVec3 arg7, unsigned int arg8, unsigned int arg9, unsigned int arg10, unsigned int arg11, bool arg12, PVec3 arg13, bool arg14, unsigned int arg15);
-    void SetupCutCamera_Pan(unsigned int arg0, unsigned int arg1, float arg2, float arg3, PVec3 arg4, PVec3 arg5, PVec3 arg6, PVec3 arg7, unsigned int arg8, unsigned int arg9, unsigned int arg10, unsigned int arg11, bool arg12, PVec3 arg13, bool arg14, unsigned int arg15);
-    void Update();
-
-    char _pad000[0x85];
-    unsigned char m_unk85;  // 0x085
-};
-
-class CameraFollow {
-public:
-    void ResetAfterReposition();
-    void SetFollowCameraParams(float arg0, float arg1);
-    void SetSourceAndTarget(PVec3 arg0, PVec3 arg1);
-    void ModifyBossCamera(float arg0, float arg1, float arg2);
-    void SetBossPosition(float (*arg0)[4]);
-    void SetBossArenaValues(float (*arg0)[4], float arg1, float arg2, bool arg3, bool arg4, float arg5, float arg6, bool arg7);
-    void Init(bool arg0);
-    void SetCamBoxValue_FollowHeight(float arg0);
-    void CamCollideCylinder(PVec3 arg0, float arg1, float arg2);
-    void CamCollideSphere(PVec3 arg0, float arg1);
-    int SetHeadCam(bool arg0);
-    void DrawPolyDebug();
-    void DrawTextDebug();
-    void Update();
-    void ResetFromCamBox();
-
-    char _pad000[0x118];
-    int m_unk118;           // 0x118
-    int m_unk11C;           // 0x11C
-    char _pad120[0x148 - 0x120];
-    unsigned short m_unk148; // 0x148
-    char _pad14A[0x178 - 0x14A];
-    int m_unk178;           // 0x178 (float bits)
-    char _pad17C[0x210 - 0x17C];
-    int m_unk210;           // 0x210
-    char _pad214[0x218 - 0x214];
-    int m_unk218;           // 0x218
-    char _pad21C[0x6318 - 0x21C];
-    unsigned int m_unk6318; // 0x6318
-};
-
-class CameraDebug {
-public:
-    void DrawTextDebug();
-    void Init(PVec3 arg0);
-    void Update(bool arg0);
-};
+#include "CameraFollow.h"
+#include "CameraCutscene.h"
+#include "CameraDebug.h"
 
 // DRAFT: 0x00177F80 ClosestPointOnLine__6CameraF8CVector38CVector38CVector3
 // note: DIFF 153; frame 0x254 vs 0x270 and extra stack temporaries; the original copies each argument into locals before use and returns through the hidden pointer. Tried v1 (155), v2 (153, kept), v3 (156), v4 (164).
@@ -703,7 +650,7 @@ void Camera::SetCamMode(short arg0, bool arg1) {
     switch (m_unkB8) {
     case 0:
         m_unkB4 = 0;
-        ((CameraFollow *)m_unkBC)->m_unk178 = 0x41200000;
+        ((CameraFollow *)m_unkBC)->m_unk178 = 10.0f;
         return;
     case 1: {
         m_unkB4 = 3;
@@ -835,7 +782,7 @@ void Camera::CreateViewMatrix(PMat4 &arg0, PVec3 arg1, PVec3 arg2) {
     m_unk20[1] = Round180__Ff(m_unk20[1]);
     m_unk20[2] = *(float *)&m_unkD0;
     m_unk20[2] = Round180__Ff(m_unk20[2]);
-    sceVu0UnitMatrix(arg0.m_unk00);
+    sceVu0UnitMatrix(arg0.m_unk00[0]);
     arg0.RotateY(m_unk20[1]);
     arg0.RotateX(m_unk20[0]);
     arg0.RotateZ(m_unk20[2]);
@@ -919,7 +866,7 @@ extern "C" Camera *__dt__6CameraFv(Camera *pThis, short nFlag) {
         __dt__16CameraCutManagerFv(pThis->m_unkC0, 1);
         __dt__11CameraDebugFv(pThis->m_unkC4, 1);
         if (nFlag > 0) {
-            __dl__FPv(pThis);
+            delete pThis;
         }
     }
     return pThis;
@@ -980,29 +927,17 @@ void Camera::Init() {
 // FUNCTION: 0x0017A880 __ct__6CameraFv
 extern "C" Camera *__ct__6CameraFv(Camera *volatile pThis)
 {
-    sceVu0UnitMatrix(pThis->m_unk30);
-    sceVu0UnitMatrix(pThis->m_unk70);
-    void *pFollowCam = __nw__FUi(0x64A0);
-    if (pFollowCam != 0) {
-        pFollowCam = __ct__12CameraFollowFP6Camera(pFollowCam, pThis);
-    }
-    pThis->m_unkBC = pFollowCam;
+    sceVu0UnitMatrix(pThis->m_unk30[0]);
+    sceVu0UnitMatrix(pThis->m_unk70[0]);
+    pThis->m_unkBC = new CameraFollow(pThis);
     if (pThis->m_unkBC == 0) {
         CdsAssert("Camera.cpp", 0x18, "m_pFollowCam");
     }
-    void *pCutManager = __nw__FUi(0xD0);
-    if (pCutManager != 0) {
-        pCutManager = __ct__16CameraCutManagerFP6Camera(pCutManager, pThis);
-    }
-    pThis->m_unkC0 = pCutManager;
+    pThis->m_unkC0 = new CameraCutManager(pThis);
     if (pThis->m_unkC0 == 0) {
         CdsAssert("Camera.cpp", 0x1B, "m_pCutManager");
     }
-    void *pDebugCam = __nw__FUi(0x250);
-    if (pDebugCam != 0) {
-        pDebugCam = __ct__11CameraDebugFP6Camera(pDebugCam, pThis);
-    }
-    pThis->m_unkC4 = pDebugCam;
+    pThis->m_unkC4 = new CameraDebug(pThis);
     if (pThis->m_unkC4 == 0) {
         CdsAssert("Camera.cpp", 0x1E, "m_pDebugCam");
     }
