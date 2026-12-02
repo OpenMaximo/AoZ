@@ -2,27 +2,25 @@
 #include "types.h"
 #include "Debug.h"
 #include "GsUtils.h"
+#include "FastMath.h"
 
 // TODO(header): foreign declarations
+// why: what remains is SDK/libc functions and data symbols (SCREEN_*, MODE_PAL, gGfxEng) that tus.tsv does not map.
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("GsUtils.cpp", line, #cond))
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
-extern "C" void *__nwa__FUi(unsigned int nSize);
 extern "C" void sceGsPutDispEnv(void *pEnv);
 extern "C" void sceGsPutDrawEnv(void *pEnv);
 extern "C" int DIntr(void);
 extern "C" int EIntr(int nArg);
-void DmaMainMemToScratchPad(void *pDst, void *pSrc, short nQwc, bool bA, bool bB);
 extern int SCREEN_OFFSET_X;
 extern int SCREEN_OFFSET_Y;
 extern int SCREEN_HEIGHT;
 extern unsigned char MODE_PAL;
-unsigned int GsGetBufferWidth(unsigned int nWidth, unsigned int nDepth);
 struct GsGfxEng {
     char _pad000[0x158E02];
     short m_unk158E02;
 };
 extern GsGfxEng gGfxEng;
-void FTOI4(float *pDst, float *pSrc);
 struct sceGifPacket {
     unsigned int m_unk0;
     unsigned int m_unk4;
@@ -141,7 +139,7 @@ tagMoveRgToBaPacket *GsCreateMoveRG2BAPacket(int nA, int nB, int nC, int nD, int
         nS3 = 0xA;
     }
     nTotal = (nTiles * 4) + 0x11;
-    apPacket = (unsigned char *)__nwa__FUi(nTotal * 0x10);
+    apPacket = new unsigned char[nTotal * 0x10];
     CDS_ASSERT(0x53A, apPacket);
     rSize = nTotal * 0x10;
     pb = apPacket;

@@ -127,6 +127,8 @@ typedef struct tagTexturedFogSpritePacket {
 
 void GsInitClut256(tagGsClut256 *pClut);
 void GsSwizzleClut(tagGsClut256 *pClut);
+void DmaMainMemToScratchPad(void *pDst, void *pSrc, short nQwc, bool bA, bool bB);
+unsigned int GsGetBufferWidth(unsigned int nWidth, unsigned int nDepth);
 void DmaScratchPadToMainMem(void *pDst, void *pSrc, short nSize, bool bA, bool bB);
 int GsGetTexByteAddr(tagGsTextureEnvironment *pTexEnv);
 int GsSwapDBuff(sceGsDBuff *pDBuff, int nIdx);
