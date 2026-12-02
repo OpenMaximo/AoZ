@@ -131,8 +131,6 @@ extern unsigned int ClockworkReaper_InitEliteSeq[4];
 
 // TODO(header): foreign declarations for Execute
 extern "C" void GetGroundPos__7PhysicsFv(float *);
-extern "C" int GetGroundPos__7MathAPIFPA4_f(float *);
-extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, float *);
 extern "C" void sceVu0ScaleVector(float *, float *, float);
 extern "C" void sceVu0AddVector(float *, float *, float *);
 extern "C" void sceVu0SubVector(float *, float *, float *);
@@ -1147,7 +1145,7 @@ void ClockworkReaper::Execute() {
                 m_unk1D4 = *(float *)((char *)this + 0x18C);
             }
             if (m_unk1E0 != 2 && m_unk1E0 != 5 && m_unk1E0 != 7) {
-                m_unk21C = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PlayerPos());
+                m_unk21C = MathAPI::GetAngleYToPoint(this, (float (*)[4])PlayerPos());
                 m_unk230 = QuatOf(m_unk3C, &m_unk1A0);
                 m_unk230[1] = m_unk21C;
             }
@@ -1350,7 +1348,7 @@ void ClockworkReaper::Execute() {
             if (m_unk2E7 != 0) {
                 if (m_unk2FC == 0 && MathAPI::Distance((float (*)[4])vTarget, (float (*)[4])m_unk290) <= m_unk1D4) {
                     vTarget[1] += 10.0f;
-                    if (GetGroundPos__7MathAPIFPA4_f(vTarget) != 0) {
+                    if (MathAPI::GetGroundPos((float (*)[4])vTarget) != 0) {
                         if (!(vTarget[1] <= 1.0f + pPos[1])) {
                             m_unk2C0 = vTarget[1] - pPos[1];
                             if (!(MathAPI::Distance((float (*)[4])m_unk2D0, (float (*)[4])PosOf(m_unk3C, &m_unk190)) <= 3.0f)) {
@@ -1615,7 +1613,7 @@ void ClockworkReaper::Execute() {
             if (m_unk1FC == 0) {
                 m_unk38->m_unkEC = 0x80113F55;
             }
-            m_unk21C = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PlayerPos());
+            m_unk21C = MathAPI::GetAngleYToPoint(this, (float (*)[4])PlayerPos());
             m_unk230 = QuatOf(m_unk3C, &m_unk1A0);
             m_unk230[1] = m_unk21C;
             int nHit = m_unk22C;
@@ -1838,7 +1836,7 @@ void ClockworkReaper::Execute() {
                     Play(this, ClockworkReaper_WalkForwardsSeq);
                 }
             }
-            RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190)), 0.04f);
+            RotateTo(MathAPI::GetAngleYToPoint(this, (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190)), 0.04f);
             float fD = MathAPI::Distance((float (*)[4])PosOf(m_unk3C, &m_unk190), (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190));
             m_unk214 = fD;
             if (fD <= 5.0f) {
@@ -1867,7 +1865,7 @@ void ClockworkReaper::Execute() {
             SetState(0);
             return;
         }
-        RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190)), 0.04f);
+        RotateTo(MathAPI::GetAngleYToPoint(this, (float (*)[4])PosOf(pTarget->m_unk3C, (char *)pTarget + 0x190)), 0.04f);
         PlaySoundOnFrame(0x71U, 0x16U);
         PlaySoundOnFrame(0x2B9U, 0x19U);
         if (m_unk160 == 0) {
