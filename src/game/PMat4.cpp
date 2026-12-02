@@ -15,12 +15,14 @@ extern "C" float tanf(float x);
 
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" float sqrtf(float x);
+extern "C" void sceVu0AddVector(float *pDst, float *pA, float *pB);
 
 class PVec3 {
 public:
     ~PVec3();
     float GetLength();
     PVec3 operator-(PVec3 &rOther);
+    PVec3 operator+(PVec3 &rOther);
     float m_v[4];
 };
 
@@ -348,4 +350,47 @@ PVec3 PVec3::operator-(PVec3 &rOther) {
     float tmp[4];
     sceVu0SubVector(tmp, m_v, rOther.m_v);
     return *(PVec3 *)tmp;
+}
+
+// DRAFT: 0x00131500 __pl__5PVec3FR5PVec3
+// 13 words differ: original sets v0=0 before the copy-out (same as __mi__); not reproduced.
+PVec3 PVec3::operator+(PVec3 &rOther) {
+    float tmp[4];
+    sceVu0AddVector(tmp, m_v, rOther.m_v);
+    return *(PVec3 *)tmp;
+}
+
+// DRAFT: 0x00131600 QwordMemset__FP1Ui1
+// 7 words differ: original remainder loop has an extra nop before bnez and 3 trailing nops; loop shape not reproduced.
+void QwordMemset(u_long128 *pDst, unsigned int nCount, u_long128 val) {
+    for (unsigned int i = 0; i < nCount; i++) {
+        pDst[i] = val;
+    }
+}
+
+// FUNCTION: 0x00131690 MakePBoundBox__FPfPfPA2_A4_f
+void MakePBoundBox(float *pMin, float *pMax, float (*pBox)[2][4]) {
+    float *b = &(*pBox)[0][0];
+    b[0] = (pMax[0] + pMin[0]) * 0.5f;
+    b[1] = (pMax[1] + pMin[1]) * 0.5f;
+    b[2] = (pMax[2] + pMin[2]) * 0.5f;
+    b[3] = 1.0f;
+    b[4] = b[0] - pMin[0];
+    b[5] = b[1] - pMin[1];
+    b[6] = b[2] - pMin[2];
+    b[7] = sqrtf(b[4] * b[4] + b[5] * b[5] + b[6] * b[6]);
+}
+
+// FUNCTION: 0x00131740 PBoundBoxToBoundBox__FPA2_A4_fPA2_A4_f
+void PBoundBoxToBoundBox(float (*pSrc)[2][4], float (*pDst)[2][4]) {
+    float *s = &(*pSrc)[0][0];
+    float *d = &(*pDst)[0][0];
+    d[0] = s[0] - s[4];
+    d[1] = s[1] - s[5];
+    d[2] = s[2] - s[6];
+    d[3] = 1.0f;
+    d[4] = s[0] + s[4];
+    d[5] = s[1] + s[5];
+    d[6] = s[2] + s[6];
+    d[7] = 1.0f;
 }
