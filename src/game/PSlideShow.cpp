@@ -5,18 +5,16 @@
 #include "PSlideShow.h"
 #include "PGfxEngine.h"
 #include "PDisplayList.h"
+#include "FastMath.h"
 
 // GIF PACKED-mode XYZ2 entry (eestruct.h sceGifPackXyz).
 typedef struct { int X; int Y; unsigned int Z; unsigned int pad96:15; unsigned int ADC:1; unsigned int pad112:16; } sceGifPackXyz;
 
-// TODO(header): foreign declarations
-extern PGfxEngine gGfxEng;
+// TODO(header): data symbols and libc stay local.
+extern PGfxEngine gGfxEng; // data symbol
 struct tagGdlGlobal { PDisplayList *m_pdl; char _pad004[0x10]; };
-extern tagGdlGlobal gUnk45B300;
-void FastMath_ComputeMatrixLite(float (*)[4][4], float (*)[4], float (*)[4], float (*)[4], float (*)[4][4]);
-extern "C" int rand(void);
-extern "C" float FastMath_Sin180__Ff(float fAngle);
-extern "C" float FastMath_Cos180__Ff(float fAngle);
+extern tagGdlGlobal gUnk45B300; // data symbol
+extern "C" int rand(void); // libc
 
 // DRAFT: 0x00214BA0 AnimateFadingTiles__10PSlideShowFf
 // note: 67 words differ (was 74); prologue constant/seed scheduling and a0-a3 register allocation differ from the original; tried for-loop shape, hoisted poly base, seed store first, reordered locals, column counter outside, inverted fade test.
@@ -116,8 +114,8 @@ void PSlideShow::AnimateVanishingTiles(float fTime)
                 POLY_F(pPoly, 0x70) = POLY_F(pPoly, 0x50);
                 POLY_F(pPoly, 0x74) = POLY_F(pPoly, 0x34);
                 POLY_I(pPoly, 0x78) = 0x3F800000;
-                float fSin = FastMath_Sin180__Ff(pTile->m_unk18);
-                float fCos = FastMath_Cos180__Ff(pTile->m_unk1C);
+                float fSin = FastMath_Sin180(pTile->m_unk18);
+                float fCos = FastMath_Cos180(pTile->m_unk1C);
                 POLY_F(pPoly, 0x10) = POLY_F(pPoly, 0x10) + m_unk34 * fCos;
                 POLY_F(pPoly, 0x14) = POLY_F(pPoly, 0x14) + fSin * (m_unk34 * fSin);
                 POLY_F(pPoly, 0x30) = POLY_F(pPoly, 0x30) + m_unk34 * fCos;
@@ -197,7 +195,7 @@ void PSlideShow::AnimateFallingTiles(float fTime)
                 if (m_unk1C < 0) {
                     nHalfC = (m_unk1C + 1) >> 1;
                 }
-                pTile->m_fX = 16.0f + (2048.0f - (float)nHalfC) + 32.0f * (float)nCol + 32.0f * FastMath_Sin180__Ff(*(float *)&pTile->m_unk1C);
+                pTile->m_fX = 16.0f + (2048.0f - (float)nHalfC) + 32.0f * (float)nCol + 32.0f * FastMath_Sin180(*(float *)&pTile->m_unk1C);
                 pTile->m_fY += fF20;
                 ApplyTileOnGsPoly(pPoly, pTile);
             } else {
