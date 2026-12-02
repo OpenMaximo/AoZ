@@ -7,7 +7,7 @@ extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 // TODO(header): still local to this file
 //  - EntityBaseClass has no member for 0x0E9 (first-entry flag) or 0x18C (int); reached by raw offset.
 //  - EntityBaseClass has no IsValidTarget virtual (vtable slot 13); EntityBaseVtSlots below stands in.
-//  - mpEntMgr__15EntityBaseClass, Physics/Shadow/WaypointManager/Camera/TimerAPI/ZinShell and the
+//  - Physics/Shadow/WaypointManager/Camera/TimerAPI/ZinShell and the
 //    EntityManager statics below are foreign declarations awaiting their own headers.
 extern "C" float FastMath_Fabs__Ff(float f);
 extern char gEng[105360];
@@ -46,7 +46,6 @@ public:
 extern "C" float sinf(float fX);
 extern "C" float sqrtf(float fX);
 extern "C" float *GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc(void *pThis, struct tagWaypointGroup *pGroup, unsigned int nIndex, unsigned char &rbFlag);
-extern void *mpEntMgr__15EntityBaseClass;
 extern void *mPlayerAPI__13EntityManager;
 extern "C" void GetGroundPos__7PhysicsFv(float *pOut, void *pPhysics);
 extern "C" int SulfurCheck__7PhysicsFv(void *pThis);
@@ -264,7 +263,7 @@ int ClockworkFlyer::GetNextPosition(float (&rOut)[4]) {
         unsigned int nIdx = m_unk2A8;
         if (nIdx < pGroup->nCount) {
             unsigned char bFlag;
-            float *pPoint = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)mpEntMgr__15EntityBaseClass + 0x30, pGroup, nIdx, bFlag);
+            float *pPoint = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)EntityBaseClass::mpEntMgr + 0x30, pGroup, nIdx, bFlag);
             rOut[0] = pPoint[0];
             rOut[1] = pPoint[1];
             rOut[2] = pPoint[2];
@@ -692,7 +691,7 @@ void ClockworkFlyer::Execute() {
             }
             m_unk2A4 = 0;
             if (m_unk200 >= 0) {
-                m_unk2A4 = (char *)GetWaypointGroupInfo__15WaypointManagerFUi((char *)mpEntMgr__15EntityBaseClass + 0x30, (unsigned int)m_unk200);
+                m_unk2A4 = (char *)GetWaypointGroupInfo__15WaypointManagerFUi((char *)EntityBaseClass::mpEntMgr + 0x30, (unsigned int)m_unk200);
                 if (m_unk2A4 == 0) {
                     sprintf(sp50, "Flyer refers to bad waypoint group ( group id = %d )", m_unk200);
                     CdsAssert("ClockworkFlyer.cpp", 0x17B, sp50);
@@ -776,7 +775,7 @@ void ClockworkFlyer::Execute() {
             switch (temp_v0_10) {
             case 1:
             case 3:
-                temp_v0_11 = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0xFU, 0, 0);
+                temp_v0_11 = Spawn__13EntityManagerFUibi(EntityBaseClass::mpEntMgr, 0xFU, 0, 0);
                 if (temp_v0_11 == 0) {
                     CdsAssert(lit_0026C2B0, 0x1C5, lit_0026C340);
                 }
@@ -853,7 +852,7 @@ void ClockworkFlyer::Execute() {
                 CdsAssert(lit_0026C2B0, 0x233, lit_0026C350);
                 return;
             }
-            temp_v0_28 = GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, m_unk23C);
+            temp_v0_28 = GetPtrToApparition__13EntityManagerFUi(EntityBaseClass::mpEntMgr, m_unk23C);
             if (temp_v0_28 == 0 || temp_v0_28->m_unk22D != 0) {
                 SetState(3);
                 EnableSleep(1, 0);
