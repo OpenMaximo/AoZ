@@ -44,7 +44,6 @@ extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(MathAPI *, EntityB
 extern "C" float Round180__Ff(float);
 
 extern "C" void SetVelocity__7PhysicsFff(void *, float, float);
-extern int miRandom__7MathAPI;
 extern unsigned int ClockworkPuncher_SiegeMesh[];
 extern unsigned int ClockworkPuncher_NormalMesh[];
 
@@ -226,8 +225,8 @@ void ClockworkPuncher::ChooseAttack() {
         }
         SetState(0x14);
     } else {
-        miRandom__7MathAPI = miRandom__7MathAPI * 0x343FD + 0x269EC3;
-        if (miRandom__7MathAPI & 1) {
+        MathAPI::miRandom = MathAPI::miRandom * 0x343FD + 0x269EC3;
+        if (MathAPI::miRandom & 1) {
             SetState(0x16);
         } else {
             SetState(0x18);
@@ -628,8 +627,8 @@ void ClockworkPuncher::OnWakeEvent() {
         }
     }
     if (m_unk2BC != 0) {
-        miRandom__7MathAPI = miRandom__7MathAPI * 0x343FD + 0x269EC3;
-        if (miRandom__7MathAPI & 1) {
+        MathAPI::miRandom = MathAPI::miRandom * 0x343FD + 0x269EC3;
+        if (MathAPI::miRandom & 1) {
             AttachDamageEffect(((PMNode *)m_unk3C)->Find(0xF9D9DD15), 0x83000154, 0.0f, 0.0f, 0.0f);
         } else {
             AttachDamageEffect(((PMNode *)m_unk3C)->Find(0x3EAD836C), 0x83000154, 0.0f, 0.0f, 0.0f);
@@ -771,8 +770,8 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
         m_unk2BC = 1;
         m_unk2C4 = (int)CreateDamageFx(90.0f, 0);
     }
-    miRandom__7MathAPI = miRandom__7MathAPI * 0x343FD + 0x269EC3;
-    if (miRandom__7MathAPI & 1) {
+    MathAPI::miRandom = MathAPI::miRandom * 0x343FD + 0x269EC3;
+    if (MathAPI::miRandom & 1) {
         pFound = ((PMNode *)m_unk3C)->Find(0xF9DDDD15);
         AttachDamageEffect(pFound, 0x83000154, 0.0f, 0.0f, 0.0f);
     } else {
@@ -1249,8 +1248,8 @@ void ClockworkPuncher::Execute() {
         break;
     case 16:
         if (CP_B(0xE9) != 0) {
-            miRandom__7MathAPI = miRandom__7MathAPI * 0x343FD + 0x269EC3;
-            if (miRandom__7MathAPI & 1) {
+            MathAPI::miRandom = MathAPI::miRandom * 0x343FD + 0x269EC3;
+            if (MathAPI::miRandom & 1) {
                 PlaySequence(&ClockworkPuncher_Taunt2Seq);
                 m_unk2A4 = EntityManager::mEffectAPI.CreateOneshot(0x01000152U, 0x020002A8U, 0, 0, 0, 0.5f, false, 0, false);
             } else {

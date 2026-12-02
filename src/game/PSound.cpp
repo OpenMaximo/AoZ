@@ -29,7 +29,6 @@ extern "C" void SOUND_ChangeReverbMasterVolume(int, int, int);
 extern int fst_StartMultiple;
 extern "C" int sceWrite(int, char *, int);
 extern "C" int strlen(char *);
-extern int miRandom__7MathAPI;
 extern "C" void ShellSort__FPFPvPv_bPPvi(bool (*pCompare)(void *, void *), void **ppItems, int nCount);
 extern "C" void SOUND_StopAllRegularSounds();
 extern "C" void SOUND_StopAllMusic();
@@ -3226,8 +3225,8 @@ void PSound::AmbientEntry::SetInitialPitch() {
         unsigned short hi = *(unsigned short *)((char *)m_unk48 + 0xA);
         int out = lo;
         if (lo < hi) {
-            miRandom__7MathAPI = miRandom__7MathAPI * 0x343FD + 0x269EC3;
-            int v = lo + (int)((unsigned int)miRandom__7MathAPI % (unsigned int)(hi - lo));
+            MathAPI::miRandom = MathAPI::miRandom * 0x343FD + 0x269EC3;
+            int v = lo + (int)((unsigned int)MathAPI::miRandom % (unsigned int)(hi - lo));
             out = v;
             if (*((unsigned char *)m_unk48 + 0xE) >= 2) {
                 int last = 0;
@@ -3249,11 +3248,11 @@ void PSound::AmbientEntry::SetInitialPitch() {
                     int mid = (lo + hi) >> 1;
                     if (mid < last) {
                         if (mid < v) {
-                            v = lo + (int)((unsigned int)miRandom__7MathAPI % (unsigned int)(mid - lo));
+                            v = lo + (int)((unsigned int)MathAPI::miRandom % (unsigned int)(mid - lo));
                         }
                     } else if (last < mid) {
                         if (v < mid) {
-                            v = mid + (int)((unsigned int)miRandom__7MathAPI % (unsigned int)(hi - mid));
+                            v = mid + (int)((unsigned int)MathAPI::miRandom % (unsigned int)(hi - mid));
                         }
                     }
                     out = v;
@@ -3341,8 +3340,8 @@ int PSound::SpotInfo::PossiblyRandomPitch() {
     unsigned int nRet = (unsigned short)nLo;
     if (nLo < nHi) {
         if (gPSndDbg[16] != 0) {
-            miRandom__7MathAPI = miRandom__7MathAPI * 0x343FD + 0x269EC3;
-            nRet = (unsigned short)(nLo + (unsigned int)miRandom__7MathAPI % (nHi - nLo));
+            MathAPI::miRandom = MathAPI::miRandom * 0x343FD + 0x269EC3;
+            nRet = (unsigned short)(nLo + (unsigned int)MathAPI::miRandom % (nHi - nLo));
         } else {
             nRet = nLo;
             nRet += nHi;
