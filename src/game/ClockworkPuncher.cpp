@@ -46,7 +46,6 @@ extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(MathAPI *, EntityB
 extern "C" float Round180__Ff(float);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*)[4], float (*)[4]);
 
-extern "C" void *EffectValid__9EffectAPIFUi(EffectAPI *, unsigned int);
 extern "C" void SetVelocity__7PhysicsFff(void *, float, float);
 extern int miRandom__7MathAPI;
 extern unsigned int ClockworkPuncher_SiegeMesh[];
@@ -71,7 +70,6 @@ extern "C" void *Spawn__13EntityManagerFUibi(EntityManager *, unsigned int, bool
 extern "C" int GetResource__16PResourceManagerFUib(void *, unsigned int, bool);
 extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, float (*)[4]);
 extern "C" void InitProjectile__10ProjectileFQ210Projectile14ProjectileTypePA4_fPA4_fPA4_f(void *, int, float (*)[4], float (*)[4], float (*)[4]);
-extern "C" int CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(void *, unsigned int, unsigned int, float (*)[4], float (*)[4], void *, float, bool, int, bool);
 extern "C" int GetGroundPos__7MathAPIFPA4_f(float (*)[4]);
 extern "C" void Remove__6PArrayFPv(void *, void *);
 extern "C" void *GetPtrToApparition__13EntityManagerFUi(EntityManager *, unsigned int);
@@ -339,27 +337,27 @@ void ClockworkPuncher::AttachDamageEffect(PMNode *pNode, unsigned int nId, float
 void ClockworkPuncher::SetEffectsFrameRate(float fRate) {
     void *pFx;
 
-    pFx = EffectValid__9EffectAPIFUi(&EntityManager::mEffectAPI, *(unsigned int *)((char *)this + 0x298));
+    pFx = EntityManager::mEffectAPI.EffectValid(*(unsigned int *)((char *)this + 0x298));
     if (pFx != 0) {
         (*(PMNode **)((char *)pFx + 4))->SetFrameRate(fRate, true);
     }
-    pFx = EffectValid__9EffectAPIFUi(&EntityManager::mEffectAPI, m_unk29C);
+    pFx = EntityManager::mEffectAPI.EffectValid(m_unk29C);
     if (pFx != 0) {
         (*(PMNode **)((char *)pFx + 4))->SetFrameRate(fRate, true);
     }
-    pFx = EffectValid__9EffectAPIFUi(&EntityManager::mEffectAPI, m_unk2A4);
+    pFx = EntityManager::mEffectAPI.EffectValid(m_unk2A4);
     if (pFx != 0) {
         (*(PMNode **)((char *)pFx + 4))->SetFrameRate(fRate, true);
     }
-    pFx = EffectValid__9EffectAPIFUi(&EntityManager::mEffectAPI, m_unk2A8);
+    pFx = EntityManager::mEffectAPI.EffectValid(m_unk2A8);
     if (pFx != 0) {
         (*(PMNode **)((char *)pFx + 4))->SetFrameRate(fRate, true);
     }
-    pFx = EffectValid__9EffectAPIFUi(&EntityManager::mEffectAPI, m_unk2A0);
+    pFx = EntityManager::mEffectAPI.EffectValid(m_unk2A0);
     if (pFx != 0) {
         (*(PMNode **)((char *)pFx + 4))->SetFrameRate(fRate, true);
     }
-    pFx = EffectValid__9EffectAPIFUi(&EntityManager::mEffectAPI, m_unk2AC);
+    pFx = EntityManager::mEffectAPI.EffectValid(m_unk2AC);
     if (pFx != 0) {
         (*(PMNode **)((char *)pFx + 4))->SetFrameRate(fRate, true);
     }
@@ -1258,7 +1256,7 @@ void ClockworkPuncher::Execute() {
             miRandom__7MathAPI = miRandom__7MathAPI * 0x343FD + 0x269EC3;
             if (miRandom__7MathAPI & 1) {
                 PlaySequence(&ClockworkPuncher_Taunt2Seq);
-                m_unk2A4 = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x01000152U, 0x020002A8U, 0, 0, 0, 0.5f, false, 0, false);
+                m_unk2A4 = EntityManager::mEffectAPI.CreateOneshot(0x01000152U, 0x020002A8U, 0, 0, 0, 0.5f, false, 0, false);
             } else {
                 PlaySequence(&ClockworkPuncher_TauntSeq);
             }
@@ -1334,7 +1332,7 @@ void ClockworkPuncher::Execute() {
                 init = 1;
                 aOneTwoWindUpFrameRate = 0.3f;
             }
-            m_unk29C = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x0100014FU, 0x020002A9U, 0, 0, 0, 0.5f, false, 0, false);
+            m_unk29C = EntityManager::mEffectAPI.CreateOneshot(0x0100014FU, 0x020002A9U, 0, 0, 0, 0.5f, false, 0, false);
             CP_S(0x15C) = 0x32;
             CP_S(0x15E) = 0;
             *(u_long128 *)CP_P(0x240) = *(u_long128 *)PosOf((char *)EntityManager::mPlayerAPI);
@@ -1360,7 +1358,7 @@ void ClockworkPuncher::Execute() {
     case 24:
         if (CP_B(0xE9) != 0) {
             PlaySequence(&ClockworkPuncher_CrossHitSeq);
-            m_unk2A0 = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x010001B3U, 0x0200034DU, 0, 0, 0, 0.5f, false, 0, false);
+            m_unk2A0 = EntityManager::mEffectAPI.CreateOneshot(0x010001B3U, 0x0200034DU, 0, 0, 0, 0.5f, false, 0, false);
             *(u_long128 *)CP_P(0x240) = *(u_long128 *)PosOf((char *)EntityManager::mPlayerAPI);
             PlaySound(0x109U);
         }
@@ -1376,7 +1374,7 @@ void ClockworkPuncher::Execute() {
     case 21:
         if (CP_B(0xE9) != 0) {
             PlaySequence(&ClockworkPuncher_RocketFistSeq);
-            m_unk298 = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x01000150U, 0x020002A6U, 0, 0, 0, 0.5f, false, 0, false);
+            m_unk298 = EntityManager::mEffectAPI.CreateOneshot(0x01000150U, 0x020002A6U, 0, 0, 0, 0.5f, false, 0, false);
             *(u_long128 *)CP_P(0x240) = *(u_long128 *)PosOf((char *)EntityManager::mPlayerAPI);
             m_unk277 = 1;
             PlaySound(0x57U);
@@ -1418,7 +1416,7 @@ void ClockworkPuncher::Execute() {
     case 25:
         if (CP_B(0xE9) != 0) {
             PlaySequence(&ClockworkPuncher_AirStrikeSeq);
-            m_unk2AC = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x010003BBU, 0x02000676U, 0, 0, 0, 0.5f, false, 0, false);
+            m_unk2AC = EntityManager::mEffectAPI.CreateOneshot(0x010003BBU, 0x02000676U, 0, 0, 0, 0.5f, false, 0, false);
             m_unk277 = 1;
             m_unk272 = 0;
             EntityManager::mTimerAPI.KillTimer(m_unk214);
@@ -1555,7 +1553,7 @@ void ClockworkPuncher::Execute() {
             CP_B(0x275) = 1;
         }
         if (m_unk2A8 == 0 && !(((PMNode *)m_unk3C)->GetFrameTime() < 81.0f) && m_unk288 == 0 && CP_B(0x275) != 0) {
-            m_unk2A8 = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x01000153U, 0x020002A5U, 0, 0, 0, 0.5f, false, 0, false);
+            m_unk2A8 = EntityManager::mEffectAPI.CreateOneshot(0x01000153U, 0x020002A5U, 0, 0, 0, 0.5f, false, 0, false);
             CP_B(0x275) = 0;
         }
         if (m_unk160 == 0) {
@@ -1592,7 +1590,7 @@ void ClockworkPuncher::Execute() {
     case 5:
         if (CP_B(0xE9) != 0) {
             PlaySequence(&ClockworkPuncher_OneTwoHitSeq);
-            m_unk29C = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x0100014FU, 0x020002A9U, 0, 0, 0, 0.5f, false, 0, false);
+            m_unk29C = EntityManager::mEffectAPI.CreateOneshot(0x0100014FU, 0x020002A9U, 0, 0, 0, 0.5f, false, 0, false);
         }
         PlaySoundOnFrame(0xABU, 0x15U);
         PlaySoundOnFrame(0xABU, 0x1EU);
