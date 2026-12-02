@@ -1,0 +1,12 @@
+# CodeWarrior: constructors, destructors and member layout
+
+- `this` spilled at entry (`sw a0,N(sp)`) and reloaded before each access is a volatile parameter: `extern "C" Cls *__ct__NCls...(Cls *volatile pThis, ...) { pThis->m_x = 0; return pThis; }`; never alias it into a plain local (PFireTexture, PTextureManager, EffectAPI ctors).
+- Inlined base ctors spilling `this` to separate slots (0x24/0x28/0x2C) from one load are nested blocks, one `unsigned char *volatile pBase = pRaw;` per level; the first vtable store goes through the raw pointer (PSkeleton, PMeshNode ctors). An inline member-object ctor (one `this` load, several stores) is a plain `char *h = (char *)pThis + off;` block (Interface ctor).
+- `this` spilled to `0x1C(sp)` and reloaded before stores means a member whose type declares a destructor; without one `this` stays in `s0`. Embed the real class (`#include "PArray.h"`, `PArray m_unk70;`); a manual `__ct__6PArrayFv` call reproduces neither the spill nor the call order. A declared base dtor gives derived ctors the same spill and derived dtors an implicit call.
+- A second spill slot holding `this+N` before two inline ctor calls (`sceVu0UnitMatrix` at `this+0x40`, then `slot+0x40`) is one nested member `struct { PMat4 a; PMat4 b; } m_unk40;` with inline member ctors.
+- `sceVu0UnitMatrix(this+off)` before other member ctors is an identity-matrix member (`CameraDebugMat`); member ctors run in declaration order, which fixes the layout.
+- A derived class declares its base and `virtual ~LiftOperator();`; the empty body emits the vtable store and base dtor call. The ctor names the base in a mem-initializer, `Rain::Rain() : EntityBaseClass((LoadClass)5, 0) { ... }`, and never stores the vtable itself (`WoodenChest::WoodenChest`).
+- `CEifFile::~CEifFile() { Cleanup(); }` is a real dtor: the compiler emits the null test, the `short` delete flag and `__dl__FPv`. An `extern "C"` spelling of that logic copies bytes without the source.
+- A subobject dtor call with `a1 = -1` destroys a data member (bases get 0): declare `PArray m_array;`, not `: public PArray` (`PShadowBuffer`, `PShadowVolume`).
+- A list owned at a fixed offset is a real `PArray` member, not `char[0x10]` cast to a pointer, which keeps `&cursor` in a saved register; the member also brings the implicit ctor/dtor calls (`PObjectDisplayList`).
+- A by-value class parameter used in place (no byte copy into the frame) is non-POD: give the placeholder `T() {}` and `T(const T &);`.
