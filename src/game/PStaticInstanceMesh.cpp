@@ -13,9 +13,6 @@ public:
     PParticleOneShot *Create(unsigned int hFx, float fA, float fB, float fC, PMNode *pNode, bool bFlag);
 };
 extern "C" void *__dt__7PShaderFv(void *pThis, short nFlag);
-extern "C" void __dla__FPv(void *pBlock);
-extern "C" void *__nwa__FUi(unsigned int nSize);
-extern "C" int Load__7PShaderFP8PPakFileP6PArrayb(PShader *pThis, PPakFile *pFile, PArray *pArray, bool bFlag);
 extern char gGfxEng[1504384];
 
 #define CDS_ASSERT(line, cond, expr) ((cond) ? (void)0 : CdsAssert("PStaticInstanceMesh.cpp", line, expr))
@@ -71,21 +68,21 @@ int PStaticInstanceMesh::Load(PPakFile *pFile, PArray *pArray, ePsx2FileVersion 
     if (!hdr.count) {
         return 0;
     }
-    m_unk0 = new PShader;
-    CDS_ASSERT(0x5B, m_unk0, "mpoShader");
-    if (!Load__7PShaderFP8PPakFileP6PArrayb(m_unk0, pFile, pArray, false)) {
+    mpoShader = new PShader;
+    CDS_ASSERT(0x5B, mpoShader, "mpoShader");
+    if (!mpoShader->Load(pFile, pArray, false)) {
         return 0;
     }
-    m_unkC = (PStaticInstanceEntry *)__nwa__FUi(hdr.count << 3);
-    CDS_ASSERT(0x64, m_unkC, "mpStrips");
+    mpStrips = new PStaticInstanceEntry[hdr.count];
+    CDS_ASSERT(0x64, mpStrips, "mpStrips");
     for (i = 0; i < hdr.count; i++) {
         if (pFile->Read(entryHdr, 0x10) != 0x10) {
             return 0;
         }
-        m_unkC[i].m_unk0 = entryHdr[0];
-        m_unkC[i].m_unk4 = __nwa__FUi(entryHdr[0]);
-        CDS_ASSERT(0x71, m_unkC[i].m_unk4, "mpStrips[uCount].pvVertexData");
-        if (pFile->Read(m_unkC[i].m_unk4, entryHdr[0]) != (int)entryHdr[0]) {
+        mpStrips[i].m_unk0 = entryHdr[0];
+        mpStrips[i].pvVertexData = new char[entryHdr[0]];
+        CDS_ASSERT(0x71, mpStrips[i].pvVertexData, "mpStrips[uCount].pvVertexData");
+        if (pFile->Read(mpStrips[i].pvVertexData, entryHdr[0]) != (int)entryHdr[0]) {
             return 0;
         }
     }
@@ -99,20 +96,20 @@ PStaticInstanceMesh::~PStaticInstanceMesh() {
     unsigned int i;
     PStaticInstanceEntry *pEntry;
 
-    if (m_unk0) {
-        __dt__7PShaderFv(m_unk0, 1);
-        m_unk0 = 0;
+    if (mpoShader) {
+        __dt__7PShaderFv(mpoShader, 1);
+        mpoShader = 0;
     }
-    if (m_unkC) {
+    if (mpStrips) {
         if (m_unk8) {
             for (i = 0; i < m_unk8; i++) {
-                pEntry = (PStaticInstanceEntry *)((char *)m_unkC + i * 8);
-                if (pEntry && pEntry->m_unk4) {
-                    __dla__FPv(pEntry->m_unk4);
+                pEntry = (PStaticInstanceEntry *)((char *)mpStrips + i * 8);
+                if (pEntry && pEntry->pvVertexData) {
+                    delete[] (char *)pEntry->pvVertexData;
                 }
             }
-            __dla__FPv(m_unkC);
-            m_unkC = 0;
+            delete[] mpStrips;
+            mpStrips = 0;
             m_unk8 = 0;
         }
     }
@@ -124,9 +121,9 @@ PStaticInstanceMesh::~PStaticInstanceMesh() {
 
 // FUNCTION: 0x001D6E90 __ct__19PStaticInstanceMeshFv
 PStaticInstanceMesh::PStaticInstanceMesh() {
-    m_unk0 = 0;
+    mpoShader = 0;
     m_unk4 = 0;
-    m_unkC = 0;
+    mpStrips = 0;
     m_unk8 = 0;
     m_unk10 = 0;
 }
