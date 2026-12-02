@@ -2,13 +2,12 @@
 #define ANIMSEGMENTTRIGGER_H
 
 #include "types.h"
+#include "EntityBaseClass.h"
 
-// AnimSegmentTrigger derives from EntityBaseClass at offset 0; the base is not declared here,
-// so members are named by their offset from the object start.
-class EntityBaseClass;
-
-class AnimSegmentTrigger {
+class AnimSegmentTrigger : public EntityBaseClass {
 public:
+    AnimSegmentTrigger();
+    virtual ~AnimSegmentTrigger();
     int PlayerInsideTriggerVolume();
     int OnHitEvent(EntityBaseClass *pOther, int nArg1, unsigned int nFlags, unsigned int nArg3);
     void Execute();
@@ -16,16 +15,6 @@ public:
     const char *GetClassName();
     void SetEditableVars(char *);
 
-    void *m_unk0;               // 0x000 vtable pointer (inherited from EntityBaseClass)
-    char _pad004[0x20 - 0x04];
-    int m_unk20;                // 0x020 state selector (switch in Execute)
-    char _pad024[0x3C - 0x24];
-    char *m_unk3C;              // 0x03C object whose +0x80 matrix is the trigger origin
-    char _pad040[0xE9 - 0x40];
-    unsigned char m_unkE9;      // 0x0E9 active flag
-    char _pad0EA[0x10C - 0xEA];
-    int m_unk10C;               // 0x10C flags (bit 25 cleared on apparition)
-    char _pad110[0x190 - 0x110];
     float m_unk190[4];          // 0x190 trigger origin matrix row
     char _pad1A0[0x1B0 - 0x1A0];
     float m_unk1B0;             // 0x1B0 trigger range

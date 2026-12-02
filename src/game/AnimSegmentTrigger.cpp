@@ -2,51 +2,31 @@
 #include "types.h"
 #include "Debug.h"
 #include "AnimSegmentTrigger.h"
+#include "Camera.h"
+#include "EntityManager.h"
+#include "PMNode.h"
+#include "Player.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
 // TODO(header): foreign declarations
-extern unsigned char __vt__18AnimSegmentTrigger[];
-extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
-extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int nLoadClass, unsigned int nFlags);
-extern "C" void __dl__FPv(void *pMem);
-extern "C" void PlaySound__15EntityBaseClassFUi(void *pThis, unsigned int nSound);
-extern "C" void WriteApparitionData__15EntityBaseClassFicUi(void *pThis, int nArg, char cArg, unsigned int nFlags);
+// Math calls stay raw: MathAPI::Distance is declared non-static (the original has no `this`) and
+// PointInBoundBox takes tagBOX by value while the caller passes a float row.
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern "C" int PointInBoundBox__7MathAPIFPA4_f6tagBOX(float (*pM)[4], void *pBox);
-extern char *mPlayerAPI__13EntityManager;
-extern "C" int printf(const char *fmt, ...);
-extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
-extern "C" void PlaySequence__15EntityBaseClassFPUi(void *pThis, unsigned int *pSeq);
-extern "C" int ReadApparitionData__15EntityBaseClassFiUi(void *pThis, int nArg, unsigned int nFlags);
-extern "C" void EnableSleep__15EntityBaseClassFbb(void *pThis, int bA, int bB);
-extern "C" void DestroyFxTriggers__6PMNodeFbbb(void *pThis, int bA, int bB, int bC);
-extern "C" void *FindAnimNode__6PMNodeFUi(void *pThis, unsigned int nID);
-extern "C" void RecurseResetAnimByID__6PMNodeFUi(void *pThis, unsigned int nID);
-extern "C" void RecurseSetAnimFlagsByID__6PMNodeFUiP8AnimData(void *pThis, unsigned int nID, void *pAnim);
-extern "C" int BGAnimIsReset__13EntityManagerFi(void *pThis, int nID);
-extern "C" void BGAnimAdd__13EntityManagerFi(void *pThis, int nID);
-extern "C" int IsPlayerOnAnimNode__6PlayerFUi(void *pThis, unsigned int nID);
-extern "C" void StartCutCamera__6CameraFUib(void *pThis, unsigned int nID, int bFlag);
-extern unsigned char gEng[0x19B90];
-extern unsigned char gInterface[2656];
-extern unsigned int AnimSegmentTriggerInitSeqTable[];
-extern unsigned int AnimSegmentTriggeredSeqTable[];
-extern unsigned int AnimSegmentTriggerAnimSeqTable[];
+extern char *mPlayerAPI__13EntityManager; // static member not declared in EntityManager.h
+extern "C" int printf(const char *fmt, ...); // libc/SDK, no game owner
+extern unsigned char gEng[0x19B90]; // data symbol, no owning header
+extern unsigned char gInterface[2656]; // data symbol, no owning header
+extern unsigned int AnimSegmentTriggerInitSeqTable[]; // data symbol, no owning header
+extern unsigned int AnimSegmentTriggeredSeqTable[]; // data symbol, no owning header
+extern unsigned int AnimSegmentTriggerAnimSeqTable[]; // data symbol, no owning header
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
 
 // Assert form of PPakFile.cpp: the ternary keeps the runtime literal-address test.
 #define CDS_ASSERT(line, cond, str) ((cond) ? (void)0 : CdsAssert("AnimSegmentTrigger.cpp", line, str))
 
 // FUNCTION: 0x0020F030 __dt__18AnimSegmentTriggerFv
-extern "C" AnimSegmentTrigger *__dt__18AnimSegmentTriggerFv(AnimSegmentTrigger *pThis, short nFlag)
-{
-    if (pThis != 0) {
-        pThis->m_unk0 = __vt__18AnimSegmentTrigger;
-        __dt__15EntityBaseClassFv(pThis, 0);
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
-    }
-    return pThis;
+AnimSegmentTrigger::~AnimSegmentTrigger() {
 }
 
 // FUNCTION: 0x0020F090 GetTallyType__18AnimSegmentTriggerFv
@@ -86,7 +66,7 @@ int AnimSegmentTrigger::PlayerInsideTriggerVolume()
 
 // FUNCTION: 0x0020F150 SetEditableVars__18AnimSegmentTriggerFPc
 void AnimSegmentTrigger::SetEditableVars(char *pSrc) {
-    memcpy((char *)this + 0x1B0, pSrc, 0x68);
+    memcpy(&m_unk1B0, pSrc, 0x68);
 }
 
 // FUNCTION: 0x0020F160 OnHitEvent__18AnimSegmentTriggerFP15EntityBaseClassiUiUi
@@ -95,17 +75,17 @@ int AnimSegmentTrigger::OnHitEvent(EntityBaseClass *pOther, int nArg1, unsigned 
     int nResult;
 
     nResult = 0;
-    if (*(int *)((char *)pOther + 0x10C) & 1) {
+    if (pOther->m_unk10C & 1) {
         switch (m_iTriggerType) {
         case 1:
             switch (nFlags & ~0x100) {
             case 0x41:
             case 0x42:
-                PlaySound__15EntityBaseClassFUi(this, 0x84);
+                PlaySound(0x84);
                 m_unk22A = 1;
                 if (m_unk210 != 0) {
                     m_unk10C &= 0xFDFFFFFF;
-                    WriteApparitionData__15EntityBaseClassFicUi(this, 2, 1, 0);
+                    WriteApparitionData(2, 1, 0);
                 }
                 nResult = 1;
                 break;
@@ -121,10 +101,10 @@ int AnimSegmentTrigger::OnHitEvent(EntityBaseClass *pOther, int nArg1, unsigned 
 void AnimSegmentTrigger::Execute()
 {
     static float vHitBoxHalfSize[4] = { 2.4f, 0.6f, 2.4f, 5.0f };
-    void *pRoot;
-    void *pNode;
+    PMNode *pRoot;
+    PMNode *pNode;
 
-    pRoot = *(void **)gEng;
+    pRoot = *(PMNode **)gEng;
     if (pRoot == 0) {
         CdsAssert("AnimSegmentTrigger.cpp", 0x35, "pRoot");
     }
@@ -134,7 +114,7 @@ void AnimSegmentTrigger::Execute()
     case -1:
         if (m_unk1F0 < 0) {
             printf("AnimSegmentTrigger shut down as anim ID not set up\n");
-            SetState__15EntityBaseClassFi(this, -2);
+            SetState(-2);
             return;
         }
         if (m_iMeshType != 0) {
@@ -142,23 +122,23 @@ void AnimSegmentTrigger::Execute()
             CDS_ASSERT(0x46, m_iMeshType <= 1, "mEVars.m_iMeshType <= 1");
         }
         m_unk10C &= 0xFDFFFFFF;
-        SetState__15EntityBaseClassFi(this, 0);
+        SetState(0);
         return;
     case 0:
         if (m_iMeshType != 0) {
-            if (ReadApparitionData__15EntityBaseClassFiUi(this, 2, 0) == 0) {
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)AnimSegmentTriggerInitSeqTable[m_iMeshType - 1]);
+            if (ReadApparitionData(2, 0) == 0) {
+                PlaySequence((unsigned int *)AnimSegmentTriggerInitSeqTable[m_iMeshType - 1]);
             } else {
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)AnimSegmentTriggerInitSeqTable[m_iMeshType - 1]);
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)AnimSegmentTriggeredSeqTable[m_iMeshType - 1]);
-                DestroyFxTriggers__6PMNodeFbbb(m_unk3C, 1, 1, 1);
+                PlaySequence((unsigned int *)AnimSegmentTriggerInitSeqTable[m_iMeshType - 1]);
+                PlaySequence((unsigned int *)AnimSegmentTriggeredSeqTable[m_iMeshType - 1]);
+                ((PMNode *)m_unk3C)->DestroyFxTriggers(1, 1, 1);
             }
         }
-        SetState__15EntityBaseClassFi(this, 1);
+        SetState(1);
         return;
     case 1:
-        if (m_unkE9 != 0) {
-            if (ReadApparitionData__15EntityBaseClassFiUi(this, 2, 0) == 0) {
+        if (*(unsigned char *)&_pad0E9[0] != 0) {
+            if (ReadApparitionData(2, 0) == 0) {
                 if (m_iTriggerType != 0) {
                     if (m_iTriggerType == 1) {
                         m_unk10C |= 0x02000000;
@@ -167,9 +147,9 @@ void AnimSegmentTrigger::Execute()
                         CdsAssert("AnimSegmentTrigger.cpp", 0x7A, "!mEVars.m_iTriggerType");
                     }
                 }
-                if (BGAnimIsReset__13EntityManagerFi(gEng + 0x137E0, m_unk1F0) == 0) {
-                    RecurseResetAnimByID__6PMNodeFUi(pRoot, m_unk1F0);
-                    BGAnimAdd__13EntityManagerFi(gEng + 0x137E0, m_unk1F0);
+                if (((EntityManager *)(gEng + 0x137E0))->BGAnimIsReset(m_unk1F0) == 0) {
+                    pRoot->RecurseResetAnimByID(m_unk1F0);
+                    ((EntityManager *)(gEng + 0x137E0))->BGAnimAdd(m_unk1F0);
                 }
                 m_unk22A = 0;
             }
@@ -177,24 +157,24 @@ void AnimSegmentTrigger::Execute()
             m_unk229 = 0;
         }
         if (PlayerInsideTriggerVolume() != 0) {
-            EnableSleep__15EntityBaseClassFbb(this, 0, 0);
+            EnableSleep(0, 0);
             if (m_iTriggerType != 0) {
                 switch (m_iTriggerType) {
                 case 0:
-                    if (IsPlayerOnAnimNode__6PlayerFUi(*(void **)(gEng + 0x1883C), m_unk1F0) != 0) {
+                    if ((*(Player **)(gEng + 0x1883C))->IsPlayerOnAnimNode(m_unk1F0) != 0) {
                         goto block_39;
                     }
                     goto block_40;
                 case 1:
                     if (m_unk22A != 0) {
-                        PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)AnimSegmentTriggerAnimSeqTable[m_iMeshType - 1]);
+                        PlaySequence((unsigned int *)AnimSegmentTriggerAnimSeqTable[m_iMeshType - 1]);
                         m_unk22A = 0;
                         goto block_39;
                     }
                     goto block_40;
                 default:
                     printf("AnimSegmentTrigger shut down as trigger type not set up\n");
-                    SetState__15EntityBaseClassFi(this, -2);
+                    SetState(-2);
                     return;
                 }
             } else {
@@ -203,14 +183,14 @@ block_39:
 block_40:
                 if (m_unk229 != 0) {
                     if (m_unk208 != 0) {
-                        StartCutCamera__6CameraFUib(gEng + 0x19760, m_unk208, m_unk20C != 0);
+                        ((Camera *)(gEng + 0x19760))->StartCutCamera(m_unk208, m_unk20C != 0);
                         *(int *)(gInterface + 0x414) = 0x1E;
                         *(int *)(gInterface + 0x1C0) &= ~0xE;
                     }
                     if (m_unk214 != 0) {
                         *(int *)(gEng + 0x19A18) = 1;
                     }
-                    SetState__15EntityBaseClassFi(this, 2);
+                    SetState(2);
                     return;
                 }
             }
@@ -220,7 +200,7 @@ default:
         }
         break;
     case 2:
-        if (m_unkE9 != 0) {
+        if (*(unsigned char *)&_pad0E9[0] != 0) {
             m_unk228 = 1;
             m_unk218 = m_unk1F4;
             m_unk21A = m_unk1F8;
@@ -229,21 +209,21 @@ default:
             m_unk220 = 1;
             m_unk222 = 0;
             m_unk224 = m_unk204;
-            RecurseSetAnimFlagsByID__6PMNodeFUiP8AnimData(pRoot, m_unk1F0, &m_unk218);
+            pRoot->RecurseSetAnimFlagsByID(m_unk1F0, (AnimData *)&m_unk218);
         }
         if (m_unk228 != 0) {
-            pNode = FindAnimNode__6PMNodeFUi(pRoot, m_unk1F0);
-            if (pNode != 0 && (((unsigned char *)pNode)[0x3F] & 7) == 0 && PlayerInsideTriggerVolume() == 0 && IsPlayerOnAnimNode__6PlayerFUi(*(void **)(gEng + 0x1883C), m_unk1F0) == 0) {
+            pNode = pRoot->FindAnimNode(m_unk1F0);
+            if (pNode != 0 && (((unsigned char *)pNode)[0x3F] & 7) == 0 && PlayerInsideTriggerVolume() == 0 && (*(Player **)(gEng + 0x1883C))->IsPlayerOnAnimNode(m_unk1F0) == 0) {
                 m_unk228 = 0;
-                SetState__15EntityBaseClassFi(this, 3);
+                SetState(3);
                 return;
             }
         }
         break;
     case 3:
-        if (m_unkE9 != 0) {
+        if (*(unsigned char *)&_pad0E9[0] != 0) {
             if (m_unk210 != 0) {
-                WriteApparitionData__15EntityBaseClassFicUi(this, 2, 1, 0);
+                WriteApparitionData(2, 1, 0);
             }
             m_unk228 = 0;
             m_unk218 = m_unk1FC;
@@ -254,30 +234,26 @@ default:
             m_unk222 = 0;
             m_unk224 = m_unk204;
             if (m_unk218 == -1) {
-                EnableSleep__15EntityBaseClassFbb(this, 1, 0);
-                SetState__15EntityBaseClassFi(this, 1);
+                EnableSleep(1, 0);
+                SetState(1);
                 return;
             }
-            RecurseSetAnimFlagsByID__6PMNodeFUiP8AnimData(pRoot, m_unk1F0, &m_unk218);
+            pRoot->RecurseSetAnimFlagsByID(m_unk1F0, (AnimData *)&m_unk218);
             goto block_60;
         }
 block_60:
-        pNode = FindAnimNode__6PMNodeFUi(pRoot, m_unk1F0);
+        pNode = pRoot->FindAnimNode(m_unk1F0);
         if (pNode != 0 && (((unsigned char *)pNode)[0x3F] & 7) == 0) {
             if (m_unk214 != 0) {
                 *(int *)(gEng + 0x19A18) = 0;
             }
-            EnableSleep__15EntityBaseClassFbb(this, 1, 0);
-            SetState__15EntityBaseClassFi(this, 1);
+            EnableSleep(1, 0);
+            SetState(1);
         }
         break;
     }
 }
 
 // FUNCTION: 0x0020F780 __ct__18AnimSegmentTriggerFv
-extern "C" AnimSegmentTrigger *__ct__18AnimSegmentTriggerFv(AnimSegmentTrigger *pThis)
-{
-    __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(pThis, 2, 0);
-    pThis->m_unk0 = __vt__18AnimSegmentTrigger;
-    return pThis;
+AnimSegmentTrigger::AnimSegmentTrigger() : EntityBaseClass((LoadClass)2, 0) {
 }
