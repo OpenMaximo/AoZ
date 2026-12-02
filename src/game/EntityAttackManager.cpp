@@ -5,12 +5,10 @@
 #include "Player.h"
 #include "Camera.h"
 
+#include "EntityBaseClass.h"
+
 // TODO(header): foreign declarations
-class EntityBaseClass {
-public:
-    float GetDistFromPlayer();
-};
-class PLightManager;
+// gEng is a data symbol with no owning header
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("EntityAttackManager.cpp", line, #cond))
 extern unsigned char gEng[0x1A000];
