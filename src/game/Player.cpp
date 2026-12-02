@@ -754,7 +754,7 @@ int Player::GetAttachableJoint(int arg0) {
 }
 
 // DRAFT: 0x001595F0 RefreshAttachableJoints__6PlayerFv
-// note: 9 diff words; goto-entered unsigned loop matches the shape, but the counter takes s0 where the original has s2 (strided offsets s0/s1). Tried int i, late init, uID at top, 4 == i, switch (63), FreeJoint pointer local (72).
+// note: 9 diff words; goto-entered unsigned loop matches the shape, but the counter takes s0 where the original has s2 (strided offsets s0/s1). Tried int i, late init, uID at top, 4 == i, switch (63), FreeJoint pointer local (72), for loop (32), ++i/<=4 (10), register i (9), hoisted uID default (60), i==4||pad (59).
 void Player::RefreshAttachableJoints() {
     unsigned int i = 0;
     goto test;
