@@ -149,7 +149,6 @@ extern "C" char *strcat(char *pDst, const char *pSrc);
 extern "C" int printf(const char *pFmt, ...);
 extern char gszFilePrefix[128];
 extern "C" int IsEBoxWithinEBox__7MathAPIFP6tagBOXP6tagBOX(tagBOX *pA, tagBOX *pB);
-extern "C" float SetE_BOX_Radius__7MathAPIFP6tagBOX(tagBOX *pBox);
 extern "C" unsigned int SOUND_PlayMusicRelVol(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
 extern short gbMusic;
 extern "C" int sceCdStatus();
@@ -865,8 +864,8 @@ int PSound::RegisterSoundTrigletPawn(EntityBaseClass *pEntity, EnumSoundTrigletP
         *(short *)(pRec + 0x13A) = *(unsigned short *)((char *)pEntity + 0x21C);
         memcpy(pRec + 0x10, (char *)pEntity + 0x1B0, 0x30);
         memcpy(pRec + 0x40, (char *)pEntity + 0x1E0, 0x30);
-        SetE_BOX_Radius__7MathAPIFP6tagBOX((tagBOX *)(pRec + 0x10));
-        SetE_BOX_Radius__7MathAPIFP6tagBOX((tagBOX *)(pRec + 0x40));
+        MathAPI::SetE_BOX_Radius((tagBOX *)(pRec + 0x10));
+        MathAPI::SetE_BOX_Radius((tagBOX *)(pRec + 0x40));
         memcpy(pRec, pRec + 0x10, 0x10);
         ((PMat4 *)mat)->InverseByRT((float *)(pRec + 0x30), (float *)(pRec + 0x10));
         sceVu0CopyMatrix((float (*)[4])(pRec + 0x70), mat);

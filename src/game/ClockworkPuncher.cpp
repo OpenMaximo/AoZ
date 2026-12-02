@@ -9,7 +9,7 @@
 #include "Physics.h"
 #include "Shadow.h"
 
-// TODO(header): foreign declarations -- left: SDK/libc symbols; MathAPI::GetAngleYToPoint is still mangled; one Distance call in ChooseNextState-adjacent code stays mangled (static call costs AttachSparkEffect 4 words); MathAPI::FacingPoint is declared bool but the original uses the int result; RequestAttack is declared void but the original uses an int; FastMath_Fabs, Round180, GetGroundPos and mangled Spawn/GetPtrToApparition/SetVelocity/SetPhysicsType/__nw__/__ct__/PArray/InitProjectile/SetShellStartAndDest/GetResource/BuildDispList/CopyMNode/InitMembers calls are not yet converted
+// TODO(header): foreign declarations -- left: SDK/libc symbols; one Distance call in ChooseNextState-adjacent code stays mangled (static call costs AttachSparkEffect 4 words); MathAPI::FacingPoint is declared bool but the original uses the int result; RequestAttack is declared void but the original uses an int; FastMath_Fabs, Round180 and mangled Spawn/GetPtrToApparition/SetVelocity/SetPhysicsType/__nw__/__ct__/PArray/InitProjectile/SetShellStartAndDest/GetResource/BuildDispList/CopyMNode/InitMembers calls are not yet converted
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void sceVu0SubVector(float *, float *, float *);
 extern "C" void sceVu0Normalize(float *, float *);
@@ -65,9 +65,7 @@ extern "C" float sinf(float);
 extern "C" void sceVu0AddVector(float *, float *, float *);
 extern "C" void *Spawn__13EntityManagerFUibi(EntityManager *, unsigned int, bool, int);
 extern "C" int GetResource__16PResourceManagerFUib(void *, unsigned int, bool);
-extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, float (*)[4]);
 extern "C" void InitProjectile__10ProjectileFQ210Projectile14ProjectileTypePA4_fPA4_fPA4_f(void *, int, float (*)[4], float (*)[4], float (*)[4]);
-extern "C" int GetGroundPos__7MathAPIFPA4_f(float (*)[4]);
 extern "C" void Remove__6PArrayFPv(void *, void *);
 extern "C" void *GetPtrToApparition__13EntityManagerFUi(EntityManager *, unsigned int);
 extern "C" void SetShellStartAndDest__8ZinShellFRA4_fRA4_f(void *, float (*)[4], float (*)[4]);
@@ -1003,7 +1001,7 @@ void ClockworkPuncher::Execute() {
             }
             if (m_unk1E0 != 2 && m_unk1E0 != 7) {
                 char *pRot = m_unk3C != 0 ? m_unk3C + 0x90 : (char *)this + 0x1A0;
-                *(float *)(pRot + 4) = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf((char *)EntityManager::mPlayerAPI));
+                *(float *)(pRot + 4) = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, PosOf((char *)EntityManager::mPlayerAPI));
             }
             CP_F(0x230) = CP_F(0x1B8);
             CP_F(0x234) = CP_F(0x1BC);
@@ -1458,7 +1456,7 @@ void ClockworkPuncher::Execute() {
                 }
                 *(u_long128 *)vG = *(u_long128 *)vF;
                 vG[1] += 10.0f;
-                if (GetGroundPos__7MathAPIFPA4_f((float (*)[4])vG) != 0) {
+                if (MathAPI::GetGroundPos((float (*)[4])vG) != 0) {
                     *(u_long128 *)vF = *(u_long128 *)vG;
                 }
                 *(u_long128 *)(pPrj + 0x1C0) = *(u_long128 *)vF;
@@ -1573,7 +1571,7 @@ void ClockworkPuncher::Execute() {
                     SetState(0);
                     return;
                 }
-                RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf(pInst)), 0.04f);
+                RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, PosOf(pInst)), 0.04f);
                 if (MathAPI::Distance(PosOf((char *)this), PosOf(pInst)) <= 5.0f && (int)(unsigned char)pInst[0x163] < 2) {
                     SetState(5);
                 }
@@ -1600,7 +1598,7 @@ void ClockworkPuncher::Execute() {
                 SetState(0);
                 return;
             }
-            RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf(pInst)), 0.04f);
+            RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, PosOf(pInst)), 0.04f);
         }
         if (m_unk160 == 0) {
             PlaySequence(&ClockworkPuncher_IdleSeq);
@@ -1622,7 +1620,7 @@ void ClockworkPuncher::Execute() {
                     SetState(0);
                     return;
                 }
-                RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf(pInst)), 0.04f);
+                RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, PosOf(pInst)), 0.04f);
                 if (m_unk278 != 0) {
                     if (MathAPI::Distance(PosOf((char *)this), PosOf(pInst)) <= 4.0f) {
                         SetState(5);
