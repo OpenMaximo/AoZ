@@ -3,10 +3,10 @@
 #include "Debug.h"
 #include "PParticleBubbles.h"
 #include "PRandom.h"
+#include "PParticleManager.h"
 #include "PGfxEngine.h"
 #include "PShader.h"
 #include "PDisplayList.h"
-#include "PParticleManager.h"
 #include "FastMath.h"
 
 // TODO(header): the destructor is a hand-written extern "C" function over a stored __vt__ pointer (PParticleSystem declares no virtuals), so its __dt__/__dl__ calls and the vtable stay.
