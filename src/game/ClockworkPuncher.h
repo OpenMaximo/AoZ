@@ -2,12 +2,12 @@
 #define CLOCKWORKPUNCHER_H
 
 #include "types.h"
+#include "EntityBaseClass.h"
 
 class PMNode;
 
-// ClockworkPuncher derives from EntityBaseClass; the base is not declared here,
-// so every member is named by its offset from the object start.
-class ClockworkPuncher {
+// EntityBaseClass occupies 0x000..0x18F; ClockworkPuncher adds its fields from 0x190 on.
+class ClockworkPuncher : public EntityBaseClass {
 public:
     ClockworkPuncher();
     void AttachSparkEffect();
@@ -47,30 +47,9 @@ public:
     void SetInnocentInstanceID(unsigned int);
 
     void SetBoundBoxW(float);
-    void *m_unk0;            // 0x000 vtable pointer
-    int m_unk4;             // 0x004 compared with the player's +0x1CC link by CheckBlockAttack
-    char _pad008[0x20 - 0x08];
-    int m_unk20;             // 0x020 state
-    char _pad024[0x38 - 0x24];
-    char *m_unk38;           // 0x038 object whose +0x11C float is set by FaceHit
-    char *m_unk3C;           // 0x03C target entity pointer; +0x80 used when non-null
-    char _pad040[0xD8 - 0x40];
-    float m_unkD8;           // 0x0D8 float, stored by OnHitEvent
-    union {
-        int m_unkDC;         // 0x0DC written as int 0 by the constructor path
-        float m_unkDCf;      // 0x0DC written as float 0.3f by OnHitEvent
-    };
-    char _pad0E0[0xF4 - 0xE0];
-    int m_unkF4;             // 0x0F4
-    float m_unkF8;           // 0x0F8 set to 1.5f by the constructor
-    float m_unkFC;           // 0x0FC set to 2.0f by the constructor
-    char _pad100[0x163 - 0x100];
-    unsigned char m_unk163;  // 0x163
-    char _pad164[0x166 - 0x164];
-    char m_unk166;           // 0x166 set to 1 by the constructor
-    char _pad167[0x190 - 0x167];
-    char m_unk190;           // 0x190 start of the embedded EntityBaseClass block, address taken
-    char _pad191[0x1B4 - 0x191];
+    virtual ~ClockworkPuncher();
+
+    char _pad190[0x1B4 - 0x190];   // 0x190 vec4 position fallback, reached through a cast
     int m_unk1B4;            // 0x1B4
     float m_unk1B8[3];       // 0x1B8, written by SetRiseAndAttack
     float m_unk1C4;          // 0x1C4

@@ -1,6 +1,13 @@
 // FLAGS: -str readonly
 #include "ClockworkPuncher.h"
 #include "Debug.h"
+#include "EntityManager.h"
+#include "TimerAPI.h"
+#include "EffectAPI.h"
+#include "MathAPI.h"
+#include "PMNode.h"
+#include "Physics.h"
+#include "Shadow.h"
 
 // TODO(header): foreign declarations -- left: class is not derived from EntityBaseClass (members addressed by offset), so base calls stay mangled; SDK/libc and MathAPI externs have no game header
 extern "C" void memcpy(void *, const void *, unsigned int);
@@ -12,8 +19,6 @@ extern "C" void PlaySound__15EntityBaseClassFUi(void *, unsigned int);
 extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *, void *, unsigned int);
 extern "C" void RemoveFromAttackSystem__15EntityBaseClassFv(void *);
 extern "C" void *InstanceIsValid__15EntityBaseClassFUi(unsigned int);
-extern "C" float GetFrameTime__6PMNodeFv(PMNode *);
-extern "C" float GetFrameRate__6PMNodeFv(PMNode *);
 extern "C" int CreateDamageFx__15EntityBaseClassFfUi(void *, float, unsigned int);
 extern "C" void ChangeDamageFxInterval__15EntityBaseClassFUif(void *, unsigned int, float);
 extern "C" float FastMath_Fabs__Ff(float);
@@ -37,67 +42,22 @@ public:
     virtual int Slot13();
 };
 
-class EntityBaseClass {
-public:
-    char _pad000[8];
-    int m_unk8;
-};
-
-class MathAPI {
-public:
-    int FacingPoint(EntityBaseClass *arg0, float (*arg1)[4], float arg2);
-    static float RandomFloatRange(float fMin, float fMax);
-    static void VectorRotateY(float (*arg0)[4], float arg1);
-};
-class EntityManager {
-public:
-    char _pad000[0x505C];
-    EntityBaseClass *m_unk505C;
-};
 extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(EntityBaseClass *, float (*)[4]);
 extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(MathAPI *, float (*)[4]);
 extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(EntityBaseClass *, float (*)[4]);
+extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(MathAPI *, EntityBaseClass *, float (*)[4], float); // MathAPI::FacingPoint is declared bool; the original uses the int result
 extern "C" float Round180__Ff(float);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*)[4], float (*)[4]);
 extern "C" int RandomIntRange__7MathAPIFii(int, int);
-extern MathAPI *mPlayerAPI__13EntityManager;
-extern EntityManager *mpEntMgr__15EntityBaseClass;
 
-class TimerAPI {
-public:
-    char _pad000[40];
-    void KillTimer(unsigned int);
-    unsigned int CreateTimer(unsigned int, unsigned int, bool);
-};
-extern TimerAPI mTimerAPI__13EntityManager;
-
-class EffectAPI {
-public:
-    char _pad000[20];
-    void DeleteEffect(unsigned int);
-};
-extern EffectAPI mEffectAPI__13EntityManager;
 extern "C" void *EffectValid__9EffectAPIFUi(EffectAPI *, unsigned int);
-extern "C" void SetFrameRate__6PMNodeFfb(PMNode *, float, bool);
 extern "C" void SetVelocity__7PhysicsFff(void *, float, float);
-extern "C" PMNode *Find__6PMNodeFUi(PMNode *, unsigned int);
 extern int miRandom__7MathAPI;
-extern "C" void __dl__FPv(void *);
 extern "C" void DestroyDamageFx__15EntityBaseClassFUi(void *, unsigned int);
-extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
-extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *, int, unsigned int);
 extern "C" void PlaySequence__15EntityBaseClassFPUi(void *, unsigned int *);
-extern unsigned char __vt__16ClockworkPuncher[];
 extern unsigned int ClockworkPuncher_SiegeMesh[];
 extern unsigned int ClockworkPuncher_NormalMesh[];
 
-struct tagParticleFxTrigger;
-class PMNode {
-public:
-    int AddFxTrigger(struct tagParticleFxTrigger *pTrigger, bool bFlag);
-    void DestroyFxTriggers(bool bA, bool bB, bool bC);
-};
-extern "C" void ScaleSet__6PMNodeFffff(PMNode *pThis, float a, float b, float c, float d);
 extern "C" void CopyMNode__6PMNodeFR6PMNodeb(PMNode *pThis, PMNode *pSrc, bool bFlag);
 extern "C" void InitMembers__6PMNodeFv(PMNode *pThis);
 extern "C" void Add__6PArrayFPv(void *pArray, void *pItem);
@@ -204,10 +164,10 @@ void ClockworkPuncher::LoadCorrectMesh() {
         m_unk270 = 1;
         if (m_unk1B4 != 1) {
             PlaySequence__15EntityBaseClassFPUi(this, ClockworkPuncher_NormalMesh);
-            ScaleSet__6PMNodeFffff((PMNode *)m_unk3C, 1.15f, 1.15f, 1.15f, 1.0f);
+            ((PMNode *)m_unk3C)->ScaleSet(1.15f, 1.15f, 1.15f, 1.0f);
         } else {
             PlaySequence__15EntityBaseClassFPUi(this, ClockworkPuncher_SiegeMesh);
-            ScaleSet__6PMNodeFffff((PMNode *)m_unk3C, 1.4f, 1.4f, 1.4f, 1.0f);
+            ((PMNode *)m_unk3C)->ScaleSet(1.4f, 1.4f, 1.4f, 1.0f);
         }
     }
 }
@@ -216,14 +176,14 @@ void ClockworkPuncher::LoadCorrectMesh() {
 void ClockworkPuncher::ChooseNextState() {
     float fDist;
     RemoveFromAttackSystem__15EntityBaseClassFv(this);
-    char *pPlayerPt = *(char **)((char *)mPlayerAPI__13EntityManager + 0x3C);
-    pPlayerPt = pPlayerPt ? pPlayerPt + 0x80 : (char *)mPlayerAPI__13EntityManager + 0x190;
+    char *pPlayerPt = *(char **)((char *)EntityManager::mPlayerAPI + 0x3C);
+    pPlayerPt = pPlayerPt ? pPlayerPt + 0x80 : (char *)EntityManager::mPlayerAPI + 0x190;
     if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPt, (float (*)[4])m_unk200) < m_unk1D4) {
         fDist = Distance__7MathAPIFPA4_fPA4_f(
             (float (*)[4])(m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190),
-            (float (*)[4])(*(char **)((char *)mPlayerAPI__13EntityManager + 0x3C)
-                               ? *(char **)((char *)mPlayerAPI__13EntityManager + 0x3C) + 0x80
-                               : (char *)mPlayerAPI__13EntityManager + 0x190));
+            (float (*)[4])(*(char **)((char *)EntityManager::mPlayerAPI + 0x3C)
+                               ? *(char **)((char *)EntityManager::mPlayerAPI + 0x3C) + 0x80
+                               : (char *)EntityManager::mPlayerAPI + 0x190));
         if (m_unk280 != 0) {
             void *pValid = InstanceIsValid__15EntityBaseClassFUi((unsigned int)m_unk280);
             if (pValid != 0 && ((EntityVirtualSlots *)pValid)->Slot13() != 0) {
@@ -254,8 +214,8 @@ void ClockworkPuncher::ChooseNextState() {
 // FUNCTION: 0x001DE2F0 ChooseAttack__16ClockworkPuncherFv
 void ClockworkPuncher::ChooseAttack() {
     float fDist;
-    char *pPlayerPt = *(char **)((char *)mPlayerAPI__13EntityManager + 0x3C);
-    pPlayerPt = pPlayerPt ? pPlayerPt + 0x80 : (char *)mPlayerAPI__13EntityManager + 0x190;
+    char *pPlayerPt = *(char **)((char *)EntityManager::mPlayerAPI + 0x3C);
+    pPlayerPt = pPlayerPt ? pPlayerPt + 0x80 : (char *)EntityManager::mPlayerAPI + 0x190;
     fDist = Distance__7MathAPIFPA4_fPA4_f(
         (float (*)[4])(m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190), (float (*)[4])pPlayerPt);
     if (fDist > 4.0f) {
@@ -307,8 +267,8 @@ void ClockworkPuncher::AttachSparkEffect() {
         m_unk2B4->DestroyFxTriggers(false, true, false);
     }
     char *pSelf = m_unk3C != 0 ? m_unk3C + 0x80 : (char *)this + 0x190;
-    char *pPlayerAlt = *(char **)((char *)mPlayerAPI__13EntityManager + 0x3C);
-    char *pPlayer = (char *)mPlayerAPI__13EntityManager;
+    char *pPlayerAlt = *(char **)((char *)EntityManager::mPlayerAPI + 0x3C);
+    char *pPlayer = (char *)EntityManager::mPlayerAPI;
     sceVu0SubVector(vec, (float *)(pPlayerAlt != 0 ? pPlayerAlt + 0x80 : pPlayer + 0x190), (float *)pSelf);
     sceVu0Normalize(vec, vec);
     sceVu0ScaleVector(vec, vec, 1.56f);
@@ -331,7 +291,7 @@ void ClockworkPuncher::AttachDamageMesh() {
     if (m_unk2B8 >= 4) {
         m_unk2B8 -= 4;
     }
-    pFound = Find__6PMNodeFUi((PMNode *)m_unk2C0, DamageNames[m_unk2B8]);
+    pFound = ((PMNode *)m_unk2C0)->Find(DamageNames[m_unk2B8]);
     if (pFound == 0) {
         CdsAssert("ClockworkPuncher.cpp", 0xA33, "aNextJoint");
     }
@@ -394,66 +354,66 @@ void ClockworkPuncher::AttachDamageEffect(PMNode *pNode, unsigned int nId, float
 void ClockworkPuncher::SetEffectsFrameRate(float fRate) {
     void *pFx;
 
-    pFx = EffectValid__9EffectAPIFUi(&mEffectAPI__13EntityManager, *(unsigned int *)((char *)this + 0x298));
+    pFx = EffectValid__9EffectAPIFUi(&EntityManager::mEffectAPI, *(unsigned int *)((char *)this + 0x298));
     if (pFx != 0) {
-        SetFrameRate__6PMNodeFfb(*(PMNode **)((char *)pFx + 4), fRate, true);
+        (*(PMNode **)((char *)pFx + 4))->SetFrameRate(fRate, true);
     }
-    pFx = EffectValid__9EffectAPIFUi(&mEffectAPI__13EntityManager, m_unk29C);
+    pFx = EffectValid__9EffectAPIFUi(&EntityManager::mEffectAPI, m_unk29C);
     if (pFx != 0) {
-        SetFrameRate__6PMNodeFfb(*(PMNode **)((char *)pFx + 4), fRate, true);
+        (*(PMNode **)((char *)pFx + 4))->SetFrameRate(fRate, true);
     }
-    pFx = EffectValid__9EffectAPIFUi(&mEffectAPI__13EntityManager, m_unk2A4);
+    pFx = EffectValid__9EffectAPIFUi(&EntityManager::mEffectAPI, m_unk2A4);
     if (pFx != 0) {
-        SetFrameRate__6PMNodeFfb(*(PMNode **)((char *)pFx + 4), fRate, true);
+        (*(PMNode **)((char *)pFx + 4))->SetFrameRate(fRate, true);
     }
-    pFx = EffectValid__9EffectAPIFUi(&mEffectAPI__13EntityManager, m_unk2A8);
+    pFx = EffectValid__9EffectAPIFUi(&EntityManager::mEffectAPI, m_unk2A8);
     if (pFx != 0) {
-        SetFrameRate__6PMNodeFfb(*(PMNode **)((char *)pFx + 4), fRate, true);
+        (*(PMNode **)((char *)pFx + 4))->SetFrameRate(fRate, true);
     }
-    pFx = EffectValid__9EffectAPIFUi(&mEffectAPI__13EntityManager, m_unk2A0);
+    pFx = EffectValid__9EffectAPIFUi(&EntityManager::mEffectAPI, m_unk2A0);
     if (pFx != 0) {
-        SetFrameRate__6PMNodeFfb(*(PMNode **)((char *)pFx + 4), fRate, true);
+        (*(PMNode **)((char *)pFx + 4))->SetFrameRate(fRate, true);
     }
-    pFx = EffectValid__9EffectAPIFUi(&mEffectAPI__13EntityManager, m_unk2AC);
+    pFx = EffectValid__9EffectAPIFUi(&EntityManager::mEffectAPI, m_unk2AC);
     if (pFx != 0) {
-        SetFrameRate__6PMNodeFfb(*(PMNode **)((char *)pFx + 4), fRate, true);
+        (*(PMNode **)((char *)pFx + 4))->SetFrameRate(fRate, true);
     }
 }
 
 // FUNCTION: 0x001DE8B0 DeleteEffects__16ClockworkPuncherFv
 void ClockworkPuncher::DeleteEffects() {
     if (m_unk298 != 0) {
-        mEffectAPI__13EntityManager.DeleteEffect(m_unk298);
+        EntityManager::mEffectAPI.DeleteEffect(m_unk298);
         m_unk298 = 0;
     }
     if (m_unk29C != 0) {
-        mEffectAPI__13EntityManager.DeleteEffect(m_unk29C);
+        EntityManager::mEffectAPI.DeleteEffect(m_unk29C);
         m_unk29C = 0;
     }
     if (m_unk2A4 != 0) {
-        mEffectAPI__13EntityManager.DeleteEffect(m_unk2A4);
+        EntityManager::mEffectAPI.DeleteEffect(m_unk2A4);
         m_unk2A4 = 0;
     }
     if (m_unk2A8 != 0) {
-        mEffectAPI__13EntityManager.DeleteEffect(m_unk2A8);
+        EntityManager::mEffectAPI.DeleteEffect(m_unk2A8);
         m_unk2A8 = 0;
     }
     if (m_unk2A0 != 0) {
-        mEffectAPI__13EntityManager.DeleteEffect(m_unk2A0);
+        EntityManager::mEffectAPI.DeleteEffect(m_unk2A0);
         m_unk2A0 = 0;
     }
     if (m_unk2AC != 0) {
-        mEffectAPI__13EntityManager.DeleteEffect(m_unk2AC);
+        EntityManager::mEffectAPI.DeleteEffect(m_unk2AC);
         m_unk2AC = 0;
     }
 }
 
 // FUNCTION: 0x001DE960 DeleteTimers__16ClockworkPuncherFv
 void ClockworkPuncher::DeleteTimers() {
-    mTimerAPI__13EntityManager.KillTimer(m_unk214);
-    mTimerAPI__13EntityManager.KillTimer(m_unk27C);
-    mTimerAPI__13EntityManager.KillTimer(m_unk288);
-    mTimerAPI__13EntityManager.KillTimer(m_unk28C);
+    EntityManager::mTimerAPI.KillTimer(m_unk214);
+    EntityManager::mTimerAPI.KillTimer(m_unk27C);
+    EntityManager::mTimerAPI.KillTimer(m_unk288);
+    EntityManager::mTimerAPI.KillTimer(m_unk28C);
     m_unk214 = 0;
     m_unk27C = 0;
     m_unk288 = 0;
@@ -463,12 +423,12 @@ void ClockworkPuncher::DeleteTimers() {
 // FUNCTION: 0x001DE9D0 FaceHit__16ClockworkPuncherFv
 void ClockworkPuncher::FaceHit() {
     float vFwd[4];
-    EntityBaseClass *pPlayer = mpEntMgr__15EntityBaseClass->m_unk505C;
+    EntityBaseClass *pPlayer = (EntityBaseClass *)EntityBaseClass::mpEntMgr->m_unk505C;
     GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(pPlayer, &vFwd);
     char *pSrc = *(char **)((char *)pPlayer + 0x3C);
     pSrc = pSrc ? pSrc + 0x90 : (char *)pPlayer + 0x1A0;
     float fDelta = *(float *)(pSrc + 4);
-    int nState = *(int *)((char *)mpEntMgr__15EntityBaseClass->m_unk505C + 0x154);
+    int nState = *(int *)((char *)EntityBaseClass::mpEntMgr->m_unk505C + 0x154);
     switch (nState) {
     case 0x82000007:
         fDelta = fDelta - 150.0f;
@@ -485,7 +445,7 @@ void ClockworkPuncher::FaceHit() {
     char *pDst = m_unk3C ? m_unk3C + 0x90 : (char *)this + 0x1A0;
     *(float *)(pDst + 4) = fDelta;
     char *pDst2 = m_unk3C ? m_unk3C + 0x90 : (char *)this + 0x1A0;
-    char *pObj = m_unk38;
+    char *pObj = (char *)m_unk38;
     *(float *)(pObj + 0x11C) = Round180__Ff(*(float *)(pDst2 + 4));
 }
 
@@ -496,7 +456,7 @@ int ClockworkPuncher::Stalled(float fDist) {
     if (m_unk3C != 0) {
         target = m_unk3C + 0x80;
     } else {
-        target = &m_unk190;
+        target = ((char *)this + 0x190);
     }
     dist = DistanceXZ__7MathAPIFPA4_fPA4_f((MathAPI *)m_unk250, (float (*)[4])target);
     if (dist <= fDist) {
@@ -507,14 +467,14 @@ int ClockworkPuncher::Stalled(float fDist) {
 
 // FUNCTION: 0x001DEB30 PlayerFacingUs__16ClockworkPuncherFv
 int ClockworkPuncher::PlayerFacingUs() {
-    MathAPI *player = mPlayerAPI__13EntityManager;
+    MathAPI *player = (MathAPI *)EntityManager::mPlayerAPI;
     if (player != 0) {
-        char *target = &m_unk190;
+        char *target = ((char *)this + 0x190);
         float (*unused)[4];
         if (m_unk3C != 0) {
             target = m_unk3C + 0x80;
         }
-        if (player->FacingPoint((EntityBaseClass *)target, unused, 45.0f) != 0) {
+        if (FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(player, (EntityBaseClass *)target, unused, 45.0f) != 0) {
             return 1;
         }
     }
@@ -531,12 +491,12 @@ int ClockworkPuncher::InBlockableState() {
 
 // FUNCTION: 0x001DEBD0 CheckBlockAttack__16ClockworkPuncherFv
 void ClockworkPuncher::CheckBlockAttack() {
-    char *pPlayer = (char *)mPlayerAPI__13EntityManager;
+    char *pPlayer = (char *)EntityManager::mPlayerAPI;
     if (pPlayer == 0) {
         CdsAssert("ClockworkPuncher.cpp", 0x93E, "pPlayer");
     }
     if (m_unk1FC > 0 && *(unsigned char *)(pPlayer + 0x23D2) != 0 &&
-        *(unsigned short *)(pPlayer + 0x15E) != 0xD && *(int *)(pPlayer + 0x1CC) == m_unk4) {
+        *(unsigned short *)(pPlayer + 0x15E) != 0xD && *(int *)(pPlayer + 0x1CC) == m_unk04) {
         if (InBlockableState()) {
             char *pThisPt = m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190;
             char *pPlayerPt = *(char **)(pPlayer + 0x3C);
@@ -556,20 +516,20 @@ void ClockworkPuncher::CheckBlockAttack() {
 int ClockworkPuncher::CanAttackPlayer() {
     if (m_unk272 != 0) {
         char *pThisPt = m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190;
-        char *pPlayerPt = *(char **)((char *)mPlayerAPI__13EntityManager + 0x3C);
-        pPlayerPt = pPlayerPt ? pPlayerPt + 0x80 : (char *)mPlayerAPI__13EntityManager + 0x190;
+        char *pPlayerPt = *(char **)((char *)EntityManager::mPlayerAPI + 0x3C);
+        pPlayerPt = pPlayerPt ? pPlayerPt + 0x80 : (char *)EntityManager::mPlayerAPI + 0x190;
         if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPt, (float (*)[4])pThisPt) <= 30.0f) {
             int nRoll = RandomIntRange__7MathAPIFii(1, 100);
             if (nRoll < 0x33) {
-                if (RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, mPlayerAPI__13EntityManager, 0)) {
+                if (RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, EntityManager::mPlayerAPI, 0)) {
                     m_unk272 = 0;
-                    m_unk214 = mTimerAPI__13EntityManager.CreateTimer(m_unk4, RandomIntRange__7MathAPIFii(1, 2), false);
+                    m_unk214 = EntityManager::mTimerAPI.CreateTimer(m_unk04, RandomIntRange__7MathAPIFii(1, 2), false);
                     return 1;
                 }
             }
             if (nRoll > 0x32) {
                 m_unk272 = 0;
-                m_unk214 = mTimerAPI__13EntityManager.CreateTimer(m_unk4, RandomIntRange__7MathAPIFii(1, 2), false);
+                m_unk214 = EntityManager::mTimerAPI.CreateTimer(m_unk04, RandomIntRange__7MathAPIFii(1, 2), false);
             }
         }
     }
@@ -651,7 +611,7 @@ void ClockworkPuncher::OnTimerEvent(unsigned int nHandle) {
         return;
     }
     if (nHandle == m_unk288) {
-        m_unkDC = 0;
+        *(int *)&m_unkDC = 0;
         if (m_unk38 != 0) {
             SetVelocity__7PhysicsFff(m_unk38, 0.0f, 0.0f);
         }
@@ -662,7 +622,7 @@ void ClockworkPuncher::OnTimerEvent(unsigned int nHandle) {
             *(float *)((char *)m_unk2B4 + 0x90) = m_unk290;
         }
         if (m_unk3C != 0) {
-            SetFrameRate__6PMNodeFfb((PMNode *)m_unk3C, m_unk284, true);
+            ((PMNode *)m_unk3C)->SetFrameRate(m_unk284, true);
         }
         SetEffectsFrameRate(m_unk284);
         static signed char init;
@@ -671,7 +631,7 @@ void ClockworkPuncher::OnTimerEvent(unsigned int nHandle) {
             aAFTERpausesec = 5;
             init = 1;
         }
-        m_unk28C = mTimerAPI__13EntityManager.CreateTimer(m_unk4, aAFTERpausesec, true);
+        m_unk28C = EntityManager::mTimerAPI.CreateTimer(m_unk04, aAFTERpausesec, true);
         m_unk288 = 0;
         return;
     }
@@ -683,7 +643,7 @@ void ClockworkPuncher::OnTimerEvent(unsigned int nHandle) {
 // FUNCTION: 0x001DF080 OnWakeEvent__16ClockworkPuncherFv
 void ClockworkPuncher::OnWakeEvent() {
     if (m_unk3C != 0) {
-        m_unk2B4 = Find__6PMNodeFUi((PMNode *)m_unk3C, 0xAB4BE7B1);
+        m_unk2B4 = ((PMNode *)m_unk3C)->Find(0xAB4BE7B1);
         if (m_unk2B4 == 0) {
             CdsAssert("ClockworkPuncher.cpp", 0x862, "m_pBackjoint");
         }
@@ -691,11 +651,11 @@ void ClockworkPuncher::OnWakeEvent() {
     if (m_unk2BC != 0) {
         miRandom__7MathAPI = miRandom__7MathAPI * 0x343FD + 0x269EC3;
         if (miRandom__7MathAPI & 1) {
-            AttachDamageEffect(Find__6PMNodeFUi((PMNode *)m_unk3C, 0xF9D9DD15), 0x83000154, 0.0f, 0.0f, 0.0f);
+            AttachDamageEffect(((PMNode *)m_unk3C)->Find(0xF9D9DD15), 0x83000154, 0.0f, 0.0f, 0.0f);
         } else {
-            AttachDamageEffect(Find__6PMNodeFUi((PMNode *)m_unk3C, 0x3EAD836C), 0x83000154, 0.0f, 0.0f, 0.0f);
+            AttachDamageEffect(((PMNode *)m_unk3C)->Find(0x3EAD836C), 0x83000154, 0.0f, 0.0f, 0.0f);
         }
-        AttachDamageEffect(Find__6PMNodeFUi((PMNode *)m_unk3C, 0xFEE57AF8), 0x83000154, 0.0f, 0.0f, 0.0f);
+        AttachDamageEffect(((PMNode *)m_unk3C)->Find(0xFEE57AF8), 0x83000154, 0.0f, 0.0f, 0.0f);
     }
 }
 
@@ -764,7 +724,7 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
     }
 
     nState = m_unk20;
-    if ((int)pEntity->m_unk8 == 0x1D) {
+    if ((int)pEntity->m_unk08 == 0x1D) {
         DeleteEffects();
         m_unk1FC = 0;
         DeleteTimers();
@@ -776,7 +736,7 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
     }
 
     if (nState == 2) {
-        fRate = GetFrameTime__6PMNodeFv((PMNode *)m_unk3C);
+        fRate = ((PMNode *)m_unk3C)->GetFrameTime();
         if (fRate < 85.0f) {
             nState = 4;
         }
@@ -790,7 +750,7 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
         fRot -= 360.0f;
     }
     m_unkD8 = fRot;
-    m_unkDCf = 0.3f;
+    m_unkDC = 0.3f;
 
     if (mbHard__15EntityBaseClass == 0) {
         if ((nFlags & -0x5C1) == 0x2D) {
@@ -800,8 +760,8 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
         }
     }
 
-    pPlayer = *(char **)((char *)mPlayerAPI__13EntityManager + 0x3C);
-    fDist = GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f((EntityBaseClass *)this, (float (*)[4])(pPlayer ? pPlayer + 0x80 : (char *)mPlayerAPI__13EntityManager + 0x190));
+    pPlayer = *(char **)((char *)EntityManager::mPlayerAPI + 0x3C);
+    fDist = GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f((EntityBaseClass *)this, (float (*)[4])(pPlayer ? pPlayer + 0x80 : (char *)EntityManager::mPlayerAPI + 0x190));
     if (FastMath_Fabs__Ff(fDist) < 90.0f) {
         m_unk274 = 1;
     } else {
@@ -809,7 +769,7 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
     }
     if (m_unk2B4 == 0) {
         if (m_unk3C == 0) {
-            m_unk2B4 = Find__6PMNodeFUi((PMNode *)m_unk2C0, 0);
+            m_unk2B4 = ((PMNode *)m_unk2C0)->Find(0U);
         }
     }
     m_unk1FC -= nArg;
@@ -834,13 +794,13 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
     }
     miRandom__7MathAPI = miRandom__7MathAPI * 0x343FD + 0x269EC3;
     if (miRandom__7MathAPI & 1) {
-        pFound = Find__6PMNodeFUi((PMNode *)m_unk3C, 0xF9DDDD15);
+        pFound = ((PMNode *)m_unk3C)->Find(0xF9DDDD15);
         AttachDamageEffect(pFound, 0x83000154, 0.0f, 0.0f, 0.0f);
     } else {
-        pFound = Find__6PMNodeFUi((PMNode *)m_unk3C, 0x3EAD836C);
+        pFound = ((PMNode *)m_unk3C)->Find(0x3EAD836C);
         AttachDamageEffect(pFound, 0x83000154, 0.0f, 0.0f, 0.0f);
     }
-    pFound = Find__6PMNodeFUi((PMNode *)m_unk3C, 0xFEE57AF8);
+    pFound = ((PMNode *)m_unk3C)->Find(0xFEE57AF8);
     AttachDamageEffect(pFound, 0x83000154, 0.0f, 0.0f, 0.0f);
 
     if (m_unk2C4 != 0) {
@@ -864,8 +824,8 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
 
     m_unk21C = nFlags;
     if (nFlags & 0x100) {
-        m_unk284 = GetFrameRate__6PMNodeFv((PMNode *)m_unk3C);
-        SetFrameRate__6PMNodeFfb((PMNode *)m_unk3C, 0.0f, true);
+        m_unk284 = ((PMNode *)m_unk3C)->GetFrameRate();
+        ((PMNode *)m_unk3C)->SetFrameRate(0.0f, true);
         SetEffectsFrameRate(0.0f);
     }
 
@@ -873,7 +833,7 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
         init2 = 1;
         aPauseFrames = 7;
     }
-    m_unk288 = mTimerAPI__13EntityManager.CreateTimer(m_unk4, aPauseFrames, true);
+    m_unk288 = EntityManager::mTimerAPI.CreateTimer(m_unk04, aPauseFrames, true);
 
     ((m_unk2B4 != 0) ? (void)0 : CdsAssert("ClockworkPuncher.cpp", 0x7FD, "m_pBackjoint"));
     m_unk290 = *(float *)((char *)m_unk2B4 + 0x90);
@@ -897,7 +857,7 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
 
 // FUNCTION: 0x001DF950 OnAttackEvent__16ClockworkPuncherFP15EntityBaseClassi
 void ClockworkPuncher::OnAttackEvent(EntityBaseClass *arg0, int arg1) {
-    if (arg0->m_unk8 == 3 && arg1 != 5 && m_unk20 == 0x18) {
+    if (arg0->m_unk08 == 3 && arg1 != 5 && m_unk20 == 0x18) {
         PlaySound__15EntityBaseClassFUi((void *)this, 0x10D);
     }
 }
@@ -918,10 +878,10 @@ void ClockworkPuncher::OnStopAttack() {
 #define CP_P(o) ((float (*)[4])((char *)this + (o)))
 #define CP_PTR(o) (*(char **)((char *)this + (o)))
 #define CP_PICK_SIDE() \
-    if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)mPlayerAPI__13EntityManager)) <= Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), CP_P(0x240)))) { \
-        CP_B(0x276) = 1; \
+    if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) <= Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), CP_P(0x240)))) { \
+        m_unk276 = 1; \
     } else { \
-        CP_B(0x276) = 0; \
+        m_unk276 = 0; \
     }
 
 static inline float (*PosOf(char *pObj))[4] {
@@ -932,26 +892,26 @@ static inline float (*PosOf(char *pObj))[4] {
 // DRAFT: 0x001DF9E0 Execute__16ClockworkPuncherFv
 // note: 2804 words; frame 0x130 vs 0x110, this in s4 with extra s5/s6 (orig s0..s4); offsets via CP_* macros; tried dropping nState/pScale locals, PosOf as macro (worse)
 void ClockworkPuncher::Execute() {
-    if (CP_PTR(0x3C) != 0) {
-        if (CP_I(0x1B4) == 1 && *(float *)(CP_PTR(0x3C) + 0xA0) != 1.4f) {
-            ScaleSet__6PMNodeFffff((PMNode *)CP_PTR(0x3C), 1.4f, 1.4f, 1.4f, 1.0f);
+    if (m_unk3C != 0) {
+        if (m_unk1B4 == 1 && *(float *)(m_unk3C + 0xA0) != 1.4f) {
+            ((PMNode *)m_unk3C)->ScaleSet(1.4f, 1.4f, 1.4f, 1.0f);
         }
-        if (CP_I(0x1B4) == 0) {
-            if (*(float *)(CP_PTR(0x3C) + 0xA0) != 1.15f) {
-                ScaleSet__6PMNodeFffff((PMNode *)CP_PTR(0x3C), 1.15f, 1.15f, 1.15f, 1.0f);
+        if (m_unk1B4 == 0) {
+            if (*(float *)(m_unk3C + 0xA0) != 1.15f) {
+                ((PMNode *)m_unk3C)->ScaleSet(1.15f, 1.15f, 1.15f, 1.0f);
             }
         }
     }
-    if (CP_I(0x288) != 0) {
+    if (m_unk288 != 0) {
         if (m_unk2B4 != 0) {
             if (m_unk2B4 == 0) {
                 CdsAssert("ClockworkPuncher.cpp", 0x13F, "m_pBackjoint");
             }
-            *(float *)((char *)m_unk2B4 + 0x90) += CP_F(0x294);
-            float fNew = CP_F(0x294) - 7.0f;
-            CP_F(0x294) = fNew;
+            *(float *)((char *)m_unk2B4 + 0x90) += m_unk294;
+            float fNew = m_unk294 - 7.0f;
+            m_unk294 = fNew;
             if (fNew <= -14.0f) {
-                CP_F(0x294) = 7.0f;
+                m_unk294 = 7.0f;
             }
         }
     }
@@ -969,18 +929,18 @@ void ClockworkPuncher::Execute() {
             }
         }
     }
-    if (CP_B(0x2BC) != 0 && CP_I(0xF4) == 0) {
-        int nV = CP_I(0x2C8);
+    if (m_unk2BC != 0 && CP_I(0xF4) == 0) {
+        int nV = m_unk2C8;
         if (nV == 0) {
             AttachSparkEffect();
-            CP_I(0x2C8) = RandomIntRange__7MathAPIFii(5, 0xF);
+            m_unk2C8 = RandomIntRange__7MathAPIFii(5, 0xF);
         } else {
-            CP_I(0x2C8) = nV - 1;
+            m_unk2C8 = nV - 1;
         }
-        nV = CP_I(0x2D0);
+        nV = m_unk2D0;
         if (nV == 0) {
             if (m_unk2B4 != 0) {
-                void **pFound = (void **)Find__6PMNodeFUi(m_unk2B4, DamageNames[CP_I(0x2B8)]);
+                void **pFound = (void **)m_unk2B4->Find(DamageNames[m_unk2B8]);
                 if (pFound != 0) {
                     Remove__6PArrayFPv((char *)m_unk2B4 + 0x14, pFound);
                     if (pFound != 0) {
@@ -988,22 +948,22 @@ void ClockworkPuncher::Execute() {
                     }
                 }
             }
-            if (CP_PTR(0x3C) == 0) {
+            if (m_unk3C == 0) {
                 CdsAssert("ClockworkPuncher.cpp", 0x175, "pSkeleton");
             }
-            BuildDispList__9PSkeletonFv(CP_PTR(0x3C));
-            CP_I(0x2CC) = RandomIntRange__7MathAPIFii(0xF, 0x1E);
-            CP_I(0x2D0) = -1;
+            BuildDispList__9PSkeletonFv(m_unk3C);
+            m_unk2CC = RandomIntRange__7MathAPIFii(0xF, 0x1E);
+            m_unk2D0 = -1;
         } else if (nV > 0) {
-            CP_I(0x2D0) = nV - 1;
+            m_unk2D0 = nV - 1;
         }
-        nV = CP_I(0x2CC);
+        nV = m_unk2CC;
         if (nV == 0) {
             AttachDamageMesh();
-            CP_I(0x2D0) = RandomIntRange__7MathAPIFii(3, 5);
-            CP_I(0x2CC) = -1;
+            m_unk2D0 = RandomIntRange__7MathAPIFii(3, 5);
+            m_unk2CC = -1;
         } else if (nV > 0) {
-            CP_I(0x2CC) = nV - 1;
+            m_unk2CC = nV - 1;
         }
     }
     switch (m_unk20) {
@@ -1012,34 +972,34 @@ void ClockworkPuncher::Execute() {
             CP_F(0x200) = CP_F(0x1C8);
             CP_F(0x204) = CP_F(0x1CC);
             CP_F(0x208) = CP_F(0x1D0);
-            if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), CP_P(0x200)) <= CP_F(0x1D4))) {
+            if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), CP_P(0x200)) <= m_unk1D4)) {
                 printf("ERROR - Clockwork Puncher shutdown as initial position wasn't inside attack radius\n");
                 SetState__15EntityBaseClassFi(this, -2);
                 return;
             }
-            CP_I(0x10C) &= 0xF8FFFFFF;
-            CP_I(0x10C) |= 0x071B1902;
-            CP_B(0x103) = 0x40;
-            CP_B(0x272) = 1;
-            CP_I(0x28C) = 0;
-            CP_I(0x288) = 0;
+            m_unk10C &= 0xF8FFFFFF;
+            m_unk10C |= 0x071B1902;
+            m_unk103 = 0x40;
+            m_unk272 = 1;
+            m_unk28C = 0;
+            m_unk288 = 0;
             CP_B(0x275) = 0;
-            CP_B(0x276) = 1;
-            CP_B(0x277) = 1;
-            CP_B(0x270) = 0;
-            CP_I(0x298) = 0;
-            CP_I(0x29C) = 0;
-            CP_I(0x2A0) = 0;
-            CP_I(0x2A4) = 0;
-            CP_I(0x2A8) = 0;
-            CP_I(0x2B0) = 0;
-            CP_I(0x2AC) = 0;
-            CP_B(0x2BC) = 0;
-            CP_I(0x2CC) = 0;
-            CP_I(0x2D0) = 0;
-            CP_I(0x210) = CP_I(0x1FC);
-            CP_I(0x2C0) = GetResource__16PResourceManagerFUib(mpResMgr__15EntityBaseClass, 0x010001B9U, true);
-            if (CP_I(0x2C0) == 0) {
+            m_unk276 = 1;
+            m_unk277 = 1;
+            m_unk270 = 0;
+            m_unk298 = 0;
+            m_unk29C = 0;
+            m_unk2A0 = 0;
+            m_unk2A4 = 0;
+            m_unk2A8 = 0;
+            m_unk2B0 = 0;
+            m_unk2AC = 0;
+            m_unk2BC = 0;
+            m_unk2CC = 0;
+            m_unk2D0 = 0;
+            m_unk210 = m_unk1FC;
+            m_unk2C0 = GetResource__16PResourceManagerFUib(mpResMgr__15EntityBaseClass, 0x010001B9U, true);
+            if (m_unk2C0 == 0) {
                 CdsAssert("ClockworkPuncher.cpp", 0x1BF, "m_pDamageMesh");
             }
             if (CP_F(0x1B8) == 0.0f) {
@@ -1053,22 +1013,22 @@ void ClockworkPuncher::Execute() {
             CP_S(0x15E) = 0;
             CP_I(0x104) = 0x40000000;
             CP_I(0x108) = 0x40800000;
-            if ((unsigned int)CP_I(0x1B4) >= 2U) {
+            if ((unsigned int)m_unk1B4 >= 2U) {
                 CdsAssert("ClockworkPuncher.cpp", 0x1CD, "mEVars.m_iDifficulty < 2");
             }
-            if (CP_I(0x1D8) != 0) {
-                CP_F(0x1C4) = CP_F(0x18C);
-                CP_F(0x1D4) = CP_F(0x18C);
+            if (m_unk1D8 != 0) {
+                m_unk1C4 = CP_F(0x18C);
+                m_unk1D4 = CP_F(0x18C);
             }
-            if (CP_I(0x1E0) != 2 && CP_I(0x1E0) != 7) {
-                char *pRot = CP_PTR(0x3C) != 0 ? CP_PTR(0x3C) + 0x90 : (char *)this + 0x1A0;
-                *(float *)(pRot + 4) = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf((char *)mPlayerAPI__13EntityManager));
+            if (m_unk1E0 != 2 && m_unk1E0 != 7) {
+                char *pRot = m_unk3C != 0 ? m_unk3C + 0x90 : (char *)this + 0x1A0;
+                *(float *)(pRot + 4) = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf((char *)EntityManager::mPlayerAPI));
             }
             CP_F(0x230) = CP_F(0x1B8);
             CP_F(0x234) = CP_F(0x1BC);
             CP_F(0x238) = CP_F(0x1C0);
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(CP_P(0x230), PosOf((char *)mPlayerAPI__13EntityManager)) <= CP_F(0x1C4)) {
+        if (Distance__7MathAPIFPA4_fPA4_f(CP_P(0x230), PosOf((char *)EntityManager::mPlayerAPI)) <= m_unk1C4) {
             if (CP_PTR(0x38) == 0) {
                 void *pPhys = __nw__FUi(0x120U);
                 if (pPhys != 0) {
@@ -1080,17 +1040,17 @@ void ClockworkPuncher::Execute() {
                 }
             }
             SetPhysicsType__7PhysicsFUiPA4_f(CP_PTR(0x38), 0x12U, 0);
-            if (CP_PTR(0xD4) == 0) {
+            if (m_unkD4 == 0) {
                 void *pShadow = __nw__FUi(0x10U);
                 if (pShadow != 0) {
                     pShadow = __ct__6ShadowFQ26Shadow10ShadowTypeUi(pShadow, 1, 0x87000008U);
                 }
-                CP_PTR(0xD4) = (char *)pShadow;
-                if (CP_PTR(0xD4) == 0) {
+                m_unkD4 = (char *)pShadow;
+                if (m_unkD4 == 0) {
                     CdsAssert("ClockworkPuncher.cpp", 0x1F7, "mpShadow");
                 }
             }
-            if (CP_I(0x1E0) != 0) {
+            if (m_unk1E0 != 0) {
                 SetState__15EntityBaseClassFi(this, 0xA);
             } else {
                 SetState__15EntityBaseClassFi(this, 0);
@@ -1099,16 +1059,16 @@ void ClockworkPuncher::Execute() {
         break;
     case 10:
         if (CP_B(0xE9) != 0) {
-            switch (CP_I(0x1E0)) {
+            switch (m_unk1E0) {
             case 1:
             case 3: {
-                char *pShell = (char *)Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0xFU, 0, 0);
+                char *pShell = (char *)Spawn__13EntityManagerFUibi(EntityBaseClass::mpEntMgr, 0xFU, 0, 0);
                 if (pShell == 0) {
                     CdsAssert("ClockworkPuncher.cpp", 0x210, "pContainerEnt");
                 }
-                CP_I(0x224) = *(int *)(pShell + 4);
+                m_unk224 = *(int *)(pShell + 4);
                 EnableSleep__15EntityBaseClassFbb(this, false, false);
-                if (CP_I(0x1E0) == 3) {
+                if (m_unk1E0 == 3) {
                     *(int *)(pShell + 0x22C) = 1;
                 }
                 float (*pPos)[4] = PosOf((char *)this);
@@ -1132,15 +1092,15 @@ void ClockworkPuncher::Execute() {
                 vB[1] = (*pPos)[1];
                 vB[2] = (*pPos)[2];
                 SetShellStartAndDest__8ZinShellFRA4_fRA4_f(pShell, (float (*)[4])vA, (float (*)[4])vB);
-                if (CP_I(0x1F4) != 0) {
-                    *(int *)(pShell + 0x224) = CP_I(0x1F4);
-                    *(int *)(pShell + 0x228) = m_unk4;
+                if (m_unk1F4 != 0) {
+                    *(int *)(pShell + 0x224) = m_unk1F4;
+                    *(int *)(pShell + 0x228) = m_unk04;
                 }
                 goto block132;
             }
             case 2:
-                if (CP_I(0x1F4) != 0) {
-                    TriggerBGAnim__15EntityBaseClassFUiibUi(this, CP_I(0x1F4), -1, false, 0);
+                if (m_unk1F4 != 0) {
+                    TriggerBGAnim__15EntityBaseClassFUiibUi(this, m_unk1F4, -1, false, 0);
                 }
                 SetState__15EntityBaseClassFi(this, 0xD);
                 return;
@@ -1148,8 +1108,8 @@ void ClockworkPuncher::Execute() {
                 SetState__15EntityBaseClassFi(this, 0);
                 return;
             case 7:
-                if (CP_I(0x1F4) != 0) {
-                    TriggerBGAnim__15EntityBaseClassFUiibUi(this, CP_I(0x1F4), -1, false, 0);
+                if (m_unk1F4 != 0) {
+                    TriggerBGAnim__15EntityBaseClassFUiibUi(this, m_unk1F4, -1, false, 0);
                 }
                 SetState__15EntityBaseClassFi(this, 0xD);
                 PlaySound__15EntityBaseClassFUi(this, 0x1F9U);
@@ -1160,13 +1120,13 @@ void ClockworkPuncher::Execute() {
             }
         } else {
         block132:
-            if (CP_I(0x1E0) != 1) {
+            if (m_unk1E0 != 1) {
                 CdsAssert("ClockworkPuncher.cpp", 0x273, "0");
             } else {
-                char *pApp = (char *)GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, CP_I(0x224));
+                char *pApp = (char *)GetPtrToApparition__13EntityManagerFUi(EntityBaseClass::mpEntMgr, m_unk224);
                 if (pApp == 0 || pApp[0x22D] != 0) {
                     SetState__15EntityBaseClassFi(this, 7);
-                    if (CP_B(0x2BD) == 0) {
+                    if (m_unk2BD == 0) {
                         EnableSleep__15EntityBaseClassFbb(this, true, false);
                     }
                 }
@@ -1179,7 +1139,7 @@ void ClockworkPuncher::Execute() {
             *(int *)(CP_PTR(0x38) + 0x10C) = 0x3E4CCCCD;
             GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f((EntityBaseClass *)this, (float (*)[4])vFwd);
             sceVu0Normalize(vFwd, vFwd);
-            sceVu0ScaleVector(vFwd, vFwd, CP_F(0x1F8));
+            sceVu0ScaleVector(vFwd, vFwd, m_unk1F8);
             *(u_long128 *)CP_PTR(0x38) = *(u_long128 *)vFwd;
             LoadCorrectMesh();
             PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_JumpFromShellSeq);
@@ -1217,17 +1177,17 @@ void ClockworkPuncher::Execute() {
             PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_AssembleSeq);
         }
         FacePlayer__15EntityBaseClassFf(this, 0.04f);
-        if (CP_I(0x1E0) == 7 && CP_B(0x2D4) == 0 && (*(int *)(CP_PTR(0x38) + 0x108) & 1)) {
-            CP_B(0x2D4) = 1;
+        if (m_unk1E0 == 7 && m_unk2D4 == 0 && (*(int *)(CP_PTR(0x38) + 0x108) & 1)) {
+            m_unk2D4 = 1;
             PlaySound__15EntityBaseClassFUi(this, 0xF1U);
         }
-        if (CP_B(0x160) == 0) {
+        if (m_unk160 == 0) {
             SetState__15EntityBaseClassFi(this, 0);
         }
         break;
     case 0:
         if (CP_B(0xE9) != 0) {
-            char *pSh = CP_PTR(0xD4);
+            char *pSh = m_unkD4;
             if (pSh != 0) {
                 *(int *)pSh = 1;
                 char *pSh2 = *(char **)(pSh + 0xC);
@@ -1236,7 +1196,7 @@ void ClockworkPuncher::Execute() {
                 }
             }
             RemoveFromAttackSystem__15EntityBaseClassFv(this);
-            if (CP_B(0x2BD) == 0) {
+            if (m_unk2BD == 0) {
                 EnableSleep__15EntityBaseClassFbb(this, true, false);
             }
             LoadCorrectMesh();
@@ -1244,7 +1204,7 @@ void ClockworkPuncher::Execute() {
             char *pBox = CP_PTR(0x38);
             *(u_long128 *)(pBox + 0x80) = *(u_long128 *)&PuncherBox[0];
             *(u_long128 *)(pBox + 0x90) = *(u_long128 *)&PuncherBox[4];
-            if (CP_I(0x280) != 0 && InstanceIsValid__15EntityBaseClassFUi(CP_I(0x280)) != 0) {
+            if (m_unk280 != 0 && InstanceIsValid__15EntityBaseClassFUi(m_unk280) != 0) {
                 SetState__15EntityBaseClassFi(this, 4);
                 return;
             }
@@ -1253,11 +1213,11 @@ void ClockworkPuncher::Execute() {
         PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2BU, 0x2DU);
         FacePlayer__15EntityBaseClassFf(this, 0.04f);
         SetBoundBoxW(13.0f);
-        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)mPlayerAPI__13EntityManager), CP_P(0x200)) < CP_F(0x1D4)) {
+        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)EntityManager::mPlayerAPI), CP_P(0x200)) < m_unk1D4) {
             ChooseNextState();
             return;
         }
-        if (CP_B(0x160) == 0) {
+        if (m_unk160 == 0) {
             PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_IdleSeq);
         }
         break;
@@ -1275,16 +1235,16 @@ void ClockworkPuncher::Execute() {
             ChooseAttack();
             return;
         }
-        if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)mPlayerAPI__13EntityManager), CP_P(0x200)) <= CP_F(0x1D4))) {
+        if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)EntityManager::mPlayerAPI), CP_P(0x200)) <= m_unk1D4)) {
             SetState__15EntityBaseClassFi(this, 0);
             return;
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)mPlayerAPI__13EntityManager)) < 4.0f) {
-            CP_B(0x276) = 1;
+        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) < 4.0f) {
+            m_unk276 = 1;
             SetState__15EntityBaseClassFi(this, 0x10);
             return;
         }
-        if (CP_PTR(0x3C)[0x3F] & 4) {
+        if (m_unk3C[0x3F] & 4) {
             if (Stalled(2.0f) != 0) {
                 if (RandomIntRange__7MathAPIFii(1, 0x64) & 1) {
                     SetState__15EntityBaseClassFi(this, 0x13);
@@ -1304,7 +1264,7 @@ void ClockworkPuncher::Execute() {
         if (CP_B(0xE9) != 0) {
             PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_IdleSeq);
         }
-        if (CP_B(0x160) == 0) {
+        if (m_unk160 == 0) {
             ChooseNextState();
         }
         break;
@@ -1313,19 +1273,19 @@ void ClockworkPuncher::Execute() {
             miRandom__7MathAPI = miRandom__7MathAPI * 0x343FD + 0x269EC3;
             if (miRandom__7MathAPI & 1) {
                 PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_Taunt2Seq);
-                CP_I(0x2A4) = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&mEffectAPI__13EntityManager, 0x01000152U, 0x020002A8U, 0, 0, 0, 0.5f, false, 0, false);
+                m_unk2A4 = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x01000152U, 0x020002A8U, 0, 0, 0, 0.5f, false, 0, false);
             } else {
                 PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_TauntSeq);
             }
-            *(u_long128 *)CP_P(0x240) = *(u_long128 *)PosOf((char *)mPlayerAPI__13EntityManager);
+            *(u_long128 *)CP_P(0x240) = *(u_long128 *)PosOf((char *)EntityManager::mPlayerAPI);
         }
-        if (CP_I(0x140) == (int)&ClockworkPuncher_TauntSeq) {
+        if (m_unk140 == (int)&ClockworkPuncher_TauntSeq) {
             PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x26DU, 0x19U);
             PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x26DU, 0x20U);
             PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x26DU, 0x26U);
             PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x26DU, 0x2CU);
             PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x26DU, 0x32U);
-        } else if (CP_I(0x140) == (int)&ClockworkPuncher_Taunt2Seq) {
+        } else if (m_unk140 == (int)&ClockworkPuncher_Taunt2Seq) {
             PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x59U, 0x17U);
             PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x59U, 0x2BU);
         }
@@ -1335,12 +1295,12 @@ void ClockworkPuncher::Execute() {
             ChooseAttack();
             return;
         }
-        if (CP_B(0x160) == 0) {
-            float fD1 = Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)mPlayerAPI__13EntityManager));
+        if (m_unk160 == 0) {
+            float fD1 = Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI));
             if (!(fD1 <= Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), CP_P(0x240)))) {
-                CP_B(0x276) = 1;
+                m_unk276 = 1;
             } else {
-                CP_B(0x276) = 0;
+                m_unk276 = 0;
             }
             ChooseNextState();
         }
@@ -1353,22 +1313,22 @@ void ClockworkPuncher::Execute() {
         PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2BU, 0xAU);
         PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2BU, 0x24U);
         FacePlayer__15EntityBaseClassFf(this, 0.04f);
-        if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)mPlayerAPI__13EntityManager), CP_P(0x200)) <= CP_F(0x1D4))) {
+        if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)EntityManager::mPlayerAPI), CP_P(0x200)) <= m_unk1D4)) {
             SetState__15EntityBaseClassFi(this, 0);
             return;
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)mPlayerAPI__13EntityManager)) < 4.0f) {
-            CP_B(0x276) = 1;
+        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) < 4.0f) {
+            m_unk276 = 1;
             SetState__15EntityBaseClassFi(this, 0x10);
             return;
         }
         if (CanAttackPlayer() != 0) {
             ChooseAttack();
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)mPlayerAPI__13EntityManager)) <= 9.0f) {
+        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) <= 9.0f) {
             ChooseNextState();
         }
-        if (CP_PTR(0x3C)[0x3F] & 4) {
+        if (m_unk3C[0x3F] & 4) {
             if (Stalled(2.0f) != 0) {
                 if (RandomIntRange__7MathAPIFii(1, 0x64) & 1) {
                     SetState__15EntityBaseClassFi(this, 0x13);
@@ -1389,25 +1349,25 @@ void ClockworkPuncher::Execute() {
                 init = 1;
                 aOneTwoWindUpFrameRate = 0.3f;
             }
-            CP_I(0x29C) = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&mEffectAPI__13EntityManager, 0x0100014FU, 0x020002A9U, 0, 0, 0, 0.5f, false, 0, false);
+            m_unk29C = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x0100014FU, 0x020002A9U, 0, 0, 0, 0.5f, false, 0, false);
             CP_S(0x15C) = 0x32;
             CP_S(0x15E) = 0;
-            *(u_long128 *)CP_P(0x240) = *(u_long128 *)PosOf((char *)mPlayerAPI__13EntityManager);
+            *(u_long128 *)CP_P(0x240) = *(u_long128 *)PosOf((char *)EntityManager::mPlayerAPI);
             CP_B(0x275) = 0;
         }
         PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0xABU, 0x15U);
         PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0xABU, 0x1EU);
-        if (!(GetFrameTime__6PMNodeFv((PMNode *)CP_PTR(0x3C)) < 20.0f) && CP_I(0x288) == 0) {
-            GetFrameRate__6PMNodeFv((PMNode *)CP_PTR(0x3C));
+        if (!(((PMNode *)m_unk3C)->GetFrameTime() < 20.0f) && m_unk288 == 0) {
+            ((PMNode *)m_unk3C)->GetFrameRate();
         }
-        if (!(GetFrameTime__6PMNodeFv((PMNode *)CP_PTR(0x3C)) < 35.0f) && CP_B(0x275) == 0) {
+        if (!(((PMNode *)m_unk3C)->GetFrameTime() < 35.0f) && CP_B(0x275) == 0) {
             ResetCollisions__15EntityBaseClassFv(this);
             FacePlayer__15EntityBaseClassFf(this, 0.04f);
             CP_S(0x15C) = 0x32;
             CP_S(0x15E) = 0x1007;
             CP_B(0x275) = 1;
         }
-        if (CP_B(0x160) == 0) {
+        if (m_unk160 == 0) {
             CP_PICK_SIDE();
             ChooseNextState();
         }
@@ -1415,15 +1375,15 @@ void ClockworkPuncher::Execute() {
     case 24:
         if (CP_B(0xE9) != 0) {
             PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_CrossHitSeq);
-            CP_I(0x2A0) = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&mEffectAPI__13EntityManager, 0x010001B3U, 0x0200034DU, 0, 0, 0, 0.5f, false, 0, false);
-            *(u_long128 *)CP_P(0x240) = *(u_long128 *)PosOf((char *)mPlayerAPI__13EntityManager);
+            m_unk2A0 = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x010001B3U, 0x0200034DU, 0, 0, 0, 0.5f, false, 0, false);
+            *(u_long128 *)CP_P(0x240) = *(u_long128 *)PosOf((char *)EntityManager::mPlayerAPI);
             PlaySound__15EntityBaseClassFUi(this, 0x109U);
         }
         PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0xABU, 0x1AU);
-        if (GetFrameTime__6PMNodeFv((PMNode *)CP_PTR(0x3C)) <= 20.0f) {
+        if (((PMNode *)m_unk3C)->GetFrameTime() <= 20.0f) {
             FacePlayer__15EntityBaseClassFf(this, 0.04f);
         }
-        if (CP_B(0x160) == 0) {
+        if (m_unk160 == 0) {
             CP_PICK_SIDE();
             ChooseNextState();
         }
@@ -1431,32 +1391,32 @@ void ClockworkPuncher::Execute() {
     case 21:
         if (CP_B(0xE9) != 0) {
             PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_RocketFistSeq);
-            CP_I(0x298) = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&mEffectAPI__13EntityManager, 0x01000150U, 0x020002A6U, 0, 0, 0, 0.5f, false, 0, false);
-            *(u_long128 *)CP_P(0x240) = *(u_long128 *)PosOf((char *)mPlayerAPI__13EntityManager);
-            CP_B(0x277) = 1;
+            m_unk298 = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x01000150U, 0x020002A6U, 0, 0, 0, 0.5f, false, 0, false);
+            *(u_long128 *)CP_P(0x240) = *(u_long128 *)PosOf((char *)EntityManager::mPlayerAPI);
+            m_unk277 = 1;
             PlaySound__15EntityBaseClassFUi(this, 0x57U);
         }
-        if (GetFrameTime__6PMNodeFv((PMNode *)CP_PTR(0x3C)) < 32.0f) {
+        if (((PMNode *)m_unk3C)->GetFrameTime() < 32.0f) {
             FacePlayer__15EntityBaseClassFf(this, 0.04f);
-        } else if (CP_B(0x277) != 0 && !(GetFrameTime__6PMNodeFv((PMNode *)CP_PTR(0x3C)) < 32.0f) && CP_I(0x288) == 0) {
-            CP_B(0x277) = 0;
+        } else if (m_unk277 != 0 && !(((PMNode *)m_unk3C)->GetFrameTime() < 32.0f) && m_unk288 == 0) {
+            m_unk277 = 0;
             int nI = 0;
             do {
-                char *pPrj = (char *)Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0x2DU, 0, 0);
+                char *pPrj = (char *)Spawn__13EntityManagerFUibi(EntityBaseClass::mpEntMgr, 0x2DU, 0, 0);
                 if (pPrj == 0) {
                     CdsAssert("ClockworkPuncher.cpp", 0x4B0, "pPrj");
                 }
                 float vD[4] = {0.0f, 4.5f, -3.8f, 0.0f};
                 vD[0] = -2.0f + 4.0f * (float)nI;
-                MathAPI::VectorRotateY((float (*)[4])vD, CP_PTR(0x3C) != 0 ? *(float *)(CP_PTR(0x3C) + 0x94) : *(float *)((char *)this + 0x1A4));
+                MathAPI::VectorRotateY((float (*)[4])vD, m_unk3C != 0 ? *(float *)(m_unk3C + 0x94) : *(float *)((char *)this + 0x1A4));
                 vD[0] += (*PosOf((char *)this))[0];
                 vD[1] += (*PosOf((char *)this))[1];
                 vD[2] += (*PosOf((char *)this))[2];
-                InitProjectile__10ProjectileFQ210Projectile14ProjectileTypePA4_fPA4_fPA4_f(pPrj, nI == 0 ? 2 : 3, (float (*)[4])vD, (float (*)[4])(CP_PTR(0x3C) != 0 ? CP_PTR(0x3C) + 0x90 : (char *)this + 0x1A0), 0);
-                *(int *)(pPrj + 0x1EC) = m_unk4;
+                InitProjectile__10ProjectileFQ210Projectile14ProjectileTypePA4_fPA4_fPA4_f(pPrj, nI == 0 ? 2 : 3, (float (*)[4])vD, (float (*)[4])(m_unk3C != 0 ? m_unk3C + 0x90 : (char *)this + 0x1A0), 0);
+                *(int *)(pPrj + 0x1EC) = m_unk04;
                 char *pPN = *(char **)(pPrj + 0x3C);
                 if (pPN != 0) {
-                    ScaleSet__6PMNodeFffff((PMNode *)pPN, 1.15f, 1.15f, 1.15f, 1.0f);
+                    ((PMNode *)pPN)->ScaleSet(1.15f, 1.15f, 1.15f, 1.0f);
                 }
                 nI += 1;
                 vD[0] = (*PosOf((char *)this))[0];
@@ -1465,7 +1425,7 @@ void ClockworkPuncher::Execute() {
                 *(u_long128 *)(*(char **)(pPrj + 0x38) + 0xA0) = *(u_long128 *)vD;
             } while (nI < 2);
         }
-        if (CP_B(0x160) == 0) {
+        if (m_unk160 == 0) {
             CP_PICK_SIDE();
             ChooseNextState();
         }
@@ -1473,34 +1433,34 @@ void ClockworkPuncher::Execute() {
     case 25:
         if (CP_B(0xE9) != 0) {
             PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_AirStrikeSeq);
-            CP_I(0x2AC) = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&mEffectAPI__13EntityManager, 0x010003BBU, 0x02000676U, 0, 0, 0, 0.5f, false, 0, false);
-            CP_B(0x277) = 1;
-            CP_B(0x272) = 0;
-            mTimerAPI__13EntityManager.KillTimer(m_unk214);
-            m_unk214 = mTimerAPI__13EntityManager.CreateTimer(m_unk4, 3U, false);
+            m_unk2AC = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x010003BBU, 0x02000676U, 0, 0, 0, 0.5f, false, 0, false);
+            m_unk277 = 1;
+            m_unk272 = 0;
+            EntityManager::mTimerAPI.KillTimer(m_unk214);
+            m_unk214 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 3U, false);
         }
-        if (CP_B(0x277) != 0 && !(GetFrameTime__6PMNodeFv((PMNode *)CP_PTR(0x3C)) < 32.0f)) {
-            CP_B(0x277) = 0;
+        if (m_unk277 != 0 && !(((PMNode *)m_unk3C)->GetFrameTime() < 32.0f)) {
+            m_unk277 = 0;
             PlaySound__15EntityBaseClassFUi(this, 0x1AAU);
             int nHit = 0;
             int nK = 0;
             float vE[4];
             float vF[4];
             float vG[4];
-            if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)mPlayerAPI__13EntityManager)) < 9.0f) {
+            if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) < 9.0f) {
                 nHit = 1;
-                sceVu0SubVector(vE, (float *)PosOf((char *)mPlayerAPI__13EntityManager), (float *)PosOf((char *)this));
+                sceVu0SubVector(vE, (float *)PosOf((char *)EntityManager::mPlayerAPI), (float *)PosOf((char *)this));
                 sceVu0Normalize(vE, vE);
                 sceVu0ScaleVector(vE, vE, 15.0f);
                 sceVu0AddVector(vE, vE, (float *)PosOf((char *)this));
                 nK = 0;
             }
             do {
-                char *pPrj = (char *)Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0x2DU, 0, 0);
+                char *pPrj = (char *)Spawn__13EntityManagerFUibi(EntityBaseClass::mpEntMgr, 0x2DU, 0, 0);
                 if (pPrj == 0) {
                     CdsAssert("ClockworkPuncher.cpp", 0x513, "pPrj");
                 }
-                GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(mpEntMgr__15EntityBaseClass->m_unk505C, (float (*)[4])vF);
+                GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f((EntityBaseClass *)EntityBaseClass::mpEntMgr->m_unk505C, (float (*)[4])vF);
                 sceVu0Normalize(vF, vF);
                 MathAPI::VectorRotateY((float (*)[4])vF, 90.0f * (float)nK + MathAPI::RandomFloatRange(0.0f, 90.0f));
                 static signed char init2;
@@ -1513,7 +1473,7 @@ void ClockworkPuncher::Execute() {
                 if (nHit != 0) {
                     sceVu0AddVector(vF, vF, vE);
                 } else {
-                    sceVu0AddVector(vF, vF, (float *)PosOf((char *)mPlayerAPI__13EntityManager));
+                    sceVu0AddVector(vF, vF, (float *)PosOf((char *)EntityManager::mPlayerAPI));
                 }
                 *(u_long128 *)vG = *(u_long128 *)vF;
                 vG[1] += 10.0f;
@@ -1530,19 +1490,19 @@ void ClockworkPuncher::Execute() {
                     init3 = 1;
                 }
                 sceVu0ScaleVector(vF, vF, aTargetSpeed);
-                InitProjectile__10ProjectileFQ210Projectile14ProjectileTypePA4_fPA4_fPA4_f(pPrj, 8, PosOf((char *)this), (float (*)[4])(CP_PTR(0x3C) != 0 ? CP_PTR(0x3C) + 0x90 : (char *)this + 0x1A0), 0);
+                InitProjectile__10ProjectileFQ210Projectile14ProjectileTypePA4_fPA4_fPA4_f(pPrj, 8, PosOf((char *)this), (float (*)[4])(m_unk3C != 0 ? m_unk3C + 0x90 : (char *)this + 0x1A0), 0);
                 nK += 1;
-                *(int *)(pPrj + 0x1EC) = m_unk4;
+                *(int *)(pPrj + 0x1EC) = m_unk04;
             } while (nK < 4);
             CP_PICK_SIDE();
         }
-        if (CP_B(0x160) == 0) {
+        if (m_unk160 == 0) {
             ChooseNextState();
         }
         break;
     case 20:
         if (CP_B(0xE9) != 0) {
-            if (CP_I(0x140) != (int)&ClockworkPuncher_RunSeq) {
+            if (m_unk140 != (int)&ClockworkPuncher_RunSeq) {
                 PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_RunSeq);
             }
             *(u_long128 *)CP_P(0x250) = *(u_long128 *)PosOf((char *)this);
@@ -1552,15 +1512,15 @@ void ClockworkPuncher::Execute() {
         PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2BU, 0xAU);
         PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2BU, 0x24U);
         FacePlayer__15EntityBaseClassFf(this, 0.04f);
-        if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)mPlayerAPI__13EntityManager), CP_P(0x200)) <= CP_F(0x1D4))) {
+        if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)EntityManager::mPlayerAPI), CP_P(0x200)) <= m_unk1D4)) {
             SetState__15EntityBaseClassFi(this, 0);
             return;
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)mPlayerAPI__13EntityManager)) < 4.0f) {
+        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) < 4.0f) {
             ChooseAttack();
             return;
         }
-        if (CP_PTR(0x3C)[0x3F] & 4) {
+        if (m_unk3C[0x3F] & 4) {
             if (Stalled(2.0f) != 0) {
                 if (RandomIntRange__7MathAPIFii(1, 0x64) & 1) {
                     SetState__15EntityBaseClassFi(this, 0x13);
@@ -1575,27 +1535,27 @@ void ClockworkPuncher::Execute() {
                 ChooseNextState();
             }
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)mPlayerAPI__13EntityManager)) <= 4.0f) {
+        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) <= 4.0f) {
             ChooseAttack();
         }
         break;
     case 3:
         if (CP_B(0xE9) != 0) {
-            if (CP_B(0x274) != 0) {
+            if (m_unk274 != 0) {
                 PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_BackHitSeq);
             } else {
-                int nFl = CP_I(0x21C) & ~0x5C0;
+                int nFl = m_unk21C & ~0x5C0;
                 if (nFl != 8 && nFl != 0x2D && nFl != 0xB && nFl != 0xA && nFl != 9 && nFl != 6) {
                     PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_HitSeq);
-                } else if (CP_I(0x140) != (int)&ClockworkPuncher_KnockBackSeq) {
+                } else if (m_unk140 != (int)&ClockworkPuncher_KnockBackSeq) {
                     PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_KnockBackSeq);
                 }
             }
         }
-        if (CP_I(0x140) == (int)&ClockworkPuncher_KnockBackSeq) {
+        if (m_unk140 == (int)&ClockworkPuncher_KnockBackSeq) {
             PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x5DU, 0x1EU);
         }
-        if (CP_B(0x160) == 0) {
+        if (m_unk160 == 0) {
             ChooseNextState();
             CP_I(0xDC) = 0;
             if (CP_PTR(0x38) != 0) {
@@ -1609,11 +1569,11 @@ void ClockworkPuncher::Execute() {
             PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_BlockSeq);
             CP_B(0x275) = 1;
         }
-        if (CP_I(0x2A8) == 0 && !(GetFrameTime__6PMNodeFv((PMNode *)CP_PTR(0x3C)) < 81.0f) && CP_I(0x288) == 0 && CP_B(0x275) != 0) {
-            CP_I(0x2A8) = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&mEffectAPI__13EntityManager, 0x01000153U, 0x020002A5U, 0, 0, 0, 0.5f, false, 0, false);
+        if (m_unk2A8 == 0 && !(((PMNode *)m_unk3C)->GetFrameTime() < 81.0f) && m_unk288 == 0 && CP_B(0x275) != 0) {
+            m_unk2A8 = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x01000153U, 0x020002A5U, 0, 0, 0, 0.5f, false, 0, false);
             CP_B(0x275) = 0;
         }
-        if (CP_B(0x160) == 0) {
+        if (m_unk160 == 0) {
             SetState__15EntityBaseClassFi(this, 0);
         }
         break;
@@ -1624,11 +1584,11 @@ void ClockworkPuncher::Execute() {
         PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2BU, 0xAU);
         PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0x4E2BU, 0x24U);
         {
-            char *pInst = (char *)InstanceIsValid__15EntityBaseClassFUi(CP_I(0x280));
+            char *pInst = (char *)InstanceIsValid__15EntityBaseClassFUi(m_unk280);
             if (pInst != 0) {
                 if (((EntityVirtualSlots *)pInst)->Slot13() == 0) {
                     *(u_long128 *)CP_P(0x200) = *(u_long128 *)PosOf((char *)this);
-                    CP_I(0x280) = 0;
+                    m_unk280 = 0;
                     SetState__15EntityBaseClassFi(this, 0);
                     return;
                 }
@@ -1639,7 +1599,7 @@ void ClockworkPuncher::Execute() {
                 break;
             }
             *(u_long128 *)CP_P(0x200) = *(u_long128 *)PosOf((char *)this);
-            CP_I(0x280) = 0;
+            m_unk280 = 0;
             SetState__15EntityBaseClassFi(this, 0);
             return;
         }
@@ -1647,42 +1607,42 @@ void ClockworkPuncher::Execute() {
     case 5:
         if (CP_B(0xE9) != 0) {
             PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_OneTwoHitSeq);
-            CP_I(0x29C) = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&mEffectAPI__13EntityManager, 0x0100014FU, 0x020002A9U, 0, 0, 0, 0.5f, false, 0, false);
+            m_unk29C = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(&EntityManager::mEffectAPI, 0x0100014FU, 0x020002A9U, 0, 0, 0, 0.5f, false, 0, false);
         }
         PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0xABU, 0x15U);
         PlaySoundOnFrame__15EntityBaseClassFUiUi(this, 0xABU, 0x1EU);
         {
-            char *pInst = (char *)InstanceIsValid__15EntityBaseClassFUi(CP_I(0x280));
+            char *pInst = (char *)InstanceIsValid__15EntityBaseClassFUi(m_unk280);
             if (pInst == 0) {
                 *(u_long128 *)CP_P(0x200) = *(u_long128 *)PosOf((char *)this);
-                CP_I(0x280) = 0;
+                m_unk280 = 0;
                 SetState__15EntityBaseClassFi(this, 0);
                 return;
             }
             RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf(pInst)), 0.04f);
         }
-        if (CP_B(0x160) == 0) {
+        if (m_unk160 == 0) {
             PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_IdleSeq);
             SetState__15EntityBaseClassFi(this, 6);
         }
         break;
     case 6:
         if (CP_B(0xE9) != 0) {
-            mTimerAPI__13EntityManager.KillTimer(m_unk27C);
-            CP_B(0x278) = 0;
-            m_unk27C = mTimerAPI__13EntityManager.CreateTimer(m_unk4, 1U, false);
+            EntityManager::mTimerAPI.KillTimer(m_unk27C);
+            m_unk278 = 0;
+            m_unk27C = EntityManager::mTimerAPI.CreateTimer(m_unk04, 1U, false);
         }
         {
-            char *pInst = (char *)InstanceIsValid__15EntityBaseClassFUi(CP_I(0x280));
+            char *pInst = (char *)InstanceIsValid__15EntityBaseClassFUi(m_unk280);
             if (pInst != 0) {
                 if (((EntityVirtualSlots *)pInst)->Slot13() == 0) {
                     *(u_long128 *)CP_P(0x200) = *(u_long128 *)PosOf((char *)this);
-                    CP_I(0x280) = 0;
+                    m_unk280 = 0;
                     SetState__15EntityBaseClassFi(this, 0);
                     return;
                 }
                 RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf(pInst)), 0.04f);
-                if (CP_B(0x278) != 0) {
+                if (m_unk278 != 0) {
                     if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf(pInst)) <= 4.0f) {
                         SetState__15EntityBaseClassFi(this, 5);
                     } else {
@@ -1697,14 +1657,14 @@ void ClockworkPuncher::Execute() {
         }
     case 9:
         if (CP_B(0xE9) != 0) {
-            DestroyDamageFx__15EntityBaseClassFUi(this, CP_I(0x2C4));
-            CP_I(0x2C4) = 0;
+            DestroyDamageFx__15EntityBaseClassFUi(this, m_unk2C4);
+            m_unk2C4 = 0;
             CP_I(0xDC) = 0;
             if (CP_PTR(0x38) != 0) {
                 SetVelocity__7PhysicsFff(CP_PTR(0x38), 0.0f, 0.0f);
             }
-            CP_I(0x10C) &= 0xF8FFFFFF;
-            char *pSh = CP_PTR(0xD4);
+            m_unk10C &= 0xF8FFFFFF;
+            char *pSh = m_unkD4;
             if (pSh != 0) {
                 *(int *)pSh = 0;
                 char *pSh2 = *(char **)(pSh + 0xC);
@@ -1716,14 +1676,14 @@ void ClockworkPuncher::Execute() {
             EnableSleep__15EntityBaseClassFbb(this, false, false);
             WriteApparitionData__15EntityBaseClassFicUi(this, 1, -3, 0U);
             WriteApparitionData__15EntityBaseClassFicUi(this, 0, 1, 0U);
-            switch (CP_I(0x218)) {
+            switch (m_unk218) {
             case 0xD:
             case 0x220:
             case 0x201:
             case 0x1:
             case 0x20:
                 PlaySound__15EntityBaseClassFUi(this, 0x58U);
-                if (CP_I(0x1B4) == 1) {
+                if (m_unk1B4 == 1) {
                     PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_SiegeExplosionSeq);
                 } else {
                     PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_ExplosionSeq);
@@ -1731,7 +1691,7 @@ void ClockworkPuncher::Execute() {
                 break;
             default:
                 PlaySound__15EntityBaseClassFUi(this, 0x5CU);
-                if (CP_I(0x1B4) == 1) {
+                if (m_unk1B4 == 1) {
                     PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_SiegeDeathSeq);
                 } else {
                     PlaySequence__15EntityBaseClassFPUi(this, &ClockworkPuncher_DeathSeq);
@@ -1739,17 +1699,17 @@ void ClockworkPuncher::Execute() {
                 break;
             }
             int nBonus;
-            if (CP_I(0x1B4) == 1) {
-                ScaleSet__6PMNodeFffff((PMNode *)CP_PTR(0x3C), 1.4f, 1.4f, 1.4f, 1.0f);
+            if (m_unk1B4 == 1) {
+                ((PMNode *)m_unk3C)->ScaleSet(1.4f, 1.4f, 1.4f, 1.0f);
                 nBonus = 8;
             } else {
-                ScaleSet__6PMNodeFffff((PMNode *)CP_PTR(0x3C), 1.15f, 1.15f, 1.15f, 1.0f);
+                ((PMNode *)m_unk3C)->ScaleSet(1.15f, 1.15f, 1.15f, 1.0f);
                 nBonus = 5;
             }
             SpawnBonus__15EntityBaseClassFPfii(this, m_vBonusSpawnOffset, 5, nBonus);
         }
-        if (CP_B(0x160) == 0) {
-            CP_I(0x10C) &= 0xF8FFFFFF;
+        if (m_unk160 == 0) {
+            m_unk10C &= 0xF8FFFFFF;
             SetState__15EntityBaseClassFi(this, -2);
         }
         break;
@@ -1760,17 +1720,17 @@ void ClockworkPuncher::Execute() {
     if (CP_PTR(0x38) != 0 && (*(int *)(CP_PTR(0x38) + 0x108) & 0x400)) {
         WriteApparitionData__15EntityBaseClassFicUi(this, 0, 1, 0U);
         if (CP_PTR(0x38) != 0) {
-            __dl__FPv(CP_PTR(0x38));
+            delete m_unk38;
         }
-        CP_PTR(0x38) = 0;
-        CP_I(0x10C) &= 0xFDFFFFFF;
+        m_unk38 = 0;
+        m_unk10C &= 0xFDFFFFFF;
         EnableSleep__15EntityBaseClassFbb(this, false, false);
-        CP_I(0x1FC) = 0;
+        m_unk1FC = 0;
         SetState__15EntityBaseClassFi(this, 9);
-        CP_I(0x218) = 1;
+        m_unk218 = 1;
         DeleteEffects();
         DeleteTimers();
-        CP_B(0x2BC) = 0;
+        m_unk2BC = 0;
         if (m_unk2B4 != 0) {
             m_unk2B4->DestroyFxTriggers(false, true, false);
         }
@@ -1785,23 +1745,13 @@ void ClockworkPuncher::Execute() {
 #undef CP_PICK_SIDE
 
 // FUNCTION: 0x001E26C0 __dt__16ClockworkPuncherFv
-extern "C" ClockworkPuncher *__dt__16ClockworkPuncherFv(ClockworkPuncher *pThis, short nFlag) {
-    if (pThis != 0) {
-        *(unsigned char **)pThis = __vt__16ClockworkPuncher;
-        DestroyDamageFx__15EntityBaseClassFUi(pThis, (unsigned int)pThis->m_unk2C4);
-        pThis->m_unk2C4 = 0;
-        __dt__15EntityBaseClassFv(pThis, 0);
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
-    }
-    return pThis;
+ClockworkPuncher::~ClockworkPuncher() {
+    DestroyDamageFx((unsigned int)m_unk2C4);
+    m_unk2C4 = 0;
 }
 
 // FUNCTION: 0x001E2730 __ct__16ClockworkPuncherFv
-ClockworkPuncher::ClockworkPuncher() {
-    __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(this, 3, 0U);
-    m_unk0 = __vt__16ClockworkPuncher;
+ClockworkPuncher::ClockworkPuncher() : EntityBaseClass((LoadClass)3, 0U) {
     m_unk271 = 0;
     m_unk224 = 0;
     m_unk280 = 0;
