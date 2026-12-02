@@ -3,15 +3,16 @@
 #include "Debug.h"
 #include "PRenderPass.h"
 #include "PArray.h"
+#include "PPakFile.h"
+#include "PSTAnim.h"
+#include "PTextureManager.h"
 
 // TODO(header): foreign declarations
-extern "C" void __dl__FPv(void *pMem);
+// why: PSTAnim.h has no destructor (declaring one breaks PSTAnim.cpp's __dt__ match); `new PSTAnim` here drops 2 filler words that the DRAFT's base-register mismatch currently offsets; revisit when Load matches
 extern "C" void __dt__7PSTAnimFv(void *pThis, short nFlag);
-extern "C" void UnloadDynamicTexture__15PTextureManagerFi(void *pThis, int nId);
-extern "C" int Read__7PCDFileFPvUi(void *pThis, void *pBuf, unsigned int nSize);
-extern "C" int Load__7PSTAnimFP8PPakFile(void *pThis, void *pFile);
 extern "C" void *__nw__FUi(unsigned int nSize);
 extern "C" PSTAnim *__ct__7PSTAnimFv(PSTAnim *pThis);
+
 extern char gGfxEng[1504384];
 extern char st1_anim_start[0x10];
 extern char st1_copy_anim_start[0x10];
@@ -75,7 +76,7 @@ int PRenderPass::Load(PPakFile *pFile, PArray *pArr) {
     CDS_ASSERT(0x7B, pArr);
     CDS_ASSERT(0x7C, pFile);
 
-    if (Read__7PCDFileFPvUi(pFile, &hdr, 0x40) != 0x40) {
+    if (pFile->Read(&hdr, 0x40) != 0x40) {
         return 0;
     }
     m_unk4 = hdr.m_unk4;
@@ -123,7 +124,7 @@ int PRenderPass::Load(PPakFile *pFile, PArray *pArr) {
         if (m_unk28 == 0) {
             return 0;
         }
-        if (Load__7PSTAnimFP8PPakFile(m_unk28, pFile) == 0) {
+        if (m_unk28->Load(pFile) == 0) {
             return 0;
         }
     }
@@ -135,7 +136,7 @@ int PRenderPass::Load(PPakFile *pFile, PArray *pArr) {
 PRenderPass::~PRenderPass() {
     if (m_unk0 != 0) {
         if (m_unk8 != 0) {
-            UnloadDynamicTexture__15PTextureManagerFi(gGfxEng + 0x154C90, m_unk8);
+            ((PTextureManager *)(gGfxEng + 0x154C90))->UnloadDynamicTexture(m_unk8);
             m_unk8 = 0;
             m_unk0 = 0;
         }
