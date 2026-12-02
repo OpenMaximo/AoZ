@@ -1,34 +1,32 @@
 #include "types.h"
+#include "PParticleManager.h"
+#include "PGfxEngine.h"
 #include "PParticleRain.h"
 #include "MinMax.h"
 #include "PSound.h"
 #include "PMat4.h"
 #include "PRandom.h"
+#include "FastMath.h"
 
 // TODO(header): foreign declarations
-// Symbols at PGfxEngine's member addresses; gGfxEng is the engine block at 0x306680.
-extern "C" void DrawFxLines__10PGfxEngineFP11tagVuFxLineiffb(void *pThis, void *pLines, int nCount, float fA, float fB, bool bFlag);
+// why: PGfxEngine method calls in Render and EntityManager::mPlayerAPI each cost Animate 3 words, PFlashScreen::Init costs 4, EndFxLines needs PGFXENGINE_EMBED_DISPLAYLIST; GetGroundPos__7Physics lives in CameraFollow.cpp without a header; the PRainSplatter ctor is called by hand
 extern "C" void SetWorldMatrix__10PGfxEngineFP5PMat4(void *pThis, void *pMat);
 extern "C" void SetMaterial__10PGfxEngineFiPfbUlUl(void *pThis, int nIdx, float *pVals, bool bFlag, unsigned long nA, unsigned long nB);
 extern "C" void BeginFxLines__10PGfxEngineFv(void *pThis);
 extern "C" void EndFxLines__10PGfxEngineFv(void *pThis);
+extern "C" void GetGroundPos__7PhysicsFv(void *pRet);
+extern "C" void Init__12PFlashScreenFffffUiUiUii(void *pThis, float fA, float fB, float fC, float fD, unsigned int nA, unsigned int nB, unsigned int nC, int nD);
+extern "C" int GetGroundPos__11BGCollisionFPA4_f(void *pThis, float (*pPos)[4]);
+extern char mBGCollision__15EntityBaseClass[0x10];
+extern char mPlayerAPI__13EntityManager[0x10];
 extern char gGfxEng[1504384];
 extern PSound gSound;
 extern "C" char __vt__13PParticleRain[0x40];
 extern "C" void __ct__13PRainSplatterFv(void *pThis);
-extern "C" void __dla__FPv(void *pBlock);
 extern "C" void sceVu0UnitMatrix(float *pMatrix);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern "C" void *__nwa__FUi(unsigned int nSize);
 extern "C" int rand(void);
-extern "C" int GetFxTexture__16PParticleManagerFUi(void *pThis, unsigned int nId);
-extern "C" int GetGroundPos__11BGCollisionFPA4_f(void *pThis, float (*pPos)[4]);
-extern "C" void GetGroundPos__7PhysicsFv(void *pRet);
-extern "C" void Init__12PFlashScreenFffffUiUiUii(void *pThis, float fA, float fB, float fC, float fD, unsigned int nA, unsigned int nB, unsigned int nC, int nD);
-extern char mBGCollision__15EntityBaseClass[0x10];
-extern char mPlayerAPI__13EntityManager[0x10];
-float FastMath_Fabs(float f);
 
 // One quadrant of the rain volume, 0x50 bytes apart from 0x120: the box spawns particles [m_nStart, m_nEnd).
 struct PRainBox {
@@ -58,7 +56,7 @@ void PParticleRain::RenderQuadrant(unsigned int nIndex) {
     unsigned int nStart = *(unsigned int *)(((unsigned int)this + 0x140) + nOff);
     void *pBuf = m_unk248;
     unsigned int nCount = *(unsigned int *)(((unsigned int)this + 0x148) + nOff);
-    DrawFxLines__10PGfxEngineFP11tagVuFxLineiffb(gGfxEng, (char *)pBuf + (nStart << 5), nCount, 0.0f, 128.0f, 1);
+    ((PGfxEngine *)gGfxEng)->DrawFxLines((tagVuFxLine *)((char *)pBuf + (nStart << 5)), nCount, 0.0f, 128.0f, 1);
 }
 
 // DRAFT: 0x001CC160 AnimateQuadrant__13PParticleRainFUi
@@ -357,7 +355,7 @@ int PParticleRain::Create(tagParticleRainParams *arg0, float (*arg1)[4], float (
     m_unk30 = 0x44;
     m_unk04 = arg0->m_nCount * 4;
     m_unk14 = 1;
-    m_unk248 = __nwa__FUi(m_unk04 << 5);
+    m_unk248 = new char[m_unk04 << 5];
     if (m_unk248 == 0) {
         Cleanup();
         return 0;
@@ -417,7 +415,7 @@ int PParticleRain::Create(tagParticleRainParams *arg0, float (*arg1)[4], float (
         float vec[4] = {90.0f, 90.0f, 90.0f, 80.0f};
         m_unk270.Create(0x1E, vec);
     }
-    PR_INT(0x2A0) = GetFxTexture__16PParticleManagerFUi(gGfxEng + 0x154F00, 0x84000003U);
+    PR_INT(0x2A0) = ((PParticleManager *)(gGfxEng + 0x154F00))->GetFxTexture(0x84000003U);
     return 1;
 }
 #undef PR_INT
@@ -428,7 +426,7 @@ int PParticleRain::Create(tagParticleRainParams *arg0, float (*arg1)[4], float (
 PParticleRain::~PParticleRain() {
     *(void **)this = __vt__13PParticleRain;
     if (m_unk248 != 0) {
-        __dla__FPv(m_unk248);
+        delete[] (char *)m_unk248;
         m_unk248 = 0;
     }
     if (m_unk2B0 != 0) {
