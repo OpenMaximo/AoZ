@@ -346,7 +346,7 @@ FontNode *FontManager::DisplayString(char *pStr, float fX, float fY, int nZ, Fon
 // note: DIFF 35 words: loop-bottom b target (0x58), ctor arg order (movz/movn for FontAlign, lh reuse), exit branch shape and tail store order; tried if-form, hoisted ternary, shared m_unk4 load, inverted ternary (97 words).
 FontNode *FontManager::DisplayString(int nX, int nY, int nZ, bool bFlag) {
     FontNode *pFirst;
-    FontSubtitle *pEntry;
+    FontSubtitle *pString;
     PArray *pList;
     FontNode *pNode;
     bool bNonZero;
@@ -362,8 +362,8 @@ FontNode *FontManager::DisplayString(int nX, int nY, int nZ, bool bFlag) {
         RemoveText((unsigned short)9);
     }
     float box[4] = {1000.0f, 1000.0f, -1000.0f, -1000.0f};
-    pEntry = (FontSubtitle *)(m_unk100 + nX * 12);
-    nBox = pEntry->m_unk9 & 2;
+    pString = (FontSubtitle *)(m_unk100 + nX * 12);
+    nBox = pString->m_unk9 & 2;
     mbEnableBox__8FontNode = nBox;
     if (bFlag) {
         pList = (PArray *)((char *)this + 0x110);
@@ -375,11 +375,11 @@ FontNode *FontManager::DisplayString(int nX, int nY, int nZ, bool bFlag) {
             CdsAssert("Font.cpp", 0x2A6, "pList->GetCount() < MAX_TEXT");
         }
         if (nY > 0) {
-            if (pEntry->m_unkB != 9) {
+            if (pString->iID != 9) {
                 CdsAssert("Font.cpp", 0x2A8, "pString->iID == DIALOG_ID");
             }
         }
-        pNode = new FontNode(this, pEntry->m_unk0, (float)pEntry->m_unk4, (float)(pEntry->m_unk6 + nZ), pEntry->m_unkB, pEntry->m_unkA, (FontColor)pEntry->m_unk8, (FontAlign)(pEntry->m_unk4 == 0 ? 1 : 0), bNonZero);
+        pNode = new FontNode(this, pString->m_unk0, (float)pString->m_unk4, (float)(pString->m_unk6 + nZ), pString->iID, pString->m_unkA, (FontColor)pString->m_unk8, (FontAlign)(pString->m_unk4 == 0 ? 1 : 0), bNonZero);
         if (pNode == 0) {
             CdsAssert("Font.cpp", 0x2AB, "pNode");
         }
@@ -401,14 +401,14 @@ FontNode *FontManager::DisplayString(int nX, int nY, int nZ, bool bFlag) {
                 box[3] = mTextBox__8FontNode[3];
             }
         }
-        if (pEntry->m_unk9 & 1) {
+        if (pString->m_unk9 & 1) {
             if (nBox != 0) {
                 AdjustTextBox__8FontNodeFPf(box);
                 m_unk120 = 1;
             }
             break;
         }
-        pEntry++;
+        pString++;
     }
     if (nY != 0) {
         if (nY > 0) {
@@ -444,8 +444,8 @@ void FontNode::AdjustTextBox(float *arg0) {
 }
 
 // DRAFT: 0x00133960 __ct__8FontNodeFP11FontManagerPcffUsi9FontColor9FontAlignb
-// note: 215 words, size 0x480 vs 0x4A0; zero-store order, lbu at 0xC0, m_unkE reload, dispatch order differ. Tried: while loop (248), vCur[3] first (216), unsigned char temp (215).
-FontNode::FontNode(FontManager *pMgr, char *pStr, float fX, float fY, unsigned short nArg4, int nZ, FontColor nColor, FontAlign nAlign, bool bFlag) {
+// note: 215 words, size 0x480 vs 0x4A0; zero-store order, lbu at 0xC0, iFontSet reload, dispatch order differ. Tried: while loop (248), vCur[3] first (216), unsigned char temp (215).
+FontNode::FontNode(FontManager *pMgr, char *pStr, float fX, float fY, unsigned short nArg4, int iFontStyle, FontColor nColor, FontAlign nAlign, bool bFlag) {
     float vCur[4];
     float fMaxW;
     float fScale;
@@ -454,7 +454,7 @@ FontNode::FontNode(FontManager *pMgr, char *pStr, float fX, float fY, unsigned s
     char *pEntry;
     char *pTable;
     char *pEnt;
-    char *pBlk;
+    char *pSprite;
     char *pRun;
     unsigned short nFirst;
     unsigned short nLen;
@@ -471,18 +471,18 @@ FontNode::FontNode(FontManager *pMgr, char *pStr, float fX, float fY, unsigned s
     vCur[2] = 10.0f;
     vCur[3] = 0.0f;
     fMaxW = 0.0f;
-    ((nZ < 0xC) ? (void)0 : CdsAssert("Font.cpp", 0x1C8, "iFontStyle < MAX_FONT_STYLE"));
-    fScale = *(float *)(FontStyles + nZ * 8 + 4);
-    m_unkE = FontStyles[nZ * 8];
-    ((m_unkE <= 0) ? (void)0 : CdsAssert("Font.h", 0x9A, "iFontSet < MaxFontSet"));
-    pEntry = (char *)pMgr + 12 * m_unkE;
+    ((iFontStyle < 0xC) ? (void)0 : CdsAssert("Font.cpp", 0x1C8, "iFontStyle < MAX_FONT_STYLE"));
+    fScale = *(float *)(FontStyles + iFontStyle * 8 + 4);
+    iFontSet = FontStyles[iFontStyle * 8];
+    ((iFontSet <= 0) ? (void)0 : CdsAssert("Font.h", 0x9A, "iFontSet < MaxFontSet"));
+    pEntry = (char *)pMgr + 12 * iFontSet;
     pTable = *(char **)(pEntry + 0x104);
     nFirst = *(unsigned short *)(pEntry + 0x108);
     nLen = *(unsigned short *)(pEntry + 0x10A) - nFirst;
     nN = strlen(pStr);
-    pBlk = new char[nN << 6];
-    ((pBlk != 0) ? (void)0 : CdsAssert("Font.cpp", 0x215, "pSprite"));
-    m_unk0 = pBlk;
+    pSprite = new char[nN << 6];
+    ((pSprite != 0) ? (void)0 : CdsAssert("Font.cpp", 0x215, "pSprite"));
+    m_unk0 = pSprite;
     nState = nColor;
     if (*pStr) {
         do {
@@ -513,18 +513,18 @@ FontNode::FontNode(FontManager *pMgr, char *pStr, float fX, float fY, unsigned s
                 if ((unsigned char)(c - nFirst) <= nLen) {
                     pEnt = pTable + (c << 5) - ((unsigned int)nFirst << 5);
                     if (*(float *)(pEnt + 0xC) == 1.0f) {
-                        *(u_long128 *)(pBlk + 0x30) = *(u_long128 *)pEnt;
+                        *(u_long128 *)(pSprite + 0x30) = *(u_long128 *)pEnt;
                         fAdv = *(float *)pEnt;
                         if (c == 0x31) {
                             fAdv += 0.3f;
                         }
                         vCur[0] += fAdv;
-                        *(u_long128 *)pBlk = *(u_long128 *)vCur;
-                        ((float *)pBlk)[1] += *(float *)(pEnt + 8);
+                        *(u_long128 *)pSprite = *(u_long128 *)vCur;
+                        ((float *)pSprite)[1] += *(float *)(pEnt + 8);
                         vCur[0] += fAdv;
-                        *(u_long128 *)(pBlk + 0x10) = *(u_long128 *)(pEnt + 0x10);
-                        *(u_long128 *)(pBlk + 0x20) = *(u_long128 *)(FontColors + nState * 16);
-                        pBlk += 0x40;
+                        *(u_long128 *)(pSprite + 0x10) = *(u_long128 *)(pEnt + 0x10);
+                        *(u_long128 *)(pSprite + 0x20) = *(u_long128 *)(FontColors + nState * 16);
+                        pSprite += 0x40;
                         m_unk4++;
                     }
                 }
@@ -646,7 +646,7 @@ int FontNode::RenderFMV(int nId, FontTable *pTable, bool bUnused) {
             afColor[1] = m_unk8;
             afColor[2] = m_unk8;
             afColor[3] = 1.0f;
-            pTable = (FontTable *)((char *)pTable + m_unkE * 12);
+            pTable = (FontTable *)((char *)pTable + iFontSet * 12);
             gOverlayEng.BeginSprites();
             nId = *(int *)((char *)pTable + 8);
             gOverlayEng.SetMaterial(nId, afColor, 0, 0x44, 0x3048D);
@@ -674,7 +674,7 @@ int FontNode::Render(int nId, FontTable *pTable, bool bUnused) {
         afColor[1] = m_unk8;
         afColor[2] = m_unk8;
         afColor[3] = 1.0f;
-        pTable = (FontTable *)((char *)pTable + m_unkE * 12);
+        pTable = (FontTable *)((char *)pTable + iFontSet * 12);
         int nTex = *(int *)((char *)pTable + 8);
         if (nTex != nId) {
             nId = nTex;
@@ -790,12 +790,12 @@ void FontManager::Init() {
 
 // FUNCTION: 0x1347A0 SetLanguage__11FontManagerFc
 void FontManager::SetLanguage(char arg0) {
-    int nLang = arg0;
-    if ((unsigned int)nLang >= 6) {
+    int iLanguage = arg0;
+    if ((unsigned int)iLanguage >= 6) {
         CdsAssert("Font.cpp", 0x43, "iLanguage < sizeof(LanguageTable) / 4");
     }
     m_unk13 = arg0;
-    m_unk100 = LanguageTable[nLang];
+    m_unk100 = LanguageTable[iLanguage];
     m_unkFC = Innocent::BuildDialogTable();
 }
 

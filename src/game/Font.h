@@ -30,7 +30,7 @@ struct FontSubtitle {
     signed char m_unk8;         // 0x08 colour
     signed char m_unk9;         // 0x09 end flag
     signed char m_unkA;         // 0x0A z value
-    unsigned char m_unkB;       // 0x0B text id, compared with DIALOG_ID by DisplayString
+    unsigned char iID;           // 0x0B text id, compared with DIALOG_ID by DisplayString
 };
 
 class FontTable;
@@ -38,7 +38,7 @@ class FontManager;
 
 class FontNode {
 public:
-    FontNode(FontManager *pMgr, char *pStr, float fX, float fY, unsigned short nArg4, int nZ, FontColor nColor, FontAlign nAlign, bool bFlag);
+    FontNode(FontManager *pMgr, char *pStr, float fX, float fY, unsigned short nArg4, int iFontStyle, FontColor nColor, FontAlign nAlign, bool bFlag);
     void SetColor(FontColor arg0);
     int Scroll(float arg0);
     int AdvanceText();
@@ -51,7 +51,7 @@ public:
     unsigned short m_unk6;      // 0x006 id, compared by FontManager::RemoveText(unsigned short)
     float m_unk8;               // 0x008 alpha, written by FontManager::EnableAllText
     unsigned short m_unkC;      // 0x00C visible entry count
-    signed char m_unkE;         // 0x00E table entry index, scaled by 12 into FontTable
+    signed char iFontSet;        // 0x00E table entry index, scaled by 12 into FontTable
 };
 
 class FontManager {
