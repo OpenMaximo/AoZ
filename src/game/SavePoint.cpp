@@ -2,12 +2,10 @@
 #include "types.h"
 #include "SavePoint.h"
 #include "TimerAPI.h"
+#include "EntityManager.h"
 
 // TODO(header): foreign declarations
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
-extern void *mpEntMgr__15EntityBaseClass;
-extern TimerAPI mTimerAPI__13EntityManager;
-extern "C" void SetHolyGround__13EntityManagerFPA4_ffb(void *pThis, float (*pPos)[4], float fRadius, bool bFlag);
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
 
 // FUNCTION: 0x0020E5F0 __dt__9SavePointFv
 SavePoint::~SavePoint() {
@@ -50,7 +48,7 @@ void SavePoint::Execute() {
         }
         m_unk1B4 = 0;
         if (m_unk1B8 > 0) {
-            m_unk1B0 = mTimerAPI__13EntityManager.CreateTimer(m_unk04, m_unk1B8, true);
+            m_unk1B0 = EntityManager::mTimerAPI.CreateTimer(m_unk04, m_unk1B8, true);
             SetState(0);
             return;
         }
@@ -63,7 +61,7 @@ void SavePoint::Execute() {
         }
         break;
     case 1:
-        SetHolyGround__13EntityManagerFPA4_ffb(mpEntMgr__15EntityBaseClass, &m_unk190, m_unk1A4, false);
+        mpEntMgr->SetHolyGround(&m_unk190, m_unk1A4, false);
         WriteApparitionData(3, 1, 0);
         SetState(-2);
         break;
