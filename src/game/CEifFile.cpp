@@ -3,17 +3,10 @@
 #include "Debug.h"
 #include "types.h"
 
-// TODO(header): foreign declarations
-class CEifInstanceGroup;
-class PPakFile;
-extern PCDFile gPFile;
-extern char gEng[105360];
-extern "C" void __dla__FPv(void *pBlock);
-extern "C" void __dt__17CEifInstanceGroupFv(void *pThis, short nDestroyFlag);
-extern "C" void *__ct__17CEifInstanceGroupFv(void *pThis);
-extern "C" int Read__17CEifInstanceGroupFP8PPakFileUi(void *pThis, PPakFile *pPak, unsigned int nSize);
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" void *__nwa__FUi(unsigned int nSize);
+#include "CEifInstanceGroup.h"
+#include "PPakFile.h"
+extern PCDFile gPFile; // data symbol, no owning header
+extern char gEng[105360]; // data symbol, no owning header
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" int strcmp(const char *pA, const char *pB);
 extern "C" int sceClose(int nFd);
@@ -31,10 +24,10 @@ void CEifFile::Cleanup()
         for (int i = 0; i < miNumInstanceGroups; i++) {
             CEifInstanceGroup *pGroup = mpInstanceGroups[i];
             if (pGroup != 0) {
-                __dt__17CEifInstanceGroupFv(pGroup, 1);
+                delete pGroup;
             }
         }
-        __dla__FPv(mpInstanceGroups);
+        delete[] mpInstanceGroups;
         mpInstanceGroups = 0;
         miNumInstanceGroups = 0;
     }
@@ -94,20 +87,17 @@ int CEifFile::Load(const char *pszFilename)
             return 0;
         }
     }
-    mpInstanceGroups = (CEifInstanceGroup **)__nwa__FUi(miNumInstanceGroups * 4);
+    mpInstanceGroups = new CEifInstanceGroup *[miNumInstanceGroups];
     if (mpInstanceGroups == 0) {
         CdsAssert("CEifFile.cpp", 0x140, "mpInstanceGroups");
     }
     memset(mpInstanceGroups, 0, miNumInstanceGroups * 4);
     for (int i = 0; i < miNumInstanceGroups; i++) {
-        CEifInstanceGroup *pGroup = (CEifInstanceGroup *)__nw__FUi(0xC);
-        if (pGroup != 0) {
-            pGroup = (CEifInstanceGroup *)__ct__17CEifInstanceGroupFv(pGroup);
-        }
+        CEifInstanceGroup *pGroup = new CEifInstanceGroup;
         if (pGroup == 0) {
             CdsAssert("CEifFile.cpp", 0x147, "apoData");
         }
-        if (Read__17CEifInstanceGroupFP8PPakFileUi(pGroup, (PPakFile *)m_unk110, hdr.nGroupSize) == 0) {
+        if (pGroup->Read((PPakFile *)m_unk110, hdr.nGroupSize) == 0) {
             m_unk110->Close();
             m_unk110 = 0;
             Cleanup();
