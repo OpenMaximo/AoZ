@@ -43,7 +43,7 @@ public:
     float m_unk12C;             // 0x12C offset subtracted from y in InitSparkDirections
     float m_unk130;             // 0x130 mix factor in Animate
     char _pad134[0xC];
-    void *m_unk140;             // 0x140 spark buffer, released by the destructor
+    void *mpDirections;         // 0x140 spark buffer, released by the destructor
     float m_unk144;             // 0x144
     float m_unk148;             // 0x148 elapsed time, reset when the loop counter wraps
     char _pad14C[4];

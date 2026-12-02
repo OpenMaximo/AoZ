@@ -35,14 +35,14 @@ void PParticleSparks::InitSparkDirections() {
     float vec[4];
     int nBits;
     int bRandom = 0;
-    if (m_unk140 == 0) CdsAssert("PParticleSparks.cpp", 0xE2, "mpDirections");
+    if (mpDirections == 0) CdsAssert("PParticleSparks.cpp", 0xE2, "mpDirections");
     if (m_unkF0 == 0.0f) {
         if (m_unkF4 == 0.0f) {
             if (m_unkF8 == 0.0f) bRandom = 1;
         }
     }
     for (int i = 0; i < m_unk118; i++) {
-        float *pS2 = (float *)((char *)m_unk140 + (i << 5));
+        float *pS2 = (float *)((char *)mpDirections + (i << 5));
         float *pT = (float *)&vTmp;
         float *pA2 = (float *)&m_unk150;
         float fScale = m_unk128;
@@ -140,7 +140,7 @@ void PParticleSparks::Animate(float fDelta) {
     m_unk148 = m_unk148 + fDelta;
     for (int j = 0; j < m_unk04; j++) {
         float *pP = (float *)((char *)m_unk08 + (j << 5));
-        float *pQ = (float *)((char *)m_unk140 + (j << 5));
+        float *pQ = (float *)((char *)mpDirections + (j << 5));
         float fScale = m_unk130 + (1.0f - m_unk130) * ParticleRand01(m_unkD0);
         float fT = m_unk148 * fScale;
         if (!(fT < m_unk144)) {
@@ -227,8 +227,8 @@ int PParticleSparks::Create(tagParticleSparksParams *pParams, float fA, float fB
     m_unk9C = sqrtf(m_unk90 * m_unk90 + m_unk94 * m_unk94 + m_unk98 * m_unk98);
     sceVu0ScaleVectorXYZ((float *)&m_unkC0, (float *)((char *)this + 0x100), 1.0f / 255.0f);
     m_unkCC = 1.0f;
-    m_unk140 = __nwa__FUi(m_unk04 << 5);
-    if (m_unk140 == 0) {
+    mpDirections = __nwa__FUi(m_unk04 << 5);
+    if (mpDirections == 0) {
         return 0;
     }
     return 1;
@@ -237,14 +237,14 @@ int PParticleSparks::Create(tagParticleSparksParams *pParams, float fA, float fB
 // FUNCTION: 0x001F88C0 __dt__15PParticleSparksFv
 PParticleSparks::~PParticleSparks() {
     *(void **)this = __vt__15PParticleSparks;
-    if (m_unk140 != 0) {
-        __dla__FPv(m_unk140);
-        m_unk140 = 0;
+    if (mpDirections != 0) {
+        __dla__FPv(mpDirections);
+        mpDirections = 0;
     }
 }
 
 // FUNCTION: 0x001F8940 __ct__15PParticleSparksFv
 PParticleSparks::PParticleSparks() {
     *(void **)this = __vt__15PParticleSparks;
-    m_unk140 = 0;
+    mpDirections = 0;
 }
