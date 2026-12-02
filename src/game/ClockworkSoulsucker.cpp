@@ -12,7 +12,7 @@ extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 // EntityBaseClass pads 0xE9 (no typed member to name it)
 #define SS_E9 (*((unsigned char *)this + 0xE9))
 
-// TODO(header): foreign declarations -- left: libc/SDK; sequence tables and data (no owner header); EntityBaseClass::RequestAttack is void but the original uses an int; Round180/FastMath_Fabs/GetAllActiveApparitionsInRadius/Projectile InitProjectile/mTempArray lack matching declarations; EntitySlotView/PMNodeVirtualView stand in for virtual slots EntityBaseClass.h and PMNode.h lack
+// TODO(header): foreign declarations -- left: libc/SDK; sequence tables and data (no owner header); Round180/FastMath_Fabs/GetAllActiveApparitionsInRadius/Projectile InitProjectile/mTempArray lack matching declarations; EntitySlotView/PMNodeVirtualView stand in for virtual slots EntityBaseClass.h and PMNode.h lack
 // EffectNode is opaque in EffectAPI.h; only its PMNode at +4 is read here
 class EffectObj {
 public:
@@ -104,7 +104,6 @@ extern unsigned char ClockworkSoulsucker_DrillSeq[64];
 extern unsigned char ClockworkSoulsucker_SonicBoomSeq[60];
 extern unsigned char ClockworkSoulsucker_SuckSoulSeq[52];
 extern unsigned char ClockworkSoulsucker_Small_SuckSoulSeq[52];
-extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *pThis, void *pTarget, unsigned int nFlag);
 extern "C" void sceVu0Normalize(void *, void *);
 extern "C" void sceVu0ScaleVector(void *, void *, float);
 extern "C" void sceVu0SubVector(void *, void *, void *);
@@ -1341,7 +1340,7 @@ block_116:
             } else if (m_unk25C == 0) {
                 StopAllSoundsByObject();
                 if (!(fDist <= 11.0f)) {
-                    if (m_unk2BC == 0 && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_pTarget, 0U) != 0) {
+                    if (m_unk2BC == 0 && RequestAttack((EntityBaseClass *)m_pTarget, 0U) != 0) {
                         SetState(0xA);
                     } else {
                         goto block_210;
@@ -1349,7 +1348,7 @@ block_116:
                 } else {
 block_210:
                     if (fDist <= 11.0f) {
-                        if (!(fDist <= 8.0f) && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_pTarget, 0U) != 0) {
+                        if (!(fDist <= 8.0f) && RequestAttack((EntityBaseClass *)m_pTarget, 0U) != 0) {
                             nRand = MathAPI::RandomIntRange(0, 4);
                             if (nRand >= 2) {
                                 SetState(9);
@@ -1365,7 +1364,7 @@ block_210:
                         }
                     } else {
 block_223:
-                        if (fDist <= 8.0f && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_pTarget, 0U) != 0) {
+                        if (fDist <= 8.0f && RequestAttack((EntityBaseClass *)m_pTarget, 0U) != 0) {
                             nRand = MathAPI::RandomIntRange(0, 4);
                             if (nRand >= 2) {
                                 SetState(8);
@@ -1430,7 +1429,7 @@ block_239:
                 StopAllSoundsByObject();
                 SetState(DetermineIdleState());
             } else if (m_unk25C == 0) {
-                if (fDist < 11.0f && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_pTarget, 0U) != 0) {
+                if (fDist < 11.0f && RequestAttack((EntityBaseClass *)m_pTarget, 0U) != 0) {
                     StopAllSoundsByObject();
                     SetState(0x17);
                 }

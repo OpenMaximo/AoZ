@@ -9,7 +9,7 @@
 #include "Physics.h"
 #include "Shadow.h"
 
-// TODO(header): foreign declarations -- left: SDK/libc symbols; one Distance call in ChooseNextState-adjacent code stays mangled (static call costs AttachSparkEffect 4 words); RequestAttack is declared void but the original uses an int; FastMath_Fabs, Round180 and mangled Spawn/GetPtrToApparition/SetVelocity/SetPhysicsType/__nw__/__ct__/PArray/InitProjectile/SetShellStartAndDest/GetResource/BuildDispList/CopyMNode/InitMembers calls are not yet converted
+// TODO(header): foreign declarations -- left: SDK/libc symbols; one Distance call in ChooseNextState-adjacent code stays mangled (static call costs AttachSparkEffect 4 words); FastMath_Fabs, Round180 and mangled Spawn/GetPtrToApparition/SetVelocity/SetPhysicsType/__nw__/__ct__/PArray/InitProjectile/SetShellStartAndDest/GetResource/BuildDispList/CopyMNode/InitMembers calls are not yet converted
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void sceVu0SubVector(float *, float *, float *);
 extern "C" void sceVu0Normalize(float *, float *);
@@ -17,7 +17,6 @@ extern "C" void sceVu0ScaleVector(float *, float *, float);
 // why: member calls at these ChooseAttack sites (SetState 0x19, RandomIntRange) change AttachSparkEffect's constant order (4 words)
 extern "C" int RandomIntRange__7MathAPIFii(int, int);
 extern "C" void SetState__15EntityBaseClassFi(void *, int);
-extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *, void *, unsigned int);
 extern "C" float FastMath_Fabs__Ff(float);
 
 // Slot numbers are declaration order; Slot13 is the call at vtable offset 0x3C.
@@ -497,7 +496,7 @@ int ClockworkPuncher::CanAttackPlayer() {
         if (MathAPI::Distance((float (*)[4])pPlayerPt, (float (*)[4])pThisPt) <= 30.0f) {
             int nRoll = MathAPI::RandomIntRange(1, 100);
             if (nRoll < 0x33) {
-                if (RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, EntityManager::mPlayerAPI, 0)) {
+                if (RequestAttack((EntityBaseClass *)EntityManager::mPlayerAPI, 0)) {
                     m_unk272 = 0;
                     m_unk214 = EntityManager::mTimerAPI.CreateTimer(m_unk04, MathAPI::RandomIntRange(1, 2), false);
                     return 1;

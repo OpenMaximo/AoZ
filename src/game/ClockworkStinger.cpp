@@ -17,7 +17,6 @@ extern char ClockworkStinger_HitJuggleSeq[];
 extern char ClockworkStinger_HitJuggleFinalSeq[];
 extern "C" void *memcpy(void *, const void *, unsigned int);
 // EntityBaseClass.h declares RequestAttack as void; the original returns int.
-extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *, void *, unsigned int);
 // FastMath.h declares FastMath_Fabs with C linkage; the original links the C++ mangled name.
 extern "C" float FastMath_Fabs__Ff(float f);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
@@ -173,7 +172,7 @@ void ClockworkStinger::DetermineStateChange() {
     f21 = MathAPI::Distance((float (*)[4])tr, (float (*)[4])pr);
     if (m_iType == 0) {
         if (m_unk240 == 0) {
-            if (f21 <= 5.0f && m_unk258 == 0 && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, (char *)EntityManager::mPlayerAPI, 0) != 0) {
+            if (f21 <= 5.0f && m_unk258 == 0 && RequestAttack((EntityBaseClass *)EntityManager::mPlayerAPI, 0) != 0) {
                 s0 = 9;
             } else if (f20 <= m_unk1D4) {
                 s0 = 7;

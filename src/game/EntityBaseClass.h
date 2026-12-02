@@ -84,7 +84,7 @@ public:
     PZinDamageFx *CreateDamageFx(float arg0, unsigned int arg1);
     void ShakeScreen(int arg0, int arg1, int arg2, int arg3, float arg4, int arg5);
     void CheckVariable(int arg0, int arg1);
-    void RequestAttack(EntityBaseClass *arg0, unsigned int arg1);
+    int RequestAttack(EntityBaseClass *arg0, unsigned int arg1);
     void CreateFireDamageFx(float arg0);
     void InitLoadSystem();
     static void InitStatic(PResourceManager *arg0, EntityManager *arg1, PFrustrum *arg2);

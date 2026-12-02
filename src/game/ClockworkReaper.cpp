@@ -102,7 +102,6 @@ extern PlayerShell *mPlayerAPI__13EntityManager;
 extern "C" int SequenceViewer__15EntityBaseClassFPPUii(void *, unsigned int **, int);
 extern unsigned int ClockworkReaper_JoltOnGround[];
 extern "C" float FastMath_Fabs__Ff(float f);
-extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *, void *, unsigned int);
 
 extern "C" int sprintf(char *pDst, const char *pFmt, ...);
 extern "C" long long fptodp(float arg0);
@@ -511,7 +510,7 @@ mode0:
     if (dist >= 12.0f) {
         goto fail;
     }
-    if (RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, mPlayerAPI__13EntityManager, 0) == 0) {
+    if (RequestAttack((EntityBaseClass *)mPlayerAPI__13EntityManager, 0) == 0) {
         goto fail;
     }
     m_unk218 = 0;
@@ -523,7 +522,7 @@ mode0:
     return 0x19;
 
 mode0_a7:
-    if (RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, mPlayerAPI__13EntityManager, 0) == 0) {
+    if (RequestAttack((EntityBaseClass *)mPlayerAPI__13EntityManager, 0) == 0) {
         goto fail;
     }
     m_unk218 = 0;
@@ -544,7 +543,7 @@ mode1:
     if (dist >= 14.0f) {
         goto fail;
     }
-    if (RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, mPlayerAPI__13EntityManager, 0) == 0) {
+    if (RequestAttack((EntityBaseClass *)mPlayerAPI__13EntityManager, 0) == 0) {
         goto fail;
     }
     m_unk218 = 0;
@@ -562,7 +561,7 @@ mode1_tail19:
     return 0x19;
 
 mode1_a7:
-    if (RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, mPlayerAPI__13EntityManager, 0) == 0) {
+    if (RequestAttack((EntityBaseClass *)mPlayerAPI__13EntityManager, 0) == 0) {
         goto fail;
     }
     m_unk218 = 0;
@@ -577,7 +576,7 @@ mode2:
     if (dist <= 15.0f) {
         goto mode2_small;
     }
-    if (RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, mPlayerAPI__13EntityManager, 0) == 0) {
+    if (RequestAttack((EntityBaseClass *)mPlayerAPI__13EntityManager, 0) == 0) {
         goto fail;
     }
     m_unk218 = 0;
@@ -598,7 +597,7 @@ mode2_small:
     if (dist > 6.0f) {
         goto mode2_tail19;
     }
-    if (RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, mPlayerAPI__13EntityManager, 0) == 0) {
+    if (RequestAttack((EntityBaseClass *)mPlayerAPI__13EntityManager, 0) == 0) {
         goto fail;
     }
     m_unk218 = 0;

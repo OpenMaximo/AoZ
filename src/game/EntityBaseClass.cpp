@@ -192,7 +192,7 @@ extern PResourceManager *mpResMgr__15EntityBaseClass;
 // EntityAttackManager size is unknown; the pointer global, the RequestAttack call and the m_unk505C pointer are needed.
 class EntityAttackManager {
 public:
-    void RequestAttack(EntityBaseClass *arg0, float arg1, unsigned int arg2, EntityBaseClass *arg3);
+    int RequestAttack(EntityBaseClass *arg0, float arg1, unsigned int arg2, EntityBaseClass *arg3);
     void NotifyAttackManager(EntityBaseClass *arg0);
     char _pad000[0x505C];
     EntityBaseClass *m_unk505C;
@@ -1395,7 +1395,7 @@ float EntityBaseClass::GetDistFromPlayer() {
 }
 
 // FUNCTION: 0x0014C710 RequestAttack__15EntityBaseClassFP15EntityBaseClassUi
-void EntityBaseClass::RequestAttack(EntityBaseClass *arg0, unsigned int arg1) {
+int EntityBaseClass::RequestAttack(EntityBaseClass *arg0, unsigned int arg1) {
     EntityBaseClass *player = mPlayerAPI__13EntityManager;
     float (*playerMtx)[4];
     float (*ownMtx)[4];
@@ -1411,7 +1411,7 @@ void EntityBaseClass::RequestAttack(EntityBaseClass *arg0, unsigned int arg1) {
         ownMtx = (float (*)[4])(this->m_unk3C + 0x80);
     }
     dist = MathAPI::Distance(ownMtx, playerMtx);
-    mpEntMgr__15EntityBaseClass->RequestAttack(this, dist, arg1, arg0);
+    return mpEntMgr__15EntityBaseClass->RequestAttack(this, dist, arg1, arg0);
 }
 
 // FUNCTION: 0x0014C790 SetRenderPass__15EntityBaseClassFi
