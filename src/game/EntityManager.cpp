@@ -15,6 +15,7 @@
 #include "PResourceManager.h"
 #include "Debug.h"
 #include "TimerAPI.h"
+#include "PSound.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -38,22 +39,8 @@ public:
 
 class AnimData;
 class PMat4;
-class SoundRoom;
 class EntityBaseClass;
 
-enum EnumSoundTrigletPawnType {
-    SOUND_TRIGLET_PAWN_TYPE_1 = 1,
-    SOUND_TRIGLET_PAWN_TYPE_2 = 2
-};
-
-class PSound {
-public:
-    void RegisterSoundEntityAmounts(unsigned int p0, unsigned int p1, unsigned int p2, unsigned int p3);
-    int RegisterRoom(SoundRoom *pRoom);
-    void RegisterSoundTrigletPawn(EntityBaseClass *pEntity, EnumSoundTrigletPawnType eType);
-    void AfterSpawnEditedInstances();
-    char _pad000[0x10];
-};
 extern PSound gSound;
 
 class PMNode {
