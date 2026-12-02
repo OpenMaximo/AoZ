@@ -2,25 +2,20 @@
 #include "types.h"
 #include "Debug.h"
 #include "PScreenBlurFx.h"
+#include "FastMath.h"
+#include "PParticleManager.h"
+#include "PGfxEngine.h"
+#include "PDisplayList.h"
 
 // GIF PACKED-mode ST and XYZ2 entries (eestruct.h sceGifPackSt / sceGifPackXyz); a strip step writes a top and a bottom vertex.
 typedef struct { float S; float T; float Q; unsigned int pad96; } sceGifPackSt;
 typedef struct { int X; int Y; unsigned int Z; unsigned int pad96:15; unsigned int ADC:1; unsigned int pad112:16; } sceGifPackXyz;
 struct tagBlurVertPair { sceGifPackSt st0; sceGifPackXyz xyz0; sceGifPackSt st1; sceGifPackXyz xyz1; };
 
-// TODO(header): foreign declarations
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
-extern "C" void __dl__FPv(void *);
 extern int SCREEN_WIDTH;
 extern int SCREEN_HEIGHT;
-extern "C" float FastMath_IntCos180__Fi(int);
-extern "C" float FastMath_IntSin180__Fi(int);
 extern char gGfxEng[1504384];
-extern "C" void SetPrevFrameBufferAsTexture__10PGfxEngineFv(void *);
-extern "C" void UpdateHeatHazeBuffer__16PParticleManagerFv(void *);
-extern "C" void SetTexture__10PGfxEngineFi(void *, int);
-extern "C" void SetGsRegisters__12PDisplayListFP1i(void *, u_long128 *, int);
-extern "C" void SendGsPacket__12PDisplayListFPvib(void *, void *, int, bool);
 
 // DRAFT: 0x00216500 WobbleSTGrids__13PScreenBlurFxFP21tagGsScreenBlurPacketf
 // note: 80 words differ; lit_ stand-ins replaced by local initializers (vA, vB, nTbl). Register roles differ (this in s5, pPacket in fp, i/j/nIdx/nS3 assigned differently), frame 0x120 vs 0x100, literal base v0 vs v1. Tried: baseline 122, vA/vB placement and pRow hoisting (83), else-if angle wrap (80, kept), nIdx == 8 wrap (80, no change).
@@ -46,8 +41,8 @@ void PScreenBlurFx::WobbleSTGrids(tagGsScreenBlurPacket *pPacket, float fAngle) 
             }
             int nS3 = nAngle - 0xB4;
             float vA[4] = {0.0f, 0.0f, 0.0002f, 2.0f};
-            vA[0] = FastMath_IntCos180__Fi(nS3);
-            vA[1] = FastMath_IntSin180__Fi(nS3);
+            vA[0] = FastMath_IntCos180(nS3);
+            vA[1] = FastMath_IntSin180(nS3);
             float vB[4] = {0.0f, 0.0f, 0.0f, 0.0f};
             vB[0] = m_unk8458;
             vB[1] = m_unk845C;
@@ -193,10 +188,10 @@ void PScreenBlurFx::Render() {
         return;
     }
     if (m_unk84A4) {
-        SetPrevFrameBufferAsTexture__10PGfxEngineFv(gGfxEng);
+        ((PGfxEngine *)gGfxEng)->SetPrevFrameBufferAsTexture();
     } else {
-        UpdateHeatHazeBuffer__16PParticleManagerFv(gGfxEng + 0x154F00);
-        SetTexture__10PGfxEngineFi(gGfxEng, *(int *)(gGfxEng + 0x155570));
+        ((PParticleManager *)(gGfxEng + 0x154F00))->UpdateHeatHazeBuffer();
+        ((PGfxEngine *)gGfxEng)->SetTexture(*(int *)(gGfxEng + 0x155570));
     }
     aPkt[0] = 0;
     aPkt[1] = 0x1A;
@@ -204,7 +199,7 @@ void PScreenBlurFx::Render() {
     SetGsRegPair(&aPkt[4], 0x44, 0x42);
     SetGsRegPair(&aPkt[6], 0x30000, 0x47);
     SetGsRegPair(&aPkt[8], 5, 8);
-    SetGsRegisters__12PDisplayListFP1i((void *)*(int *)(gGfxEng + 0x154C80), (u_long128 *)aPkt, 5);
+    ((PDisplayList *)*(int *)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)aPkt, 5);
 
     {
         float f = *(float *)&m_unk8480[0];
@@ -246,10 +241,10 @@ void PScreenBlurFx::Render() {
         *(int *)((char *)this + 0x3C) = nByte;
     }
 
-    SendGsPacket__12PDisplayListFPvib((void *)*(int *)(gGfxEng + 0x154C80), (char *)this + 0x10, 0x8440, true);
+    ((PDisplayList *)*(int *)(gGfxEng + 0x154C80))->SendGsPacket((char *)this + 0x10, 0x8440, true);
     aPkt[0] = 0;
     aPkt[1] = 8;
-    SetGsRegisters__12PDisplayListFP1i((void *)*(int *)(gGfxEng + 0x154C80), (u_long128 *)aPkt, 1);
+    ((PDisplayList *)*(int *)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)aPkt, 1);
 }
 
 // FUNCTION: 0x00216EA0 Animate__13PScreenBlurFxFf
@@ -335,7 +330,7 @@ int PScreenBlurFx::Init(float fA1, float fA2, float fA3, float fA4, float fA5, f
 extern "C" void *__dt__13PScreenBlurFxFv(PScreenBlurFx *pThis, short nFlag) {
     if (pThis != 0) {
         if (nFlag > 0) {
-            __dl__FPv(pThis);
+            delete pThis;
         }
     }
     return pThis;
