@@ -222,7 +222,7 @@ void LiftOperator::Execute() {
     case 1:
         break;
     case -1:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             EnableSleep(false, false);
             memcpy(m_unk220, m_unk1B0, 0xC);
             m_unk1FE = 0;
@@ -243,7 +243,7 @@ void LiftOperator::Execute() {
         }
         return;
     case 0:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             if (*(int *)(gEng + 0x19A78) == 8) {
                 m_unk1FC = MathAPI::RandomIntRange(0, 0x190);
             } else {
@@ -266,7 +266,7 @@ void LiftOperator::Execute() {
         }
         return;
     case 4:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             SpawnEnemy();
         } else {
             if ((m_unk1F8->m_unk3F & 7) == 0) {
@@ -291,7 +291,7 @@ void LiftOperator::Execute() {
         }
         return;
     case 2:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             short v = m_unk1C4 >> 1;
             mAnimData[0] = v;
             mAnimData[2] = v;
@@ -316,7 +316,7 @@ void LiftOperator::Execute() {
         }
         return;
     case 5:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             mAnimData[0] = 0;
             mAnimData[2] = 0;
             mAnimData[1] = 10;
