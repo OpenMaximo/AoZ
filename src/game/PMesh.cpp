@@ -3,30 +3,22 @@
 #include "Debug.h"
 #include "PMesh.h"
 #include "PMeshFragment.h"
+#include "PShader.h"
+#include "PGfxEngine.h"
+#include "PDisplayList.h"
 
-// TODO(header): foreign declarations
+// TODO(header): PMeshFragment has no real constructor/destructor (its __ct__/__dt__ are hand-written), so the array new/delete helpers and their function pointers stay.
 extern "C" void __dt__13PMeshFragmentFv(void);
 extern "C" void __destroy_new_array(void *pArray, void *pDtor);
 extern "C" void __dl__FPv(void *pMem);
-extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
-extern "C" void PBoundBoxToBoundBox__FPA2_A4_fPA2_A4_f(float (*pSrc)[2][4], float (*pDst)[2][4]);
-extern "C" void MakePBoundBox__FPfPfPA2_A4_f(float *pMin, float *pMax, float (*pBox)[2][4]);
 extern "C" void *__nwa__FUi(unsigned int nSize);
 extern "C" void *__construct_new_array(void *pArray, void *pCtor, void *pDtor, unsigned int nSize, unsigned int nCount);
 extern "C" void __ct__13PMeshFragmentFv(void);
-extern "C" int Load__13PMeshFragmentFP8PPakFileP6PArray16ePsx2FileVersionb(void *pThis, PPakFile *pPakFile, PArray *pTextures, ePsx2FileVersion eVersion, bool bFlag);
-extern "C" void DrawFragment__10PGfxEngineFP13PMeshFragmentbiPb(void *pThis, void *pFrag, bool bFlag, int nIdx, bool *pOut);
-
-class PShader {
-public:
-    void SetSTAnimOptions(bool bFlag);
-    void Animate(float fDelta, bool bFlag);
-};
-
-class PDisplayList {
-public:
-    void DrawVertices(void *pvData, int iSize);
-};
+// TODO(header): PBoundBoxToBoundBox/MakePBoundBox are declared in PMat4.h by another worker's uncommitted edit.
+extern "C" void PBoundBoxToBoundBox__FPA2_A4_fPA2_A4_f(float (*pSrc)[2][4], float (*pDst)[2][4]);
+extern "C" void MakePBoundBox__FPfPfPA2_A4_f(float *pMin, float *pMax, float (*pBox)[2][4]);
+// libc
+extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 
 // gGfxEng is a PGfxEngine object; its display list pointer lives at offset 0x154C80.
 extern char gGfxEng[1504384];
@@ -154,7 +146,7 @@ int PMesh::Load(PPakFile *pPakFile, PArray *pTextures, unsigned int nCount, unsi
     if (nIndex < nCount) {
         nOffset = 0;
         do {
-            if (Load__13PMeshFragmentFP8PPakFileP6PArray16ePsx2FileVersionb((char *)m_unk0 + nOffset, pPakFile, pTextures, eVersion, nIndex >= nFirst) == 0) {
+            if (((PMeshFragment *)((char *)m_unk0 + nOffset))->Load(pPakFile, pTextures, eVersion, nIndex >= nFirst) == 0) {
                 Destroy();
                 return 0;
             }
@@ -212,7 +204,7 @@ int PMesh::Render(int nArg, bool *pbOut, bool bFlag) {
         nIndex = m_unk4 - m_unk8;
         nOffset = nIndex * 0x90;
         while (nIndex < m_unk4) {
-            DrawFragment__10PGfxEngineFP13PMeshFragmentbiPb(gGfxEng, (char *)m_unk0 + nOffset, 1, nArg, pbOut);
+            ((PGfxEngine *)gGfxEng)->DrawFragment((PMeshFragment *)((char *)m_unk0 + nOffset), 1, nArg, pbOut);
             nIndex++;
             nSum += *(unsigned short *)((char *)m_unk0 + nOffset + 8) * *(int *)((char *)m_unk0 + nOffset + 0x14);
             nOffset += 0x90;
@@ -223,14 +215,14 @@ int PMesh::Render(int nArg, bool *pbOut, bool bFlag) {
     nOffset = 0;
     if (nArg != 0x80) {
         while (nIndex < m_unk4) {
-            DrawFragment__10PGfxEngineFP13PMeshFragmentbiPb(gGfxEng, (char *)m_unk0 + nOffset, 1, nArg, pbOut);
+            ((PGfxEngine *)gGfxEng)->DrawFragment((PMeshFragment *)((char *)m_unk0 + nOffset), 1, nArg, pbOut);
             nIndex++;
             nSum += *(unsigned short *)((char *)m_unk0 + nOffset + 8) * *(int *)((char *)m_unk0 + nOffset + 0x14);
             nOffset += 0x90;
         }
     } else {
         while (nIndex < m_unk4) {
-            DrawFragment__10PGfxEngineFP13PMeshFragmentbiPb(gGfxEng, (char *)m_unk0 + nOffset, nIndex >= m_unk4 - m_unk8, nArg, pbOut);
+            ((PGfxEngine *)gGfxEng)->DrawFragment((PMeshFragment *)((char *)m_unk0 + nOffset), nIndex >= m_unk4 - m_unk8, nArg, pbOut);
             nIndex++;
             nSum += *(unsigned short *)((char *)m_unk0 + nOffset + 8);
             nOffset += 0x90;
