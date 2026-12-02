@@ -24,8 +24,8 @@ public:
     void Destroy();
 
     unsigned int m_unk0;    // 0x00 bucket count
-    int m_unk4;             // 0x04 entry count, decremented by Remove
-    PHashNode **m_unk8;     // 0x08 bucket array, freed with delete[] by Destroy
+    int muNumNodes;        // 0x04 entry count, decremented by Remove
+    PHashNode **mpNodeArray;    // 0x08 bucket array, freed with delete[] by Destroy
 };
 
 #endif
