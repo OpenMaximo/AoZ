@@ -3,20 +3,18 @@
 #include "Debug.h"
 #include "PFallingShellsFx.h"
 #include "PMat4.h"
+#include "PParticleManager.h"
 #include "PGfxEngine.h"
+#include "PShader.h"
+#include "PDisplayList.h"
+#include "FastMath.h"
 
 // TODO(header): foreign declarations
-class PShader {
-public:
-    void Render(int nFlags, bool bFlag, bool *pOut);
-};
-void FastMath_RotateMatrix(float (*)[4][4], float (*)[4][4], float (*)[4], float (*)[4][4]);
-extern "C" void DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(void *pThis, void *pData, int nCount, bool bFlag);
+// SDK/libc, data symbols and the explicit PParticleSystem destructor call have no owning header
 extern char gUnk45B300[16];
 extern float gUnitMatrix[16];
 extern PGfxEngine gGfxEng;
 extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dl__FPv(void *);
 extern "C" void memset(void *pDst, int nVal, unsigned int nSize);
 extern "C" void sceVu0UnitMatrix(float *pMatrix);
 extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
@@ -25,7 +23,6 @@ extern "C" void sceVu0AddVector(float *pDst, float *pSrc1, float *pSrc2);
 extern "C" void sceVu0CopyMatrix(float (*)[4], float (*)[4]);
 extern "C" int rand();
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern "C" int GetResource__16PParticleManagerFUi(void *pThis, unsigned int nId);
 extern unsigned char __vt__16PFallingShellsFx[];
 
 // FUNCTION: 0x0020CB80 FrustrumTest__16PFallingShellsFxFP9PFrustrumPfff
@@ -197,7 +194,7 @@ void PFallingShellsFx::Render() {
         }
     }
 
-    DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)gUnk45B300, (void *)0x70001000, miNumInstances, true);
+    ((PDisplayList *)*(void **)gUnk45B300)->DrawFxInstances((tagVuFxInstance *)0x70001000, miNumInstances, true);
     gGfxEng.SetZBufferUpdate(false, (eGsContext)0);
 }
 
@@ -314,7 +311,7 @@ int PFallingShellsFx::Create(float fA, float *pA, float *pB, float fC, float fD,
     m_unk0C = 0x19;
     m_unk14C = m_unkD0;
     PParticleSystem::Create(1, false);
-    m_unk148 = GetResource__16PParticleManagerFUi((void *)((char *)&gGfxEng + 0x154F00), 0x8600001F);
+    m_unk148 = (int)((PParticleManager *)((char *)&gGfxEng + 0x154F00))->GetResource(0x8600001F);
     if (m_unk148 == 0) {
         return 0;
     }
@@ -340,7 +337,7 @@ extern "C" void *__dt__16PFallingShellsFxFv(void *pThis, short nFlag) {
         pSelf->m_unk148 = 0;
         __dt__15PParticleSystemFv(pThis, 0);
         if (nFlag > 0) {
-            __dl__FPv(pThis);
+            delete pThis;
         }
     }
     return pThis;
