@@ -1,27 +1,23 @@
 #include "PParticleSystem.h"
 #include "MinMax.h"
 #include "Debug.h"
+#include "PParticleManager.h"
 #include "PGfxEngine.h"
+#include "PFrustrum.h"
+#include "PMat4.h"
 #include "types.h"
 
 // TODO(header): foreign declarations
 class PMat4;
 extern unsigned char __vt__15PParticleSystem[0x40];
 extern PGfxEngine gGfxEng; // TODO(header): PGfxEngine.h does not declare the global gGfxEng.
-extern "C" void BeginHeatHaze__10PGfxEngineFv(PGfxEngine *pEng);
-extern "C" void EndHeatHaze__10PGfxEngineFv(PGfxEngine *pEng);
-extern "C" void BeginParticles__10PGfxEngineF13eBoxIntersect(PGfxEngine *pEng, eBoxIntersect eBox);
-extern "C" void BeginRotatableParticles__10PGfxEngineFv(PGfxEngine *pEng);
-extern "C" void EndParticles__10PGfxEngineFv(PGfxEngine *pEng);
-extern "C" void __dla__FPv(void *pMem);
 extern "C" void __dl__FPv(void *pMem);
+extern "C" void EndHeatHaze__10PGfxEngineFv(PGfxEngine *pEng); // why: End* only declared under PGFXENGINE_EMBED_DISPLAYLIST, which changes layout
+extern "C" void EndParticles__10PGfxEngineFv(PGfxEngine *pEng);
 extern "C" float sqrtf(float x);
-extern "C" int IntersectBox__9PFrustrumFPA2_A4_fP5PMat4(PFrustrum *pFrustrum, float (*pBox)[4], PMat4 *pMat);
-extern "C" void MulVector__5PMat4FPfPf(PMat4 *pMat, float *pDst, float *pSrc);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" void sceVu0UnitMatrix(void *pMat);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
-extern "C" void *__nwa__FUi(unsigned int nSize);
 
 // FUNCTION: 0x001B4A80 Stop__15PParticleSystemFv
 void PParticleSystem::Stop() {
@@ -110,7 +106,7 @@ void PParticleSystem::ComputeBoundingBox() {
 void PParticleSystem::Cleanup() {
     if (m_unk1A != 0) {
         if (m_unk08 != 0) {
-            __dla__FPv(m_unk08);
+            delete[] (char *)m_unk08;
         }
     }
     m_unk08 = 0;
@@ -144,10 +140,10 @@ void PParticleSystem::FrustrumTest(PFrustrum *pFrustrum, float *pVec, float fNea
     float fDist;
     float fT;
     if (pFrustrum != 0) {
-        m_unkA4 = IntersectBox__9PFrustrumFPA2_A4_fP5PMat4(pFrustrum, (float (*)[4])&m_unk80, (PMat4 *)&m_unk40);
+        m_unkA4 = pFrustrum->IntersectBox((float (*)[2][4])&m_unk80, (PMat4 *)&m_unk40);
         if (m_unkA4 != 0) {
             if (m_unk1C != 0) {
-                MulVector__5PMat4FPfPf((PMat4 *)&m_unk40, vTmp, &m_unk80);
+                ((PMat4 *)&m_unk40)->MulVector(vTmp, &m_unk80);
                 sceVu0SubVector(vTmp, pVec, vTmp);
                 fDist = vTmp[0] * vTmp[0] + vTmp[1] * vTmp[1] + vTmp[2] * vTmp[2];
                 if (fDist > fFar) {
@@ -187,19 +183,19 @@ void PParticleSystem::Render() {
             m_unkC8 = 1.1f;
             gGfxEng.SetMaterial(&m_unkC0, true, m_unk30, 0x50000);
             gGfxEng.SetWorldMatrix((PMat4 *)&m_unk40);
-            BeginHeatHaze__10PGfxEngineFv(&gGfxEng);
+            gGfxEng.BeginHeatHaze();
             gGfxEng.DrawHeatHaze((tagVuParticle *)m_unk08, m_unk04, m_unkB8, m_unkBC, m_unk1A);
             EndHeatHaze__10PGfxEngineFv(&gGfxEng);
         } else if (m_unk1B != 0) {
             gGfxEng.SetMaterial(m_unk10, &m_unkC0, true, m_unk30, 0x50000);
             gGfxEng.SetWorldMatrix((PMat4 *)&m_unk40);
-            BeginRotatableParticles__10PGfxEngineFv(&gGfxEng);
+            gGfxEng.BeginRotatableParticles();
             gGfxEng.DrawRotatableParticles((tagVuRotatableParticle *)m_unk08, m_unk04, m_unkB8, m_unkBC, m_unk1A);
             EndParticles__10PGfxEngineFv(&gGfxEng);
         } else {
             gGfxEng.SetMaterial(m_unk10, &m_unkC0, true, m_unk30, 0x50000);
             gGfxEng.SetWorldMatrix((PMat4 *)&m_unk40);
-            BeginParticles__10PGfxEngineF13eBoxIntersect(&gGfxEng, (eBoxIntersect)m_unkA4);
+            gGfxEng.BeginParticles((eBoxIntersect)m_unkA4);
             gGfxEng.DrawParticles((tagVuParticle *)m_unk08, m_unk04, m_unkB8, m_unkBC, m_unk1A);
             EndParticles__10PGfxEngineFv(&gGfxEng);
         }
@@ -216,7 +212,7 @@ int PParticleSystem::Create(unsigned int nNum, bool bAlloc) {
         CdsAssert("PParticleSystem.cpp", 0x46, "mpVuParticles == NULL");
     }
     if (bAlloc) {
-        m_unk08 = __nwa__FUi(nNum << 5);
+        m_unk08 = new char[nNum << 5];
         if (m_unk08 == 0) {
             return 0;
         }
