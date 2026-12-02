@@ -1,36 +1,28 @@
 // FLAGS: -str readonly
 #include "ClockworkReaperSpear.h"
+#include "EntityManager.h"
+#include "TimerAPI.h"
+#include "Physics.h"
+#include "PMNode.h"
+#include "PParticleManager.h"
 #include "Debug.h"
 #include "types.h"
 
 // TODO(header): foreign declarations
-extern unsigned char __vt__20ClockworkReaperSpear[];
-extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
-extern "C" void __dl__FPv(void *pMem);
-extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
-extern "C" float atan2f(float fY, float fX);
-extern "C" float sqrtf(float fX);
+// Round180 is a free function in PMat4.cpp; MathAPI.h declares DistanceXZ and GetForwardVector non-static,
+// but the original calls pass no object (static), so the mangled calls stay.
+extern "C" void sceVu0Normalize(float *pDst, float *pSrc); // SDK, no game owner
+extern "C" float atan2f(float fY, float fX); // libm/SDK, no game owner
+extern "C" float sqrtf(float fX); // libm/SDK, no game owner
 extern "C" float Round180__Ff(float fAngle);
-extern u_long128 mHitPos__15EntityBaseClass;
-extern void *mPlayerAPI__13EntityManager;
-extern "C" void *__ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int nLoad, unsigned int nArg);
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" void *__ct__7PhysicsFv(void *pThis);
-extern "C" void EnableSleep__15EntityBaseClassFbb(void *pThis, bool bA, bool bB);
-extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
-extern "C" void PlaySound__15EntityBaseClassFUi(void *pThis, unsigned int nSound);
-extern "C" void PlaySequence__15EntityBaseClassFPUi(void *pThis, unsigned int *pSeq);
-extern "C" int CreateTimer__8TimerAPIFUiUib(void *pTimer, unsigned int nA, unsigned int nB, bool bFlag);
+extern u_long128 mHitPos__15EntityBaseClass; // EntityBaseClass static, not declared in EntityBaseClass.h
 extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(void *pA, void *pB);
 extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *pThis, float *pOut);
-extern "C" int IsValid__16PParticleManagerFP15PParticleSystem(void *pMgr, void *pSys);
-extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *pPhys, unsigned int nType, void *pArg);
+// Data symbols with no owning file.
 extern char gGfxEng[1504384];
 extern char gEng[105360];
-extern char mTimerAPI__13EntityManager[40];
 extern unsigned int ClockworkReaperSpear_InAirSeq[13];
 extern unsigned int ClockworkReaperSpear_FadeSeq[5];
-extern "C" void SetAnimLoopCount__6PMNodeFib(void *pNode, int nCount, bool bFlag);
 
 // Leading virtuals of PParticleSystem's vtable; SetPosition sits at slot 0x28 (virtual 8).
 class ParticleSystemVirtuals {
@@ -74,16 +66,7 @@ public:
 };
 
 // FUNCTION: 0x001F06B0 __dt__20ClockworkReaperSpearFv
-extern "C" ClockworkReaperSpear *__dt__20ClockworkReaperSpearFv(ClockworkReaperSpear *pThis, short nFlag) {
-    if (pThis != 0) {
-        *(unsigned char **)pThis = __vt__20ClockworkReaperSpear;
-        __dt__15EntityBaseClassFv(pThis, 0);
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
-    }
-    return pThis;
-}
+ClockworkReaperSpear::~ClockworkReaperSpear() {}
 
 // FUNCTION: 0x001F0710 GetClassName__20ClockworkReaperSpearFv
 const char *ClockworkReaperSpear::GetClassName() {
@@ -104,7 +87,7 @@ void ClockworkReaperSpear::OrientSpear() {
         ang[0] = Round180__Ff(ang[0]);
         ang[1] = Round180__Ff(ang[1]);
         ang[2] = 0.0f;
-        PMNode *pNode = m_unk3C;
+        PMNode *pNode = (PMNode *)m_unk3C;
         if (pNode != 0) {
             *(u_long128 *)((char *)pNode + 0x90) = *(u_long128 *)ang;
             *((unsigned char *)pNode + 0x3E) |= 8;
@@ -116,7 +99,7 @@ void ClockworkReaperSpear::OrientSpear() {
 
 // FUNCTION: 0x001F0890 OnTimerEvent__20ClockworkReaperSpearFUi
 void ClockworkReaperSpear::OnTimerEvent(unsigned int) {
-    SetState__15EntityBaseClassFi(this, -2);
+    SetState(-2);
 }
 
 // FUNCTION: 0x001F08A0 OnTouchEvent__20ClockworkReaperSpearFP15EntityBaseClass
@@ -128,7 +111,7 @@ void ClockworkReaperSpear::OnTouchEvent(EntityBaseClass *arg0) {
         int nType = *(int *)((char *)arg0 + 8);
         switch (nType) {
         case 3: {
-            void *pPlayer = mPlayerAPI__13EntityManager;
+            void *pPlayer = EntityManager::mPlayerAPI;
             if (pPlayer == 0) {
                 CdsAssert("ClockworkReaperSpear.cpp", 0xE7, "pPlayer");
             }
@@ -151,7 +134,7 @@ void ClockworkReaperSpear::Execute() {
     case -1: {
         m_unk10C &= 0xF8FFFFFF;
         m_unk10C |= 0x041B1902;
-        SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x12, 0);
+        m_unk38->SetPhysicsType(0x12, 0);
         GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, vec);
         vec[0] *= 0.8f;
         vec[2] *= 0.8f;
@@ -159,17 +142,17 @@ void ClockworkReaperSpear::Execute() {
         if (m_unk38 != 0) {
             *(u_long128 *)m_unk38 = *(u_long128 *)vec;
         }
-        PlaySequence__15EntityBaseClassFPUi(this, ClockworkReaperSpear_InAirSeq);
-        CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk4, 6, false);
+        PlaySequence(ClockworkReaperSpear_InAirSeq);
+        EntityManager::mTimerAPI.CreateTimer(m_unk04, 6, false);
         float init[8] = {0.0f, 0.0f, 0.0f, 1.0f, 0.7f, 0.7f, 0.7f, 0.7f};
         char *pPhys = (char *)m_unk38;
         *(u_long128 *)(pPhys + 0x80) = *(u_long128 *)init;
         *(u_long128 *)(pPhys + 0x90) = *(u_long128 *)(init + 4);
-        SetState__15EntityBaseClassFi(this, 0);
+        SetState(0);
         break;
     }
     case 0: {
-        void *pPlayer = mPlayerAPI__13EntityManager;
+        void *pPlayer = EntityManager::mPlayerAPI;
         void *pPlayerNode = *(void **)((char *)pPlayer + 0x3C);
         void *pPlayerPos = (pPlayerNode != 0) ? (void *)((char *)pPlayerNode + 0x80) : (void *)((char *)pPlayer + 0x190);
         void *pThisPos = (m_unk3C != 0) ? (void *)((char *)m_unk3C + 0x80) : (void *)((char *)this + 0x190);
@@ -184,7 +167,7 @@ void ClockworkReaperSpear::Execute() {
         float *pB = (m_unk3C != 0) ? (float *)((char *)m_unk3C + 0x80) : (float *)((char *)this + 0x190);
         float *pA = (m_unk3C != 0) ? (float *)((char *)m_unk3C + 0x80) : (float *)((char *)this + 0x190);
         void *pSys = (void *)m_unk1D4;
-        if (pSys != 0 && IsValid__16PParticleManagerFP15PParticleSystem(pMgr, pSys) != 0) {
+        if (pSys != 0 && ((PParticleManager *)pMgr)->IsValid((PParticleSystem *)pSys) != 0) {
             ((ParticleSystemVirtuals *)pSys)->SetPosition(pA, pB);
         }
         unsigned char *pPhys = (unsigned char *)m_unk38;
@@ -198,39 +181,39 @@ void ClockworkReaperSpear::Execute() {
                 *(u_long128 *)m_unk38 = *(u_long128 *)vec;
             }
             *(unsigned int *)((char *)m_unk38 + 0x110) = 0;
-            SetState__15EntityBaseClassFi(this, 2);
+            SetState(2);
         } else if ((*(unsigned int *)(pPhys + 0x108) & 1) != 0) {
-            SetState__15EntityBaseClassFi(this, 2);
+            SetState(2);
         }
         break;
     }
     case 2: {
-        if (m_unkE9 != 0) {
-            PlaySound__15EntityBaseClassFUi(this, 0x128);
-            SetAnimLoopCount__6PMNodeFib(m_unk3C, 1, true);
+        if (*((unsigned char *)this + 0xE9) != 0) { // 0xE9 is unnamed padding in EntityBaseClass.h
+            PlaySound(0x128);
+            ((PMNode *)m_unk3C)->SetAnimLoopCount(1, true);
             if (m_unk3C != 0) {
                 *(u_long128 *)((char *)m_unk3C + 0x90) = m_unk1C0;
                 *((unsigned char *)m_unk3C + 0x3E) |= 8;
             } else {
                 m_unk1A0 = m_unk1C0;
             }
-            SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 1, 0);
+            m_unk38->SetPhysicsType(1, 0);
             m_unk10C &= 0xF8FFFFFF;
             m_unk1B4 = 0.0f;
         }
         if (m_unk1B4 > 0.0f) {
             m_unk1B4 = m_unk1B4 - *(float *)(gEng + 0x1E8);
         } else {
-            SetState__15EntityBaseClassFi(this, 3);
+            SetState(3);
         }
         break;
     }
     case 3: {
-        if (m_unkE9 != 0) {
-            PlaySequence__15EntityBaseClassFPUi(this, ClockworkReaperSpear_FadeSeq);
+        if (*((unsigned char *)this + 0xE9) != 0) { // 0xE9 is unnamed padding in EntityBaseClass.h
+            PlaySequence(ClockworkReaperSpear_FadeSeq);
         }
         if (m_unk160 == 0) {
-            SetState__15EntityBaseClassFi(this, -2);
+            SetState(-2);
         }
         break;
     }
@@ -240,24 +223,16 @@ void ClockworkReaperSpear::Execute() {
 }
 
 // FUNCTION: 0x001F0D40 __ct__20ClockworkReaperSpearFv
-extern "C" ClockworkReaperSpear *__ct__20ClockworkReaperSpearFv(ClockworkReaperSpear *volatile pThis)
-{
-    __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(pThis, 5, 1);
-    pThis->m_unk0 = __vt__20ClockworkReaperSpear;
-    pThis->m_unk1D4 = 0;
-    void *pPhys = __nw__FUi(0x120);
-    if (pPhys != 0) {
-        pPhys = __ct__7PhysicsFv(pPhys);
-    }
-    pThis->m_unk38 = pPhys;
-    if (pThis->m_unk38 == 0) {
+ClockworkReaperSpear::ClockworkReaperSpear() : EntityBaseClass((LoadClass)5, 1) {
+    m_unk1D4 = 0;
+    m_unk38 = new Physics;
+    if (m_unk38 == 0) {
         CdsAssert("ClockworkReaperSpear.cpp", 0x22, "mpPhysics");
     }
-    unsigned char *pInfo = (unsigned char *)pThis->m_unk38 + 0xA0;
+    unsigned char *pInfo = (unsigned char *)m_unk38 + 0xA0;
     if (pInfo == 0) {
         CdsAssert("ClockworkReaperSpear.cpp", 0x25, "pInfo");
     }
     *(unsigned int *)(pInfo + 0x4C) &= ~0x80;
-    EnableSleep__15EntityBaseClassFbb(pThis, 0, 0);
-    return pThis;
+    EnableSleep(false, false);
 }
