@@ -17,9 +17,9 @@ public:
     unsigned int Render();
     unsigned int RenderParticleInstances(bool bFlag);
 
-    tagVuStaticInstance *m_unk0;     // 0x00 instance array, 0x50 bytes per entry
+    tagVuStaticInstance *mpInstances; // 0x00 instance array, 0x50 bytes per entry
     int m_unk4;                      // 0x04 instance count
-    void *m_unk8;                    // 0x08 master mesh
+    void *mpMasterMesh;              // 0x08 master mesh
 };
 
 #endif

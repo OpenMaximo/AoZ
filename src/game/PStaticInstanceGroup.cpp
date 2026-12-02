@@ -54,8 +54,8 @@ struct ParticleBlock {
 // note: DIFF 37; pBlock/nChunks registers swapped (orig s3/s2, ours s2/s3), remainder-branch lw s7 not in delay slot, path B srl/nLeft regs differ. Tried: pParticles local (path A+B, kept), hoisting it above nChunks (44/83), shared vec local (76 before path B fix).
 unsigned int PStaticInstanceGroup::RenderParticleInstances(bool bFlag) {
     unsigned int nCount = 0;
-    StaticMasterMesh *pMaster = (StaticMasterMesh *)m_unk8;
-    if (pMaster != 0 && m_unk0 != 0 && m_unk4 != 0) {
+    StaticMasterMesh *pMaster = (StaticMasterMesh *)mpMasterMesh;
+    if (pMaster != 0 && mpInstances != 0 && m_unk4 != 0) {
         ParticleBlock *pBlock = (ParticleBlock *)pMaster->m_unk10;
         if (pBlock != 0) {
             float vec[4];
@@ -77,7 +77,7 @@ unsigned int PStaticInstanceGroup::RenderParticleInstances(bool bFlag) {
                         unsigned int nN = (nLeft < 0x14) ? nLeft : 0x14;
                         nLeft -= nN;
                         gGfxEng.BeginHeatHazeInstances((tagVuParticle *)((char *)pParticles + nOff), nN, pBlock->m_unkB8, pBlock->m_unkBC, false);
-                        gGfxEng.m_unk154C80->DrawStaticInstances(m_unk0, m_unk4, 0x14, 0, 1, false);
+                        gGfxEng.m_unk154C80->DrawStaticInstances(mpInstances, m_unk4, 0x14, 0, 1, false);
                         nIndex++;
                         nOff += 0x280;
                     } while (nIndex < nChunks);
@@ -99,7 +99,7 @@ unsigned int PStaticInstanceGroup::RenderParticleInstances(bool bFlag) {
                         unsigned int nN = (nLeft < 0x28) ? nLeft : 0x28;
                         nLeft -= nN;
                         gGfxEng.BeginParticleInstances((tagVuParticle *)((char *)pParticles + nOff), nN, pBlock->m_unkB8, pBlock->m_unkBC, false);
-                        gGfxEng.m_unk154C80->DrawStaticInstances(m_unk0, m_unk4, 0x28, 0, 1, false);
+                        gGfxEng.m_unk154C80->DrawStaticInstances(mpInstances, m_unk4, 0x28, 0, 1, false);
                         nIndex++;
                         nOff += 0x500;
                     } while (nIndex < nChunks);
@@ -129,22 +129,22 @@ inline void *GetStaticEntryData(StaticMasterMesh *pM, unsigned int i) {
 // FUNCTION: 0x001D7160 Render__20PStaticInstanceGroupFv
 unsigned int PStaticInstanceGroup::Render() {
     unsigned int nRet = 0;
-    StaticMasterMesh *pMaster = (StaticMasterMesh *)m_unk8;
-    if (pMaster != 0 && m_unk0 != 0 && m_unk4 != 0) {
+    StaticMasterMesh *pMaster = (StaticMasterMesh *)mpMasterMesh;
+    if (pMaster != 0 && mpInstances != 0 && m_unk4 != 0) {
         if (pMaster->m_unk10 != 0) {
             ((PParticleManager *)((char *)&gGfxEng + 0x154F00))->AddParticleInstanceGroup(this);
         } else {
             pMaster->m_unk0->Render(0x80, false, 0);
-            if (nRet < ((StaticMasterMesh *)m_unk8)->m_unk8) {
+            if (nRet < ((StaticMasterMesh *)mpMasterMesh)->m_unk8) {
                 do {
-                    int nSize = GetStaticEntrySize((StaticMasterMesh *)m_unk8, nRet);
-                    void *pData = GetStaticEntryData((StaticMasterMesh *)m_unk8, nRet);
+                    int nSize = GetStaticEntrySize((StaticMasterMesh *)mpMasterMesh, nRet);
+                    void *pData = GetStaticEntryData((StaticMasterMesh *)mpMasterMesh, nRet);
                     gGfxEng.BeginStaticInstances(pData, nSize);
-                    gGfxEng.m_unk154C80->DrawStaticInstances(m_unk0, m_unk4, 0x28, 0, 1, false);
+                    gGfxEng.m_unk154C80->DrawStaticInstances(mpInstances, m_unk4, 0x28, 0, 1, false);
                     nRet++;
-                } while (nRet < ((StaticMasterMesh *)m_unk8)->m_unk8);
+                } while (nRet < ((StaticMasterMesh *)mpMasterMesh)->m_unk8);
             }
-            nRet = m_unk4 * ((StaticMasterMesh *)m_unk8)->m_unk4;
+            nRet = m_unk4 * ((StaticMasterMesh *)mpMasterMesh)->m_unk4;
         }
     }
     return nRet;
@@ -170,17 +170,17 @@ int PStaticInstanceGroup::Load(PPakFile *pFile, PArray *pMasterMeshes, ePsx2File
     if (hdr.nIndex >= pMasterMeshes->m_unk0 || hdr.nCount == 0) {
         return 0;
     }
-    m_unk8 = (hdr.nIndex < pMasterMeshes->m_unk0) ? pMasterMeshes->m_unk8[hdr.nIndex] : 0;
-    if (m_unk8 == 0) {
+    mpMasterMesh = (hdr.nIndex < pMasterMeshes->m_unk0) ? pMasterMeshes->m_unk8[hdr.nIndex] : 0;
+    if (mpMasterMesh == 0) {
         CdsAssert("PStaticInstanceGroup.cpp", 0x32, "mpMasterMesh");
     }
     m_unk4 = hdr.nCount;
-    m_unk0 = (tagVuStaticInstance *)__nwa__FUi(m_unk4 * 0x50);
-    if (m_unk0 == 0) {
+    mpInstances = (tagVuStaticInstance *)__nwa__FUi(m_unk4 * 0x50);
+    if (mpInstances == 0) {
         CdsAssert("PStaticInstanceGroup.cpp", 0x38, "mpInstances");
     }
     unsigned int nSize = m_unk4 * 0x50;
-    if (((PCDFile *)pFile)->Read(m_unk0, nSize) != nSize) {
+    if (((PCDFile *)pFile)->Read(mpInstances, nSize) != nSize) {
         return 0;
     }
     return 1;
@@ -188,16 +188,16 @@ int PStaticInstanceGroup::Load(PPakFile *pFile, PArray *pMasterMeshes, ePsx2File
 
 // FUNCTION: 0x001D7440 __dt__20PStaticInstanceGroupFv
 PStaticInstanceGroup::~PStaticInstanceGroup() {
-    if (m_unk0 != 0) {
-        __dla__FPv(m_unk0);
-        m_unk0 = 0;
+    if (mpInstances != 0) {
+        __dla__FPv(mpInstances);
+        mpInstances = 0;
     }
-    m_unk8 = 0;
+    mpMasterMesh = 0;
 }
 
 // FUNCTION: 0x001D74B0 __ct__20PStaticInstanceGroupFv
 PStaticInstanceGroup::PStaticInstanceGroup() {
-    m_unk0 = 0;
-    m_unk8 = 0;
+    mpInstances = 0;
+    mpMasterMesh = 0;
     m_unk4 = 0;
 }
