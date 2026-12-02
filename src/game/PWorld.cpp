@@ -3,21 +3,27 @@
 #include "PWorld.h"
 #include "Debug.h"
 #include "PArray.h"
+#include "PSpacePartitionTree.h"
+#include "PSpacePartitionNode.h"
+#include "PCDFile.h"
+#include "PWaterTexture.h"
+#include "PGasTexture.h"
+#include "PFireTexture.h"
+#include "PFogTexture.h"
+#include "PLightManager.h"
+#include "PZBufferFog.h"
+#include "PStaticInstanceMesh.h"
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("PWorld.cpp", line, #cond))
 
-// TODO(header): foreign declarations
+// TODO(header): foreign declarations that stay. Local PMNode/PMeshNode/PGfxEngine/PMat4 views and the PCutScenePlayer::Animate int
+// return keep their classes' calls mangled; the Init/Load/LoadStatic/LoadDynamic calls on texture, light and texture-manager
+// objects stay mangled because converting them moves InitMatrices by 10-17 words.
 class PLightManager;
 class PMat4;
 class PPakFile;
 struct tagProceduralTextureData {
     int _pad[0x10];
-};
-
-class PSpacePartitionTree {
-public:
-    void CullToFrustrum(PFrustrum *pFrustrum, float *pOut);
-    int Render(PLightManager *pLight, PMat4 *pMat, bool bFlag);
 };
 
 class PCutScenePlayer {
@@ -26,11 +32,6 @@ public:
     void Render(PLightManager *pLight);
     void GetViewMatrix(PMat4 *pMat);
     int Animate(float fStep);
-};
-
-class PSpacePartitionNode {
-public:
-    void Animate(float fStep);
 };
 
 // Object reached through PWorld's offset 0 pointer; Render is at vtable offset 0xC.
@@ -48,12 +49,6 @@ public:
     virtual void Slot2();
     virtual void Slot3();
     virtual void Animate(float fA, float fB, PMat4 *pMat, int nFlag, bool bFlag);
-};
-
-class PCDFile {
-public:
-    int Read(void *pBuf, unsigned int nSize);
-    int Close();
 };
 
 struct tagParticleFxTrigger;
@@ -190,16 +185,6 @@ extern "C" void *__dt__19PSpacePartitionTreeFv(void *pThis, short nFlag);
 extern "C" void *__dt__19PStaticInstanceMeshFv(void *pThis, short nFlag);
 extern "C" void Unload__15PCutScenePlayerFb(void *pThis, bool bFlag);
 extern "C" void DestroyFxTriggers__6PMNodeFbbb(void *pThis, bool bA, bool bB, bool bC);
-extern "C" void DestroyAllStaticLights__13PLightManagerFv(void *pThis);
-extern "C" void DestroyAllDynamicLights__13PLightManagerFv(void *pThis);
-extern "C" void Reset__13PWaterTextureFv(void *pThis);
-extern "C" void Reset__11PGasTextureFv(void *pThis);
-extern "C" void Reset__12PFireTextureFv(void *pThis);
-extern "C" void Reset__11PFogTextureFv(void *pThis);
-extern "C" void Update__13PWaterTextureFv(void *pThis);
-extern "C" void Update__11PGasTextureFv(void *pThis);
-extern "C" void Update__12PFireTextureFv(void *pThis);
-extern "C" void Update__11PFogTextureFv(void *pThis);
 extern "C" void RemoveAllParticleSystems__16PParticleManagerF8ePSLayer(void *pThis, int nLayer);
 extern unsigned char gInterface[0x300];
 extern "C" void *__nw__FUi(unsigned int nSize);
@@ -220,9 +205,6 @@ extern "C" void *__ct__11PGasTextureFv(void *pThis);
 extern "C" void *__ct__12PFireTextureFv(void *pThis);
 extern "C" void *__ct__11PFogTextureFv(void *pThis);
 extern "C" void __construct_array(void *pBlock, void *(*pCtor)(void *), void *(*pDtor)(void *, short), int nSize, int nCount);
-extern "C" void Allocate__6PArrayFUi(void *pThis, unsigned int nCount);
-extern "C" int Load__19PStaticInstanceMeshFP8PPakFileP6PArray16ePsx2FileVersion(void *pThis, PPakFile *pFile, PArray *pArray, ePsx2FileVersion nVersion);
-extern "C" void Add__6PArrayFPv(void *pThis, void *pItem);
 extern "C" void AddMasterParticleInstance__16PParticleManagerFP15PParticleSystem(void *pThis, void *pSystem);
 extern char gPFile[0x10080];
 extern int mstuLoadVersion__6PWorld;
@@ -241,7 +223,6 @@ extern "C" int LoadFogObjects__16PParticleManagerFP8PPakFile16ePsx2FileVersion(v
 extern "C" void RecurseSetSTAnimOptions__6PMNodeFb(void *pThis, bool bFlag);
 extern "C" void RecurseSetSTAnimOptions__19PSpacePartitionNodeFb(void *pThis, bool bFlag);
 extern "C" void ProcessFxTriggers__6PMNodeFfP5PMat4bb(void *pThis, float fStep, PMat4 *pMat, bool bA, bool bB);
-extern "C" void Init__11PZBufferFogFv(void *pThis);
 extern "C" char *strcpy(char *pDst, const char *pSrc);
 
 // FUNCTION: 0x19A680 CullMainWorld__6PWorldFv
@@ -412,10 +393,10 @@ int PWorld::LoadStaticInstanceMeshes(PPakFile *pFile, PArray *pArray, ePsx2FileV
         if (!pMesh) {
             CdsAssert("PWorld.cpp", 0x2F7, (char *)"apMesh");
         }
-        if (Load__19PStaticInstanceMeshFP8PPakFileP6PArray16ePsx2FileVersion(pMesh, pFile, pArray, nVersion) == 0) {
+        if (pMesh->Load(pFile, pArray, nVersion) == 0) {
             return 0;
         }
-        Add__6PArrayFPv(&m_9FB0, pMesh);
+        ((PArray *)&m_9FB0)->Add(pMesh);
         pSystem = *(void **)((char *)pMesh + 0x10);
         if (pSystem) {
             AddMasterParticleInstance__16PParticleManagerFP15PParticleSystem((char *)&gGfxEng + 0x154F00, pSystem);
@@ -550,10 +531,10 @@ void PWorld::Animate() {
         PSpacePartitionNode *pRoot = *(PSpacePartitionNode **)m_pSpacePartitionTree;
         pRoot->Animate(0.5f * m_1E8);
     }
-    Update__13PWaterTextureFv((char *)this + 0x9FC0);
-    Update__11PGasTextureFv((char *)this + 0x12690);
-    Update__12PFireTextureFv((char *)this + 0x12C10);
-    Update__11PFogTextureFv((char *)this + 0x13210);
+    ((PWaterTexture *)((char *)this + 0x9FC0))->Update();
+    ((PGasTexture *)((char *)this + 0x12690))->Update();
+    ((PFireTexture *)((char *)this + 0x12C10))->Update();
+    ((PFogTexture *)((char *)this + 0x13210))->Update();
 }
 
 // DRAFT: 0x19B400 Destroy__6PWorldFv
@@ -582,14 +563,14 @@ void PWorld::Destroy() {
         }
         *(void **)((char *)this + 4) = 0;
     }
-    DestroyAllStaticLights__13PLightManagerFv((char *)this + 0x1F0);
-    DestroyAllDynamicLights__13PLightManagerFv((char *)this + 0x1F0);
+    ((PLightManager *)((char *)this + 0x1F0))->DestroyAllStaticLights();
+    ((PLightManager *)((char *)this + 0x1F0))->DestroyAllDynamicLights();
     m_8728 = 0;
     CleanupStaticInstanceMeshes();
-    Reset__13PWaterTextureFv((char *)this + 0x9FC0);
-    Reset__11PGasTextureFv((char *)this + 0x12690);
-    Reset__12PFireTextureFv((char *)this + 0x12C10);
-    Reset__11PFogTextureFv((char *)this + 0x13210);
+    ((PWaterTexture *)((char *)this + 0x9FC0))->Reset();
+    ((PGasTexture *)((char *)this + 0x12690))->Reset();
+    ((PFireTexture *)((char *)this + 0x12C10))->Reset();
+    ((PFogTexture *)((char *)this + 0x13210))->Reset();
     (*(void (**)(void *))(*(char **)gInterface + 0xC))(gInterface);
     RemoveAllParticleSystems__16PParticleManagerF8ePSLayer((char *)&gGfxEng + 0x154F00, 2);
     RemoveAllParticleSystems__16PParticleManagerF8ePSLayer((char *)&gGfxEng + 0x154F00, 3);
@@ -755,7 +736,7 @@ block_75:
                                             temp_a0_5 = m_pMeshNode;
                                             if (temp_a0_5 != 0) {
                                                 ProcessFxTriggers__6PMNodeFfP5PMat4bb(temp_a0_5, -2.0f, 0, 1, 0);
-                                                Init__11PZBufferFogFv((char *)this + 0x8750);
+                                                ((PZBufferFog *)((char *)this + 0x8750))->Init();
                                             }
                                             if (spF4 != 0) {
                                                 __dla__FPv(spF4);
@@ -870,6 +851,6 @@ extern "C" PWorld *__ct__6PWorldFv(PWorld *volatile pThis)
     pThis->m_Persp[1] = 1.4f;
     pThis->m_Persp[2] = 1.0f;
     pThis->m_Persp[3] = 150.0f;
-    Allocate__6PArrayFUi((char *)pThis + 0x9FB0, 0x40);
+    ((PArray *)((char *)pThis + 0x9FB0))->Allocate(0x40);
     return pThis;
 }
