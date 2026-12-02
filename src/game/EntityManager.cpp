@@ -9,6 +9,7 @@
 #include "CEifInstance.h"
 #include "CEifInstanceGroup.h"
 #include "CEifFile.h"
+#include "Pickup.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -176,11 +177,6 @@ public:
     ~PResourceManager();
     int LoadGlobalResource(const char *pName, bool bFlag);
     int LoadLocalResource(const char *pName, bool bFlag);
-};
-
-class Pickup {
-public:
-    void AdjustPickupBox();
 };
 
 
