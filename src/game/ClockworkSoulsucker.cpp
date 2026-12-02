@@ -40,7 +40,6 @@ public:
     virtual void Slot15();
 };
 
-extern int miRandom__7MathAPI;
 void CdsAssert(char *, int, char *);
 extern "C" int printf(const char *fmt, ...);
 extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(MathAPI *, EntityBaseClass *, float (*)[4], float); // MathAPI::FacingPoint is declared bool; the original uses the int result
@@ -218,10 +217,10 @@ void ClockworkSoulsucker::AttachSmokeEffect() {
     int nRand;
 
     m_unk2B0 = 1;
-    nRand = miRandom__7MathAPI;
-    miRandom__7MathAPI = nRand * 0x343FD + 0x269EC3;
+    nRand = MathAPI::miRandom;
+    MathAPI::miRandom = nRand * 0x343FD + 0x269EC3;
     if (m_unk3C != 0) {
-        if (miRandom__7MathAPI & 1) {
+        if (MathAPI::miRandom & 1) {
             AttachDamageEffect(((PMNode *)m_unk3C)->Find(0x8EA3DD30U), 0x83000154U, 0.0f, 0.0f, 0.0f);
         } else {
             AttachDamageEffect(((PMNode *)m_unk3C)->Find(0x72C7C29BU), 0x83000154U, 0.0f, 0.0f, 0.0f);
@@ -593,12 +592,12 @@ void ClockworkSoulsucker::DeleteTimers() {
 // FUNCTION: 0x00205220 FaceHit__19ClockworkSoulsuckerFv
 void ClockworkSoulsucker::FaceHit() {
     float vFwd[4];
-    EntityBaseClass *pPlayer = *(EntityBaseClass **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+    EntityBaseClass *pPlayer = (EntityBaseClass *)EntityBaseClass::mpEntMgr->m_unk505C;
     GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(pPlayer, &vFwd);
     char *pSrc = *(char **)((char *)pPlayer + 0x3C);
     pSrc = pSrc ? pSrc + 0x90 : (char *)pPlayer + 0x1A0;
     float fDelta = *(float *)(pSrc + 4);
-    int nState = *(int *)((char *)*(EntityBaseClass **)((char *)mpEntMgr__15EntityBaseClass + 0x505C) + 0x154);
+    int nState = *(int *)((char *)EntityBaseClass::mpEntMgr->m_unk505C + 0x154);
     switch (nState) {
     case 0x82000007:
         fDelta = fDelta - 150.0f;
@@ -1070,7 +1069,7 @@ void ClockworkSoulsucker::Execute() {
                 switch (m_unk1E0) {
                 case 1:
                 case 3: {
-                    void *pShell = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0xF, false, 0);
+                    void *pShell = EntityBaseClass::mpEntMgr->Spawn(0xF, false, 0);
                     float v60[4];
                     float v70[4];
                     float fz;
@@ -1147,7 +1146,7 @@ block_116:
                 if (m_unk1E0 != 1) {
                     CdsAssert("ClockworkSoulsucker.cpp", 0x2BF, "0");
                 } else {
-                    void *pApp = GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, m_unk220);
+                    void *pApp = EntityBaseClass::mpEntMgr->GetPtrToApparition(m_unk220);
                     if ((pApp == 0) || (*(unsigned char *)((char *)pApp + 0x22D) != 0)) {
                         m_unk228 = MathAPI::RandomFloatRange(0.0f, 360.0f);
                         SetState(2);
@@ -1726,7 +1725,7 @@ block_320:
             int nTgt3C;
             int rnd;
             if (m_unk2A8 == 0) {
-                pPrj = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0x2D, false, 0);
+                pPrj = EntityBaseClass::mpEntMgr->Spawn(0x2D, false, 0);
                 if (pPrj == 0) {
                     CdsAssert("ClockworkSoulsucker.cpp", 0x519, "pPrj");
                 }
