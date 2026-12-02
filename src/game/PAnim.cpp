@@ -2,19 +2,8 @@
 #include "types.h"
 #include "PAnim.h"
 #include "PCDFile.h"
-
-// TODO(header): foreign declarations
-void CdsAssert(char *pFile, int nLine, char *pExpr);
-extern "C" void __dt__8PChannelFv(PChannel *pThis, short nFlag);
-PChannel *LoadChannel(PPakFile *pFile);
-
-// TODO(header): PChannel is a placeholder shape here; only the type word at offset 0 and EvaluateAnim matter.
-class PChannel {
-public:
-    void EvaluateAnim(float fTime, float *pOut, int nMode, float fParam);
-
-    int m_unk0;
-};
+#include "PChannel.h"
+#include "Debug.h"
 
 // FUNCTION: 0x0018C800 GetFrameTime__5PAnimFv
 float PAnim::GetFrameTime() {
@@ -193,7 +182,7 @@ void PAnim::Cleanup()
         m_unkB = 0;
         for (i = 0; i < 5; i++) {
             if (m_unkC[i] != 0) {
-                __dt__8PChannelFv(m_unkC[i], 1);
+                delete m_unkC[i];
                 m_unkC[i] = 0;
             }
         }
