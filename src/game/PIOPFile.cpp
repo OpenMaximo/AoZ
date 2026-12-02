@@ -3,27 +3,23 @@
 #include "PIOPFile.h"
 #include "Interface.h"
 #include "IOPTransactionManager.h"
+#include "Debug.h"
 
 // TODO(header): foreign declarations
-extern Interface gInterface;
-extern IOPTransactionManager gIOPTransactionManager;
-void CdsAssert(char *pFile, int nLine, char *pExpr);
-extern "C" void *__ct__8IOP_TranFv(IOP_Tran *pThis);
-extern "C" void IOP_TranSet__8IOP_TranFUiUiUiUiUiUiUi(IOP_Tran *pThis, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern "C" int printf(const char *fmt, ...);
-extern "C" int sprintf(char *pDst, const char *fmt, ...);
-extern "C" char *strcpy(char *pDst, const char *pSrc);
-extern "C" int SOUND_StopStream(unsigned int nStream);
-extern char gSndEEDSSR[0x48];
-extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
-extern "C" void __dl__FPv(void *pMem);
+extern Interface gInterface; // data symbol, tus.tsv maps code only
+extern IOPTransactionManager gIOPTransactionManager; // data symbol, tus.tsv maps code only
+extern "C" void *__ct__8IOP_TranFv(IOP_Tran *pThis); // PIOPFile::PIOPFile walks its IOP_Tran array by hand; RequestNextBuf calls it on top of the implicit ctor (56 words vs 69 without)
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize); // libc/SDK, no game owner
+extern "C" int printf(const char *fmt, ...); // libc/SDK, no game owner
+extern "C" int sprintf(char *pDst, const char *fmt, ...); // libc/SDK, no game owner
+extern "C" char *strcpy(char *pDst, const char *pSrc); // libc/SDK, no game owner
+extern char gSndEEDSSR[0x48]; // data symbol, tus.tsv maps code only
+extern "C" void *memset(void *pDst, int nVal, unsigned int nSize); // libc/SDK, no game owner
+extern "C" int SOUND_StopStream(unsigned int nStream); // sound.h declares it, but its SOUND_DataDestEEBuffered signature changes the call bytes
 extern "C" int SOUND_MakeSoundStreamRef();
 extern "C" int SOUND_MakeStreamTransactionID();
 extern "C" int SOUND_DataDestEEBuffered(unsigned int, int, unsigned int, unsigned int, int, unsigned int, unsigned int, short, long long, long long);
-extern "C" void FlushCache(int nMode);
-extern "C" int TranProcess__21IOPTransactionManagerFP8IOP_TranUi(IOPTransactionManager *pThis, IOP_Tran *pTran, unsigned int nTranID);
-extern "C" void IOP_TranReset__8IOP_TranFv(IOP_Tran *pThis);
+extern "C" void FlushCache(int nMode); // libc/SDK, no game owner
 
 // FUNCTION: 0x001DAAB0 FrameMaintenacePartB__8PIOPFileFv
 void PIOPFile::FrameMaintenacePartB() {
@@ -84,7 +80,7 @@ int PIOPFile::RequestNextBuf(unsigned int nBuf) {
         if (nBuf != 0 && nBuf != 1) {
             CdsAssert("PIOPFile.cpp", 0x219, "0");
         }
-        IOP_TranSet__8IOP_TranFUiUiUiUiUiUiUi(&tran, m_unk118, m_unk114, (&m_unk1C4)[nBuf], muLogicalCachePosLim, nSize, 0, nBuf);
+        tran.IOP_TranSet(m_unk118, m_unk114, (&m_unk1C4)[nBuf], muLogicalCachePosLim, nSize, 0, nBuf);
         unsigned int ii = 0;
         IOP_Tran *pSlot;
         do {
@@ -108,7 +104,6 @@ int PIOPFile::RequestNextBuf(unsigned int nBuf) {
 int PIOPFile::WaitOnBufferFill() {
     int bLoop = 1;
     IOP_Tran tran;
-    __ct__8IOP_TranFv(&tran);
     FlushCache(0);
     asm {
         sync
@@ -129,7 +124,7 @@ int PIOPFile::WaitOnBufferFill() {
         m_unk16C++;
         char *pEntry = gSndEEDSSR + (m_unk110 - 2) * 0x24;
         if (*(int *)pEntry == m_unk114 && (*(int *)(pEntry + 0xC) & 0x18) == 0x18) {
-            if (TranProcess__21IOPTransactionManagerFP8IOP_TranUi(&gIOPTransactionManager, &tran, nTranID) == 0) {
+            if (gIOPTransactionManager.TranProcess(&tran, nTranID) == 0) {
                 if (tran.m_unk24 != muTranEEBufNum) {
                     CdsAssert("PIOPFile.cpp", 0x1D5, "retrievedIOP_Tran.mTranEEBufNum == muTranEEBufNum");
                 }
@@ -149,7 +144,7 @@ int PIOPFile::WaitOnBufferFill() {
                 if (tran.m_unk20 < 0x8000 && muLogicalCachePosLim != muFileSize) {
                     CdsAssert("PIOPFile.cpp", 0x1E6, "muLogicalCachePosLim == muFileSize");
                 }
-                IOP_TranReset__8IOP_TranFv(pSlot);
+                pSlot->IOP_TranReset();
                 bLoop = 0;
             }
         }
