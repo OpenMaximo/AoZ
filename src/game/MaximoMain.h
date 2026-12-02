@@ -82,7 +82,7 @@ public:
     char _pad19818[0x19A70 - 0x19818];
     int m_unk19A70;         // 0x19A70, game state (7 after MainGame's LoadGame succeeds, 8 after QuitGame, 6 after SetLevelClear, 9/10 after RestartGame); LevelClearDemo case 6 also stores 8, or 7/0
     int m_unk19A74;         // 0x19A74, MainGame state switch word
-    int m_unk19A78;         // 0x19A78, fallback level index for GetLevelFile
+    int miLevelID;          // 0x19A78, fallback level index for GetLevelFile
     int m_unk19A7C;         // 0x19A7C, cleared by the constructor
     char _pad19A80[4];
     int m_unk19A84;         // 0x19A84, pause state word (switch in PauseCheck)
@@ -99,7 +99,7 @@ public:
     int m_unk19AB8;         // 0x19AB8, tally value shown in LevelClearDemo
     void *m_unk19ABC;       // 0x19ABC, FontNode of the tally line
     int m_unk19AC0;         // 0x19AC0, set to -1 by AttractDemo
-    void *m_unk19AC4;      // 0x19AC4, press-start FontNode, cleared by DeletePressStart
+    void *mpPress;         // 0x19AC4, press-start FontNode, cleared by DeletePressStart
     PMNode *m_unk19AC8;     // 0x19AC8, title mesh root loaded by LoadTitleMesh
     PMNode *m_unk19ACC;     // 0x19ACC, title animation node found by LoadTitleMesh
     PMNode *m_unk19AD0;     // 0x19AD0, copyright node found by LoadTitleMesh
@@ -112,8 +112,8 @@ public:
     void *m_unk19B04;       // 0x19B04, FontNode colored by RefreshOptionsValue (vibrate)
     void *m_unk19B08;       // 0x19B08, FontNode colored by RefreshOptionsValue (vibrate)
     char _pad19B0C[0x19B3C - 0x19B0C];
-    PMNode *m_unk19B3C;     // 0x19B3C, slider mesh scaled by the main music volume
-    PMNode *m_unk19B40;     // 0x19B40, slider mesh scaled by the effects volume
+    PMNode *mpMusicSlider;  // 0x19B3C, slider mesh scaled by the main music volume
+    PMNode *mpEffectSlider; // 0x19B40, slider mesh scaled by the effects volume
     int m_unk19B44;         // 0x19B44, cleared by the constructor
     int m_unk19B48;         // 0x19B48, cleared by the constructor
     int m_unk19B4C;         // 0x19B4C, cleared by the constructor

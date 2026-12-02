@@ -525,12 +525,12 @@ void MaximoMain::RefreshOptionsValue(MemorySetting *arg0, bool arg1) {
     if (m_unk19B44 == 1 || arg1) {
         MemorySettingBytes *mem = (MemorySettingBytes *)arg0;
         SetMainMusicRelVolume__6PSoundFUi(&gSound, (unsigned int)mem->m_unk4);
-        ScaleSet__6PMNodeFffff(m_unk19B3C, (float)mem->m_unk4 / 100.0f, 1.0f, 1.0f, 1.0f);
+        ScaleSet__6PMNodeFffff(mpMusicSlider, (float)mem->m_unk4 / 100.0f, 1.0f, 1.0f, 1.0f);
     }
     if (m_unk19B44 == 2 || arg1) {
         MemorySettingBytes *mem = (MemorySettingBytes *)arg0;
         SetEffectsRelVolume__6PSoundFUi(&gSound, (unsigned int)mem->m_unk5);
-        ScaleSet__6PMNodeFffff(m_unk19B40, (float)mem->m_unk5 / 100.0f, 1.0f, 1.0f, 1.0f);
+        ScaleSet__6PMNodeFffff(mpEffectSlider, (float)mem->m_unk5 / 100.0f, 1.0f, 1.0f, 1.0f);
     }
     if (m_unk19B44 == 3 || arg1) {
         MemorySettingBytes *mem = (MemorySettingBytes *)arg0;
@@ -590,11 +590,11 @@ int MaximoMain::Options() {
                 CdsAssert("MaximoMain.cpp", 0x14FB, "pMeshNode");
             }
             pList = (TVList *)((char *)pMesh + 0x14);
-            m_unk19B3C = (PMNode *)((pList->m_unk0 >= 2) ? pList->m_unk8[1] : 0);
-            m_unk19B40 = (PMNode *)((pList->m_unk0 != 0) ? pList->m_unk8[0] : 0);
-            ScaleSet__6PMNodeFffff(m_unk19B3C, (float)set.m_unk4 / 100.0f, 1.0f, 1.0f, 1.0f);
-            ScaleSet__6PMNodeFffff(m_unk19B40, (float)set.m_unk5 / 100.0f, 1.0f, 1.0f, 1.0f);
-            if (!(m_unk19B3C && m_unk19B40)) {
+            mpMusicSlider = (PMNode *)((pList->m_unk0 >= 2) ? pList->m_unk8[1] : 0);
+            mpEffectSlider = (PMNode *)((pList->m_unk0 != 0) ? pList->m_unk8[0] : 0);
+            ScaleSet__6PMNodeFffff(mpMusicSlider, (float)set.m_unk4 / 100.0f, 1.0f, 1.0f, 1.0f);
+            ScaleSet__6PMNodeFffff(mpEffectSlider, (float)set.m_unk5 / 100.0f, 1.0f, 1.0f, 1.0f);
+            if (!(mpMusicSlider && mpEffectSlider)) {
                 CdsAssert("MaximoMain.cpp", 0x1504, "mpMusicSlider && mpEffectSlider");
             }
             AddMeshLayer__9InterfaceFP6PMNode(gInterface, pMesh);
@@ -979,13 +979,13 @@ int MaximoMain::LoadGame() {
         if (result != -1) {
             switch (result) {
             case 0xB:
-                m_unk19A78 = gMC[0x22C];
-                if (m_unk19A78 >= 0x14) {
-                    m_unk19A78 = 0x13;
+                miLevelID = gMC[0x22C];
+                if (miLevelID >= 0x14) {
+                    miLevelID = 0x13;
                 }
                 return 1;
             }
-            m_unk19A78 = 0;
+            miLevelID = 0;
             return 0;
         }
         Render__9InterfaceFi(gInterface, 0);
@@ -1145,7 +1145,7 @@ void MaximoMain::InitPlayDemo(int arg0) {
     } else {
         entry = (int *)(DemoTable + m_unk19B54++ * 12);
     }
-    m_unk19A78 = entry[0];
+    miLevelID = entry[0];
     int value;
     if (arg0 == 2) {
         value = 0x1C20;
@@ -1239,9 +1239,9 @@ int MaximoMain::AttractDemo() {
 
 // FUNCTION: 0x00137EA0 DeletePressStart__10MaximoMainFv
 void MaximoMain::DeletePressStart() {
-    if (m_unk19AC4 != 0) {
-        ((FontManager *)(gInterface + 0x80))->RemoveText((FontNode *)m_unk19AC4);
-        m_unk19AC4 = 0;
+    if (mpPress != 0) {
+        ((FontManager *)(gInterface + 0x80))->RemoveText((FontNode *)mpPress);
+        mpPress = 0;
     }
 }
 
@@ -1252,18 +1252,18 @@ void MaximoMain::PressStart(int arg0) {
     unsigned int nMode = *(unsigned int *)pFont;
     int nFlag = *(int *)(gInterface + 0x1B8);
     if (nMode >= 2 && nFlag == 0) return;
-    if (m_unk19AC4 != 0) {
-        if (Find__6PArrayFPv(pFont, m_unk19AC4) < 0) m_unk19AC4 = 0;
+    if (mpPress != 0) {
+        if (Find__6PArrayFPv(pFont, mpPress) < 0) mpPress = 0;
     }
-    if (m_unk19AC4 == 0) {
+    if (mpPress == 0) {
         if (nMode != 0 && nFlag == 0) return;
         m_unk19AD4 = 0;
         char *pText = **(char ***)(pFont + 0x100);
-        m_unk19AC4 = DisplayString__11FontManagerFPcffi9FontColor9FontAlign(pFont, pText, 0.0f, (float)arg0, 0, 4, 1);
-        if (m_unk19AC4 == 0) CdsAssert("MaximoMain.cpp", 0x122E, "mpPress");
-        *(int *)((char *)m_unk19AC4 + 8) = 0;
+        mpPress = DisplayString__11FontManagerFPcffi9FontColor9FontAlign(pFont, pText, 0.0f, (float)arg0, 0, 4, 1);
+        if (mpPress == 0) CdsAssert("MaximoMain.cpp", 0x122E, "mpPress");
+        *(int *)((char *)mpPress + 8) = 0;
     }
-    float fAlpha = *(float *)((char *)m_unk19AC4 + 8);
+    float fAlpha = *(float *)((char *)mpPress + 8);
     int nState = m_unk19AD4;
     if (nState == 30) {
         fAlpha = fAlpha - 0.1f;
@@ -1274,7 +1274,7 @@ void MaximoMain::PressStart(int arg0) {
     } else {
         m_unk19AD4 = nState + 1;
     }
-    *(float *)((char *)m_unk19AC4 + 8) = fAlpha;
+    *(float *)((char *)mpPress + 8) = fAlpha;
 }
 
 // DRAFT: 0x00138110 GameSelect__10MaximoMainFv
@@ -1338,7 +1338,7 @@ int MaximoMain::GameSelect() {
                         s0 += 1;
                     }
                     s7 = s2;
-                    m_unk19A78 = 0;
+                    miLevelID = 0;
                     goto tail;
                 }
                 if (s4 & 0x50) {
@@ -1442,7 +1442,7 @@ void MaximoMain::MainGame() {
             break;
         case 1:
             ResetGameData__10MemoryCardFv(gMC);
-            m_unk19A78 = 0;
+            miLevelID = 0;
             m_unk19A74 = AttractDemo();
             break;
         case 2:
@@ -1517,7 +1517,7 @@ int MaximoMain::TextureViewer(MaximoMain::BonusGallery *arg0, int arg1)
     var_s0 = 0;
     var_s1 = 0;
     spAC = 0;
-    PResourceManager sp120;
+    PResourceManager mBonusResource;
     char sp1F0[64];
     spB0 = (FontManager *)(gInterface + 0x80);
     spCC = (FontNode *)spB0->DisplayString(0x26F, 0, 0, false);
@@ -1542,17 +1542,17 @@ int MaximoMain::TextureViewer(MaximoMain::BonusGallery *arg0, int arg1)
             gMC[var_s2 + 0x6B5] = 2;
             var_s6 = 0x3C;
             if ((var_s2 >= 0x12) && (var_s2 < 0x15)) {
-                UnloadGlobalResource__16PResourceManagerFv(&sp120);
+                UnloadGlobalResource__16PResourceManagerFv(&mBonusResource);
             } else {
-                UnloadGlobalResource__16PResourceManagerFv(&sp120);
+                UnloadGlobalResource__16PResourceManagerFv(&mBonusResource);
                 sprintf(sp1F0, "PSXDATA\\GAME\\BONUS%d.PAK", var_s2 + 1);
                 temp_s0 = *(int *)(MemMgr + 0x18);
                 *(int *)(MemMgr + 0x18) = 1;
-                ((LoadGlobalResource__16PResourceManagerFPCcb(&sp120, sp1F0, false) != 0) ? (void)0 : CdsAssert("MaximoMain.cpp", 0xF00, "0"));
+                ((LoadGlobalResource__16PResourceManagerFPCcb(&mBonusResource, sp1F0, false) != 0) ? (void)0 : CdsAssert("MaximoMain.cpp", 0xF00, "0"));
                 *(int *)(MemMgr + 0x18) = temp_s0;
-                ((sp120.GetNumResourcesOfType((eResourceTypes)4, true) != 0) ? (void)0 : CdsAssert("MaximoMain.cpp", 0xF04, "mBonusResource.GetNumResourcesOfType( RES_TEXTURE, true )"));
+                ((mBonusResource.GetNumResourcesOfType((eResourceTypes)4, true) != 0) ? (void)0 : CdsAssert("MaximoMain.cpp", 0xF04, "mBonusResource.GetNumResourcesOfType( RES_TEXTURE, true )"));
                 if (var_s1 < 0) {
-                    var_s1 = sp120.GetNumResourcesOfType((eResourceTypes)4, true) - 1;
+                    var_s1 = mBonusResource.GetNumResourcesOfType((eResourceTypes)4, true) - 1;
                 } else {
                     var_s1 = 0;
                 }
@@ -1621,7 +1621,7 @@ int MaximoMain::TextureViewer(MaximoMain::BonusGallery *arg0, int arg1)
             }
             if (var_s0 != 0) {
                 if (var_s1 < 0) {
-                    var_s1 = sp120.GetNumResourcesOfType((eResourceTypes)4, true) - 1;
+                    var_s1 = mBonusResource.GetNumResourcesOfType((eResourceTypes)4, true) - 1;
                 } else {
                     var_s1 = 0;
                 }
@@ -1652,7 +1652,7 @@ int MaximoMain::TextureViewer(MaximoMain::BonusGallery *arg0, int arg1)
                     show = true;
                 }
                 if (show) {
-                    temp_v0 = (int)sp120.GetResource(var_s1, (eResourceTypes)4, true);
+                    temp_v0 = (int)mBonusResource.GetResource(var_s1, (eResourceTypes)4, true);
                     if (temp_v0 == 0) {
                         var_s0 = 2;
                     } else {
@@ -1678,7 +1678,7 @@ int MaximoMain::TextureViewer(MaximoMain::BonusGallery *arg0, int arg1)
         }
         break;
     }
-    Unload__16PResourceManagerFv(&sp120);
+    Unload__16PResourceManagerFv(&mBonusResource);
     SetScreenMatrix__10PGfxEngineFP5PMat4(gGfxEng, gEng + 0x10);
     spB0->RemoveText(spCC);
     spB0->InitFrame();
@@ -2267,16 +2267,16 @@ int MaximoMain::LevelClearDemo() {
 
     switch (m_unk19AAC) {
     case 0:
-        m_unk19AC0 = m_unk19A78;
+        m_unk19AC0 = miLevelID;
         PSoundLevelClear__6PSoundFv(gSound);
         FadeOutAllMusic__6PSoundFUi(gSound, 1000);
         RemoveAll__11FontManagerFb(gInterface + 0x80, true);
         LevelClear__9InterfaceFv(gInterface);
-        SaveApparitionData__13EntityManagerFi((char *)this + 0x137E0, m_unk19A78);
-        if (LevelTable[0x7C + (m_unk19A78 << 7)] & 0x80) {
+        SaveApparitionData__13EntityManagerFi((char *)this + 0x137E0, miLevelID);
+        if (LevelTable[0x7C + (miLevelID << 7)] & 0x80) {
             m_unk19AAC = 6;
             FadeScreen__9InterfaceFffbQ29Interface10eFadeColor(gInterface, 255.0f, 4.25f, false, 0);
-            lvl = m_unk19A78;
+            lvl = miLevelID;
             if (lvl < 0x15) {
                 if ((signed char)gMC[0x2B0 + lvl * 0x31] < 0x64) {
                     gMC[0x2B0 + lvl * 0x31] = 0x64;
@@ -2286,7 +2286,7 @@ int MaximoMain::LevelClearDemo() {
             m_unk19AAC = 1;
             FadeScreen__9InterfaceFffbQ29Interface10eFadeColor(gInterface, 64.0f, 4.25f, false, 0);
             tbl = *(char **)(gInterface + 0x180);
-            ((FontManager *)(gInterface + 0x80))->DisplayString(m_unk19A78 + 0x270, -1, 0, false);
+            ((FontManager *)(gInterface + 0x80))->DisplayString(miLevelID + 0x270, -1, 0, false);
             ((FontManager *)(gInterface + 0x80))->DisplayString(0x10E, 0, 0, false);
             DisplayString__11FontManagerFPcffi9FontColor9FontAlign(gInterface + 0x80, *(char **)(tbl + (gMC[0x22F] + 0xD) * 0xC), 230.0f, 200.0f, 3, 7, 0);
             RES_POS = (float)*(int *)(tbl + 0xD00);
@@ -2294,7 +2294,7 @@ int MaximoMain::LevelClearDemo() {
             tally = CalculateTallyData__13EntityManagerFv((char *)this + 0x137E0) + (m_unk19AAC * 8);
             m_unk19AB4 = ((int *)tally)[0];
             m_unk19AB8 = ((int *)tally)[1];
-            if (LevelTable[0x75 + (m_unk19A78 << 7)] != 0) {
+            if (LevelTable[0x75 + (miLevelID << 7)] != 0) {
                 m_unk19AB4 = m_unk19AB4 + m_unk1932C;
                 if ((unsigned int)m_unk19AB4 >= 0x3E8) {
                     m_unk19AB4 = 0x3E7;
@@ -2366,7 +2366,7 @@ int MaximoMain::LevelClearDemo() {
                             snd = 0xFE;
                         }
                         PlaySoundUbiquitous__6PSoundFUi(gSound, snd);
-                        lvl = m_unk19A78;
+                        lvl = miLevelID;
                         if (lvl < 0x15 && (signed char)gMC[0x2B0 + lvl * 0x31] < (signed char)pct) {
                             gMC[0x2B0 + lvl * 0x31] = (unsigned char)pct;
                         }
@@ -2391,16 +2391,16 @@ int MaximoMain::LevelClearDemo() {
             Reset__13EntityManagerFb((char *)this + 0x137E0, true);
             Destroy__6PWorldFv(this);
             RemoveAllFogObjects__16PParticleManagerFv(gGfxEng + 0x154F00);
-            lvl = m_unk19A78;
+            lvl = miLevelID;
             if ((LevelTable[0x7C + (lvl << 7)] & 0x3F) == 0x16) {
                 UpdateHeader__10MemoryCardFUc(gMC, lvl & 0xFF);
                 PlayMovie__9MaxEngineFiiUi(this, 2, 0, 1);
                 PlayCredits();
                 m_unk19A70 = 8;
             } else {
-                m_unk19A78 = LevelTable[0x7C + (lvl << 7)] & 0x3F;
-                UpdateHeader__10MemoryCardFUc(gMC, m_unk19A78 & 0xFF);
-                m_unk19A70 = (m_unk19A78 != 0x14) ? 7 : 0;
+                miLevelID = LevelTable[0x7C + (lvl << 7)] & 0x3F;
+                UpdateHeader__10MemoryCardFUc(gMC, miLevelID & 0xFF);
+                m_unk19A70 = (miLevelID != 0x14) ? 7 : 0;
             }
             return 0;
         }
@@ -2426,7 +2426,7 @@ void *MaximoMain::GetLevelFile(int arg0) {
     int idx = arg0;
 
     if (idx < 0) {
-        idx = m_unk19A78;
+        idx = miLevelID;
     }
     if (idx < 0x15) {
         return LevelTable + (idx << 7);
@@ -2460,7 +2460,7 @@ int MaximoMain::InitCutSceneIfDialogReady() {
 // DRAFT: 0x0013D990 InitCutScene__10MaximoMainFv
 // note: 100 words differ; the original reads m_unk8724 through (char *)this+0x8724 into v1 and reloads it for the index test, and its clamp branches differ.
 void MaximoMain::InitCutScene() {
-    char *pLevel = (char *)LevelTable + (m_unk19A78 << 7);
+    char *pLevel = (char *)LevelTable + (miLevelID << 7);
     int nIndex;
     char *pEntry;
     char *pSlot;
@@ -2589,10 +2589,10 @@ loop_2:
     }
 block_13:
     nFlagS1 = *(unsigned char *)((char *)this + 0x137D8);
-    pLvl = (char *)LevelTable + (m_unk19A78 << 7);
+    pLvl = (char *)LevelTable + (miLevelID << 7);
     switch (m_unk19A70) {
     case 0:
-        if ((unsigned int)m_unk19A78 >= 0x15U) {
+        if ((unsigned int)miLevelID >= 0x15U) {
             CdsAssert("MaximoMain.cpp", 0x4BF, "miLevelID < sizeof(LevelTable) / sizeof(LevelFiles)");
         }
         m_unk19A7C = 0;
@@ -2621,7 +2621,7 @@ block_13:
         scePcStop();
         *(int *)((char *)this + 0x19A80) = 0;
         InitGameTimes();
-        LoadApparitionData__13EntityManagerFi((char *)this + 0x137E0, m_unk19A78);
+        LoadApparitionData__13EntityManagerFi((char *)this + 0x137E0, miLevelID);
         SpawnEditedInstances__13EntityManagerFPcb((char *)this + 0x137E0, *(char **)pLvl, true);
         *(float *)((char *)this + 0x18854) = (float)*(short *)(pLvl + 0x72);
         mbGlobalSleep__15EntityBaseClass = *(unsigned char *)(pLvl + 0x74);
@@ -2640,7 +2640,7 @@ block_13:
         } else {
             m_unk19A70 = 1;
             *((unsigned char *)this + 0x19A9C) = 0;
-            DisplayLevelName__9InterfaceFii(gInterface, m_unk19A78, 0xF0);
+            DisplayLevelName__9InterfaceFii(gInterface, miLevelID, 0xF0);
             bInit = 1;
         }
         ReturnControlOfIOPToMjln__6PSoundFv(gSound);
@@ -2816,7 +2816,7 @@ block_80:
             *(float *)(gGfxEng + 0x6A4) = fB * fB;
             if (*((unsigned char *)this + 0x19A9C) != 0) {
                 *((unsigned char *)this + 0x19A9C) = 0;
-                DisplayLevelName__9InterfaceFii(gInterface, m_unk19A78, 0xF0);
+                DisplayLevelName__9InterfaceFii(gInterface, miLevelID, 0xF0);
             }
         }
         goto block_80;
@@ -3075,7 +3075,7 @@ block_27:
         m_unk19A84 += 1;
         RemoveAll__11FontManagerFb(fm, true);
         FadeScreen__9InterfaceFffbQ29Interface10eFadeColor(gInterface, 0.0f, 8.5f, true, 0);
-        InitSaveGame__10MemoryCardFPQ26Player10PlayerDataib(gMC, (char *)m_unk1883C + 0x1D0, m_unk19A78, false);
+        InitSaveGame__10MemoryCardFPQ26Player10PlayerDataib(gMC, (char *)m_unk1883C + 0x1D0, miLevelID, false);
     block_61:
         return 3;
     case 9:
@@ -3142,7 +3142,7 @@ extern "C" MaximoMain *__ct__10MaximoMainFv(MaximoMain *volatile pThis)
     __ct__9MaxEngineFv(pThis);
     __ct__13EntityManagerFv((char *)pThis + 0x137E0);
     __ct__6CameraFv((char *)pThis + 0x19760);
-    pThis->m_unk19AC4 = 0;
+    pThis->mpPress = 0;
     pThis->m_unk19A7C = 0;
     pThis->m_unk19B54 = 0;
     pThis->m_unk19B58 = 0;
