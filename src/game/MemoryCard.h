@@ -59,7 +59,7 @@ public:
     int m_unk1C0;                   // 0x1C0 entry count bound for CheckFree, 0x40-byte entries from offset 0
     int m_unk1C4;                   // 0x1C4 loop counter used by CheckFree and CheckLoadData
     int m_unk1C8;                   // 0x1C8 must equal 0xB for SelectSlot to act
-    int m_unk1CC;                   // 0x1CC handle returned by the sceMcOpen path
+    int miFd;                       // 0x1CC handle returned by the sceMcOpen path
     int m_unk1D0;                   // 0x1D0 compared against 2 by CheckLoadData
     unsigned int m_unk1D4;          // 0x1D4 free-block count compared against the need computed by CheckFree
     int m_unk1D8;                   // 0x1D8 nonzero while a file operation is pending
@@ -130,7 +130,7 @@ public:
     char m_unk2320[0x3F64 - 0x2320]; // 0x2320 save block, indexed by byte offset in the memset and memcpy calls
     int m_unk3F64;                  // 0x3F64 checksum of the save block, compared by ProcessCommand
     int m_unk3F68;                 // 0x3F68 saved gInterface word 0x18D0, written by InitScreen
-    MemoryCardView *m_unk3F6C;      // 0x3F6C virtual interface, slot 0x18 called by LoadGame
+    MemoryCardView *mpSaveNode;     // 0x3F6C virtual interface, slot 0x18 called by LoadGame
     PMNode *m_unk3F70[6];           // 0x3F70 per-slot PMNode, indexed by m_unk210
     FontNode *m_unk3F88[6][2];      // 0x3F88 per-slot FontNode pair, indexed by m_unk210 (stride 8)
 };

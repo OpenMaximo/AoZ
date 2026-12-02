@@ -366,7 +366,7 @@ int MemoryCard::SelectSlot(unsigned int nArg) {
 int MemoryCard::ProcessCommand()
 {
     int sp9C;
-    char sp50[0x40];
+    char name[0x40];
     int temp_a0;
     int temp_a0_2;
     int temp_a0_4;
@@ -552,7 +552,7 @@ block_43:
     this->m_unk1E0 += 1;
     goto loop_93;
 block_44:
-    this->m_unk1CC = this->m_unk1C8;
+    this->miFd = this->m_unk1C8;
     if (this->m_unk1C8 < 0) {
         goto block_46;
     }
@@ -820,28 +820,28 @@ block_119:
     switch (temp_a2) {
     case -14:
     case -9:
-        sprintf(sp50, "%s%s", MaximoDir, MaximoDir);
+        sprintf(name, "%s%s", MaximoDir, MaximoDir);
         goto block_128;
     case -10:
         var_s2 = 3;
-        sprintf(sp50, "%s/%s", MaximoDir, (char *)iconSys + 0x184);
+        sprintf(name, "%s/%s", MaximoDir, (char *)iconSys + 0x184);
         goto block_128;
     case -11:
         var_s2 = 2;
-        sprintf(sp50, "%s/%s", MaximoDir, (char *)iconSys + 0x144);
+        sprintf(name, "%s/%s", MaximoDir, (char *)iconSys + 0x144);
         goto block_128;
     case -12:
         var_s2 = 1;
-        sprintf(sp50, "%s/%s", MaximoDir, (char *)iconSys + 0x104);
+        sprintf(name, "%s/%s", MaximoDir, (char *)iconSys + 0x104);
         goto block_128;
     case -13:
         var_s2 = 0;
-        sprintf(sp50, "%s/icon.sys", MaximoDir, 3);
+        sprintf(name, "%s/icon.sys", MaximoDir, 3);
         goto block_128;
     }
 block_126:
-    sprintf(sp50, "Invalid icon file ID %d", temp_a2, 3);
-    if (sp50 == 0) {
+    sprintf(name, "Invalid icon file ID %d", temp_a2, 3);
+    if (name == 0) {
         goto block_128;
     }
     CdsAssert("MemoryCard.cpp", 0x32A, "!name");
@@ -861,7 +861,7 @@ block_128:
     this->m_unk1E0 = temp_v1_10 + 5;
     goto loop_93;
 block_132:
-    if (sceMcOpen(0, 0, sp50, var_s3) == 0) {
+    if (sceMcOpen(0, 0, name, var_s3) == 0) {
         goto block_135;
     }
     printf("sceMcOpen() error\n");
@@ -870,31 +870,31 @@ block_135:
     this->DisplayMCText(!(var_s3 & 2) ? 0x43 : 0x3A);
     goto block_248;
 block_136:
-    if (this->m_unk1CC >= 0) {
+    if (this->miFd >= 0) {
         goto block_138;
     }
     CdsAssert("MemoryCard.cpp", 0x33E, "miFd >= 0");
 block_138:
-    if (sceMcClose(this->m_unk1CC) == 0) {
+    if (sceMcClose(this->miFd) == 0) {
         goto block_248;
     }
     printf("sceMcClose() error\n");
     goto block_248;
 block_140:
-    if (this->m_unk1CC >= 0) {
+    if (this->miFd >= 0) {
         goto block_142;
     }
     CdsAssert("MemoryCard.cpp", 0x344, "miFd >= 0");
 block_142:
     this->m_unk1E8 = 0x1C48;
     memset((char *)this + 0x2320, 0, 0x1C48);
-    if (sceMcRead(this->m_unk1CC, (char *)this + 0x2320, this->m_unk1E8) == 0) {
+    if (sceMcRead(this->miFd, (char *)this + 0x2320, this->m_unk1E8) == 0) {
         goto block_248;
     }
     printf("sceMcRead() error\n");
     goto block_248;
 block_144:
-    if (this->m_unk1CC >= 0) {
+    if (this->miFd >= 0) {
         goto block_146;
     }
     CdsAssert("MemoryCard.cpp", 0x34D, "miFd >= 0");
@@ -930,7 +930,7 @@ block_146:
 block_153:
     CdsAssert("MemoryCard.cpp", 0x368, "0");
 block_154:
-    if (sceMcWrite(this->m_unk1CC, var_s2_2, this->m_unk1E8) == 0) {
+    if (sceMcWrite(this->miFd, var_s2_2, this->m_unk1E8) == 0) {
         goto block_248;
     }
     printf("sceMcWrite() error\n");
@@ -950,8 +950,8 @@ block_158:
 block_161:
     memset(this, 0, 0x1C0);
     this->m_unk1C0 = -1;
-    sprintf(sp50, "%s/*", MaximoDir);
-    if (sceMcGetDir(0, 0, sp50, 0) == 0) {
+    sprintf(name, "%s/*", MaximoDir);
+    if (sceMcGetDir(0, 0, name, 0) == 0) {
         goto block_248;
     }
     printf("sceMcGetDir() error\n");
@@ -1447,7 +1447,7 @@ void MemoryCard::IssueCommand(const char *pCmd) {
 
 // FUNCTION: 0x00151D40 LoadGame__10MemoryCardFv
 int MemoryCard::LoadGame() {
-    m_unk3F6C->Slot4(0, 0, 0, 0.0f, 1.0f);
+    mpSaveNode->Slot4(0, 0, 0, 0.0f, 1.0f);
     int nResult = ProcessCommand();
     switch (nResult) {
     case 11:
@@ -1483,7 +1483,7 @@ void MemoryCard::InitLoadGame() {
 // DRAFT: 0x00151E90 SaveGame__10MemoryCardFv
 // note: 143 words; original frame 0xA0 saves s0-s5 and f20, ours 0x70 saves s0-s2 with this in s1 (orig s2). Tried goto nine (146->143), buf hoist and nSlot/pFont order (no change).
 int MemoryCard::SaveGame() {
-    m_unk3F6C->Slot4(0, 0, 0, 0.0f, 1.0f);
+    mpSaveNode->Slot4(0, 0, 0, 0.0f, 1.0f);
     int nRet = ProcessCommand();
     if (nRet == 9) goto nine;
     if (nRet == 0xC) goto countdown_tick;
@@ -1598,25 +1598,25 @@ void MemoryCard::DeleteScreen() {
 // FUNCTION: 0x001524E0 InitScreen__10MemoryCardFv
 void MemoryCard::InitScreen() {
     char *pEng = gEng + 0x188A4;
-    m_unk3F6C = (MemoryCardView *)GetResource__16PResourceManagerFUib(pEng, 0x810003E5, 0);
-    if (m_unk3F6C == 0) {
+    mpSaveNode = (MemoryCardView *)GetResource__16PResourceManagerFUib(pEng, 0x810003E5, 0);
+    if (mpSaveNode == 0) {
         CdsAssert("MemoryCard.cpp", 0x15A, "mpSaveNode");
     }
     void *pNode = GetResource__16PResourceManagerFUib(pEng, 0x820006AE, 0);
-    ((PMNodeView *)m_unk3F6C)->Slot20(pNode);
-    AddMeshLayer__9InterfaceFP6PMNode(gInterface, m_unk3F6C);
+    ((PMNodeView *)mpSaveNode)->Slot20(pNode);
+    AddMeshLayer__9InterfaceFP6PMNode(gInterface, mpSaveNode);
     m_unk3F68 = *(int *)(gInterface + 0x1C0);
     *(int *)(gInterface + 0x1C0) = 0xC9;
     for (int i = 0; i < 6; i++) {
-        m_unk3F70[i] = (PMNode *)Find__6PMNodeFUi(m_unk3F6C, SlotNames[i]);
+        m_unk3F70[i] = (PMNode *)Find__6PMNodeFUi(mpSaveNode, SlotNames[i]);
         m_unk3F88[i][0] = 0;
         m_unk3F88[i][1] = 0;
     }
-    void *pFind = Find__6PMNodeFUi(m_unk3F6C, 0xBBCD34F9);
+    void *pFind = Find__6PMNodeFUi(mpSaveNode, 0xBBCD34F9);
     if (pFind != 0) {
         ScaleSet__6PMNodeFffff(pFind, BoxSize[*(signed char *)(gInterface + 0x93)], 1.0f, 1.0f, 1.0f);
     }
-    ((PMNodeView *)m_unk3F6C)->Animate(0.0f, 1.0f, 0, 0, false);
+    ((PMNodeView *)mpSaveNode)->Animate(0.0f, 1.0f, 0, 0, false);
 }
 
 // DRAFT: 0x00152670 Init__10MemoryCardFv
