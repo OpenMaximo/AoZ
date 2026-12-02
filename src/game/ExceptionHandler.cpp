@@ -7,7 +7,7 @@ extern "C" int printf(const char *, ...);
 void ExceptionCleanup();
 void DisplayExceptionMessage(char *pMsg, bool bFatal, bool bReboot);
 
-// DRAFT: 0x0020C240 bus_exception_handler_load_or_store__FUiUiUiUiUiP1 unscored
+// FUNCTION: 0x0020C240 bus_exception_handler_load_or_store__FUiUiUiUiUiP1
 void bus_exception_handler_load_or_store(unsigned int a, unsigned int b, unsigned int pc, unsigned int d, unsigned int e, ExceptionContext *ctx)
 {
     ExceptionCleanup();
@@ -17,7 +17,7 @@ void bus_exception_handler_load_or_store(unsigned int a, unsigned int b, unsigne
     DisplayExceptionMessage(gszErrorBuf, true, false);
 }
 
-// DRAFT: 0x0020C2C0 bus_exception_handler_fetch__FUiUiUiUiUiP1 unscored
+// FUNCTION: 0x0020C2C0 bus_exception_handler_fetch__FUiUiUiUiUiP1
 void bus_exception_handler_fetch(unsigned int a, unsigned int b, unsigned int pc, unsigned int d, unsigned int e, ExceptionContext *ctx)
 {
     ExceptionCleanup();
@@ -27,7 +27,7 @@ void bus_exception_handler_fetch(unsigned int a, unsigned int b, unsigned int pc
     DisplayExceptionMessage(gszErrorBuf, true, false);
 }
 
-// DRAFT: 0x0020C340 address_exception_handler_store__FUiUiUiUiUiP1 unscored
+// FUNCTION: 0x0020C340 address_exception_handler_store__FUiUiUiUiUiP1
 void address_exception_handler_store(unsigned int a, unsigned int b, unsigned int pc, unsigned int d, unsigned int e, ExceptionContext *ctx)
 {
     ExceptionCleanup();
@@ -37,7 +37,7 @@ void address_exception_handler_store(unsigned int a, unsigned int b, unsigned in
     DisplayExceptionMessage(gszErrorBuf, true, false);
 }
 
-// DRAFT: 0x0020C3C0 address_exception_handler_load_or_fetch__FUiUiUiUiUiP1 unscored
+// FUNCTION: 0x0020C3C0 address_exception_handler_load_or_fetch__FUiUiUiUiUiP1
 void address_exception_handler_load_or_fetch(unsigned int a, unsigned int b, unsigned int pc, unsigned int d, unsigned int e, ExceptionContext *ctx)
 {
     ExceptionCleanup();
@@ -47,7 +47,7 @@ void address_exception_handler_load_or_fetch(unsigned int a, unsigned int b, uns
     DisplayExceptionMessage(gszErrorBuf, true, false);
 }
 
-// DRAFT: 0x0020C440 tlb_exception_handler_store__FUiUiUiUiUiP1 unscored
+// FUNCTION: 0x0020C440 tlb_exception_handler_store__FUiUiUiUiUiP1
 void tlb_exception_handler_store(unsigned int a, unsigned int b, unsigned int pc, unsigned int d, unsigned int e, ExceptionContext *ctx)
 {
     ExceptionCleanup();
