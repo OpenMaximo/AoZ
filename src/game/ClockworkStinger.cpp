@@ -9,7 +9,6 @@
 #include "MathAPI.h"
 
 // TODO(header): foreign declarations
-// MathAPI::Distance, DistanceXZ, GetRelAngleYToPoint and GetForwardVector are declared non-static, but the original calls them without a this pointer.
 extern char ClockworkStinger_HitSpinSeq[];
 extern char ClockworkStinger_HitFlippedSeq[];
 extern char ClockworkStinger_StruggleUpSeq[];
@@ -19,12 +18,8 @@ extern char ClockworkStinger_HitJuggleFinalSeq[];
 extern "C" void *memcpy(void *, const void *, unsigned int);
 // EntityBaseClass.h declares RequestAttack as void; the original returns int.
 extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *, void *, unsigned int);
-extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(MathAPI *, float (*)[4]);
 // FastMath.h declares FastMath_Fabs with C linkage; the original links the C++ mangled name.
 extern "C" float FastMath_Fabs__Ff(float f);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(void *, void *);
-extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, void *);
-extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *, float *);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
 extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float t);
@@ -94,16 +89,16 @@ int ClockworkStinger::GetSequenceState() {
 
 // FUNCTION: 0x001E66D0 IsStalled__16ClockworkStingerFfPA4_f
 int ClockworkStinger::IsStalled(float arg0, float (*arg1)[4]) {
-    MathAPI *pRef;
+    float (*pRef)[4];
     float d1;
     float d2;
     if (m_unk3C != 0) {
-        pRef = (MathAPI *)((char *)m_unk3C + 0x80);
+        pRef = (float (*)[4])((char *)m_unk3C + 0x80);
     } else {
-        pRef = (MathAPI *)((char *)this + 0x190);
+        pRef = (float (*)[4])((char *)this + 0x190);
     }
-    d1 = DistanceXZ__7MathAPIFPA4_fPA4_f((MathAPI *)((char *)this + 0x220), arg1);
-    d2 = DistanceXZ__7MathAPIFPA4_fPA4_f(pRef, arg1);
+    d1 = MathAPI::DistanceXZ((float (*)[4])((char *)this + 0x220), arg1);
+    d2 = MathAPI::DistanceXZ(pRef, arg1);
     return (FastMath_Fabs__Ff(d1 - d2) <= arg0) ? 1 : 0;
 }
 
@@ -124,8 +119,8 @@ int ClockworkStinger::MoveTo(float (*arg0)[4]) {
     *(u_long128 *)sp50 = *(u_long128 *)arg0;
     s1 = *(char **)((char *)m_unk38 + 0xE4);
     pr = m_unk3C ? (char *)m_unk3C + 0x80 : (char *)this + 0x190;
-    f20 = DistanceXZ__7MathAPIFPA4_fPA4_f((MathAPI *)sp50, (float (*)[4])pr);
-    if ((m_iType == 0 || m_unk244 != 1) && !(Distance__7MathAPIFPA4_fPA4_f((char *)this + 0x200, sp50) <= m_unk1D4)) {
+    f20 = MathAPI::DistanceXZ((float (*)[4])sp50, (float (*)[4])pr);
+    if ((m_iType == 0 || m_unk244 != 1) && !(MathAPI::Distance((float (*)[4])((char *)this + 0x200), (float (*)[4])sp50) <= m_unk1D4)) {
         sceVu0SubVector(sp50, sp50, (float *)((char *)this + 0x200));
         sceVu0Normalize(sp50, sp50);
         sceVu0ScaleVector(sp50, sp50, m_unk1D4);
@@ -133,7 +128,7 @@ int ClockworkStinger::MoveTo(float (*arg0)[4]) {
     }
     if (s1 != 0) {
         *(u_long128 *)sp80 = *(u_long128 *)(s1 + 0x10);
-        GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, sp60);
+        MathAPI::GetForwardVector((EntityBaseClass *)this, sp60);
         pr = m_unk3C ? (char *)m_unk3C + 0x80 : (char *)this + 0x190;
         sceVu0SubVector(sp70, sp50, (float *)pr);
         sceVu0Normalize(sp60, sp60);
@@ -170,12 +165,12 @@ void ClockworkStinger::DetermineStateChange() {
     s0 = 3;
     pn = *(PMNode **)((char *)EntityManager::mPlayerAPI + 0x3C);
     pr = pn ? (char *)pn + 0x80 : (char *)EntityManager::mPlayerAPI + 0x190;
-    f20 = Distance__7MathAPIFPA4_fPA4_f((char *)this + 0x200, pr);
+    f20 = MathAPI::Distance((float (*)[4])((char *)this + 0x200), (float (*)[4])pr);
     pn = *(PMNode **)((char *)EntityManager::mPlayerAPI + 0x3C);
     pr = pn ? (char *)pn + 0x80 : (char *)EntityManager::mPlayerAPI + 0x190;
     tn = (PMNode *)m_unk3C;
     tr = tn ? (char *)tn + 0x80 : (char *)this + 0x190;
-    f21 = Distance__7MathAPIFPA4_fPA4_f(tr, pr);
+    f21 = MathAPI::Distance((float (*)[4])tr, (float (*)[4])pr);
     if (m_iType == 0) {
         if (m_unk240 == 0) {
             if (f21 <= 5.0f && m_unk258 == 0 && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, (char *)EntityManager::mPlayerAPI, 0) != 0) {
@@ -195,7 +190,7 @@ void ClockworkStinger::DetermineStateChange() {
     } else {
         pn = *(PMNode **)((char *)EntityManager::mPlayerAPI + 0x3C);
         pr = pn ? (char *)pn + 0x80 : (char *)EntityManager::mPlayerAPI + 0x190;
-        angle = GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pr);
+        angle = MathAPI::GetRelAngleYToPoint((EntityBaseClass *)this, (float (*)[4])pr);
         if (f21 <= 15.0f) {
             s0 = 4;
             if (FastMath_Fabs__Ff(angle) <= 55.0f) {
@@ -451,7 +446,7 @@ void ClockworkStinger::Execute()
             vec[1] = m_unk1BC;
             vec[2] = m_unk1C0;
             if (m_iType == 1) {
-                if (Distance__7MathAPIFPA4_fPA4_f(vec, CS_TARGET((char *)EntityManager::mPlayerAPI)) <= m_unk1C4) {
+                if (MathAPI::Distance((float (*)[4])vec, (float (*)[4])CS_TARGET((char *)EntityManager::mPlayerAPI)) <= m_unk1C4) {
                     if (m_unkD4 == 0) {
                         m_unkD4 = (char *)new Shadow((Shadow::ShadowType)1, 0x87000007);
                     }
@@ -470,7 +465,7 @@ void ClockworkStinger::Execute()
                     return;
                 }
             }
-            if (Distance__7MathAPIFPA4_fPA4_f(vec, CS_TARGET((char *)EntityManager::mPlayerAPI)) > m_unk1C4) return;
+            if (MathAPI::Distance((float (*)[4])vec, (float (*)[4])CS_TARGET((char *)EntityManager::mPlayerAPI)) > m_unk1C4) return;
             if (m_unkD4 == 0) {
                 m_unkD4 = (char *)new Shadow((Shadow::ShadowType)1, 0x87000007);
             }
