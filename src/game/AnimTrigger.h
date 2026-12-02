@@ -2,24 +2,19 @@
 #define ANIMTRIGGER_H
 
 #include "types.h"
+#include "EntityBaseClass.h"
 
-// AnimTrigger derives from EntityBaseClass at offset 0; the base is not
-// declared here, so members are named by their offset from the object start.
-class AnimTrigger {
+// EntityBaseClass occupies 0x000..0x18F; AnimTrigger adds its fields from 0x190 on.
+class AnimTrigger : public EntityBaseClass {
 public:
+    AnimTrigger();
+    virtual ~AnimTrigger();
     void Execute();
     const char *GetClassName();
     int NeedsToBeWoken();
     int GetWokenVarPos();
     void SetEditableVars(char *);
 
-    void *m_unk0;               // 0x000 vtable pointer (inherited from EntityBaseClass)
-    int m_unk4;                 // 0x004 passed to the TriggerSystem constructor
-    char _pad008[0x20 - 0x08];
-    int m_unk20;                // 0x020 Execute runs only while this is -1
-    char _pad024[0x3C - 0x24];
-    void *m_unk3C;              // 0x03C optional object; +0x80 is used as a float[4] when set
-    char _pad040[0x190 - 0x40];
     float m_unk190[4];          // 0x190 float[4] used when m_unk3C is null
     char _pad1A0[0x1B0 - 0x1A0];
     float m_unk1B0;             // 0x1B0 float argument to the TriggerSystem constructor
