@@ -26,10 +26,10 @@ public:
     char _pad190[0x20];
     int m_unk1B0;                   // 0x1B0 compared against 2 by OnAttackEvent
     float m_unk1B4;                 // 0x1B4 written by Execute
-    void *m_unk1B8;                 // 0x1B8
-    EntityBaseClass *m_unk1BC;      // 0x1BC cleared by constructor
+    void *mpParent;                 // 0x1B8
+    EntityBaseClass *mParentRef;   // 0x1BC cleared by constructor
     void *m_unk1C0;                 // 0x1C0 cleared by constructor
-    unsigned int m_unk1C4;          // 0x1C4 cleared by constructor, DeleteEffect handle
+    unsigned int mSpark;             // 0x1C4 cleared by constructor, DeleteEffect handle
     unsigned int m_unk1C8;          // 0x1C8 cleared by constructor, Destroy handle
     unsigned int m_unk1CC;          // 0x1CC cleared by constructor, Destroy handle
     unsigned int m_unk1D0;          // 0x1D0 cleared by constructor, StopSoundBySoundRef reference

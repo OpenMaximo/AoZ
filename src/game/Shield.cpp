@@ -224,11 +224,11 @@ void Shield::OnAttackEvent(EntityBaseClass *arg0, int arg1) {
                 switch (arg1) {
                 case 2:
                 case 1:
-                    GameVarAdd__6PlayerFUiii(m_unk1B8, 0x12, 1, 0);
+                    GameVarAdd__6PlayerFUiii(mpParent, 0x12, 1, 0);
                     break;
                 case 4:
                 case 3:
-                    ExtendCombo__6PlayerFv(m_unk1B8);
+                    ExtendCombo__6PlayerFv(mpParent);
                     break;
                 }
                 objType = (arg0->m_unk166 == 0) ? 4 : 2;
@@ -266,27 +266,27 @@ int Shield::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int arg2, unsig
 // FUNCTION: 0x00168760 ShieldDistance__6ShieldFPA4_f
 float Shield::ShieldDistance(float (*arg0)[4]) {
     char *var_v0;
-    void *temp_v0;
+    void *apParent;
 
     if (m_unk1DB != 0) {
-        var_v0 = *(char **)((char *)m_unk1B8 + 0x28C);
+        var_v0 = *(char **)((char *)mpParent + 0x28C);
     } else {
         var_v0 = 0;
     }
     if (var_v0 != 0) {
         *(u_long128 *)arg0 = *(u_long128 *)(var_v0 + 0x70);
     } else {
-        if (m_unk1BC == 0) {
+        if (mParentRef == 0) {
             CdsAssert("Shield.cpp", 0x193, "mParentRef");
         }
-        temp_v0 = ApparitionIsValid__15EntityBaseClassFUi((unsigned int)m_unk1BC);
-        if (temp_v0 == 0) {
+        apParent = ApparitionIsValid__15EntityBaseClassFUi((unsigned int)mParentRef);
+        if (apParent == 0) {
             return 0.0f;
         }
-        if (m_unk1B8 != temp_v0) {
+        if (mpParent != apParent) {
             CdsAssert("Shield.cpp", 0x19C, "mpParent == apParent");
         }
-        *(u_long128 *)arg0 = *(u_long128 *)(*(char **)((char *)m_unk1B8 + 0x3C) + 0x80);
+        *(u_long128 *)arg0 = *(u_long128 *)(*(char **)((char *)mpParent + 0x3C) + 0x80);
         arg0[0][1] += 2.0f;
     }
     sceVu0SubVector(arg0, arg0, m_unk3C + 0x80);
@@ -341,7 +341,7 @@ void Shield::Execute() {
         break;
     case 1:
         if (m_unk1DB != 0) {
-            if ((*(unsigned short *)((char *)m_unk1B8 + 0x1B0) & 0x200) == 0) {
+            if ((*(unsigned short *)((char *)mpParent + 0x1B0) & 0x200) == 0) {
                 SetState__15EntityBaseClassFi(this, 2);
                 SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 5, 0);
                 m_unk1C0 = CreateGhost__9EffectAPIFP9PMeshNode(mEffectAPI__13EntityManager, m_unk3C);
@@ -375,7 +375,7 @@ void Shield::Execute() {
 // FUNCTION: 0x00168BF0 HoverCheck__6ShieldFv
 int Shield::HoverCheck() {
     if (m_unk1D9 != 0) {
-        if (*(unsigned short *)((char *)m_unk1B8 + 0x1B2) & 0x200) {
+        if (*(unsigned short *)((char *)mpParent + 0x1B2) & 0x200) {
             void *tmp = m_unk1C0;
             if (tmp != 0) {
                 ((char *)tmp)[0x9F] = 1;
@@ -401,18 +401,18 @@ void Shield::InitShield(EntityBaseClass *arg0, float arg1, float (*arg2)[4], flo
     int nRadius;
     char *pNode;
 
-    m_unk1B8 = arg0;
-    m_unk1BC = (EntityBaseClass *)((EntityBaseClass *)m_unk1B8)->m_unk04;
+    mpParent = arg0;
+    mParentRef = (EntityBaseClass *)((EntityBaseClass *)mpParent)->m_unk04;
     if (arg0->m_unk08 == 3) {
         m_unk1DB = 1;
-        SetFlyingShield__6PlayerFP6Shield(m_unk1B8, this);
+        SetFlyingShield__6PlayerFP6Shield(mpParent, this);
         m_unkE8 = 3;
         m_unk10C |= 0x021A1E01;
         LoadMesh__15EntityBaseClassFUibb(this, 0x81000003, 0, 1);
     } else {
         m_unkE8 = 0xB;
         m_unk10C |= 0x021B1902;
-        switch (((EntityBaseClass *)m_unk1B8)->m_unk08) {
+        switch (((EntityBaseClass *)mpParent)->m_unk08) {
         case 0x72:
             break;
         default:
@@ -424,7 +424,7 @@ void Shield::InitShield(EntityBaseClass *arg0, float arg1, float (*arg2)[4], flo
         default:
             CdsAssert("Shield.cpp", 0x90, "bHover == false");
         }
-        UpdateShieldStatus__15ClockworkMaximoFP6Shield(m_unk1B8, this);
+        UpdateShieldStatus__15ClockworkMaximoFP6Shield(mpParent, this);
         LoadMesh__15EntityBaseClassFUibb(this, 0x0100043D, 0, 1);
     }
     m_unk1B4 = arg1;
@@ -489,11 +489,11 @@ void Shield::InitShield(EntityBaseClass *arg0, float arg1, float (*arg2)[4], flo
     }
     if (nId != 0) {
         char *pFx;
-        m_unk1C4 = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(mEffectAPI__13EntityManager, nId, nId2, 0, 0, this, 0.5f, false, 0, false);
-        if (m_unk1C4 == 0) {
+        mSpark = CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(mEffectAPI__13EntityManager, nId, nId2, 0, 0, this, 0.5f, false, 0, false);
+        if (mSpark == 0) {
             CdsAssert("Shield.cpp", 0xDC, "mSpark");
         }
-        pFx = (char *)EffectValid__9EffectAPIFUi(mEffectAPI__13EntityManager, m_unk1C4);
+        pFx = (char *)EffectValid__9EffectAPIFUi(mEffectAPI__13EntityManager, mSpark);
         if (pFx == 0) {
             CdsAssert("Shield.cpp", 0xDE, "pSpark");
         }
@@ -566,9 +566,9 @@ void Shield::DeleteShield() {
         ((unsigned int *)tmp)[1] = 0;
         m_unk1C0 = 0;
     }
-    if (m_unk1C4 != 0) {
-        DeleteEffect__9EffectAPIFUi(mEffectAPI__13EntityManager, m_unk1C4);
-        m_unk1C4 = 0;
+    if (mSpark != 0) {
+        DeleteEffect__9EffectAPIFUi(mEffectAPI__13EntityManager, mSpark);
+        mSpark = 0;
     }
     Destroy__16PParticleManagerFUi(gGfxEng + 0x154F00, m_unk1C8);
     Destroy__16PParticleManagerFUi(gGfxEng + 0x154F00, m_unk1CC);
@@ -591,9 +591,9 @@ extern "C" void *__dt__6ShieldFv(void *pThis, short nFlag) {
             ((unsigned int *)tmp)[1] = 0;
             self->m_unk1C0 = 0;
         }
-        if (self->m_unk1C4 != 0) {
-            DeleteEffect__9EffectAPIFUi(mEffectAPI__13EntityManager, self->m_unk1C4);
-            self->m_unk1C4 = 0;
+        if (self->mSpark != 0) {
+            DeleteEffect__9EffectAPIFUi(mEffectAPI__13EntityManager, self->mSpark);
+            self->mSpark = 0;
         }
         if (self->m_unk1DB != 0) {
             void *eng = *(void **)(gEng + 0x1883C);
@@ -601,9 +601,9 @@ extern "C" void *__dt__6ShieldFv(void *pThis, short nFlag) {
                 SetFlyingShield__6PlayerFP6Shield(eng, 0);
             }
         } else {
-            if (self->m_unk1B8 != 0) {
-                if (ApparitionIsValid__15EntityBaseClassFUi((unsigned int)self->m_unk1BC) != 0) {
-                    UpdateShieldStatus__15ClockworkMaximoFP6Shield(self->m_unk1B8, 0);
+            if (self->mpParent != 0) {
+                if (ApparitionIsValid__15EntityBaseClassFUi((unsigned int)self->mParentRef) != 0) {
+                    UpdateShieldStatus__15ClockworkMaximoFP6Shield(self->mpParent, 0);
                 }
             }
         }
@@ -627,10 +627,10 @@ Shield::Shield() : EntityBaseClass((LoadClass)5, 1) {
     m_unk1D4 = 0;
     m_unk1DA = 0;
     m_unk1C0 = 0;
-    m_unk1C4 = 0;
+    mSpark = 0;
     m_unk1C8 = 0;
     m_unk1CC = 0;
     m_unk1D0 = 0;
     m_unk1DB = 0;
-    m_unk1BC = 0;
+    mParentRef = 0;
 }
