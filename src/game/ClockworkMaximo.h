@@ -42,7 +42,7 @@ public:
     void UpdateShieldStatus(Shield *arg0);
     void ThrowShield();
     bool TargetFacingUs();
-    bool FacingTarget(EntityBaseClass *arg0);
+    bool FacingTarget(EntityBaseClass *thepTarget);
     void FaceHit(EntityBaseClass *arg0);
     bool IsMoving();
     bool StopMoving();
@@ -77,10 +77,10 @@ public:
     char _pad01C[0x20 - 0x1C];
     int m_unk20;                    // 0x020
     char _pad024[0x38 - 0x24];
-    ClockworkMaximoState *m_unk38;  // 0x038
+    ClockworkMaximoState *mpPhysics;  // 0x038
     int m_unk3C;                    // 0x03C
     char _pad040[0xD4 - 0x40];
-    Shadow *m_unkD4;                // 0x0D4 (lw/sw in the original)
+    Shadow *mpShadow;                // 0x0D4 (lw/sw in the original)
     char _pad0D8[0xE9 - 0xD8];
     unsigned char m_unkE9;          // 0x0E9 (lbu in the original)
     char _pad0EA[0xF8 - 0xEA];
@@ -146,7 +146,7 @@ public:
     int m_unk274;                   // 0x274
     int m_unk278;                   // 0x278
     char m_unk27C;                  // 0x27C
-    Shield *m_unk280;               // 0x280
+    Shield *mpShield;               // 0x280
     int m_unk284;                   // 0x284 cleared by the constructor
     int m_unk288;                   // 0x288 cleared by the constructor
     unsigned char m_unk28C;         // 0x28C cleared by the constructor

@@ -251,7 +251,7 @@ bool ClockworkMaximo::IsMoving() {
 
 // FUNCTION: 0x00210600 FootStepSound__15ClockworkMaximoFUi
 void ClockworkMaximo::FootStepSound(unsigned int arg0) {
-    ClockworkMaximoState *temp = m_unk38;
+    ClockworkMaximoState *temp = mpPhysics;
     unsigned int snd;
 
     if (temp->m_unk108 & 0x200) {
@@ -308,33 +308,33 @@ void ClockworkMaximo::UpdateShieldStatus(Shield *arg0) {
         } else {
             AttachWeapon(WEAPON_TYPE_1);
         }
-        if (arg0 == 0 && m_unk280 != 0) {
+        if (arg0 == 0 && mpShield != 0) {
             SetState__15EntityBaseClassFi(this, 0x11);
         }
     }
-    m_unk280 = arg0;
+    mpShield = arg0;
 }
 
 // FUNCTION: 0x00210830 ThrowShield__15ClockworkMaximoFv
 void ClockworkMaximo::ThrowShield() {
-    if (m_unk280 != 0) {
+    if (mpShield != 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA69, "mpShield == NULL");
     }
-    m_unk280 = (Shield *)Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 5, false, 0);
-    if (m_unk280 == 0) {
+    mpShield = (Shield *)Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 5, false, 0);
+    if (mpShield == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA6C, "mpShield");
     }
-    void *pSkel = (void *)m_unk3C;
-    if (pSkel == 0) {
+    void *apSkeleton = (void *)m_unk3C;
+    if (apSkeleton == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA76, "apSkeleton");
     }
-    void *pBone = Find__6PMNodeFUi(pSkel, 0x6499DC24);
-    if (pBone == 0) {
+    void *apBone = Find__6PMNodeFUi(apSkeleton, 0x6499DC24);
+    if (apBone == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA79, "apBone");
     }
     float sp30[4];
     float sp40[4];
-    *(u_long128 *)sp40 = *(u_long128 *)((char *)pBone + 0x70);
+    *(u_long128 *)sp40 = *(u_long128 *)((char *)apBone + 0x70);
     ClockworkMaximo *pTarget = GetTarget();
     if (pTarget == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA7E, "pTarget");
@@ -356,12 +356,12 @@ void ClockworkMaximo::ThrowShield() {
     } else {
         pSrc2 = (float *)((char *)this + 0x1A0);
     }
-    ClockworkMaximoState *pState = m_unk38;
+    ClockworkMaximoState *pState = mpPhysics;
     float yaw = Round180__Ff(pSrc2[1]);
     pState->m_unk11C = yaw;
     sp30[3] = 1.0f;
-    InitShield__6ShieldFP15EntityBaseClassfPA4_fPA4_fUiPbi(m_unk280, this, 22.142857f, (float (*)[4])sp40, (float (*)[4])sp30, 0, (bool *)0, 0);
-    Shield *pShield = m_unk280;
+    InitShield__6ShieldFP15EntityBaseClassfPA4_fPA4_fUiPbi(mpShield, this, 22.142857f, (float (*)[4])sp40, (float (*)[4])sp30, 0, (bool *)0, 0);
+    Shield *pShield = mpShield;
     char *pDst = *(char **)((char *)pShield + 0x38);
     float *pPos = (float *)((char *)m_unk3C + 0x80);
     sp40[0] = pPos[0];
@@ -387,9 +387,9 @@ void ClockworkMaximo::SetShockwave() {
 
 // FUNCTION: 0x00210AF0 DetachWeapon__15ClockworkMaximoFQ215ClockworkMaximo11WEAPON_TYPE
 void ClockworkMaximo::DetachWeapon(WEAPON_TYPE arg0) {
-    int pNode = m_unk3C;
+    int apSkeleton = m_unk3C;
     unsigned int var;
-    if (pNode == 0) {
+    if (apSkeleton == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA36, "apSkeleton");
     }
     switch (arg0) {
@@ -406,21 +406,21 @@ void ClockworkMaximo::DetachWeapon(WEAPON_TYPE arg0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA47, "FALSE");
         break;
     }
-    void *pBone = Find__6PMNodeFUi((void *)pNode, var);
-    if (pBone == 0) {
+    void *apBone = Find__6PMNodeFUi((void *)apSkeleton, var);
+    if (apBone == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA4F, "apBone");
     }
-    *(int *)((char *)pBone + 0x10) = 0;
-    *(unsigned char *)((char *)pBone + 0x3E) &= 0xEF;
-    BuildDispList__9PSkeletonFv((void *)pNode);
+    *(int *)((char *)apBone + 0x10) = 0;
+    *(unsigned char *)((char *)apBone + 0x3E) &= 0xEF;
+    BuildDispList__9PSkeletonFv((void *)apSkeleton);
 }
 
 // FUNCTION: 0x00210BE0 AttachWeapon__15ClockworkMaximoFQ215ClockworkMaximo11WEAPON_TYPE
 void ClockworkMaximo::AttachWeapon(WEAPON_TYPE arg0) {
-    int pNode = m_unk3C;
+    int apSkeleton = m_unk3C;
     unsigned int var;
     unsigned int res;
-    if (pNode == 0) {
+    if (apSkeleton == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA04, "apSkeleton");
     }
     switch (arg0) {
@@ -440,32 +440,32 @@ void ClockworkMaximo::AttachWeapon(WEAPON_TYPE arg0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA18, "FALSE");
         break;
     }
-    void *pBone = Find__6PMNodeFUi((void *)pNode, var);
-    if (pBone == 0) {
+    void *apBone = Find__6PMNodeFUi((void *)apSkeleton, var);
+    if (apBone == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA20, "apBone");
     }
-    void *pRes = GetResource__16PResourceManagerFUib(mpResMgr__15EntityBaseClass, res, true);
-    if (pRes == 0) {
+    void *apResource = GetResource__16PResourceManagerFUib(mpResMgr__15EntityBaseClass, res, true);
+    if (apResource == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA26, "apResource");
     }
-    void *pMesh = GetFirstMesh__6PMNodeFv(pRes);
-    if (pMesh == 0) {
+    void *apMesh = GetFirstMesh__6PMNodeFv(apResource);
+    if (apMesh == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0xA29, "apMesh");
     }
-    *(void **)((char *)pBone + 0x10) = pMesh;
-    *(unsigned char *)((char *)pBone + 0x3E) &= 0xEF;
-    if (pMesh != 0) {
-        if (*(unsigned char *)((char *)pMesh + 0xC) != 0) {
-            *(unsigned char *)((unsigned int)pBone + 0x3E) |= 0x10;
+    *(void **)((char *)apBone + 0x10) = apMesh;
+    *(unsigned char *)((char *)apBone + 0x3E) &= 0xEF;
+    if (apMesh != 0) {
+        if (*(unsigned char *)((char *)apMesh + 0xC) != 0) {
+            *(unsigned char *)((unsigned int)apBone + 0x3E) |= 0x10;
         }
     }
-    BuildDispList__9PSkeletonFv((void *)pNode);
+    BuildDispList__9PSkeletonFv((void *)apSkeleton);
 }
 
 // FUNCTION: 0x00210D70 TargetFacingUs__15ClockworkMaximoFv
 bool ClockworkMaximo::TargetFacingUs() {
-    ClockworkMaximo *target = GetTarget();
-    if (target == 0) {
+    ClockworkMaximo *apTarget = GetTarget();
+    if (apTarget == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0x9F3, "apTarget");
     }
     int m3C = m_unk3C;
@@ -473,19 +473,19 @@ bool ClockworkMaximo::TargetFacingUs() {
     if (m3C != 0) {
         a1 = (void *)(m3C + 0x80);
     }
-    if (FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(target, a1, 60.0f) != 0) {
+    if (FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(apTarget, a1, 60.0f) != 0) {
         return true;
     }
     return false;
 }
 
 // FUNCTION: 0x00210DF0 FacingTarget__15ClockworkMaximoFP15EntityBaseClass
-bool ClockworkMaximo::FacingTarget(EntityBaseClass *arg0) {
-    if (arg0 == 0) {
+bool ClockworkMaximo::FacingTarget(EntityBaseClass *thepTarget) {
+    if (thepTarget == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0x9E3, "thepTarget");
     }
-    int m3C = *(int *)((char *)arg0 + 0x3C);
-    void *a1 = (char *)arg0 + 0x190;
+    int m3C = *(int *)((char *)thepTarget + 0x3C);
+    void *a1 = (char *)thepTarget + 0x190;
     if (m3C != 0) {
         a1 = (void *)(m3C + 0x80);
     }
@@ -501,24 +501,24 @@ int ClockworkMaximo::GetAttackTimeOut() {
 }
 
 // FUNCTION: 0x00210E80 FaceHit__15ClockworkMaximoFP15EntityBaseClass
-void ClockworkMaximo::FaceHit(EntityBaseClass *arg0) {
+void ClockworkMaximo::FaceHit(EntityBaseClass *aPlayer) {
     float sp30[4];
     float *sel;
     float f1;
     unsigned int type;
     int m3C;
-    if (arg0 == 0) {
+    if (aPlayer == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0x9B3, "aPlayer");
     }
-    GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(arg0, sp30);
-    m3C = *(int *)((char *)arg0 + 0x3C);
+    GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(aPlayer, sp30);
+    m3C = *(int *)((char *)aPlayer + 0x3C);
     if (m3C != 0) {
         sel = (float *)(m3C + 0x90);
     } else {
-        sel = (float *)((char *)arg0 + 0x1A0);
+        sel = (float *)((char *)aPlayer + 0x1A0);
     }
     f1 = sel[1];
-    type = *(unsigned int *)((char *)arg0 + 0x154);
+    type = *(unsigned int *)((char *)aPlayer + 0x154);
     switch (type) {
     case 0x82000007:
     case 0x020004E8:
@@ -545,7 +545,7 @@ void ClockworkMaximo::FaceHit(EntityBaseClass *arg0) {
     } else {
         sel = (float *)&m_unk1A0;
     }
-    ClockworkMaximoState *st = m_unk38;
+    ClockworkMaximoState *st = mpPhysics;
     st->m_unk11C = Round180__Ff(sel[1]);
 }
 
@@ -553,8 +553,8 @@ void ClockworkMaximo::FaceHit(EntityBaseClass *arg0) {
 bool ClockworkMaximo::Stalled(float arg0, unsigned int &arg1) {
     char *sel;
     arg1 = 0;
-    if (m_unk38->m_unkE4 != 0) {
-        arg1 = *(unsigned int *)(m_unk38->m_unkE4 + 0xC);
+    if (mpPhysics->m_unkE4 != 0) {
+        arg1 = *(unsigned int *)(mpPhysics->m_unkE4 + 0xC);
     }
     sel = (char *)&m_unk190;
     if (m_unk3C != 0) {
@@ -622,24 +622,24 @@ bool ClockworkMaximo::InBlockableState() {
 
 // FUNCTION: 0x002111B0 CheckBlockAttack__15ClockworkMaximoFv
 void ClockworkMaximo::CheckBlockAttack() {
-    EntityBaseClass *target = (EntityBaseClass *)mPlayerAPI__13EntityManager;
-    if (target == 0) {
+    EntityBaseClass *pPlayer = (EntityBaseClass *)mPlayerAPI__13EntityManager;
+    if (pPlayer == 0) {
         CdsAssert("ClockworkMaximo.cpp", 0x924, "pPlayer");
     }
-    if (m_unk240 > 0 && m_unk1E8 != 0 && *((unsigned char *)target + 0x23D2) != 0 &&
-        *(unsigned short *)((char *)target + 0x15E) != 0xD &&
-        *(int *)((char *)target + 0x1CC) == *(int *)((char *)this + 4) && InBlockableState()) {
+    if (m_unk240 > 0 && m_unk1E8 != 0 && *((unsigned char *)pPlayer + 0x23D2) != 0 &&
+        *(unsigned short *)((char *)pPlayer + 0x15E) != 0xD &&
+        *(int *)((char *)pPlayer + 0x1CC) == *(int *)((char *)this + 4) && InBlockableState()) {
         float (*a1)[4] = (float (*)[4])((char *)this + 0x190);
         int m3C = m_unk3C;
         if (m3C != 0) {
             a1 = (float (*)[4])(m3C + 0x80);
         }
-        float (*a0)[4] = (float (*)[4])((char *)target + 0x190);
-        int t3C = *(int *)((char *)target + 0x3C);
+        float (*a0)[4] = (float (*)[4])((char *)pPlayer + 0x190);
+        int t3C = *(int *)((char *)pPlayer + 0x3C);
         if (t3C != 0) {
             a0 = (float (*)[4])(t3C + 0x80);
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(a0, a1) <= 20.0f && FacingTarget(target) &&
+        if (Distance__7MathAPIFPA4_fPA4_f(a0, a1) <= 20.0f && FacingTarget(pPlayer) &&
             MathAPI::RandomIntRange(0, 0x63) < 10) {
             SetState__15EntityBaseClassFi(this, 6);
         }
@@ -648,25 +648,25 @@ void ClockworkMaximo::CheckBlockAttack() {
 
 // FUNCTION: 0x002112C0 GetTarget__15ClockworkMaximoFv
 ClockworkMaximo *ClockworkMaximo::GetTarget() {
-    VirtualSlots *target = 0;
+    VirtualSlots *apTarget = 0;
     if (m_unk24C != 0) {
-        target = (VirtualSlots *)InstanceIsValid__15EntityBaseClassFUi(m_unk24C);
-        if (target == 0 || target->Slot13() == 0) {
-            target = 0;
+        apTarget = (VirtualSlots *)InstanceIsValid__15EntityBaseClassFUi(m_unk24C);
+        if (apTarget == 0 || apTarget->Slot13() == 0) {
+            apTarget = 0;
         }
     }
-    if (target == 0) {
-        target = (VirtualSlots *)mPlayerAPI__13EntityManager;
-        if (target == 0) {
+    if (apTarget == 0) {
+        apTarget = (VirtualSlots *)mPlayerAPI__13EntityManager;
+        if (apTarget == 0) {
             CdsAssert("ClockworkMaximo.cpp", 0x91A, "apTarget");
         }
     }
-    return (ClockworkMaximo *)target;
+    return (ClockworkMaximo *)apTarget;
 }
 
 // FUNCTION: 0x00211350 DetermineNewState__15ClockworkMaximoFv
 int ClockworkMaximo::DetermineNewState() {
-    m_unk38->m_unkEC = 0x80113FD5;
+    mpPhysics->m_unkEC = 0x80113FD5;
     float (*a0)[4] = m_unk3C ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190);
     if (!(Distance__7MathAPIFPA4_fPA4_f(a0, (float (*)[4])&m_unk1F0) <= CMF(m_unk1D4))) {
         VirtualSlots *t = (VirtualSlots *)GetTarget();
@@ -688,13 +688,13 @@ int ClockworkMaximo::DetermineNewState() {
     bFlag = fD < 10.0f;
     if (bFlag) {
         if (!(fD <= 8.0f)) {
-            ClockworkMaximo *tg = GetTarget();
-            if (tg == 0) {
+            ClockworkMaximo *apTarget = GetTarget();
+            if (apTarget == 0) {
                 CdsAssert("ClockworkMaximo.cpp", 0x8F2, "apTarget");
             }
             bFlag = TargetFacingUs();
             if (!bFlag) {
-                ClockworkMaximoState *st = tg->m_unk38;
+                ClockworkMaximoState *st = apTarget->mpPhysics;
                 bFlag = st != 0 && (st->m_unk108 & 0x40) == 0;
             }
         }
@@ -704,7 +704,7 @@ int ClockworkMaximo::DetermineNewState() {
 
 // FUNCTION: 0x00211510 DetermineIdleState__15ClockworkMaximoFv
 int ClockworkMaximo::DetermineIdleState() {
-    m_unk38->m_unkEC = 0x80113FD5;
+    mpPhysics->m_unkEC = 0x80113FD5;
     return (MathAPI::RandomIntRange(0, 0x64) & 1) != 0;
 }
 
@@ -919,25 +919,25 @@ void ClockworkMaximo::Execute() {
     case -2:
         {
             if (m_unkE9 != 0 && m_unk1E0 != 0) {
-                char *pSpawn = (char *)Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 8, false, 0);
-                if (pSpawn == 0) {
+                char *apKey = (char *)Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 8, false, 0);
+                if (apKey == 0) {
                     CdsAssert("ClockworkMaximo.cpp", 0x740, "apKey");
                 }
                 char *pSrc = ((char *)m_unk3C != 0) ? (char *)m_unk3C + 0x80 : (char *)this + 0x190;
                 u_long128 spB0;
                 spB0 = *(u_long128 *)pSrc;
                 ((float *)&spB0)[1] = ((float *)&spB0)[1] + 2.0f;
-                char *pDst = *(char **)(pSpawn + 0x3C);
+                char *pDst = *(char **)(apKey + 0x3C);
                 if (pDst != 0) {
                     *(u_long128 *)(pDst + 0x80) = spB0;
                     pDst[0x3E] = (unsigned char)(pDst[0x3E] | 8);
                 } else {
-                    *(u_long128 *)(pSpawn + 0x190) = spB0;
+                    *(u_long128 *)(apKey + 0x190) = spB0;
                 }
-                *(int *)(pSpawn + 0x1B0) = m_unk1E0;
-                *(int *)(pSpawn + 0x1B4) = 0;
-                *(unsigned char *)(pSpawn + 0x1CC) = 0x5A;
-                *(unsigned int *)(pSpawn + 0x1C4) = m_unk4;
+                *(int *)(apKey + 0x1B0) = m_unk1E0;
+                *(int *)(apKey + 0x1B4) = 0;
+                *(unsigned char *)(apKey + 0x1CC) = 0x5A;
+                *(unsigned int *)(apKey + 0x1C4) = m_unk4;
             }
         }
         goto block_444;
@@ -1000,19 +1000,19 @@ void ClockworkMaximo::Execute() {
                 a1 = (float (*)[4])(t3C_t + 0x80);
             }
             if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])&m_unk200, a1) <= CMF(m_unk1C4)) {
-                if (m_unk38 == 0) {
-                    m_unk38 = (ClockworkMaximoState *)new Physics;
-                    if (m_unk38 == 0) {
+                if (mpPhysics == 0) {
+                    mpPhysics = (ClockworkMaximoState *)new Physics;
+                    if (mpPhysics == 0) {
                         CdsAssert("ClockworkMaximo.cpp", 0x2AD, "mpPhysics");
                     }
-                    SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x12, 0);
+                    SetPhysicsType__7PhysicsFUiPA4_f(mpPhysics, 0x12, 0);
                 }
-                if (m_unkD4 == 0) {
-                    m_unkD4 = new Shadow(Shadow::SHADOW_TYPE_1, 0x87000006);
-                    if (m_unkD4 == 0) {
+                if (mpShadow == 0) {
+                    mpShadow = new Shadow(Shadow::SHADOW_TYPE_1, 0x87000006);
+                    if (mpShadow == 0) {
                         CdsAssert("ClockworkMaximo.cpp", 0x2B6, "mpShadow");
                     }
-                    Shadow *s = m_unkD4;
+                    Shadow *s = mpShadow;
                     if (s != 0) {
                         s->m_unk0 = 1;
                         if (s->m_unkC != 0) {
@@ -1039,13 +1039,13 @@ void ClockworkMaximo::Execute() {
     default:
     block_444:
         {
-            ClockworkMaximoState *s = m_unk38;
+            ClockworkMaximoState *s = mpPhysics;
             if (s != 0 && (s->m_unk108 & 0x400)) {
                 WriteApparitionData__15EntityBaseClassFicUi(this, 0, 1, 0U);
-                if (m_unk38 != 0) {
-                    __dl__FPv(m_unk38);
+                if (mpPhysics != 0) {
+                    __dl__FPv(mpPhysics);
                 }
-                m_unk38 = 0;
+                mpPhysics = 0;
                 m_unk10C &= 0xFDFFFFFF;
                 EnableSleep__15EntityBaseClassFbb(this, false, false);
                 m_unk240 = 0;
@@ -1234,7 +1234,7 @@ block_221:
                 if (!(dist <= 10.0f)) {
                     SetState__15EntityBaseClassFi(this, 8);
                 } else if (!(dist <= m_unk268.m_unk26C)) {
-                    SetVelocity__7PhysicsFff(m_unk38, angle, 0.08f);
+                    SetVelocity__7PhysicsFff(mpPhysics, angle, 0.08f);
                 } else if (m_unkE9 == 0) {
                     if (*(unsigned char *)(m_unk3C + 0x3F) & 4) {
                         goto block_231;
@@ -1256,11 +1256,11 @@ block_231:
             char *var_a1_17;
             if (m_unkE9 != 0) {
                 PlaySound__15EntityBaseClassFUi(this, 0x5EU);
-                SetVelocity__7PhysicsFff(m_unk38, m_unk38->m_unk11C, 0.0f);
+                SetVelocity__7PhysicsFff(mpPhysics, mpPhysics->m_unk11C, 0.0f);
                 if (m_unk1E0 == 0) {
-                    m_unk38->m_unkEC = 0x80113F55;
+                    mpPhysics->m_unkEC = 0x80113F55;
                 }
-                if ((m_unk28D != 0) && !(m_unk38->m_unk108 & 1)) {
+                if ((m_unk28D != 0) && !(mpPhysics->m_unk108 & 1)) {
                     m_unk28D = 0;
                     SetState__15EntityBaseClassFi(this, 0x20);
                 } else {
@@ -1309,18 +1309,18 @@ block_231:
                 PlaySound__15EntityBaseClassFUi(this, 0x5EU);
                 if (m_unk258 == 0) {
                     *(int *)((char *)this + 0xDC) = 0;
-                    if (m_unk38 != 0) {
-                        SetVelocity__7PhysicsFff(m_unk38, 0.0f, 0.0f);
+                    if (mpPhysics != 0) {
+                        SetVelocity__7PhysicsFff(mpPhysics, 0.0f, 0.0f);
                     }
                     RemoveFromAttackSystem__15EntityBaseClassFv(this);
                     EnableSleep__15EntityBaseClassFbb(this, 0U, 0);
-                    SetVelocity__7PhysicsFff(m_unk38, m_unk38->m_unk11C, 0.0f);
+                    SetVelocity__7PhysicsFff(mpPhysics, mpPhysics->m_unk11C, 0.0f);
                     PlaySequence__15EntityBaseClassFPUi(this, &CMaximo_DiePrecursorSeq);
                 } else {
-                    void *temp_v0_21;
+                    void *pNode;
                     char *var_v1_2;
-                    temp_v0_21 = Find__6PMNodeFUi((void *)m_unk3C, 0x72C7C29BU);
-                    if (temp_v0_21 == 0) {
+                    pNode = Find__6PMNodeFUi((void *)m_unk3C, 0x72C7C29BU);
+                    if (pNode == 0) {
                         CdsAssert("ClockworkMaximo.cpp", 0x6F7, "pNode");
                     }
                     if (m_unk3C != 0) {
@@ -1328,7 +1328,7 @@ block_231:
                     } else {
                         var_v1_2 = (char *)&m_unk190;
                     }
-                    *(int *)(var_v1_2 + 4) = *(int *)((char *)temp_v0_21 + 0x74);
+                    *(int *)(var_v1_2 + 4) = *(int *)((char *)pNode + 0x74);
                     SetState__15EntityBaseClassFi(this, 0x1E);
                 }
             }
@@ -1388,8 +1388,8 @@ block_389:
             }
             angle = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pos);
             RotateTo__15EntityBaseClassFff(this, angle, 0.06f);
-            SetVelocity__7PhysicsFff(m_unk38, angle, 0.2f);
-            if ((m_unk1B0 == 7) && (m_unk290 == 0) && (m_unk38->m_unk108 & 1)) {
+            SetVelocity__7PhysicsFff(mpPhysics, angle, 0.2f);
+            if ((m_unk1B0 == 7) && (m_unk290 == 0) && (mpPhysics->m_unk108 & 1)) {
                 m_unk290 = 1;
                 PlaySound__15EntityBaseClassFUi(this, 0xF1);
             }
@@ -1417,7 +1417,7 @@ block_389:
                             if (target->m_unk3C != 0) {
                                 tpos = (float (*)[4])(target->m_unk3C + 0x80);
                             }
-                            if ((Distance__7MathAPIFPA4_fPA4_f(tpos, pos) < 20.0f) && (m_unk38->m_unk108 & 1)) {
+                            if ((Distance__7MathAPIFPA4_fPA4_f(tpos, pos) < 20.0f) && (mpPhysics->m_unk108 & 1)) {
                                 m_unk268.m_unk270 = 0xF;
                                 m_unk27C = 0;
                                 SetState__15EntityBaseClassFi(this, 0xD);
@@ -1505,7 +1505,7 @@ block_389:
                 }
                 PlaySequence__15EntityBaseClassFPUi(this, var_a1_14);
             }
-            if ((astbComboCheck != 0) && (m_unk280 == 0) && !(GetFrameTime__6PMNodeFv((void *)m_unk3C) < 11.0f)) {
+            if ((astbComboCheck != 0) && (mpShield == 0) && !(GetFrameTime__6PMNodeFv((void *)m_unk3C) < 11.0f)) {
                 astbComboCheck = 0;
                 ThrowShield();
             }
@@ -1577,8 +1577,8 @@ block_389:
                 vec[3] = 1.0f;
                 vec[0] = 0.1f * fwd[0];
                 vec[2] = 0.1f * fwd[2];
-                if (m_unk38 != 0) {
-                    *(u_long128 *)m_unk38 = *(u_long128 *)vec;
+                if (mpPhysics != 0) {
+                    *(u_long128 *)mpPhysics = *(u_long128 *)vec;
                 }
             }
             if (m_unk160 == 0) {
@@ -1604,13 +1604,13 @@ block_389:
                 vec[3] = 1.0f;
                 vec[0] = 0.05f * fwd[0];
                 vec[2] = 0.05f * fwd[2];
-                if (m_unk38 != 0) {
-                    *(u_long128 *)m_unk38 = *(u_long128 *)vec;
+                if (mpPhysics != 0) {
+                    *(u_long128 *)mpPhysics = *(u_long128 *)vec;
                 }
             }
             if ((m_unk28D != 0) && !(GetFrameTime__6PMNodeFv((void *)m_unk3C) < 19.0f)) {
                 SetState__15EntityBaseClassFi(this, 0xE);
-            } else if (m_unk38->m_unk108 & 1) {
+            } else if (mpPhysics->m_unk108 & 1) {
                 SetState__15EntityBaseClassFi(this, 0x15);
             }
         }
@@ -1625,7 +1625,7 @@ block_389:
                     seq = CMaximo_JumpLandSeq;
                 }
                 PlaySequence__15EntityBaseClassFPUi(this, seq);
-                PlaySound__15EntityBaseClassFUi(this, LandSound[(m_unk38->m_unkE8 >> 11) & 7]);
+                PlaySound__15EntityBaseClassFUi(this, LandSound[(mpPhysics->m_unkE8 >> 11) & 7]);
             }
             if (m_unk160 == 0) {
                 FaceTarget(0.06f);
@@ -1745,20 +1745,20 @@ block_389:
         {
             if (m_unkE9 != 0) {
                 *(int *)((char *)this + 0xDC) = 0;
-                if (m_unk38 != 0) {
-                    SetVelocity__7PhysicsFff(m_unk38, 0.0f, 0.0f);
+                if (mpPhysics != 0) {
+                    SetVelocity__7PhysicsFff(mpPhysics, 0.0f, 0.0f);
                 }
                 RemoveFromAttackSystem__15EntityBaseClassFv(this);
                 m_unk10C &= 0xF8FFFFFF;
-                if (m_unkD4 != 0) {
-                    m_unkD4->m_unk0 = 0;
-                    if (m_unkD4->m_unkC != 0) {
-                        m_unkD4->m_unkC->m_unk18 = 0;
+                if (mpShadow != 0) {
+                    mpShadow->m_unk0 = 0;
+                    if (mpShadow->m_unkC != 0) {
+                        mpShadow->m_unkC->m_unk18 = 0;
                     }
                 }
                 EnableSleep__15EntityBaseClassFbb(this, 0U, 0);
-                if (m_unk38 != 0) {
-                    SetVelocity__7PhysicsFff(m_unk38, m_unk38->m_unk11C, 0.0f);
+                if (mpPhysics != 0) {
+                    SetVelocity__7PhysicsFff(mpPhysics, mpPhysics->m_unk11C, 0.0f);
                 }
                 {
                     char *seqPtr;
@@ -1770,7 +1770,7 @@ block_389:
                     PlaySequence__15EntityBaseClassFPUi(this, seqPtr);
                 }
             }
-            if ((m_unk38 != 0) && !(GetFrameTime__6PMNodeFv((void *)m_unk3C) <= 15.0f)) {
+            if ((mpPhysics != 0) && !(GetFrameTime__6PMNodeFv((void *)m_unk3C) <= 15.0f)) {
                 if (m_unk28F == 0) {
                     if (m_unk1E0 == 0) {
                         WriteApparitionData__15EntityBaseClassFicUi(this, 1, -3, 0U);
@@ -1798,15 +1798,15 @@ block_389:
                 PlaySound__15EntityBaseClassFUi(this, 0x5EU);
                 {
                     u_long128 spA0;
-                    spA0 = *(u_long128 *)m_unk38;
+                    spA0 = *(u_long128 *)mpPhysics;
                     if (((float *)&spA0)[1] < 0.0f) {
                         ((float *)&spA0)[1] = 0.1f;
                     }
-                    *(u_long128 *)m_unk38 = spA0;
+                    *(u_long128 *)mpPhysics = spA0;
                 }
                 PlaySequence__15EntityBaseClassFPUi(this, &CMaximo_AirHitSeq);
             }
-            if (m_unk38->m_unk108 & 1) {
+            if (mpPhysics->m_unk108 & 1) {
                 SetState__15EntityBaseClassFi(this, 0x15);
             }
         }
@@ -1818,7 +1818,7 @@ block_389:
                 temp = m_unk140;
                 if (m_unk1E4 != 0) {
                     if (temp == (int)CMaximo_HammerRunSeq) {
-                        SetVelocity__7PhysicsFff(m_unk38, m_unk38->m_unk11C, 0.06f);
+                        SetVelocity__7PhysicsFff(mpPhysics, mpPhysics->m_unk11C, 0.06f);
                         PlaySequence__15EntityBaseClassFPUi(this, CMaximo_HammerStopWalkSeq);
                     } else if (temp == (int)CMaximo_HammerWalkSeq) {
                         PlaySequence__15EntityBaseClassFPUi(this, CMaximo_HammerStopWalkSeq);
@@ -1826,7 +1826,7 @@ block_389:
                         PlaySequence__15EntityBaseClassFPUi(this, CMaximo_HammerStopWalkSeq);
                     }
                 } else if (temp == (int)CMaximo_RunSeq) {
-                    SetVelocity__7PhysicsFff(m_unk38, m_unk38->m_unk11C, 0.06f);
+                    SetVelocity__7PhysicsFff(mpPhysics, mpPhysics->m_unk11C, 0.06f);
                     PlaySequence__15EntityBaseClassFPUi(this, CMaximo_StopRunSeq);
                 } else if (temp == (int)CMaximo_WalkSeq) {
                     PlaySequence__15EntityBaseClassFPUi(this, CMaximo_StopWalkSeq);
@@ -1835,7 +1835,7 @@ block_389:
                 }
             }
             if (m_unk160 == 0) {
-                SetVelocity__7PhysicsFff(m_unk38, m_unk38->m_unk11C, 0.0f);
+                SetVelocity__7PhysicsFff(mpPhysics, mpPhysics->m_unk11C, 0.0f);
                 SetState__15EntityBaseClassFi(this, m_unk254);
                 EnableSleep__15EntityBaseClassFbb(this, m_unk260, false);
             }
@@ -1907,7 +1907,7 @@ ClockworkMaximo::ClockworkMaximo() {
     m_unk240 = 0;
     m_unk258 = 0;
     m_unk250 = 0;
-    m_unk280 = 0;
+    mpShield = 0;
     m_unk264 = 0;
     m_unk284 = 0;
     m_unk288 = 0;
