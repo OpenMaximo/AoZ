@@ -606,7 +606,7 @@ PMNode *PWorld::Load(const char *pFileName, bool bFlag, eTextureGroup eGroup) {
     PMeshNode *temp_a0_5;
     PSpacePartitionTree *temp_v0_2;
     void *temp_a0_4;
-    void *temp_s5;
+    void *apParticleMgr;
     tagParticleFxTriggerData *spF4;
     unsigned int spF8;
     int spF0;
@@ -614,7 +614,7 @@ PMNode *PWorld::Load(const char *pFileName, bool bFlag, eTextureGroup eGroup) {
     int nHeader[4];
     PArray spA0;
     tagProceduralTextureData spB0;
-    PPakFile *temp_v0;
+    PPakFile *aMemFile;
 
     var_s0 = 0;
     spF4 = 0;
@@ -622,24 +622,24 @@ PMNode *PWorld::Load(const char *pFileName, bool bFlag, eTextureGroup eGroup) {
     if (pFileName == 0) {
         CdsAssert("PWorld.cpp", 0xEC, "pszWorldFile");
     }
-    temp_v0 = GetData__8PPakFileFPCc(&gPFile, pFileName);
-    if (temp_v0 == 0) {
+    aMemFile = GetData__8PPakFileFPCc(&gPFile, pFileName);
+    if (aMemFile == 0) {
         CdsAssert("PWorld.cpp", 0xF1, "aMemFile");
     }
-    IsValidFileType__8PPakFileFi(temp_v0, 1);
+    IsValidFileType__8PPakFileFi(aMemFile, 1);
     if (bFlag != 0) {
         Destroy();
-        if (LoadStaticTextures__15PTextureManagerFP8PPakFile13eTextureGroupP6PArray((char *)&gGfxEng + 0x154C90, temp_v0, eGroup, &spA0) == 0) {
+        if (LoadStaticTextures__15PTextureManagerFP8PPakFile13eTextureGroupP6PArray((char *)&gGfxEng + 0x154C90, aMemFile, eGroup, &spA0) == 0) {
             CDS_ASSERT(0xF8, !"Error loading texture file!");
         } else {
             goto block_12;
         }
-    } else if (LoadDynamicTextures__15PTextureManagerFP8PPakFile13eTextureGroupP6PArray((char *)&gGfxEng + 0x154C90, temp_v0, eGroup, &spA0) == 0) {
+    } else if (LoadDynamicTextures__15PTextureManagerFP8PPakFile13eTextureGroupP6PArray((char *)&gGfxEng + 0x154C90, aMemFile, eGroup, &spA0) == 0) {
         CDS_ASSERT(0xFF, !"Error loading texture file!");
     } else {
 block_12:
-        IsValidFileType__8PPakFileFi(temp_v0, 2);
-        if (((PCDFile *)temp_v0)->Read(nHeader, 0x10U) != 0x10) {
+        IsValidFileType__8PPakFileFi(aMemFile, 2);
+        if (((PCDFile *)aMemFile)->Read(nHeader, 0x10U) != 0x10) {
             CDS_ASSERT(0x10E, !"Error reading world file header!");
         } else if (nHeader[0] != 0x01020304) {
             CDS_ASSERT(0x115, !"World file corrupt. Magic number mismatch!");
@@ -647,10 +647,10 @@ block_12:
             mstuLoadVersion__6PWorld = nHeader[1];
             if (nHeader[2] & 0x100) {
                 spFC = 0;
-                if (((PCDFile *)temp_v0)->Read(&spFC, 4U) != 4) {
+                if (((PCDFile *)aMemFile)->Read(&spFC, 4U) != 4) {
                     CDS_ASSERT(0x122, !"Error loading procedural texture data from world file!");
                 } else if (spFC == 1) {
-                    if (((PCDFile *)temp_v0)->Read(&spB0, 0x40U) != 0x40) {
+                    if (((PCDFile *)aMemFile)->Read(&spB0, 0x40U) != 0x40) {
                         CDS_ASSERT(0x12D, !"Error loading procedural texture data from world file!");
                     } else if (bFlag != 0) {
                         if (Init__13PWaterTextureFP24tagProceduralTextureDataP6PArray((char *)this + 0x9FC0, &spB0, &spA0) == 0) {
@@ -673,17 +673,17 @@ block_12:
                 }
             } else {
 block_40:
-                if ((nHeader[2] & 0x20) && (LoadFxTriggerData(temp_v0, &spF4, spF8) == 0)) {
+                if ((nHeader[2] & 0x20) && (LoadFxTriggerData(aMemFile, &spF4, spF8) == 0)) {
                     CDS_ASSERT(0x163, !"Error fx trigger data from world file!");
-                } else if ((nHeader[2] & 0x80) && (LoadStaticInstanceMeshes(temp_v0, &spA0, (ePsx2FileVersion)nHeader[1]) == 0)) {
+                } else if ((nHeader[2] & 0x80) && (LoadStaticInstanceMeshes(aMemFile, &spA0, (ePsx2FileVersion)nHeader[1]) == 0)) {
                     CDS_ASSERT(0x16C, !"Error loading static instance data from world file!");
                 } else {
-                    temp_s5 = (char *)&gGfxEng + 0x154F00;
+                    apParticleMgr = (char *)&gGfxEng + 0x154F00;
                     if (nHeader[2] & 0x40) {
-                        if (temp_s5 == 0) {
+                        if (apParticleMgr == 0) {
                             CdsAssert("PWorld.cpp", 0x174, "apParticleMgr");
                         }
-                        if (LoadFogObjects__16PParticleManagerFP8PPakFile16ePsx2FileVersion(temp_s5, temp_v0, (ePsx2FileVersion)nHeader[1]) == 0) {
+                        if (LoadFogObjects__16PParticleManagerFP8PPakFile16ePsx2FileVersion(apParticleMgr, aMemFile, (ePsx2FileVersion)nHeader[1]) == 0) {
                             CDS_ASSERT(0x177, !"Error loading fog data from world file!");
                         } else {
                             goto block_54;
@@ -691,14 +691,14 @@ block_40:
                     } else {
 block_54:
                         if (nHeader[2] & 8) {
-                            if (Load__13PLightManagerFP8PPakFile((char *)this + 0x1F0, temp_v0) == 0) {
+                            if (Load__13PLightManagerFP8PPakFile((char *)this + 0x1F0, aMemFile) == 0) {
                                 CDS_ASSERT(0x180, !"Error loading light data from world file!");
                             } else {
                                 goto block_59;
                             }
                         } else {
 block_59:
-                            if (LoadEditedInstanceData(temp_v0) == 0) {
+                            if (LoadEditedInstanceData(aMemFile) == 0) {
                                 CDS_ASSERT(0x187, !"Error loading appartion data from world file!");
                             } else if (nHeader[2] & 1) {
                                 temp_a0 = m_pSpacePartitionTree;
@@ -713,7 +713,7 @@ block_59:
                                 temp_a0_2 = m_pSpacePartitionTree;
                                 if (temp_a0_2 == 0) {
                                     CDS_ASSERT(0x195, !"Error allocating SP Tree object while loading world file!");
-                                } else if (Load__19PSpacePartitionTreeFP8PPakFileP6PArrayP6PArray16ePsx2FileVersion(temp_a0_2, temp_v0, &spA0, (PArray *)&m_9FB0, (ePsx2FileVersion)nHeader[1]) == 0) {
+                                } else if (Load__19PSpacePartitionTreeFP8PPakFileP6PArrayP6PArray16ePsx2FileVersion(temp_a0_2, aMemFile, &spA0, (PArray *)&m_9FB0, (ePsx2FileVersion)nHeader[1]) == 0) {
                                     CDS_ASSERT(0x19B, !"Error loading SP Tree data from world file!");
                                     Destroy();
                                 } else {
@@ -722,14 +722,14 @@ block_59:
                             } else {
 block_75:
                                 spF0 = 0;
-                                if (((PCDFile *)temp_v0)->Read(&spF0, 4U) != 4) {
+                                if (((PCDFile *)aMemFile)->Read(&spF0, 4U) != 4) {
                                     CDS_ASSERT(0x1A8, !"Error loading world file!");
                                 } else if (spF0 != 3) {
                                     if (spF0 != 1) {
                                         CDS_ASSERT(0x1B4, !"Error loading dynamic objects from world file!");
                                         Destroy();
                                     } else {
-                                        var_s0 = LoadMeshNodeHierarchy(temp_v0, &spA0, (ePsx2FileVersion)nHeader[1]);
+                                        var_s0 = LoadMeshNodeHierarchy(aMemFile, &spA0, (ePsx2FileVersion)nHeader[1]);
                                         if (var_s0 == 0) {
                                             CDS_ASSERT(0x1C1, !"Error loading dynamic objects from world file!");
                                             Destroy();
@@ -770,7 +770,7 @@ block_75:
             }
         }
     }
-    ((PCDFile *)temp_v0)->Close();
+    ((PCDFile *)aMemFile)->Close();
     return (PMNode *)var_s0;
 }
 
