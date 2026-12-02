@@ -417,7 +417,7 @@ void ClockworkStinger::Execute()
     }
     switch (m_unk20) {
     case -1:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk10C &= 0xF8FFFFFF;
             m_unk10C |= 0x071B1902;
             m_unk15C = 0x32;
@@ -428,8 +428,8 @@ void ClockworkStinger::Execute()
                 m_unk1C0 = *((float *)CS_TARGET(this) + 2);
             }
             if (m_unk1D8 != 0) {
-                m_unk1C4 = *(float *)((char *)this + 0x18C);
-                m_unk1D4 = *(float *)((char *)this + 0x18C);
+                m_unk1C4 = m_unk18C;
+                m_unk1D4 = m_unk18C;
             }
             m_unk24C = 0;
             m_unk240 = 0;
