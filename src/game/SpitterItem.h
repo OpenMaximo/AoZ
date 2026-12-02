@@ -32,7 +32,7 @@ public:
     char _pad004[0x20 - 0x04];
     int m_unk20;                    // 0x020 state, compared against 3 by OnHitEvent
     char _pad024[0x38 - 0x24];
-    Physics *m_unk38;               // 0x038 heap-allocated Physics object (0x120 bytes)
+    Physics *mpPhysics;             // 0x038 heap-allocated Physics object (0x120 bytes)
     SpitterItemGap _pad03C;
     int m_unk10C;                   // 0x10C word; OnHitEvent clears bits 24..26 of it
     char _pad110[0x1B4 - 0x110];

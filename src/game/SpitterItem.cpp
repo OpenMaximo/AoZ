@@ -58,7 +58,7 @@ const char *SpitterItem::GetClassName() {
 
 // FUNCTION: 0x001D94C0 SpitterItemBounceOff__11SpitterItemFv
 void SpitterItem::SpitterItemBounceOff() {
-    u_long128 sp20 = *(u_long128 *)m_unk38;
+    u_long128 sp20 = *(u_long128 *)mpPhysics;
     if (MathAPI::RandomIntRange(1, 100) & 1) {
         MathAPI::VectorRotateY((float (*)[4])&sp20, MathAPI::RandomFloatRange(30.0f, 40.0f));
     } else {
@@ -66,10 +66,10 @@ void SpitterItem::SpitterItemBounceOff() {
     }
     sceVu0Normalize((float *)&sp20, (float *)&sp20);
     sceVu0ScaleVector((float *)&sp20, (float *)&sp20, m_unk200);
-    *(u_long128 *)m_unk38 = sp20;
+    *(u_long128 *)mpPhysics = sp20;
     m_unk1B4 = 0xB4;
     m_unk1BC = 1;
-    m_unk38->m_unk10C = 0;
+    mpPhysics->m_unk10C = 0;
     SetState__15EntityBaseClassFi(this, 3);
 }
 
@@ -124,7 +124,7 @@ void SpitterItem::OnAttackEvent(EntityBaseClass *pArg, int nType) {
             local.a = 0;
             local.b = 0;
             local.c = 0;
-            *(u_long128 *)m_unk38 = *(u_long128 *)&local;
+            *(u_long128 *)mpPhysics = *(u_long128 *)&local;
             SetState__15EntityBaseClassFi(this, 1);
         }
     }
@@ -166,11 +166,11 @@ void SpitterItem::Execute() {
         m_unk1E4 = 0;
         CheckVariable__15EntityBaseClassFii(this, m_unk1B8, 4);
         if (m_unk1E0 != -1) {
-            SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 9U, 0);
+            SetPhysicsType__7PhysicsFUiPA4_f(mpPhysics, 9U, 0);
             local.a = 0;
             local.b = 0;
             local.c = 0;
-            *(u_long128 *)m_unk38 = *(u_long128 *)&local;
+            *(u_long128 *)mpPhysics = *(u_long128 *)&local;
             if (m_unk1E0 >= 0) {
                 m_unk204 = GetWaypointGroupInfo__15WaypointManagerFUi((char *)mpEntMgr__15EntityBaseClass + 0x30, m_unk1E0);
                 if (m_unk204 == 0) {
@@ -183,14 +183,14 @@ void SpitterItem::Execute() {
             SetState__15EntityBaseClassFi(this, 2);
             return;
         }
-        SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x9AU, 0);
+        SetPhysicsType__7PhysicsFUiPA4_f(mpPhysics, 0x9AU, 0);
         SetState__15EntityBaseClassFi(this, 0);
         return;
     case 2:
         if (SI_FIELD(unsigned char, 0xE9) != 0) {
             PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)SpitterItemTable[m_unk1B8 * 3]);
             m_unk1B4 = 0xB4;
-            *(u_long128 *)((char *)this + 0x1D0) = *(u_long128 *)m_unk38;
+            *(u_long128 *)((char *)this + 0x1D0) = *(u_long128 *)mpPhysics;
         }
         if (!(SI_FIELD(unsigned char, 0xE8) & SI_MGR_FLAGS)) {
             int t = m_unk1B4;
@@ -212,7 +212,7 @@ void SpitterItem::Execute() {
                 SetState__15EntityBaseClassFi(this, 1);
             }
             {
-                unsigned int nPhys = *(unsigned int *)((char *)m_unk38 + 0x108);
+                unsigned int nPhys = *(unsigned int *)((char *)mpPhysics + 0x108);
                 if ((m_unk1BC != -1) && (((nPhys & 0x20) != 0) || (nPhys & 2))) {
                     if (m_unk1B8 == 0) {
                         PlaySound__15EntityBaseClassFUi(this, 0x1BCU);
@@ -223,13 +223,13 @@ void SpitterItem::Execute() {
                     if (SI_FIELD(int, 0x1C0) >= m_unk1BC) {
                         SetState__15EntityBaseClassFi(this, 1);
                     }
-                    sp140 = *(u_long128 *)m_unk38;
+                    sp140 = *(u_long128 *)mpPhysics;
                     float fAng = GetAngleBetweenVectors__7MathAPIFPfPf((float *)&sp140, (float *)((char *)this + 0x1D0));
-                    RotateTo__15EntityBaseClassFff(this, *(float *)((char *)m_unk38 + 0x11C) + fAng, 1.0f);
+                    RotateTo__15EntityBaseClassFff(this, *(float *)((char *)mpPhysics + 0x11C) + fAng, 1.0f);
                     *(u_long128 *)((char *)this + 0x1D0) = sp140;
                 }
             }
-            if (sceVu0InnerProduct((float *)m_unk38, (float *)m_unk38) == 0.0f) {
+            if (sceVu0InnerProduct((float *)mpPhysics, (float *)mpPhysics) == 0.0f) {
                 SetState__15EntityBaseClassFi(this, 1);
                 return;
             }
@@ -248,11 +248,11 @@ void SpitterItem::Execute() {
             } else {
                 SetState__15EntityBaseClassFi(this, -2);
             }
-            SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 1U, 0);
+            SetPhysicsType__7PhysicsFUiPA4_f(mpPhysics, 1U, 0);
             local.a = 0;
             local.b = 0;
             local.c = 0;
-            *(u_long128 *)m_unk38 = *(u_long128 *)&local;
+            *(u_long128 *)mpPhysics = *(u_long128 *)&local;
         }
         if (SI_FIELD(int, 0x160) == 0) {
             SetState__15EntityBaseClassFi(this, -2);
@@ -273,7 +273,7 @@ void SpitterItem::Execute() {
             sceVu0SubVector((float *)&sp160, (float *)((char *)this + 0x1F0), pDst);
             sceVu0Normalize((float *)&sp160, (float *)&sp160);
             sceVu0ScaleVector((float *)&sp160, (float *)&sp160, m_unk200);
-            *(u_long128 *)m_unk38 = sp160;
+            *(u_long128 *)mpPhysics = sp160;
         }
         if (!(SI_FIELD(unsigned char, 0xE8) & SI_MGR_FLAGS)) {
             if (init523 == 0) {
@@ -293,7 +293,7 @@ void SpitterItem::Execute() {
                 sceVu0SubVector((float *)&sp170, (float *)((char *)this + 0x1F0), pDst3);
                 sceVu0Normalize((float *)&sp170, (float *)&sp170);
                 sceVu0ScaleVector((float *)&sp170, (float *)&sp170, m_unk200);
-                *(u_long128 *)m_unk38 = sp170;
+                *(u_long128 *)mpPhysics = sp170;
                 return;
             }
         }
@@ -319,10 +319,10 @@ void SpitterItem::Execute() {
                     init536 = 1;
                 }
                 if (!(FastMath_Fabs__Ff(SI_FIELD(float, 0x208) - ((float *)&sp180)[1]) <= aPhysicsOnDelta)) {
-                    SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x12U, 0);
+                    SetPhysicsType__7PhysicsFUiPA4_f(mpPhysics, 0x12U, 0);
                 }
             } else {
-                SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x12U, 0);
+                SetPhysicsType__7PhysicsFUiPA4_f(mpPhysics, 0x12U, 0);
             }
         }
         if (!(SI_FIELD(unsigned char, 0xE8) & SI_MGR_FLAGS)) {
@@ -344,8 +344,8 @@ void SpitterItem::Execute() {
             if (m_unk1B4 == 0) {
                 SetState__15EntityBaseClassFi(this, 1);
             }
-            if (*(unsigned int *)((char *)m_unk38 + 0x108) & 2) {
-                SetVelocity__7PhysicsFff(m_unk38, 0.0f, 0.0f);
+            if (*(unsigned int *)((char *)mpPhysics + 0x108) & 2) {
+                SetVelocity__7PhysicsFff(mpPhysics, 0.0f, 0.0f);
                 PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)Beetle_StabDownDeathSeq);
             }
         }
@@ -363,8 +363,8 @@ SpitterItem::SpitterItem() {
     if (pPhysics != 0) {
         pPhysics = __ct__7PhysicsFv(pPhysics);
     }
-    m_unk38 = pPhysics;
-    if (m_unk38 == 0) {
+    mpPhysics = pPhysics;
+    if (mpPhysics == 0) {
         CdsAssert("SpitterItem.cpp", 0x4C, "mpPhysics");
     }
     m_unk1E0 = -1;
