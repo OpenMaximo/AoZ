@@ -3,12 +3,12 @@
 #include "Debug.h"
 #include "PFxMesh.h"
 #include "PMNode.h"
+#include "PMesh.h"
+#include "PGfxEngine.h"
 
 // TODO(header): foreign declarations
-extern "C" void SetWorldMatrix__10PGfxEngineFP5PMat4(void *pThis, PMat4 *pMat);
-extern "C" void BeginVertexGlow__10PGfxEngineFv(void *pThis);
-extern "C" void EndVertexGlow__10PGfxEngineFv(void *pThis);
-extern "C" void RenderAllPolys__5PMeshFv(void *pThis);
+extern "C" void EndVertexGlow__10PGfxEngineFv(void *pThis); // why: declared only under PGFXENGINE_EMBED_DISPLAYLIST in PGfxEngine.h
+// gGfxEng is a data symbol; other files declare it as a char array, so PGfxEngine.h cannot declare it
 extern char gGfxEng[1504384];
 
 // The game's assert tests the condition at runtime and reports its source text.
@@ -17,9 +17,9 @@ extern char gGfxEng[1504384];
 // FUNCTION: 0x001BEDE0 Render__7PFxMeshFv
 void PFxMesh::Render() {
     if (m_unk4 != 0) {
-        SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng, m_unk0);
-        BeginVertexGlow__10PGfxEngineFv(gGfxEng);
-        RenderAllPolys__5PMeshFv(m_unk4);
+        ((PGfxEngine *)gGfxEng)->SetWorldMatrix(m_unk0);
+        ((PGfxEngine *)gGfxEng)->BeginVertexGlow();
+        m_unk4->RenderAllPolys();
         EndVertexGlow__10PGfxEngineFv(gGfxEng);
     }
     m_unk8.m_unk4 = 0;
