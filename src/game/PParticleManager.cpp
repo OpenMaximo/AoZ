@@ -1,9 +1,11 @@
 // FLAGS: -str readonly
 #include "types.h"
 #include "PParticleManager.h"
+#include "PDisplayList.h"
+#include "PTextureManager.h"
 extern "C" void *Create__13PFireDamageFxFP6PMNodeUi(void *pThis, PMNode *pNode, unsigned int nId);
 
-// TODO(header): foreign declarations
+// TODO(header): foreign declarations (left: stand-in classes of unported owners, hand-written ctor/dtor chains, PGfxEngine calls, Gs* helpers and QwordCopy whose owner headers change bytes or have >20 includers)
 struct tagParticleRainParams;
 class PFlashScreen;
 extern "C" void *__dt__16PResourceManagerFv(void *pThis, short nFlags);
@@ -35,21 +37,21 @@ public:
 extern "C" void *__nw__FUi(unsigned int nSize);
 extern "C" PParticleRain *__ct__13PParticleRainFv(PParticleRain *pThis);
 extern "C" void *__dt__12PParticleFogFv(PParticleFog *pThis, short nFlags);
+extern char gGfxEng[1504384];
+// Calls into PGfxEngine stay mangled: including PGfxEngine.h worsens InitRingMeshPacket (93 -> 95 words).
 extern "C" void SetMaterial__10PGfxEngineFiPfbUlUl(void *, int, float *, bool, unsigned long, unsigned long);
 extern "C" void SetMaterial__10PGfxEngineFPfbUlUl(void *, float *, bool, unsigned long, unsigned long);
 extern "C" void BeginFxInstances__10PGfxEngineFPvib(void *, void *, int, bool);
-extern "C" void DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(void *, void *, int, bool);
 extern "C" void SetWorldMatrix__10PGfxEngineFP5PMat4(void *, float *);
 extern "C" void BeginParticles__10PGfxEngineF13eBoxIntersect(void *, int);
 extern "C" void DrawParticles__10PGfxEngineFP13tagVuParticleiffb(void *, void *, int, float, float, bool);
-extern "C" void EndParticles__10PGfxEngineFv(void *);
-extern char gGfxEng[1504384];
+extern "C" void EndParticles__10PGfxEngineFv(void *);   // under PGFXENGINE_EMBED_DISPLAYLIST in PGfxEngine.h
+extern "C" void UnloadGlobalResource__16PResourceManagerFv(void *pThis);   // private in PResourceManager.h
+extern "C" int LoadGlobalResource__16PResourceManagerFPCcb(void *pThis, const char *pName, bool bFlag);
 extern float gUnitMatrix[16];
 extern int SCREEN_WIDTH;
 extern int SCREEN_HEIGHT;
 extern "C" void __dla__FPv(void *pMem);
-extern "C" void UnloadGlobalResource__16PResourceManagerFv(void *pThis);
-extern "C" void DestroyRenderedTexture__15PTextureManagerFi(void *pThis, int hTexture);
 extern "C" int CreateRenderedTexture__15PTextureManagerFsssss13eTextureGroupb(void *pThis, short nW, short nH, short nA, short nB, short nC, int eGroup, bool bFlag);
 extern "C" void *GetTexEnv__15PTextureManagerFi(void *pThis, int nHandle);
 extern "C" void GsSetTCC__FP23tagGsTextureEnvironmentb(void *pEnv, bool bFlag);
@@ -61,13 +63,8 @@ class PParticleGas;
 struct tagParticleGasParams;
 extern "C" PParticleGas *__ct__12PParticleGasFv(PParticleGas *pThis);
 extern "C" void Create__12PParticleGasFP20tagParticleGasParamsfff(PParticleGas *pThis, tagParticleGasParams *pParams, float fA, float fB, float fC);
-extern "C" int AllocRenderedTexture__15PTextureManagerFiiRbb(void *pThis, int nW, int nH, bool &bOut, bool bFlag);
 extern "C" void NextBatch__16PTextureDmaChainFv(void *pThis);
-extern "C" void SetTexSyncPacket__12PDisplayListFv(void *pThis);
 extern "C" void GsSetFrameBufferCopyInfo__FP20tagGsFrameBufferCopyii(void *pCopy, int a1, int a2);
-extern "C" void SetVifCodes__12PDisplayListFUiUi(void *pThis, unsigned int a1, unsigned int a2);
-extern "C" void SendGsPacket__12PDisplayListFPvib(void *pThis, void *pData, int nSize, bool bFlag);
-extern "C" void SetGsRegisters__12PDisplayListFP1i(void *pThis, u_long128 *pRegs, int nCount);
 class PFrozenFx;
 extern "C" PFrozenFx *__ct__9PFrozenFxFv(PFrozenFx *pThis);
 extern "C" int Create__9PFrozenFxFP6PMNodePffff(PFrozenFx *pThis, PMNode *pNode, float *pVec, float fA, float fB, float fC);
@@ -75,7 +72,6 @@ extern "C" PParticleFog *__ct__12PParticleFogFv(PParticleFog *pThis);
 extern "C" int Create__12PParticleFogFP18tagParticleFogDatai(PParticleFog *pThis, tagParticleFogData *pData, int nTex);
 extern "C" PParticleBlowingLeaves *__ct__22PParticleBlowingLeavesFv(PParticleBlowingLeaves *pThis);
 extern "C" void Create__22PParticleBlowingLeavesFPfPfPfifb(PParticleBlowingLeaves *pThis, float *pA, float *pB, float *pC, int nA, float fF, bool bFlag);
-extern "C" int LoadGlobalResource__16PResourceManagerFPCcb(void *pThis, const char *pName, bool bFlag);
 extern "C" void Init__16PParticleRipplesFibb(void *pThis, int nCount, bool bA, bool bB);
 extern "C" int sceCdReadClock(void *pClock);
 extern "C" void srand(unsigned int nSeed);
@@ -301,15 +297,15 @@ inline void SetGsRegPair(void *pEntry, long long data, long long reg) {
 // FUNCTION: 0x001B76B0 UpdateHeatHazeBuffer__16PParticleManagerFv
 void PParticleManager::UpdateHeatHazeBuffer() {
     bool bFlag = false;
-    int nTex = AllocRenderedTexture__15PTextureManagerFiiRbb(gGfxEng + 0x154C90, m_unk670, 0x2000, bFlag, false);
+    int nTex = ((PTextureManager *)(gGfxEng + 0x154C90))->AllocRenderedTexture(m_unk670, 0x2000, bFlag, false);
     if (bFlag) {
         NextBatch__16PTextureDmaChainFv((char *)*(void **)(gGfxEng + 0x154C80) + 0xA3380);
-        SetTexSyncPacket__12PDisplayListFv(*(void **)(gGfxEng + 0x154C80));
+        (*(PDisplayList **)(gGfxEng + 0x154C80))->SetTexSyncPacket();
     }
     GsSetFrameBufferCopyInfo__FP20tagGsFrameBufferCopyii(m_unk50, *(int *)(gGfxEng + 0x158DF0), nTex);
-    SetVifCodes__12PDisplayListFUiUi(*(void **)(gGfxEng + 0x154C80), 0x11000000, 0);
-    SendGsPacket__12PDisplayListFPvib(*(void **)(gGfxEng + 0x154C80), m_unk50, 0x620, true);
-    SetVifCodes__12PDisplayListFUiUi(*(void **)(gGfxEng + 0x154C80), 0x11000000, 0);
+    (*(PDisplayList **)(gGfxEng + 0x154C80))->SetVifCodes(0x11000000, 0);
+    (*(PDisplayList **)(gGfxEng + 0x154C80))->SendGsPacket(m_unk50, 0x620, true);
+    (*(PDisplayList **)(gGfxEng + 0x154C80))->SetVifCodes(0x11000000, 0);
     struct GsEntry {
         long long data;
         long long reg;
@@ -320,7 +316,7 @@ void PParticleManager::UpdateHeatHazeBuffer() {
     SetGsRegPair(&aGs[1], 0x18, 0x1B);
     SetGsRegPair(&aGs[2], 1, 0x46);
 
-    SetGsRegisters__12PDisplayListFP1i(*(void **)(gGfxEng + 0x154C80), (u_long128 *)aGs, 3);
+    (*(PDisplayList **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)aGs, 3);
 }
 
 // FUNCTION: 0x001B77F0 RenderAuraParticles__16PParticleManagerFv
@@ -446,7 +442,7 @@ void PParticleManager::RenderShockwaveRings() {
         fCol[3] = 1.0f;
         SetMaterial__10PGfxEngineFPfbUlUl(gGfxEng, fCol, true, 0x44, 0x50000);
         BeginFxInstances__10PGfxEngineFPvib(gGfxEng, mpDistortionShockwaveMesh, m_unk2054, true);
-        DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)(gGfxEng + 0x154C80), (void *)0x70001000, nCount, true);
+        (*(PDisplayList **)(gGfxEng + 0x154C80))->DrawFxInstances((tagVuFxInstance *)0x70001000, nCount, true);
         fCol[0] = 1.0f;
         fCol[1] = 1.0f;
         fCol[2] = 1.0f;
@@ -454,7 +450,7 @@ void PParticleManager::RenderShockwaveRings() {
         int nTex = GetFxTexture(0x8400000DU);
         SetMaterial__10PGfxEngineFiPfbUlUl(gGfxEng, nTex, fCol, true, 0x48, 0x50000);
         BeginFxInstances__10PGfxEngineFPvib(gGfxEng, mpHilightShockwaveMesh, m_unk205C, false);
-        DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)(gGfxEng + 0x154C80), (void *)0x70001000, nCount, true);
+        (*(PDisplayList **)(gGfxEng + 0x154C80))->DrawFxInstances((tagVuFxInstance *)0x70001000, nCount, true);
     }
 }
 
@@ -1744,7 +1740,7 @@ void PParticleManager::Shutdown() {
     DestroySulphurReactionFx();
     DestroyEweedReactionFx();
     if (m_unk670 != 0) {
-        DestroyRenderedTexture__15PTextureManagerFi(gGfxEng + 0x154C90, m_unk670);
+        ((PTextureManager *)(gGfxEng + 0x154C90))->DestroyRenderedTexture(m_unk670);
         m_unk670 = 0;
     }
 }
