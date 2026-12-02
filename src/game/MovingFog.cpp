@@ -1,13 +1,11 @@
 // FLAGS: -str readonly
 #include "types.h"
 #include "MovingFog.h"
+#include "PParticleManager.h"
 #include "MaxEngine.h"
 
-// TODO(header): foreign declarations
+// TODO(header): gGfxEng and gEng are data symbols with no owning header
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
-struct tagParticleMovingFogParams;
-extern "C" void CreateMovingFog__16PParticleManagerFP26tagParticleMovingFogParams(void *pManager, tagParticleMovingFogParams *pParams);
-extern "C" void DestroyMovingFog__16PParticleManagerFv(void *pManager);
 extern char gGfxEng[1504384];
 extern MaxEngine gEng;
 
@@ -65,7 +63,7 @@ void MovingFog::Execute() {
         p.fEdit[2] = *(float *)(m_unk1B0 + 0x38);
         p.fEdit[3] = *(float *)(m_unk1B0 + 0x3C);
         p.fEdit[4] = *(float *)(m_unk1B0 + 0x40);
-        CreateMovingFog__16PParticleManagerFP26tagParticleMovingFogParams(gGfxEng + 0x154F00, (tagParticleMovingFogParams *)&p);
+        ((PParticleManager *)(gGfxEng + 0x154F00))->CreateMovingFog((tagParticleMovingFogParams *)&p);
         gEng.CreateScrollingTrees();
         SetState(0);
         break;
@@ -77,7 +75,7 @@ void MovingFog::Execute() {
 
 // FUNCTION: 0x001D6A10 __dt__9MovingFogFv
 MovingFog::~MovingFog() {
-    DestroyMovingFog__16PParticleManagerFv(gGfxEng + 0x154F00);
+    ((PParticleManager *)(gGfxEng + 0x154F00))->DestroyMovingFog();
     gEng.DestroyScrollingTrees();
 }
 
