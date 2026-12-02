@@ -1,18 +1,7 @@
 #include "types.h"
 #include "Debug.h"
 #include "PAnimFrame.h"
-
-// TODO(header): foreign declarations
-class AnimData {
-public:
-    short unk0;
-    short unk2;
-    short unk4;
-    short unk6;
-    short unk8;
-    char _pad0A[0x2];
-    float unkC;
-};
+#include "AnimData.h"
 
 // FUNCTION: 0x0018CE10 SetFrameTime__10PAnimFrameFf
 void PAnimFrame::SetFrameTime(float value) {
