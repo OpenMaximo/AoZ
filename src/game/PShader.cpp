@@ -4,22 +4,18 @@
 #include "PShader.h"
 #include "PSTAnim.h"
 #include "PRenderPass.h"
+#include "PTextureManager.h"
+#include "PDisplayList.h"
+#include "PPakFile.h"
 
 // TODO(header): foreign declarations
-extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
-extern "C" void __dla__FPv(void *pMem);
-extern "C" void __dl__FPv(void *pMem);
+// why: PSTAnim.h declares no destructor; adding one makes PSTAnim.cpp's own __dt__PSTAnim differ
 extern "C" void __dt__7PSTAnimFv(void *pThis, short nFlag);
-extern "C" void UnloadDynamicTexture__15PTextureManagerFi(void *pThis, int nId);
-extern "C" void SetTextures__15PTextureManagerFPiiP12PDisplayListRb(void *pThis, int *pIds, int nCount, void *pDisp, bool &bSet);
-extern "C" void SetMaterials__12PDisplayListFP13tagGsMaterialibbPfPUlPUlPb(void *pThis, void *pMat, int nCount, bool bA, bool bB, float *pScale, void *pTagA, void *pTagB, bool *pbOut);
-extern "C" void SetMaterials__12PDisplayListFP13tagGsMaterialibbPfPUlPUl(void *pThis, void *pMat, int nCount, bool bA, bool bB, float *pScale, void *pTagA, void *pTagB);
-extern "C" void *__nwa__FUi(unsigned int nSize);
-extern "C" int Read__7PCDFileFPvUi(void *pThis, void *pBuf, unsigned int nSize);
+extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
+extern "C" void __dt__7PSTAnimFv(void *pThis, short nFlag);
 extern unsigned int guNumShadersInCurModel;
 extern int guGlobalShaderIDOffset;
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern "C" void *GetTexEnv__15PTextureManagerFi(void *pThis, int nHandle);
 extern char gGfxEng[1504384];
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("PShader.cpp", line, #cond))
@@ -77,7 +73,7 @@ int PShader::LoadRenderPass(PPakFile *pPakFile, PArray *pTextures, unsigned int 
 
     int nGlobalTex = *(int *)(gGfxEng + 0x16D408);
     int nTex = nGlobalTex ? nGlobalTex : m_unk20[nIndex];
-    *(void **)(pMat + 4) = GetTexEnv__15PTextureManagerFi(gGfxEng + 0x154C90, nTex);
+    *(void **)(pMat + 4) = ((PTextureManager *)(gGfxEng + 0x154C90))->GetTexEnv(nTex);
     CDS_ASSERT_TXT(0x19C, *(void **)(pMat + 4), "mpVuMaterials[uPass].pTexEnv");
     return 1;
 }
@@ -92,9 +88,9 @@ void PShader::Render(int nArg, bool bFlag, bool *pbOut) {
 
     if (m_unk4 & 0x20) {
         if (*(int *)(gGfxEng + 0x16D408)) {
-            SetTextures__15PTextureManagerFPiiP12PDisplayListRb(gGfxEng + 0x154C90, (int *)(gGfxEng + 0x16D408), 1, *(void **)(gGfxEng + 0x154C80), bSet);
+            ((PTextureManager *)(gGfxEng + 0x154C90))->SetTextures((int *)(gGfxEng + 0x16D408), 1, ((PDisplayList *)*(void **)(gGfxEng + 0x154C80)), bSet);
         } else {
-            SetTextures__15PTextureManagerFPiiP12PDisplayListRb(gGfxEng + 0x154C90, m_unk20, m_unk8, *(void **)(gGfxEng + 0x154C80), bSet);
+            ((PTextureManager *)(gGfxEng + 0x154C90))->SetTextures(m_unk20, m_unk8, ((PDisplayList *)*(void **)(gGfxEng + 0x154C80)), bSet);
         }
     }
 
@@ -117,15 +113,15 @@ void PShader::Render(int nArg, bool bFlag, bool *pbOut) {
             nTagB[i] = ((unsigned long long)(m_unk20[i] != 0) << 4) | 0x48;
         }
         if (pbOut) {
-            SetMaterials__12PDisplayListFP13tagGsMaterialibbPfPUlPUlPb(*(void **)(gGfxEng + 0x154C80), m_unk0, m_unk8, bSet, *(bool *)(gGfxEng + 0x158E24), fScale, nTagA, nTagB, pbOut);
+            ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetMaterials((tagGsMaterial *)m_unk0, m_unk8, bSet, *(bool *)(gGfxEng + 0x158E24), fScale, nTagA, nTagB, pbOut);
         } else {
-            SetMaterials__12PDisplayListFP13tagGsMaterialibbPfPUlPUl(*(void **)(gGfxEng + 0x154C80), m_unk0, m_unk8, bSet, *(bool *)(gGfxEng + 0x158E24), fScale, nTagA, nTagB);
+            ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetMaterials((tagGsMaterial *)m_unk0, m_unk8, bSet, *(bool *)(gGfxEng + 0x158E24), fScale, nTagA, nTagB);
         }
     } else {
         if (pbOut && m_unk8 >= 2) {
-            SetMaterials__12PDisplayListFP13tagGsMaterialibbPfPUlPUlPb(*(void **)(gGfxEng + 0x154C80), m_unk0, m_unk8, bSet, *(bool *)(gGfxEng + 0x158E24), 0, 0, 0, pbOut);
+            ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetMaterials((tagGsMaterial *)m_unk0, m_unk8, bSet, *(bool *)(gGfxEng + 0x158E24), 0, 0, 0, pbOut);
         } else {
-            SetMaterials__12PDisplayListFP13tagGsMaterialibbPfPUlPUl(*(void **)(gGfxEng + 0x154C80), m_unk0, m_unk8, bSet, *(bool *)(gGfxEng + 0x158E24), 0, 0, 0);
+            ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetMaterials((tagGsMaterial *)m_unk0, m_unk8, bSet, *(bool *)(gGfxEng + 0x158E24), 0, 0, 0);
         }
     }
 }
@@ -160,7 +156,7 @@ int PShader::Load(PPakFile *pPakFile, PArray *pTextures, bool bFlag) {
 
     CDS_ASSERT_TXT(0x49, pPakFile, "poFile");
     CDS_ASSERT_TXT(0x4A, pTextures, "poTextureHandles");
-    if (Read__7PCDFileFPvUi(pPakFile, aData, 0x10) != 0x10) {
+    if (pPakFile->Read(aData, 0x10) != 0x10) {
         return 0;
     }
     if (aData[0] == 0) {
@@ -184,7 +180,7 @@ int PShader::Load(PPakFile *pPakFile, PArray *pTextures, bool bFlag) {
     }
     bool bHasAnim = false;
     CDS_ASSERT_TXT(0x75, aData[0] <= 4, "aData.uNumPasses <= MAX_PASSES_PER_SHADER");
-    m_unk0 = __nwa__FUi(aData[0] * 0xA0);
+    m_unk0 = new char[aData[0] * 0xA0];
     CDS_ASSERT_TXT(0x79, m_unk0, "mpVuMaterials");
     memset(m_unk0, 0, aData[0] * 0xA0);
     m_unk8 = aData[0];
@@ -209,7 +205,7 @@ int PShader::Load(PPakFile *pPakFile, PArray *pTextures, bool bFlag) {
 // FUNCTION: 0x00197300 Destroy__7PShaderFv
 void PShader::Destroy() {
     if (m_unk0) {
-        __dla__FPv(m_unk0);
+        delete[] (char *)m_unk0;
         m_unk0 = 0;
     }
     for (unsigned int i = 0; i < m_unk8; i++) {
@@ -219,7 +215,7 @@ void PShader::Destroy() {
         }
         if (m_unk54[i]) {
             if (m_unk20[i]) {
-                UnloadDynamicTexture__15PTextureManagerFi(gGfxEng + 0x154C90, m_unk20[i]);
+                ((PTextureManager *)(gGfxEng + 0x154C90))->UnloadDynamicTexture(m_unk20[i]);
                 m_unk54[i] = 0;
                 m_unk54[i] = 0;
             }
@@ -232,7 +228,7 @@ extern "C" void *__dt__7PShaderFv(PShader *pThis, short nFlag) {
     if (pThis) {
         pThis->Destroy();
         if (nFlag > 0) {
-            __dl__FPv(pThis);
+            delete pThis;
         }
     }
     return pThis;
