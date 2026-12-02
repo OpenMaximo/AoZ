@@ -12,7 +12,7 @@
 #include "EffectAPI.h"
 
 // TODO(header): foreign declarations
-// Left mangled: Raven does not derive from EntityBaseClass here, so its ctor/dtor/Slot calls stay by hand; MathAPI GetForwardVector/Distance/GetAngleYToPoint are non-static in MathAPI.h; the data arrays and mPlayerAPI view are local.
+// Left mangled: Raven does not derive from EntityBaseClass here, so its ctor/dtor/Slot calls stay by hand; MathAPI::GetAngleYToPoint stays mangled (not in this pass); the data arrays and mPlayerAPI view are local.
 // Virtual dispatch view: slot 0x58 is virtual index 20 (dtor is index 0).
 class EntityBaseView {
 public:
@@ -61,7 +61,6 @@ extern "C" void __dl__FPv(void *pMem);
 extern unsigned char __vt__5Raven[0x80];
 
 extern "C" int sprintf(char *pDst, const char *pFmt, ...);
-extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *pThis, float *pOut);
 extern "C" void sceVu0ScaleVector(float *pOut, float *pIn, float fScale);
 extern unsigned int BlueRaven_Init[5];
 extern unsigned int SeaGull_Init[5];
@@ -70,7 +69,6 @@ extern "C" int printf(const char *pFmt, ...);
 extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pThis, float *pPos);
 extern "C" void sceVu0SubVector(float *pOut, float *pA, float *pB);
 extern "C" void sceVu0Normalize(float *pOut, float *pIn);
-extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern float mHitPos__15EntityBaseClass[4];
 extern unsigned int Raven_Idle1[13];
 extern unsigned int Raven_Idle2[13];
@@ -84,8 +82,6 @@ extern unsigned int BlueRaven_Dead[15];
 extern unsigned int SeaGull_Dead[15];
 extern float BonusSpawnOffset[4];
 extern "C" void *EntityBaseClass::ApparitionIsValid(unsigned int nId);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
-extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pEnt, float (*pPos)[4]);
 extern "C" float FastMath_Fabs__Ff(float fVal);
 extern "C" int MathAPI::RandomIntRange(int nMin, int nMax);
 extern "C" void *__nw__FUi(unsigned int nSize);
@@ -209,7 +205,7 @@ void Raven::FlyAway() {
         ((EntityBaseClass *)this)->SetState(3);
     }
     m_unk10C &= 0xF8FFFFFF;
-    GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, vec);
+    MathAPI::GetForwardVector((EntityBaseClass *)this, vec);
     sceVu0ScaleVector(vec, vec, 0.25f);
     vec[1] = 0.05f;
     if (m_unk38 != 0) {
@@ -225,7 +221,7 @@ void Raven::FlyToFlyToPos(int nMode) {
     float tgt0[4];
     float tgt1[4];
     float *pBase;
-    GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, fwd);
+    MathAPI::GetForwardVector((EntityBaseClass *)this, fwd);
     vec[0] = fwd[0];
     vec[2] = fwd[2];
     pBase = m_unk3C ? (float *)((char *)m_unk3C + 0x80) : m_unk190;
@@ -309,7 +305,7 @@ struct V4 { float v[4]; };
 void Raven::OnTouchEvent(EntityBaseClass *pArg) {
     if (pArg != 0 && *(int *)((char *)pArg + 0x8) == 3 && m_unk20 == 0xD) {
         float *pSrc = mPlayerAPI__13EntityManager->m_unk3C ? (float *)((char *)mPlayerAPI__13EntityManager->m_unk3C + 0x80) : mPlayerAPI__13EntityManager->m_unk190;
-        if (DistanceXZ__7MathAPIFPA4_fPA4_f((float (*)[4])pSrc, (float (*)[4])m_unk1E0) > 10.0f) {
+        if (MathAPI::DistanceXZ((float (*)[4])pSrc, (float (*)[4])m_unk1E0) > 10.0f) {
             ((EntityBaseClass *)this)->SetState(7);
             m_unk10C &= 0xFBFFFFFF;
             Player *pPlayer = (Player *)EntityBaseClass::mpEntMgr->m_unk505C;
@@ -387,8 +383,8 @@ void Raven::Execute() {
             m_unk1C4 = 0;
         }
         if (CanAttack() && m_unk1C5) {
-            if (Distance__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1D0) <= m_unk1CC &&
-                !(DistanceXZ__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1E0) <= 10.0f)) {
+            if (MathAPI::Distance(RAVEN_PLAYER_POS, &m_unk1D0) <= m_unk1CC &&
+                !(MathAPI::DistanceXZ(RAVEN_PLAYER_POS, &m_unk1E0) <= 10.0f)) {
                 m_unk103 = 0x10;
                 ((EntityBaseClass *)this)->SetState(2);
                 return;
@@ -448,14 +444,14 @@ void Raven::Execute() {
         }
         ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 5U);
         FlyToFlyToPos(0);
-        if (!(m_unk1C6 == 0 && Distance__7MathAPIFPA4_fPA4_f(RAVEN_SELF_POS, &m_unk1D0) <= m_unk1CC)) {
-            if (!(Distance__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1D0) <= m_unk1CC)) {
+        if (!(m_unk1C6 == 0 && MathAPI::Distance(RAVEN_SELF_POS, &m_unk1D0) <= m_unk1CC)) {
+            if (!(MathAPI::Distance(RAVEN_PLAYER_POS, &m_unk1D0) <= m_unk1CC)) {
                 ((EntityBaseClass *)this)->SetState(5);
                 return;
             }
         }
-        if (GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, RAVEN_PLAYER_POS) < 45.0f &&
-            DistanceXZ__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1E0) <= 10.0f) {
+        if (MathAPI::GetRelAngleYToPoint((EntityBaseClass *)this, RAVEN_PLAYER_POS) < 45.0f &&
+            MathAPI::DistanceXZ(RAVEN_PLAYER_POS, &m_unk1E0) <= 10.0f) {
             ((EntityBaseClass *)this)->SetState(6);
             return;
         }
@@ -477,17 +473,17 @@ void Raven::Execute() {
         }
         ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 5U);
         FlyToFlyToPos(0);
-        if (!(m_unk1C6 == 0 && Distance__7MathAPIFPA4_fPA4_f(RAVEN_SELF_POS, &m_unk1D0) <= m_unk1CC)) {
-            if (!(Distance__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1D0) <= m_unk1CC)) {
+        if (!(m_unk1C6 == 0 && MathAPI::Distance(RAVEN_SELF_POS, &m_unk1D0) <= m_unk1CC)) {
+            if (!(MathAPI::Distance(RAVEN_PLAYER_POS, &m_unk1D0) <= m_unk1CC)) {
                 ((EntityBaseClass *)this)->SetState(5);
                 return;
             }
-            if (!(FastMath_Fabs__Ff(GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, RAVEN_PLAYER_POS)) <= 55.0f)) {
+            if (!(FastMath_Fabs__Ff(MathAPI::GetRelAngleYToPoint((EntityBaseClass *)this, RAVEN_PLAYER_POS)) <= 55.0f)) {
                 ((EntityBaseClass *)this)->SetState(5);
                 return;
             }
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, RAVEN_SELF_POS) < 10.0f) {
+        if (MathAPI::Distance(RAVEN_PLAYER_POS, RAVEN_SELF_POS) < 10.0f) {
             ((EntityBaseClass *)this)->SetState(0xD);
             return;
         }
@@ -555,19 +551,19 @@ void Raven::Execute() {
         }
         ((EntityBaseClass *)this)->PlaySoundOnFrame(GetSoundID(m_unk20), 5U);
         if (m_unk250 == 0 && m_unk1C6 != 0 && CanAttack()) {
-            if (Distance__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1D0) <= m_unk1CC) {
+            if (MathAPI::Distance(RAVEN_PLAYER_POS, &m_unk1D0) <= m_unk1CC) {
                 ((EntityBaseClass *)this)->SetState(4);
                 return;
             }
         }
-        if (DistanceXZ__7MathAPIFPA4_fPA4_f(RAVEN_SELF_POS, &m_unk1E0) < 7.0f) {
+        if (MathAPI::DistanceXZ(RAVEN_SELF_POS, &m_unk1E0) < 7.0f) {
             if (m_unk250 != 0 && EntityBaseClass::ApparitionIsValid((unsigned int)m_unk254) != 0) {
                 EntityBaseClass::mpEntMgr->Destroy((unsigned int)m_unk254, 0U);
                 m_unk250 = 0;
                 m_unk254 = 0;
             }
         }
-        if (!(DistanceXZ__7MathAPIFPA4_fPA4_f(RAVEN_PLAYER_POS, &m_unk1E0) <= 5.0f)) {
+        if (!(MathAPI::DistanceXZ(RAVEN_PLAYER_POS, &m_unk1E0) <= 5.0f)) {
             m_unk248 = 0.1f;
             ((EntityBaseClass *)this)->SetState(8);
             return;
@@ -589,7 +585,7 @@ void Raven::Execute() {
             sceVu0SubVector(m_unk230, m_unk1E0, (float *)pPos);
             m_unk24C = 0.01f;
         }
-        Distance__7MathAPIFPA4_fPA4_f(pPos, &m_unk1E0);
+        MathAPI::Distance(pPos, &m_unk1E0);
         if (m_unk160 == 0 && !(m_unk24C <= 1.0f)) {
             if (m_unk3C != 0) {
                 *(u_long128 *)((char *)m_unk3C + 0x80) = *(u_long128 *)m_unk1E0;
