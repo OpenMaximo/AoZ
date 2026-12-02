@@ -16,6 +16,8 @@ struct tagParticleExplosionParams {
 // stored by the constructor and destructor, so the class declares no virtuals.
 class PParticleExplosion : public PParticleSystem {
 public:
+    PParticleExplosion();
+    ~PParticleExplosion();
     int Create(tagParticleExplosionParams *pParams, float fA, float fB, float fC);
     void ModifyPosition(PMat4 *pMat);
     void Start();

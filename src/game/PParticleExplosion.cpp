@@ -4,23 +4,21 @@
 #include "PMat4.h"
 #include "PDisplayList.h"
 #include "PParticleExplosion.h"
+#include "FastMath.h"
+#include "PParticleManager.h"
+#include "PGfxEngine.h"
 extern "C" void sceVu0CopyVector(float *pDst, float *pSrc);
 
-// TODO(header): foreign declarations
+// TODO(header): SDK/libc and data stay as declarations; FastMath_VectorFabs is not in FastMath.h; the vtable is stored by hand (PParticleSystem declares no virtuals)
 extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
 extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float fScale);
 extern "C" void sceVu0ScaleVectorXYZ(float *pDst, float *pSrc, float fScale);
-float FastMath_Sin180(float fAngle);
-float FastMath_Cos180(float fAngle);
-extern char gGfxEng[1504384];
-extern "C" void *__ct__15PParticleSystemFv(void *);
-extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dl__FPv(void *);
+extern PGfxEngine gGfxEng; // data symbol; PGfxEngine.h does not declare it
 extern "C" int rand(void);
 extern "C" float sqrtf(float x);
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
-void FastMath_VectorFabs(float *pDst, float *pSrc);
+void FastMath_VectorFabs(float *pDst, float *pSrc); // not in FastMath.h yet
 extern unsigned char __vt__18PParticleExplosion[];
 
 // FUNCTION: 0x001B5390 ModifyPosition__18PParticleExplosionFP5PMat4
@@ -99,7 +97,7 @@ void PParticleExplosion::Animate(float fDelta) {
         return;
     }
     m_unkD0 = m_unk1D0;
-    apVuParticles = (char *)((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->AllocParticles(m_unk04, 2);
+    apVuParticles = (char *)gGfxEng.m_unk154C80->AllocParticles(m_unk04, 2);
     ((apVuParticles != 0) ? (void)0 : CdsAssert("PParticleExplosion.cpp", 0x62, "apVuParticles"));
     m_unk08 = apVuParticles;
     nIndex = 0;
@@ -312,20 +310,11 @@ int PParticleExplosion::Create(tagParticleExplosionParams *pParams, float fA, fl
 }
 
 // FUNCTION: 0x001B6360 __dt__18PParticleExplosionFv
-extern "C" void *__dt__18PParticleExplosionFv(void *pThis, short nFlag) {
-    if (pThis != 0) {
-        *(void **)pThis = __vt__18PParticleExplosion;
-        __dt__15PParticleSystemFv(pThis, 0);
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
-    }
-    return pThis;
+PParticleExplosion::~PParticleExplosion() {
+    *(unsigned char **)this = __vt__18PParticleExplosion;
 }
 
 // FUNCTION: 0x001B63C0 __ct__18PParticleExplosionFv
-extern "C" void *__ct__18PParticleExplosionFv(void *pThis) {
-    __ct__15PParticleSystemFv(pThis);
-    *(void **)pThis = __vt__18PParticleExplosion;
-    return pThis;
+PParticleExplosion::PParticleExplosion() {
+    *(unsigned char **)this = __vt__18PParticleExplosion;
 }
