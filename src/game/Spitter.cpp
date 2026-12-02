@@ -3,14 +3,14 @@
 #include "Debug.h"
 #include "Spitter.h"
 
-// TODO(header): foreign declarations
 #include "MathAPI.h"
 #include "Physics.h"
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
-extern "C" void *Spawn__13EntityManagerFUibi(void *, unsigned int, bool, int);
-extern void *mpEntMgr__15EntityBaseClass;
-extern unsigned char gEng[0x1A000];
-extern void *mPlayerAPI__13EntityManager;
+#include "EntityManager.h"
+#include "MaxEngine.h"
+
+// TODO(header): foreign declarations
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
+extern MaxEngine gEng; // data symbol, tus.tsv maps code only
 
 // The game's assert evaluates the condition at runtime, so assert(!"msg") keeps the literal-address test.
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("Spitter.cpp", line, #cond))
@@ -39,7 +39,7 @@ void Spitter::SpawnItem() {
     float aTmp[4];
 
     if (m_unk1C0 == 3) {
-        pItem = (Spitter *)Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0x78, false, 0);
+        pItem = (Spitter *)mpEntMgr->Spawn(0x78, false, 0);
         CDS_ASSERT(0xAF, pItem);
         {
             char *pSrc = m_unk3C ? m_unk3C + 0x90 : (char *)m_unk1A0;
@@ -67,7 +67,7 @@ void Spitter::SpawnItem() {
         return;
     }
 
-    pItem = (Spitter *)Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0x15, false, 0);
+    pItem = (Spitter *)mpEntMgr->Spawn(0x15, false, 0);
     CDS_ASSERT(0xBF, pItem);
     {
         char *pSrc = m_unk3C ? m_unk3C + 0x90 : (char *)m_unk1A0;
@@ -124,7 +124,7 @@ void Spitter::Execute() {
     float aPos[4];
     float fDist;
 
-    if (*(int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058)) {
+    if (mpEntMgr->m_unk5058) {
         return;
     }
 
@@ -148,7 +148,7 @@ void Spitter::Execute() {
         aPos[1] = m_unk1B4;
         aPos[2] = m_unk1B8;
         {
-            EntityBaseClass *pPlayer = (EntityBaseClass *)mPlayerAPI__13EntityManager;
+            EntityBaseClass *pPlayer = (EntityBaseClass *)EntityManager::mPlayerAPI;
             float *pPos = pPlayer->m_unk3C ? (float *)(pPlayer->m_unk3C + 0x80) : (float *)((char *)pPlayer + 0x190);
             float (*pUnused)[4];
             fDist = ((MathAPI *)aPos)->Distance((float (*)[4])pPos, pUnused);
@@ -161,7 +161,7 @@ void Spitter::Execute() {
             }
         }
         {
-            float fT = m_unk1EC - *(float *)&gEng[0x1E8];
+            float fT = m_unk1EC - gEng.m_unk1E8;
             if (fT <= 0.0f) {
                 *(int *)&m_unk1EC = 0;
             } else {
