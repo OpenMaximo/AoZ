@@ -61,7 +61,7 @@ extern "C" void CheckVariable__15EntityBaseClassFii(void *pThis, int nFlags, int
 extern unsigned char __vt__9PResource[];
 extern unsigned char __vt__6PMNode[];
 extern unsigned char __vt__9PMeshNode[];
-extern "C" void sceVu0UnitMatrix(void *pDst);
+#include "libvu0.h"
 extern "C" void __ct__6PArrayFv(void *pThis);
 extern "C" void InitMembers__6PMNodeFv(void *pThis);
 extern "C" void InitMembers__9PMeshNodeFv(void *pThis);

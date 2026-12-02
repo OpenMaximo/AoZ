@@ -12,7 +12,7 @@ extern unsigned char __vt__13PParticleAura[];
 // libc, SDK and data with no owning file
 extern "C" void *memcpy(void *, const void *, unsigned int);
 extern "C" void sceVu0CopyVector(float *dst, float *src);
-extern "C" void sceVu0UnitMatrix(float (*pMatrix)[4]);
+#include "libvu0.h"
 extern "C" float sqrtf(float);
 extern char gGfxEng[1504384];
 extern float GAME_FPS;

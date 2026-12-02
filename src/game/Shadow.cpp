@@ -16,7 +16,7 @@
 extern char gGfxEng[1504384]; // data symbol, no owning header
 class EntityBaseClass;
 extern void *mpFrustum__15EntityBaseClass; // static member not declared in EntityBaseClass.h (header has many includers)
-extern "C" void sceVu0UnitMatrix(void *pMat); // SDK
+#include "libvu0.h"
 extern "C" void vu1BeginMesh__F13eBoxIntersect(int eResult); // Vu1Engine.h lacks it; eBoxIntersect is a placeholder in PMNode.h and PGfxEngine.h
 
 // DRAFT: 0x001B0200 Render__6ShadowFP15EntityBaseClass

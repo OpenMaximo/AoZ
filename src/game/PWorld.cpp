@@ -63,7 +63,7 @@ struct PNodeAnim {
     int m_04;
 };
 
-extern "C" void sceVu0UnitMatrix(void *pMat);
+#include "libvu0.h"
 class PResource {
 public:
     PResource() { m_unk4 = 0; }
@@ -163,7 +163,7 @@ extern PClipVolume clip_volume;
 void vu1SetScreenMatrix(PMat4 *pMat);
 void vu1SetViewMatrix(PMat4 *pMat);
 void vu1SetClipMatrix(PMat4 *pMat);
-extern "C" void sceVu0UnitMatrix(void *pMat);
+#include "libvu0.h"
 class Camera {
 public:
     void SetPosAndRot(float (*pPos)[4], float (*pRot)[4]);

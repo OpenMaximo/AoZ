@@ -23,7 +23,7 @@ public:
 extern unsigned char gEng[0x1A000]; // data symbol, no owning header
 extern Debug gDebug; // data symbol, not declared in Debug.h (shared header)
 extern "C" void sceVu0CopyVector(float *dst, float *src); // SDK
-extern "C" void sceVu0UnitMatrix(float *pMatrix); // SDK
+#include "libvu0.h"
 extern "C" int fptodp(float f); // compiler runtime
 extern "C" int sprintf(char *buf, const char *fmt, ...); // libc
 extern "C" void sceVu0ScaleVectorXYZ(float *dst, float *src, float s); // SDK

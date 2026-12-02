@@ -16,7 +16,7 @@ extern "C" void EndHeatHaze__10PGfxEngineFv(PGfxEngine *pEng); // why: End* only
 extern "C" void EndParticles__10PGfxEngineFv(PGfxEngine *pEng);
 extern "C" float sqrtf(float x);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
-extern "C" void sceVu0UnitMatrix(void *pMat);
+#include "libvu0.h"
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 
 // FUNCTION: 0x001B4A80 Stop__15PParticleSystemFv

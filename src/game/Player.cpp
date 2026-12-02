@@ -168,7 +168,7 @@ public:
     virtual void Slot10();
     virtual void Slot14(void *arg0);
 };
-extern "C" void sceVu0UnitMatrix(float (*)[4]);
+#include "libvu0.h"
 extern "C" void CalculateMatrix__6PMNodeFfP6PMNodePA4_A4_f(PMeshNode *, float, PMNode *, float (*)[4][4]);
 extern "C" void SetHolyGround__13EntityManagerFPA4_ffb(void *, float (*)[4], float, bool);
 extern float GRIM_AIRATTACKG;

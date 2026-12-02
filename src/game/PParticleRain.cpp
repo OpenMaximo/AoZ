@@ -23,7 +23,7 @@ extern char gGfxEng[1504384];
 extern PSound gSound;
 extern "C" char __vt__13PParticleRain[0x40];
 extern "C" void __ct__13PRainSplatterFv(void *pThis);
-extern "C" void sceVu0UnitMatrix(float *pMatrix);
+#include "libvu0.h"
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" int rand(void);

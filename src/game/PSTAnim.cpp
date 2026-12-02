@@ -6,7 +6,7 @@
 #include "types.h"
 
 // TODO(header): foreign declarations
-extern "C" void sceVu0UnitMatrix(float *pMatrix); // SDK
+#include "libvu0.h"
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize); // libc
 
 // DRAFT: 0x00199BE0 Animate__7PSTAnimFfb

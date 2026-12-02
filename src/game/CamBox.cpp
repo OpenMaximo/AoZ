@@ -19,7 +19,7 @@ public:
 };
 extern char *mPlayerAPI__13EntityManager; // static member not declared in EntityManager.h
 extern char *mCameraAPI__13EntityManager; // static member declared void* in EntityManager.h; used as char* here
-extern "C" void sceVu0UnitMatrix(float *pMatrix); // SDK, no game owner
+#include "libvu0.h"
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("CamBox.cpp", line, #cond))
 

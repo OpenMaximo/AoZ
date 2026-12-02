@@ -6,7 +6,7 @@
 // TODO(header): foreign declarations
 class PVec3;
 class Camera;
-extern "C" void sceVu0UnitMatrix(float *pMatrix);
+#include "libvu0.h"
 
 // 64-byte matrix member whose constructor sets it to identity.
 class CameraDebugMat {

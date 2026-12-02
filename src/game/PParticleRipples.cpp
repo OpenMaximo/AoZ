@@ -16,7 +16,7 @@ extern "C" void __dl__FPv(void *);
 // libc, SDK and data with no owning file
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
-extern "C" void sceVu0UnitMatrix(void *pMat);
+#include "libvu0.h"
 extern "C" void sceVu0CopyVector(void *pDst, float *pSrc);
 extern "C" int rand(void);
 void QwordCopy(u_long128 *pDst, u_long128 *pSrc, unsigned int nQwords);

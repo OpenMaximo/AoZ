@@ -8,7 +8,7 @@
 
 // TODO(header): foreign declarations
 extern "C" void sceVu0CopyVector(float *dst, float *src); // SDK
-extern "C" void sceVu0UnitMatrix(float *pMatrix); // SDK
+#include "libvu0.h"
 extern unsigned char mbGlobalSleep__15EntityBaseClass; // static member not declared in EntityBaseClass.h (header is in a shared batch)
 extern unsigned char gInterface[]; // data symbol, no owning header
 extern char gEng[105360]; // data symbol, no owning header

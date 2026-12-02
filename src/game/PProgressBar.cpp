@@ -8,7 +8,7 @@
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern int SCREEN_OFFSET_X;
 extern int SCREEN_OFFSET_Y;
-extern "C" void sceVu0UnitMatrix(float (*pMat)[4]);
+#include "libvu0.h"
 extern PGfxEngine gGfxEng;
 extern "C" void sceVu0InterVector(float *pDst, float *pA, float *pB, float fT);
 // FUNCTION: 0x0016B610 SetMarker__12PProgressBarFPQ212PProgressBar16tagRawVertexDataPfff
