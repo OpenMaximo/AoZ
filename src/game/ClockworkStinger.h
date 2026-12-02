@@ -36,7 +36,7 @@ public:
     u_long128 m_unk190;
     float m_unk1A0[4];
 
-    int m_unk1B0;                   // 0x1B0 nonzero blocks OnStopAttack
+    int m_iType;                   // 0x1B0 mEVars.m_iType (0 STINGER_TYPE_NORMAL, 1 STINGER_TYPE_DEMOLITION); nonzero blocks OnStopAttack
     char _pad1B4[0x1B8 - 0x1B4];
     float m_unk1B8;                 // 0x1B8 copied from arg0[0]
     float m_unk1BC;                 // 0x1BC copied from arg0[1]

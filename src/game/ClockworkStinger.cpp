@@ -20,6 +20,7 @@ extern "C" void *memcpy(void *, const void *, unsigned int);
 // EntityBaseClass.h declares RequestAttack as void; the original returns int.
 extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *, void *, unsigned int);
 extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(MathAPI *, float (*)[4]);
+// FastMath.h declares FastMath_Fabs with C linkage; the original links the C++ mangled name.
 extern "C" float FastMath_Fabs__Ff(float f);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(void *, void *);
 extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, void *);
@@ -124,7 +125,7 @@ int ClockworkStinger::MoveTo(float (*arg0)[4]) {
     s1 = *(char **)((char *)m_unk38 + 0xE4);
     pr = m_unk3C ? (char *)m_unk3C + 0x80 : (char *)this + 0x190;
     f20 = DistanceXZ__7MathAPIFPA4_fPA4_f((MathAPI *)sp50, (float (*)[4])pr);
-    if ((m_unk1B0 == 0 || m_unk244 != 1) && !(Distance__7MathAPIFPA4_fPA4_f((char *)this + 0x200, sp50) <= m_unk1D4)) {
+    if ((m_iType == 0 || m_unk244 != 1) && !(Distance__7MathAPIFPA4_fPA4_f((char *)this + 0x200, sp50) <= m_unk1D4)) {
         sceVu0SubVector(sp50, sp50, (float *)((char *)this + 0x200));
         sceVu0Normalize(sp50, sp50);
         sceVu0ScaleVector(sp50, sp50, m_unk1D4);
@@ -175,7 +176,7 @@ void ClockworkStinger::DetermineStateChange() {
     tn = (PMNode *)m_unk3C;
     tr = tn ? (char *)tn + 0x80 : (char *)this + 0x190;
     f21 = Distance__7MathAPIFPA4_fPA4_f(tr, pr);
-    if (m_unk1B0 == 0) {
+    if (m_iType == 0) {
         if (m_unk240 == 0) {
             if (f21 <= 5.0f && m_unk258 == 0 && RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, (char *)EntityManager::mPlayerAPI, 0) != 0) {
                 s0 = 9;
@@ -229,7 +230,7 @@ void ClockworkStinger::SetSpawnedFromEntity(float *arg0, float *arg1, int arg2) 
     MathAPI::miRandom = (MathAPI::miRandom * 0x343FD) + 0x269EC3;
     m_unk1FC = !(MathAPI::miRandom & 1) ? 0xB4 : 0x6E;
     *(int *)&m_unk1C4 = 0x42960000;
-    m_unk1B0 = 0;
+    m_iType = 0;
     m_unk1E0 = 0;
     m_unk1E4 = 0;
     m_unk1E8 = 0;
@@ -259,7 +260,7 @@ void ClockworkStinger::SetDefaultVars() {
     m_unk1FC = !(MathAPI::miRandom & 1) ? 0xB4 : 0x6E;
     *(int *)&m_unk1C4 = 0x41C80000;
     *(int *)&m_unk1D4 = 0x420C0000;
-    m_unk1B0 = 0;
+    m_iType = 0;
     m_unk1E0 = 0;
     m_unk1E4 = 0;
     m_unk1E8 = 0;
@@ -271,8 +272,8 @@ void ClockworkStinger::SetDefaultVars() {
 
 // FUNCTION: 0x001E6D30 SetEditableVars__16ClockworkStingerFPc
 void ClockworkStinger::SetEditableVars(char *arg0) {
-    memcpy(&m_unk1B0, arg0, 0x4C);
-    if (m_unk1B0 == 0) {
+    memcpy(&m_iType, arg0, 0x4C);
+    if (m_iType == 0) {
         MathAPI::miRandom = (MathAPI::miRandom * 0x343FD) + 0x269EC3;
         m_unk1FC = !(MathAPI::miRandom & 1) ? 0xB4 : 0x6E;
     } else {
@@ -283,7 +284,7 @@ void ClockworkStinger::SetEditableVars(char *arg0) {
 
 // FUNCTION: 0x001E6DE0 OnStopAttack__16ClockworkStingerFv
 void ClockworkStinger::OnStopAttack() {
-    if ((m_unk1B0 == 0) && (m_unk20 != 4)) {
+    if ((m_iType == 0) && (m_unk20 != 4)) {
         m_unk258 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 2, false);
         SetState(4);
     }
@@ -331,7 +332,7 @@ int ClockworkStinger::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int a
     }
     m_unk260 = 0;
     if (*(int *)((char *)arg0 + 8) == 0x37) {
-        if (m_unk1B0 == 1) {
+        if (m_iType == 1) {
             if (m_unkF4 != 0) {
                 SetState(0xF);
             }
@@ -388,7 +389,7 @@ int ClockworkStinger::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int a
         } else if (m_unk254 != 0) {
             a1 = 0xF;
             s0 = 2;
-        } else if (m_unk1B0 == 1) {
+        } else if (m_iType == 1) {
             a1 = (m_unk244 == 1 || m_unk244 == 2) ? 0xF : 0xE;
             s0 = 2;
         } else {
@@ -396,7 +397,7 @@ int ClockworkStinger::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int a
             s0 = 2;
         }
     }
-    if (m_unk1B0 == 1 && m_unk244 == 2) {
+    if (m_iType == 1 && m_unk244 == 2) {
         s0 = 2;
         a1 = 0xF;
     }
@@ -443,13 +444,13 @@ void ClockworkStinger::Execute()
             *(float *)&m_unk200 = m_unk1C8;
             *(float *)&m_unk204 = m_unk1CC;
             *(float *)&m_unk208 = m_unk1D0;
-            CS_ASSERT(0x17F, m_unk1B0 == 0 || m_unk1B0 == 1, "mEVars.m_iType == STINGER_TYPE_NORMAL || mEVars.m_iType == STINGER_TYPE_DEMOLITION");
+            CS_ASSERT(0x17F, m_iType == 0 || m_iType == 1, "mEVars.m_iType == STINGER_TYPE_NORMAL || mEVars.m_iType == STINGER_TYPE_DEMOLITION");
         } else {
             float vec[3];
             vec[0] = m_unk1B8;
             vec[1] = m_unk1BC;
             vec[2] = m_unk1C0;
-            if (m_unk1B0 == 1) {
+            if (m_iType == 1) {
                 if (Distance__7MathAPIFPA4_fPA4_f(vec, CS_TARGET((char *)EntityManager::mPlayerAPI)) <= m_unk1C4) {
                     if (m_unkD4 == 0) {
                         m_unkD4 = (char *)new Shadow((Shadow::ShadowType)1, 0x87000007);
