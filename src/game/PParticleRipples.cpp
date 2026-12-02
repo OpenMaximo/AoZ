@@ -142,8 +142,8 @@ void PParticleRipples::Render() {
             float aMat[4] = {1.0f, 1.0f, 1.0f, 0.8f};
             SetMaterial__10PGfxEngineFiPfbUlUl(&gGfxEng, m_unk010, aMat, true, 0x48, 0x50000);
         }
-        BeginFxInstances__10PGfxEngineFPvib(&gGfxEng, m_unk890, m_unk894, m_unk8B0);
-        DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)gDisplayListPtr, (void *)m_unk8A8, m_unk8AC, false);
+        BeginFxInstances__10PGfxEngineFPvib(&gGfxEng, mpRippleMeshPacket, m_unk894, m_unk8B0);
+        DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)gDisplayListPtr, (void *)mpFxInstances, m_unk8AC, false);
     } else {
         return;
     }
@@ -176,8 +176,8 @@ void PParticleRipples::Animate(float fArg) {
         m_unk8B1 = 0;
         return;
     }
-    m_unk8A8 = (char *)AllocParticles__12PDisplayListFii(*(void **)((char *)&gGfxEng + 0x154C80), m_unk860, 6);
-    if (m_unk8A8 == 0) {
+    mpFxInstances = (char *)AllocParticles__12PDisplayListFii(*(void **)((char *)&gGfxEng + 0x154C80), m_unk860, 6);
+    if (mpFxInstances == 0) {
         CdsAssert("PParticleRipples.cpp", 0xA4, "mpFxInstances");
     }
     m_unk8AC = 0;
@@ -197,7 +197,7 @@ void PParticleRipples::Animate(float fArg) {
             }
         }
         if (*(unsigned char *)(pSlot + 0x3C) != 0) {
-            char *pOut = m_unk8A8 + m_unk8AC * 0x60;
+            char *pOut = mpFxInstances + m_unk8AC * 0x60;
             *(float *)(pSlot + 0x20) += *(float *)(pSlot + 0x2C) * fArg;
             *(float *)(pSlot + 0x1C) += *(float *)(pSlot + 0x30) * fArg;
             float fLife = *(float *)(pSlot + 0x34) - fArg;
@@ -271,20 +271,20 @@ int PParticleRipples::Create(float *pArr0, float *pArr1, float fArg2, float fArg
 
 // FUNCTION: 0x001EE130 Init__16PParticleRipplesFibb
 void PParticleRipples::Init(int nArg0, bool bArg1, bool bArg2) {
-    void *pPacket = m_unk890;
+    void *pPacket = mpRippleMeshPacket;
     if (pPacket != 0) {
         __dla__FPv(pPacket);
-        m_unk890 = 0;
+        mpRippleMeshPacket = 0;
         m_unk894 = 0;
     }
-    m_unk890 = InitRingMeshPacket(m_unk894, nArg0, bArg1);
-    if (m_unk890 == 0) {
+    mpRippleMeshPacket = InitRingMeshPacket(m_unk894, nArg0, bArg1);
+    if (mpRippleMeshPacket == 0) {
         CdsAssert("PParticleRipples.cpp", 0x39, "mpRippleMeshPacket");
     }
     memset(m_unk0E0, 0, 0x780);
     m_unk860 = 0;
     m_unk864 = 0;
-    m_unk8A8 = 0;
+    mpFxInstances = 0;
     m_unk015 = 1;
     m_unk018 = 1;
     m_unk014 = 1;
@@ -301,13 +301,13 @@ extern "C" void *__dt__16PParticleRipplesFv(void *pThis, short nFlag) {
     if (pThis != 0) {
         PParticleRipples *pSelf = (PParticleRipples *)pThis;
         *(void **)pThis = __vt__16PParticleRipples;
-        if (pSelf->m_unk890 != 0) {
-            __dla__FPv(pSelf->m_unk890);
-            pSelf->m_unk890 = 0;
+        if (pSelf->mpRippleMeshPacket != 0) {
+            __dla__FPv(pSelf->mpRippleMeshPacket);
+            pSelf->mpRippleMeshPacket = 0;
             pSelf->m_unk894 = 0;
         }
         pSelf->m_unk860 = 0;
-        pSelf->m_unk8A8 = 0;
+        pSelf->mpFxInstances = 0;
         pSelf->m_unk8B0 = 0;
         pSelf->m_unk868 = 0.0f;
         pSelf->m_unk86C = 0;
@@ -324,10 +324,10 @@ extern "C" void *__dt__16PParticleRipplesFv(void *pThis, short nFlag) {
 PParticleRipples::PParticleRipples() {
     __ct__15PParticleSystemFv(this);
     m_unk000 = __vt__16PParticleRipples;
-    m_unk890 = 0;
+    mpRippleMeshPacket = 0;
     m_unk894 = 0;
     m_unk860 = 0;
-    m_unk8A8 = 0;
+    mpFxInstances = 0;
     m_unk8B0 = 0;
     m_unk868 = 0.0f;
     m_unk86C = 0;

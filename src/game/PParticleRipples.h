@@ -46,13 +46,13 @@ public:
     float m_unk884;
     float m_unk888;
     float m_unk88C;
-    void *m_unk890;
+    void *mpRippleMeshPacket;
     int m_unk894;
     float m_unk898;
     float m_unk89C;
     float m_unk8A0;
     float m_unk8A4;
-    char *m_unk8A8;
+    char *mpFxInstances;
     int m_unk8AC;
     unsigned char m_unk8B0;
     unsigned char m_unk8B1;
