@@ -65,8 +65,8 @@ int PIOPFile::GetSize() {
         printf("PIOPFile::GetSize failed, no file open\n");
         return 0;
     }
-    printf("PIOPFile::GetSize = %u\n", m_unk10C);
-    return m_unk10C;
+    printf("PIOPFile::GetSize = %u\n", muFileSize);
+    return muFileSize;
 }
 
 // DRAFT: 0x001DABD0 RequestNextBuf__8PIOPFileFUi
@@ -74,27 +74,27 @@ int PIOPFile::GetSize() {
 int PIOPFile::RequestNextBuf(unsigned int nBuf) {
     IOP_Tran tran;
     __ct__8IOP_TranFv(&tran);
-    if ((unsigned int)m_unk130 < (unsigned int)m_unk10C && m_unk118 == 0) {
-        unsigned int nSize = m_unk10C - m_unk130;
+    if ((unsigned int)muLogicalCachePosLim < (unsigned int)muFileSize && m_unk118 == 0) {
+        unsigned int nSize = muFileSize - muLogicalCachePosLim;
         if (nSize > 0x8000) {
             nSize = 0x8000;
         }
-        *(m_unk144 + nBuf) = 2;
+        *(muBufStatus + nBuf) = 2;
         m_unk118 = SOUND_MakeStreamTransactionID();
         if (nBuf != 0 && nBuf != 1) {
             CdsAssert("PIOPFile.cpp", 0x219, "0");
         }
-        IOP_TranSet__8IOP_TranFUiUiUiUiUiUiUi(&tran, m_unk118, m_unk114, (&m_unk1C4)[nBuf], m_unk130, nSize, 0, nBuf);
-        unsigned int i = 0;
+        IOP_TranSet__8IOP_TranFUiUiUiUiUiUiUi(&tran, m_unk118, m_unk114, (&m_unk1C4)[nBuf], muLogicalCachePosLim, nSize, 0, nBuf);
+        unsigned int ii = 0;
         IOP_Tran *pSlot;
         do {
-            pSlot = (IOP_Tran *)(m_unk174 + (m_unk170 + i) * 0x28);
+            pSlot = (IOP_Tran *)(m_unk174 + (mTranIDRingHead + ii) * 0x28);
             if (pSlot->m_unk0 == 0) {
                 break;
             }
-            i++;
-        } while (i < 2);
-        if (i >= 2) {
+            ii++;
+        } while (ii < 2);
+        if (ii >= 2) {
             CdsAssert("PIOPFile.cpp", 0x22A, "ii < kNEEBuffers");
         }
         memcpy(pSlot, &tran, 0x28);
@@ -114,11 +114,11 @@ int PIOPFile::WaitOnBufferFill() {
         sync
         sync.p
     }
-    if (m_unk170 < 0) {
+    if (mTranIDRingHead < 0) {
         CdsAssert("PIOPFile.cpp", 0x1BD, "mTranIDRingHead >= 0");
     }
-    unsigned int nTranID = ((IOP_Tran *)(m_unk174 + m_unk170 * 0x28))->m_unk0;
-    IOP_Tran *pSlot = (IOP_Tran *)(m_unk174 + m_unk170 * 0x28);
+    unsigned int nTranID = ((IOP_Tran *)(m_unk174 + mTranIDRingHead * 0x28))->m_unk0;
+    IOP_Tran *pSlot = (IOP_Tran *)(m_unk174 + mTranIDRingHead * 0x28);
     m_unk168 = 0;
     while (bLoop) {
         gInterface.LoadingDisplay(m_unk168++, 0);
@@ -130,23 +130,23 @@ int PIOPFile::WaitOnBufferFill() {
         char *pEntry = gSndEEDSSR + (m_unk110 - 2) * 0x24;
         if (*(int *)pEntry == m_unk114 && (*(int *)(pEntry + 0xC) & 0x18) == 0x18) {
             if (TranProcess__21IOPTransactionManagerFP8IOP_TranUi(&gIOPTransactionManager, &tran, nTranID) == 0) {
-                if (tran.m_unk24 != m_unk154) {
+                if (tran.m_unk24 != muTranEEBufNum) {
                     CdsAssert("PIOPFile.cpp", 0x1D5, "retrievedIOP_Tran.mTranEEBufNum == muTranEEBufNum");
                 }
-                if (m_unk144[m_unk154] != 2) {
+                if (muBufStatus[muTranEEBufNum] != 2) {
                     CdsAssert("PIOPFile.cpp", 0x1D6, "kBufStatusFilling == muBufStatus[muTranEEBufNum]");
                 }
-                m_unk134[m_unk154] = m_unk130;
-                m_unk13C[m_unk154] = tran.m_unk20;
-                m_unk144[m_unk154] = 1;
+                muBufLogicalStart[muTranEEBufNum] = muLogicalCachePosLim;
+                muBufActiveSize[muTranEEBufNum] = tran.m_unk20;
+                muBufStatus[muTranEEBufNum] = 1;
                 m_unk150++;
-                m_unk130 += tran.m_unk20;
+                muLogicalCachePosLim += tran.m_unk20;
                 m_unk15C += 0x7FFF;
                 m_unk15C++;
                 m_unk11C = m_unk118;
                 m_unk118 = 0;
-                m_unk154 = (m_unk154 == 0);
-                if (tran.m_unk20 < 0x8000 && m_unk130 != m_unk10C) {
+                muTranEEBufNum = (muTranEEBufNum == 0);
+                if (tran.m_unk20 < 0x8000 && muLogicalCachePosLim != muFileSize) {
                     CdsAssert("PIOPFile.cpp", 0x1E6, "muLogicalCachePosLim == muFileSize");
                 }
                 IOP_TranReset__8IOP_TranFv(pSlot);
@@ -163,37 +163,37 @@ int PIOPFile::ReadEx(void *pBuf, unsigned int nSize) {
     unsigned int nDone = 0;
     unsigned int nRemaining = nSize;
     char *pDst = (char *)pBuf;
-    if ((unsigned int)m_unk104 >= (unsigned int)m_unk10C) {
+    if ((unsigned int)muLogicalReadPosition >= (unsigned int)muFileSize) {
         printf("Read %s failed, no data left\n", this);
         m_unk102 = 1;
         return 0;
     }
     while (nDone < nSize) {
-        if ((unsigned int)m_unk104 >= (unsigned int)m_unk10C) {
+        if ((unsigned int)muLogicalReadPosition >= (unsigned int)muFileSize) {
             m_unk101 = 1;
             m_unk102 = 1;
             return nDone;
         }
-        if (m_unk144[m_unk120] != 1 && (unsigned int)m_unk130 < (unsigned int)m_unk10C) {
+        if (muBufStatus[muBufNumCur] != 1 && (unsigned int)muLogicalCachePosLim < (unsigned int)muFileSize) {
             WaitOnBufferFill();
-            RequestNextBuf(m_unk154);
+            RequestNextBuf(muTranEEBufNum);
         }
-        if (m_unk104 < m_unk134[m_unk120]) {
+        if (muLogicalReadPosition < muBufLogicalStart[muBufNumCur]) {
             CdsAssert("PIOPFile.cpp", 0x16A, "muLogicalReadPosition >= muBufLogicalStart[muBufNumCur]");
         }
-        if (!(m_unk104 < m_unk134[m_unk120] + m_unk13C[m_unk120])) {
+        if (!(muLogicalReadPosition < muBufLogicalStart[muBufNumCur] + muBufActiveSize[muBufNumCur])) {
             CdsAssert("PIOPFile.cpp", 0x16B, "muLogicalReadPosition < muBufLogicalStart[muBufNumCur] + muBufActiveSize[muBufNumCur]");
         }
-        if (!(m_unk128 < 0x8000)) {
+        if (!(muWithinBufferReadOffset < 0x8000)) {
             CdsAssert("PIOPFile.cpp", 0x16D, "muWithinBufferReadOffset < kBufferSize");
         }
-        if (!(m_unk128 < m_unk13C[m_unk120])) {
+        if (!(muWithinBufferReadOffset < muBufActiveSize[muBufNumCur])) {
             CdsAssert("PIOPFile.cpp", 0x16E, "muWithinBufferReadOffset < muBufActiveSize[muBufNumCur]");
         }
-        if (!(m_unk13C[m_unk120] <= 0x8000)) {
+        if (!(muBufActiveSize[muBufNumCur] <= 0x8000)) {
             CdsAssert("PIOPFile.cpp", 0x16F, "muBufActiveSize[muBufNumCur] <= kBufferSize");
         }
-        unsigned int nAvail = (unsigned int)(m_unk13C[m_unk120] - m_unk128);
+        unsigned int nAvail = (unsigned int)(muBufActiveSize[muBufNumCur] - muWithinBufferReadOffset);
         unsigned int nChunk;
         int bEnd;
         if (nRemaining < nAvail) {
@@ -208,22 +208,22 @@ int PIOPFile::ReadEx(void *pBuf, unsigned int nSize) {
             sync
             sync.p
         }
-        memcpy(pDst, (void *)(((unsigned int)(&m_unk1C4)[m_unk120] + m_unk128) | 0x20000000), nChunk);
+        memcpy(pDst, (void *)(((unsigned int)(&m_unk1C4)[muBufNumCur] + muWithinBufferReadOffset) | 0x20000000), nChunk);
         nDone += nChunk;
         pDst += nChunk;
-        m_unk104 += nChunk;
-        m_unk128 += nChunk;
+        muLogicalReadPosition += nChunk;
+        muWithinBufferReadOffset += nChunk;
         nRemaining -= nChunk;
-        if (m_unk104 >= m_unk10C) {
+        if (muLogicalReadPosition >= muFileSize) {
             m_unk102 = 1;
         }
         if (bEnd) {
-            if (m_unk128 >= 0x8000) {
-                m_unk144[m_unk120] = 0;
-                m_unk13C[m_unk120] = 0;
-                m_unk128 = 0;
-                int nOld = m_unk120;
-                m_unk120 = m_unk124;
+            if (muWithinBufferReadOffset >= 0x8000) {
+                muBufStatus[muBufNumCur] = 0;
+                muBufActiveSize[muBufNumCur] = 0;
+                muWithinBufferReadOffset = 0;
+                int nOld = muBufNumCur;
+                muBufNumCur = m_unk124;
                 m_unk124 = nOld;
             } else if (nRemaining != 0) {
                 CdsAssert("PIOPFile.cpp", 0x19B, "0 == uRemaining");
@@ -238,7 +238,7 @@ void PIOPFile::Read(void *pBuf, unsigned int nSize) {
     if (pBuf == 0) {
         CdsAssert("PIOPFile.cpp", 0x115, "pBuffer");
     }
-    if (m_unk10C == 0) {
+    if (muFileSize == 0) {
         CdsAssert("PIOPFile.cpp", 0x116, "muFileSize");
     }
     if (nSize == 0) {
@@ -258,10 +258,10 @@ void PIOPFile::Read(void *pBuf, unsigned int nSize) {
 // FUNCTION: 0x001DB450 OpenByFileID__8PIOPFileFUi
 int PIOPFile::OpenByFileID(unsigned int nFileID) {
     char buf[0x100];
-    if (m_unk10C != 0) {
-        printf("File %s not closed\n", m_unk10C);
+    if (muFileSize != 0) {
+        printf("File %s not closed\n", muFileSize);
     }
-    if (m_unk10C != 0) {
+    if (muFileSize != 0) {
         CdsAssert("PIOPFile.cpp", 0xF8, "0 == muFileSize");
     }
     InitMembers();
@@ -269,7 +269,7 @@ int PIOPFile::OpenByFileID(unsigned int nFileID) {
     strcpy((char *)this, buf);
     m_unk108 = nFileID;
     OpenEx();
-    RequestNextBuf(m_unk154);
+    RequestNextBuf(muTranEEBufNum);
     return 1;
 }
 
@@ -277,7 +277,7 @@ int PIOPFile::OpenByFileID(unsigned int nFileID) {
 int PIOPFile::OpenEx() {
     m_unk114 = SOUND_MakeSoundStreamRef();
     m_unk118 = SOUND_MakeStreamTransactionID();
-    m_unk154 = 0;
+    muTranEEBufNum = 0;
     m_unk158 = m_unk1C4;
     m_unk160 = 0;
     SOUND_DataDestEEBuffered(m_unk110, (unsigned int)m_unk108, (unsigned int)m_unk114, 0, -1, (unsigned int)m_unk158, 0x8000, 2, 0, m_unk118);
@@ -290,8 +290,8 @@ int PIOPFile::OpenEx() {
     } while (*(int *)pEntry != m_unk114 || (*(int *)(pEntry + 0xC) & 0x18) != 0x18);
     m_unk118 = 0;
     m_unk100 = 1;
-    m_unk10C = *(int *)(pEntry + 8);
-    m_unk144[0] = 2;
+    muFileSize = *(int *)(pEntry + 8);
+    muBufStatus[0] = 2;
     return 0;
 }
 
@@ -305,7 +305,7 @@ int PIOPFile::Close() {
     SOUND_StopStream(m_unk110);
     RemoveFromOpenFilesList();
     m_unk100 = 0;
-    m_unk10C = 0;
+    muFileSize = 0;
     return 1;
 }
 
