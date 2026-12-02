@@ -1,5 +1,6 @@
 // FLAGS: -str readonly
 #include "EntityManager.h"
+#include "MathAPI.h"
 
 #include "PArray.h"
 
@@ -196,15 +197,6 @@ public:
     void AdjustPickupBox();
 };
 
-class MathAPI {
-public:
-    float GetRelAngleYToPoint(float (*arg0)[4], float arg1, float (*arg2)[4]);
-    static float DistanceXZ(float (*arg0)[4], float (*arg1)[4]);
-    static float DistanceSquared(float (*arg0)[4], float (*arg1)[4]);
-
-    char _pad000[0x20];
-    float m_unk20[4];           // 0x20, element 1 at 0x24
-};
 
 float FastMath_Fabs(float f);
 extern char gEng[105360];
@@ -2372,12 +2364,12 @@ void EntityBaseClass::OutputDebug() {
 }
 
 // DRAFT: 0x0014A220 CameraLookingAtMe__15EntityBaseClassFv
-// note: 2 words; lui for 0x420C lands in v1, original uses v0 (0x38 lui, 0x3C mtc1); tried reversed compare (4), if-return (3), direct m_unk20[1] (23), inline fabs, if/else pointer, float local, p before pf, bool temp (all 2, pf and fabs locals kept).; also tried !(a > 35.0f), fMax local, bool temp, ternary (2-6)
+// note: 9 words, registers only: original loads mCameraAPI into a2 and copies it to a0 in the delay slot; ours uses v0/v1. Static GetRelAngleYToPoint reads only a0/a1; the old 2-word form called it as a member with the camera as this and a fake third argument. Tried p first (23), char* camera (9), pCam[2][1] without pf (23), if/else p (9), p inline (9).
 bool EntityBaseClass::CameraLookingAtMe() {
-    MathAPI *pCam = (MathAPI *)EntityManager::mCameraAPI;
-    float *pf = pCam->m_unk20;
+    float (*pCam)[4] = (float (*)[4])EntityManager::mCameraAPI;
+    float *pf = pCam[2];
     float (*p)[4] = m_unk3C != 0 ? (float (*)[4])(m_unk3C + 0x80) : &m_unk190;
-    float a = FastMath_Fabs(pCam->GetRelAngleYToPoint(p, pf[1], (float (*)[4])pCam));
+    float a = FastMath_Fabs(MathAPI::GetRelAngleYToPoint(pCam, pf[1], p));
     return a <= 35.0f;
 }
 
