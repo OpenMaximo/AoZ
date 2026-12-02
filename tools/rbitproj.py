@@ -52,6 +52,8 @@ def step(src: Path, rel: Path, headers: list[Path]) -> str:
         f"args = {json.dumps(args)}",
         f"inputs = {json.dumps(inputs)}",
         f"outputs = {json.dumps([o])}",
+        # Silences mwccps2's per-compile "MWCIncludes not found" warning; no source uses <...>.
+        'env = { MWCIncludes = "." }',
         "",
     ])
 
