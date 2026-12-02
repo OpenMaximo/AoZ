@@ -6,11 +6,14 @@
 #include "PGfxEngine.h"
 #include "PDisplayList.h"
 
+// GIF PACKED-mode XYZ2 entry (eestruct.h sceGifPackXyz).
+typedef struct { int X; int Y; unsigned int Z; unsigned int pad96:15; unsigned int ADC:1; unsigned int pad112:16; } sceGifPackXyz;
+
 // TODO(header): foreign declarations
 extern PGfxEngine gGfxEng;
 struct tagGdlGlobal { PDisplayList *m_pdl; char _pad004[0x10]; };
 extern tagGdlGlobal gUnk45B300;
-extern "C" void FastMath_ComputeMatrixLite__FPA4_A4_fPA4_fPA4_fPA4_fPA4_A4_f(void);
+void FastMath_ComputeMatrixLite(float (*)[4][4], float (*)[4], float (*)[4], float (*)[4], float (*)[4][4]);
 extern "C" int rand(void);
 extern "C" float FastMath_Sin180__Ff(float fAngle);
 extern "C" float FastMath_Cos180__Ff(float fAngle);
@@ -256,62 +259,40 @@ void PSlideShow::ResetTiles()
     }
 }
 
-// FUNCTION: 0x00215990 ApplyTileOnGsPoly__10PSlideShowFPQ210PSlideShow9tagGsPolyPQ210PSlideShow7tagTile
-// note: asm transcription of the original, not C; needs a C body (scratchpad 0x70001000 vector stores).
-asm void PSlideShow::ApplyTileOnGsPoly(tagGsPoly *pPoly, tagTile *pTile)
+// DRAFT: 0x00215990 ApplyTileOnGsPoly__10PSlideShowFPQ210PSlideShow9tagGsPolyPQ210PSlideShow7tagTile
+// note: 99 words; VU0 block and ADC tail match, but the original stores the scratchpad vertices through per-vector base registers (ori t4/t5/t6 + 0..0xC) while ours folds every address into lui at; tried pointer locals, register, volatile, reference, struct/array/inline-setter forms, pMat-relative pointers, pointer array, loop, optimization_level 1-3 (all fold).
+void PSlideShow::ApplyTileOnGsPoly(tagGsPoly *pPoly, tagTile *pTile)
 {
-    .set noreorder
-    addiu sp, sp, -0x40
-        lui v0, 0x7000
-        sd ra, 0x30(sp)
-        daddu a3, a2, zero
-        sq s2, 0x20(sp)
-        ori t4, v0, 0x1060
-        sq s1, 0x10(sp)
-        daddu s2, a1, zero
-        sq s0, 0x0(sp)
-        ori a1, v0, 0x1040
-        ori s0, v0, 0x1000
-        ori s1, v0, 0x1050
-        ori t5, v0, 0x1070
-        ori t6, v0, 0x1080
-        lui t3, 0x3F80
-        lui t2, 0xC180
-        dsll32 v0, t3, 0
-        lui t1, 0xC100
-        or v0, t3, v0
-        lui v1, 0x4100
-        pcpyld v0, v0, v0
-        sq v0, 0x0(a1)
-        daddu a0, s0, zero
-        sw t2, 0x0(s1)
-        lui v0, 0x4180
-        sw t1, 0x4(s1)
-        addiu a2, a3, 0x10
-        sw zero, 0x8(s1)
-        daddu t0, zero, zero
-        sw t3, 0xC(s1)
-        sw t2, 0x0(t4)
-        sw v1, 0x4(t4)
-        sw zero, 0x8(t4)
-        sw t3, 0xC(t4)
-        sw v0, 0x0(t5)
-        sw t1, 0x4(t5)
-        sw zero, 0x8(t5)
-        sw t3, 0xC(t5)
-        sw v0, 0x0(t6)
-        sw v1, 0x4(t6)
-        sw zero, 0x8(t6)
-        jal FastMath_ComputeMatrixLite__FPA4_A4_fPA4_fPA4_fPA4_fPA4_A4_f
-        sw t3, 0xC(t6)
-        lqc2 vf1, 0x0(s0)
-        lqc2 vf2, 0x10(s0)
-        lqc2 vf3, 0x20(s0)
-        lqc2 vf4, 0x30(s0)
-        lqc2 vf5, 0x0(s1)
-        lqc2 vf6, 0x10(s1)
-        lqc2 vf7, 0x20(s1)
-        lqc2 vf8, 0x30(s1)
+    float *pMat = (float *)0x70001000;
+    float *pVerts = (float *)0x70001050;
+    *(u_long128 *)0x70001040 = (u_long128)0x3F8000003F8000003F8000003F800000;
+    pVerts[0] = -16.0f;
+    pVerts[1] = -8.0f;
+    pVerts[2] = 0.0f;
+    pVerts[3] = 1.0f;
+    pVerts[4] = -16.0f;
+    pVerts[5] = 8.0f;
+    pVerts[6] = 0.0f;
+    pVerts[7] = 1.0f;
+    pVerts[8] = 16.0f;
+    pVerts[9] = -8.0f;
+    pVerts[10] = 0.0f;
+    pVerts[11] = 1.0f;
+    pVerts[12] = 16.0f;
+    pVerts[13] = 8.0f;
+    pVerts[14] = 0.0f;
+    pVerts[15] = 1.0f;
+    FastMath_ComputeMatrixLite((float (*)[4][4])pMat, (float (*)[4])0x70001040, (float (*)[4])&pTile->m_unk10, (float (*)[4])pTile, 0);
+    asm {
+        .set noreorder
+        lqc2 vf1, 0x0(pMat)
+        lqc2 vf2, 0x10(pMat)
+        lqc2 vf3, 0x20(pMat)
+        lqc2 vf4, 0x30(pMat)
+        lqc2 vf5, 0x0(pVerts)
+        lqc2 vf6, 0x10(pVerts)
+        lqc2 vf7, 0x20(pVerts)
+        lqc2 vf8, 0x30(pVerts)
         vmulax.xyzw ACC, vf1, vf5x
         vmadday.xyzw ACC, vf2, vf5y
         vmaddaz.xyzw ACC, vf3, vf5z
@@ -331,34 +312,20 @@ asm void PSlideShow::ApplyTileOnGsPoly(tagGsPoly *pPoly, tagTile *pTile)
         vmaddaz.xyzw ACC, vf3, vf8z
         vmaddw.xyzw vf8, vf4, vf0w
         vftoi4.xyzw vf7, vf7
-        sqc2 vf5, 0x20(s2)
-        sqc2 vf6, 0x40(s2)
-        sqc2 vf7, 0x60(s2)
+        sqc2 vf5, 0x20(pPoly)
+        sqc2 vf6, 0x40(pPoly)
+        sqc2 vf7, 0x60(pPoly)
         vftoi4.xyzw vf8, vf8
         vnop
         vnop
         vnop
-        sqc2 vf8, 0x80(s2)
-        lbu v1, 0x2D(s2)
-        addiu a0, zero, -0x81
-        daddiu a1, zero, 0x80
-        and v1, v1, a0
-        or v1, v1, a1
-        sb v1, 0x2D(s2)
-        lbu v1, 0x4D(s2)
-        and v1, v1, a0
-        or v1, v1, a1
-        sb v1, 0x4D(s2)
-        ld ra, 0x30(sp)
-        lq s2, 0x20(sp)
-        lq s1, 0x10(sp)
-        lq s0, 0x0(sp)
-        jr ra
-        addiu sp, sp, 0x40
+        sqc2 vf8, 0x80(pPoly)
+    }
+    ((sceGifPackXyz *)((char *)pPoly + 0x20))->ADC = 1;
+    ((sceGifPackXyz *)((char *)pPoly + 0x40))->ADC = 1;
 }
 
-// DRAFT: 0x00215B10 SetGsPolyPos__10PSlideShowFPQ210PSlideShow9tagGsPolyPQ210PSlideShow7tagTilePfPf
-// note: 4 words; VU0 block and m_unkC store match. Flag updates: `unsigned long long nFlag = 0x80` gives the daddiu a3 load; remaining diff is an extra `andi 0xFF` after the first `and` and the 0x80 folded to `ori` for the second store. Tried: unsigned int pair (13), shift form (13), unsigned char (15), long pair (16), signed mask (worse), ull with (unsigned int) cast on the or (13, folds), ull with (unsigned char) cast store (4), ull with unsigned int temp (4), int nMask (13), ull nMask (22); w-ss1 also tried long long with ~0x80 mask, int nMask = -0x81 first, ~(int)nFlag, unsigned char temp (13-19). w-slideshow also tried ull flag with int nMask=-0x81 and no parens (13), ull mask (20), long long flag (14), unsigned char temp (13), short/signed char/unsigned short mask (13/15/14), compound &= then |= (14).
+// FUNCTION: 0x00215B10 SetGsPolyPos__10PSlideShowFPQ210PSlideShow9tagGsPolyPQ210PSlideShow7tagTilePfPf
 void PSlideShow::SetGsPolyPos(tagGsPoly *pPoly, tagTile *pTile, float *pA, float *pB)
 {
     asm {
@@ -383,10 +350,8 @@ void PSlideShow::SetGsPolyPos(tagGsPoly *pPoly, tagTile *pTile, float *pA, float
         sqc2 vf7, 0x60(a1)
         sqc2 vf8, 0x80(a1)
     }
-    unsigned long long nFlag = 0x80;
-    unsigned int nMask = ~nFlag;
-    pPoly->m_ucUnk2D = (pPoly->m_ucUnk2D & nMask) | nFlag;
-    pPoly->m_ucUnk4D = (pPoly->m_ucUnk4D & nMask) | nFlag;
+    ((sceGifPackXyz *)((char *)pPoly + 0x20))->ADC = 1;
+    ((sceGifPackXyz *)((char *)pPoly + 0x40))->ADC = 1;
     pPoly->m_unkC = (int)pTile->m_fUnk2C;
 }
 
