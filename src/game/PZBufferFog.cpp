@@ -17,7 +17,6 @@ extern "C" void sceVu0AddVector(float *pDst, float *pA, float *pB); // SDK
 extern "C" void sceVu0ClampVector(float *pDst, float *pSrc, float fMin, float fMax); // SDK
 extern "C" void sceVu0InterVector(float *pDst, float *pA, float *pB, float fT); // SDK
 extern float GAME_FPS; // data symbol, no owning header
-extern char gGfxEng[1504384]; // data symbol, no owning header
 extern int SCREEN_WIDTH; // data symbol, no owning header
 extern int SCREEN_HEIGHT; // data symbol, no owning header
 
@@ -198,36 +197,36 @@ void PZBufferFog::Render() {
         aRegs[0] = 1;
         aRegs[1] = 0x1A;
         SetGsRegPair(&aRegs[2], 0, 0x1B);
-        (*(PDisplayList **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)aRegs, 2);
-        int nX = *(int *)(gGfxEng + 0x158DF0);
+        gGfxEng.m_unk154C80->SetGsRegisters((u_long128 *)aRegs, 2);
+        int nX = gGfxEng.m_unk158DF0;
         int nA = nX / 0x2000;
         int nW = SCREEN_WIDTH / 64;
         *(long long *)((char *)this + 0x10) = (long long)(short)nA | ((long long)nW << 16) | 0x3FFF00000000LL | 0x02000000LL;
-        (*(PDisplayList **)(gGfxEng + 0x154C80))->SendGsPacket((void *)this, 0xAD0, true);
-        (*(PDisplayList **)(gGfxEng + 0x154C80))->SetVifCodes(0x13000000U, 0x13000000U);
-        ((PGfxEngine *)gGfxEng)->SetZBufferUpdate(false, (eGsContext)0);
+        gGfxEng.m_unk154C80->SendGsPacket((void *)this, 0xAD0, true);
+        gGfxEng.m_unk154C80->SetVifCodes(0x13000000U, 0x13000000U);
+        gGfxEng.SetZBufferUpdate(false, (eGsContext)0);
         aRegs[0] = 0x80ULL << 32;
         aRegs[1] = 0x3B;
-        (*(PDisplayList **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)aRegs, 1);
+        gGfxEng.m_unk154C80->SetGsRegisters((u_long128 *)aRegs, 1);
         if (m_unk17AA != 0) {
             *((unsigned char *)this + 0xDE0) = PZ_FLOAT_TO_S8(((float *)m_unk1770)[0]);
             *((unsigned char *)this + 0xDE1) = PZ_FLOAT_TO_S8(((float *)m_unk1770)[1]);
             *((unsigned char *)this + 0xDE2) = PZ_FLOAT_TO_S8(((float *)m_unk1770)[2]);
             *((unsigned char *)this + 0xDE3) = m_unk17AB;
-            ((PGfxEngine *)gGfxEng)->SetCurFrameBufferAs8BitTexture((tagGsClut256 *)m_unk12F0);
-            (*(PDisplayList **)(gGfxEng + 0x154C80))->SendGsPacket((void *)((char *)this + 0xDA0), 0x550, true);
+            gGfxEng.SetCurFrameBufferAs8BitTexture((tagGsClut256 *)m_unk12F0);
+            gGfxEng.m_unk154C80->SendGsPacket((void *)((char *)this + 0xDA0), 0x550, true);
         } else {
             *((unsigned char *)this + 0xB10) = PZ_FLOAT_TO_S8(((float *)m_unk1770)[0]);
             *((unsigned char *)this + 0xB11) = PZ_FLOAT_TO_S8(((float *)m_unk1770)[1]);
             *((unsigned char *)this + 0xB12) = PZ_FLOAT_TO_S8(((float *)m_unk1770)[2]);
             *((unsigned char *)this + 0xB13) = 0x80;
-            (*(PDisplayList **)(gGfxEng + 0x154C80))->SendGsPacket((void *)((char *)this + 0xAD0), 0x2D0, true);
+            gGfxEng.m_unk154C80->SendGsPacket((void *)((char *)this + 0xAD0), 0x2D0, true);
         }
-        ((PGfxEngine *)gGfxEng)->SetZBufferUpdate(true, (eGsContext)0);
+        gGfxEng.SetZBufferUpdate(true, (eGsContext)0);
         aRegs[0] = 0;
         aRegs[1] = 0x1A;
         SetGsRegPair(&aRegs[2], 0x18, 0x1B);
-        (*(PDisplayList **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)aRegs, 2);
+        gGfxEng.m_unk154C80->SetGsRegisters((u_long128 *)aRegs, 2);
     }
 }
 
@@ -275,9 +274,9 @@ void PZBufferFog::Animate(float fDelta) {
 
 // FUNCTION: 0x1CEC10 Init__11PZBufferFogFv
 void PZBufferFog::Init() {
-    int nX = *(int *)(gGfxEng + 0x158E04);
+    int nX = (int)gGfxEng.m_unk158E04;
     short nA = (nX * 0x2000) / 0x2000;
-    int nY = *(int *)(gGfxEng + 0x158DF0);
+    int nY = gGfxEng.m_unk158DF0;
     int nB = nY / 0x2000;
     GsInitMoveRG2BAPacket((tagMoveRgToBaPacket *)this, (short)(nA << 5), (short)nB, (short)nA, (short)(SCREEN_HEIGHT << 1));
     GsInitFogSprite((tagFogSpritePacket *)((char *)this + 0xAD0), 0, 0, 0, 0x7FFF);

@@ -11,7 +11,6 @@
 #include "GsUtils.h"
 
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
-extern char gGfxEng[1504384];
 extern int SCREEN_HEIGHT;
 extern int SCREEN_WIDTH;
 extern unsigned char MODE_PAL;
@@ -35,8 +34,8 @@ void PShadowBuffer::EndRender() {
     pkt[1] = 0x4C;
     pkt[2] = 0x31001;
     pkt[3] = 0x47;
-    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)pkt, 2);
-    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SendGsPacket(self + 0x1430, 0x680, 1);
+    gGfxEng.m_unk154C80->SetGsRegisters((u_long128 *)pkt, 2);
+    gGfxEng.m_unk154C80->SendGsPacket(self + 0x1430, 0x680, 1);
 
     int nFloat = (int)*(float *)(self + 0x10);
     int nY = *(int *)(self + 0x14);
@@ -70,8 +69,8 @@ void PShadowBuffer::EndRender() {
     pkt[13] = 0x3F;
     pkt[14] = 1;
     pkt[15] = 0x46;
-    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)pkt, 8);
-    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SendGsPacket(self + 0x730, 0x680, 1);
+    gGfxEng.m_unk154C80->SetGsRegisters((u_long128 *)pkt, 8);
+    gGfxEng.m_unk154C80->SendGsPacket(self + 0x730, 0x680, 1);
 
     nVar = *(int *)(self + 0x28);
     nTemp = nVar >> 13;
@@ -87,17 +86,17 @@ void PShadowBuffer::EndRender() {
     pkt[5] = 0x42;
     pkt[6] = 0;
     pkt[7] = 0x3F;
-    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)pkt, 4);
-    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SendGsPacket(self + 0xDB0, 0x680, 1);
+    gGfxEng.m_unk154C80->SetGsRegisters((u_long128 *)pkt, 4);
+    gGfxEng.m_unk154C80->SendGsPacket(self + 0xDB0, 0x680, 1);
 
     pkt[16] = 0;
     pkt[17] = 0x1A;
     pkt[18] = 0x18;
     pkt[19] = 0x1B;
-    if (*(int *)(gGfxEng + 0x158DE0) & 1) {
-        pkt[20] = *(long long *)(gGfxEng + 0x158C30);
+    if (gGfxEng.m_unk158DE0 & 1) {
+        pkt[20] = *(long long *)(gGfxEng.m_unk158C10 + 0x20);
     } else {
-        pkt[20] = *(long long *)(gGfxEng + 0x158D20);
+        pkt[20] = *(long long *)(gGfxEng.m_unk158D00 + 0x20);
     }
     pkt[21] = 0x18;
     nVar = *(int *)(self + 0x2C);
@@ -109,13 +108,13 @@ void PShadowBuffer::EndRender() {
     pkt[23] = 0x4E;
     pkt[24] = (0x80LL << 32) | 0x8080;
     pkt[25] = 0x3B;
-    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)&pkt[16], 5);
+    gGfxEng.m_unk154C80->SetGsRegisters((u_long128 *)&pkt[16], 5);
 
     if (MODE_PAL != 0) {
-        ((PTextureDmaChain *)((char *)*(void **)(gGfxEng + 0x154C80) + 0xA3380))->NextBatch();
-        ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetTexSyncPacket();
-        ((PTextureDmaChain *)((char *)*(void **)(gGfxEng + 0x154C80) + 0xA3380))->NextBatch();
-        ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetTexSyncPacket();
+        ((PTextureDmaChain *)((char *)gGfxEng.m_unk154C80 + 0xA3380))->NextBatch();
+        gGfxEng.m_unk154C80->SetTexSyncPacket();
+        ((PTextureDmaChain *)((char *)gGfxEng.m_unk154C80 + 0xA3380))->NextBatch();
+        gGfxEng.m_unk154C80->SetTexSyncPacket();
     }
 }
 
@@ -123,18 +122,18 @@ void PShadowBuffer::EndRender() {
 // note: 82 words. Self base, runtime gGfxEng store on the first write and nPageA before nPages helped. Still differs: the original batches the constant pkt[] stack stores at the end (ours interleaves them), and the register choice for the pkt[0] short and nPageB terms. Tried: pkt[0] operand reorder, hoisted short (83).
 void PShadowBuffer::BeginRender() {
     char *self = (char *)this;
-    *(int *)(self + 0x28) = *(int *)(gGfxEng + 0x158DF0);
+    *(int *)(self + 0x28) = gGfxEng.m_unk158DF0;
     bool bRendered = false;
     if (MODE_PAL != 0) {
-        *(char *)((int)gGfxEng + 0x154EF0) = 0;
-        *(int *)(self + 0x14) = ((PTextureManager *)(gGfxEng + 0x154C90))->AllocRenderedTexture(m_unk34, 0x2000, bRendered, true);
-        ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetVifCodes(0x13000000U, 0x13000000U);
-        gGfxEng[0x154EF0] = 1;
+        gGfxEng.m_unk154C90[0x260] = 0;
+        *(int *)(self + 0x14) = ((PTextureManager *)gGfxEng.m_unk154C90)->AllocRenderedTexture(m_unk34, 0x2000, bRendered, true);
+        gGfxEng.m_unk154C80->SetVifCodes(0x13000000U, 0x13000000U);
+        gGfxEng.m_unk154C90[0x260] = 1;
     } else {
-        *(int *)(self + 0x14) = ((PTextureManager *)(gGfxEng + 0x154C90))->AllocRenderedTexture(m_unk34, 0x2000, bRendered, true);
+        *(int *)(self + 0x14) = ((PTextureManager *)gGfxEng.m_unk154C90)->AllocRenderedTexture(m_unk34, 0x2000, bRendered, true);
         if (bRendered) {
-            ((PTextureDmaChain *)((char *)*(void **)(gGfxEng + 0x154C80) + 0xA3380))->NextBatch();
-            ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetTexSyncPacket();
+            ((PTextureDmaChain *)((char *)gGfxEng.m_unk154C80 + 0xA3380))->NextBatch();
+            gGfxEng.m_unk154C80->SetTexSyncPacket();
         }
     }
     int nPageA;
@@ -144,7 +143,7 @@ void PShadowBuffer::BeginRender() {
         nPageA = (nPages + 0x1FFF) >> 13;
     }
     *(long long *)(self + 0x80) = (long long)nPageA | ((long long)*(short *)(self + 0x30) << 24);
-    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SendGsPacket(self + 0x40, 0x6F0, 1);
+    gGfxEng.m_unk154C80->SendGsPacket(self + 0x40, 0x6F0, 1);
 
     long long pkt[16];
     int nPagesB = *(int *)(self + 0x14);
@@ -179,12 +178,12 @@ void PShadowBuffer::BeginRender() {
     pkt[13] = 0x1B;
     pkt[14] = 0;
     pkt[15] = 0x3F;
-    ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->SetGsRegisters((u_long128 *)pkt, 8);
+    gGfxEng.m_unk154C80->SetGsRegisters((u_long128 *)pkt, 8);
 }
 
 // FUNCTION: 0x001D8390 Render__13PShadowBufferFv
 void PShadowBuffer::Render() {
-    ((PGfxEngine *)gGfxEng)->BeginShadowRender();
+    gGfxEng.BeginShadowRender();
     BeginRender();
     m_array.m_unk4 = 0;
     PShadowVolume *pVolume = (m_array.m_unk0 != 0) ? (PShadowVolume *)m_array.m_unk8[0] : 0;
@@ -193,7 +192,7 @@ void PShadowBuffer::Render() {
         pVolume = (++m_array.m_unk4 < m_array.m_unk0) ? (PShadowVolume *)m_array.m_unk8[m_array.m_unk4] : 0;
     }
     EndRender();
-    ((PGfxEngine *)gGfxEng)->EndShadowRender();
+    gGfxEng.EndShadowRender();
 }
 
 // FUNCTION: 0x001D8460 RemoveShadowVolume__13PShadowBufferFP13PShadowVolume
@@ -235,7 +234,7 @@ void PShadowBuffer::SetZBufferRange(float fNear, float fFar) {
 // FUNCTION: 0x001D85D0 Destroy__13PShadowBufferFv
 void PShadowBuffer::Destroy() {
     if (m_unk34 != 0) {
-        ((PTextureManager *)(gGfxEng + 0x154C90))->DestroyRenderedTexture(m_unk34);
+        ((PTextureManager *)gGfxEng.m_unk154C90)->DestroyRenderedTexture(m_unk34);
         m_unk34 = 0;
     }
     if (m_array.m_unk8 != 0) {
@@ -255,9 +254,9 @@ bool PShadowBuffer::Create(int nArg0, int nArg1, int nArg2, int nArg3, short sAr
     *(int *)((char *)this + 0x20) = nArg2;
     *(int *)((char *)this + 0x24) = nArg3;
     *(int *)((char *)this + 0x28) = 0;
-    *(int *)((char *)this + 0x2C) = *(int *)(gGfxEng + 0x158E04) << 13;
+    *(int *)((char *)this + 0x2C) = (int)gGfxEng.m_unk158E04 << 13;
     *(short *)((char *)this + 0x30) = sArg4;
-    *(short *)((char *)this + 0x32) = *(short *)(gGfxEng + 0x158E02);
+    *(short *)((char *)this + 0x32) = gGfxEng.m_unk158E02;
     GsSetFullScreenSprites((tagGsFullScreenSprites *)((char *)this + 0x730), 0, 0, 0, 0, true, false, false);
     GsSetFullScreenSprites((tagGsFullScreenSprites *)((char *)this + 0xDB0), 0, 0, 0, 0, false, true, false);
     Gs16BitShadowBufferSetup((tagGs16BitShadowBufferSetup *)((char *)this + 0x40), (tagShadowVolumeBuffer *)((char *)this + 0x10));
@@ -284,7 +283,7 @@ bool PShadowBuffer::Create(int nArg0, int nArg1, int nArg2, int nArg3, short sAr
     }
     *(int *)&m_unk1AF0[3] = 0;
     *(int *)&m_unk1AE0[3] = 0xBF800000;
-    m_unk34 = ((PTextureManager *)(gGfxEng + 0x154C90))->CreateRenderedTexture((short)nArg0, (short)nArg1, (short)nArg2, (short)nArg3, sArg4, (eTextureGroup)0x6B, true);
+    m_unk34 = ((PTextureManager *)gGfxEng.m_unk154C90)->CreateRenderedTexture((short)nArg0, (short)nArg1, (short)nArg2, (short)nArg3, sArg4, (eTextureGroup)0x6B, true);
     return m_unk34 > 0;
 }
 
