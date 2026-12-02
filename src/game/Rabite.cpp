@@ -332,18 +332,18 @@ void Rabite::Execute() {
                 pPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
             }
             if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])&m_unk200, (float (*)[4])pPos) <= m_unk1BC) {
-                if (m_unkD4 == 0) {
+                if (mpShadow == 0) {
                     void *pShadow = __nw__FUi(0x10);
                     if (pShadow != 0) {
                         pShadow = __ct__6ShadowFQ26Shadow10ShadowTypeUi(pShadow, 1, 0x87000006);
                     }
-                    m_unkD4 = pShadow;
-                    if (m_unkD4 == 0) {
+                    mpShadow = pShadow;
+                    if (mpShadow == 0) {
                         CdsAssert("Rabite.cpp", 0x157, "mpShadow");
                     }
                 }
                 {
-                    void *pShadow = m_unkD4;
+                    void *pShadow = mpShadow;
                     if (pShadow != 0) {
                         *(int *)pShadow = 1;
                         void *pSub = *(void **)((char *)pShadow + 0xC);
@@ -352,16 +352,16 @@ void Rabite::Execute() {
                         }
                     }
                 }
-                if (m_unk38 == 0) {
+                if (mpPhysics == 0) {
                     void *pPhys = __nw__FUi(0x120);
                     if (pPhys != 0) {
                         pPhys = __ct__7PhysicsFv(pPhys);
                     }
-                    m_unk38 = pPhys;
-                    if (m_unk38 == 0) {
+                    mpPhysics = pPhys;
+                    if (mpPhysics == 0) {
                         CdsAssert("Rabite.cpp", 0x15E, "mpPhysics");
                     }
-                    SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x12, 0);
+                    SetPhysicsType__7PhysicsFUiPA4_f(mpPhysics, 0x12, 0);
                 }
                 SetState__15EntityBaseClassFi(this, 9);
                 return;
@@ -584,7 +584,7 @@ void Rabite::Execute() {
                 return;
             }
         }
-        if ((((signed char)(*((unsigned char *)m_unk3C + 0x3F) & 7)) & 4) && (*(int *)((char *)m_unk38 + 0xE4) != 0)) {
+        if ((((signed char)(*((unsigned char *)m_unk3C + 0x3F) & 7)) & 4) && (*(int *)((char *)mpPhysics + 0xE4) != 0)) {
             SetupHopToPoint();
             return;
         }
@@ -656,7 +656,7 @@ void Rabite::Execute() {
             }
         }
         if (m_unk160 == 0) {
-            void *pShadow = m_unkD4;
+            void *pShadow = mpShadow;
             if (pShadow != 0) {
                 *(int *)pShadow = 0;
                 void *pSub = *(void **)((char *)pShadow + 0xC);
@@ -695,7 +695,7 @@ void Rabite::Execute() {
         if (m_unkE9 != 0) {
             static float BonusPos[4] = {0.0f, 2.0f, 0.0f, 1.0f};
             m_unk10C &= 0xF8FFFFFF;
-            void *pShadow = m_unkD4;
+            void *pShadow = mpShadow;
             if (pShadow != 0) {
                 *(int *)pShadow = 0;
                 void *pSub = *(void **)((char *)pShadow + 0xC);
