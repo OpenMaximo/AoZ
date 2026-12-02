@@ -5,24 +5,17 @@
 #include "PDisplayList.h"
 #include "PSpacePartitionNode.h"
 #include "PLightManager.h"
+#include "PShader.h"
+#include "PPakFile.h"
 
-// TODO(header): foreign declarations
-void vu1SetWorldMatrix(PMat4 *pMat);
+#include "Vu1Engine.h"
+#include "Debug.h"
+
+// TODO(header): vu1BeginMesh stays here because Vu1Engine.h would need PGfxEngine.h for eBoxIntersect; libc and data symbols have no owning header
 void vu1BeginMesh(eBoxIntersect eMode);
-void vu1EndMesh();
-void vu1KickDisplayList();
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
-extern "C" void Render__7PShaderFibPb(void *pThis, int nArg, bool bFlag, bool *pbOut);
-extern "C" void *__dt__19PSpacePartitionNodeFv(void *pThis, short nFlag);
-void CdsAssert(char *pFile, int nLine, char *pExpr);
-extern "C" int TestNodeWithFrustrum__19PSpacePartitionNodeFP9PFrustrumPP19PSpacePartitionNodeRUi(void *pThis, PFrustrum *pFrustrum, PSpacePartitionNode **ppNode, unsigned int *pCount);
 extern u_long128 gCameraPos;
 extern PGfxEngine gGfxEng;
-extern "C" int Load__19PSpacePartitionNodeFP8PPakFileP6PArrayP6PArray16ePsx2FileVersion(PSpacePartitionNode *pThis, PPakFile *pFile, PArray *pArr1, PArray *pArr2, ePsx2FileVersion nVersion);
-extern "C" int Read__7PCDFileFPvUi(void *pThis, void *pDst, unsigned int nSize);
-extern "C" int CountNodes__19PSpacePartitionNodeFv(PSpacePartitionNode *pThis);
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" PSpacePartitionNode *__ct__19PSpacePartitionNodeFv(PSpacePartitionNode *pThis);
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("PSpacePartitionTree.cpp", line, #cond))
 
@@ -92,7 +85,7 @@ void PSpacePartitionTree::RenderShaderGroups(bool bFlag) {
         while (nIndex < miNumShaderGroups) {
             pSlot = (char *)this + nOffset + 0x418;
             if (*(int *)(pSlot + 0x304) != 0) {
-                Render__7PShaderFibPb(*(void **)pSlot, 0x80, false, 0);
+                (*(PShader **)pSlot)->Render(0x80, false, 0);
                 nFrag = 0;
                 nByte = 0;
                 while (nFrag < *(int *)(pSlot + 0x304)) {
@@ -115,7 +108,7 @@ void PSpacePartitionTree::RenderShaderGroups(bool bFlag) {
         while (nIndex < miNumShaderGroups) {
             pSlot = (char *)this + nOffset + 0x418;
             if (*(int *)(pSlot + 0x308) != 0) {
-                Render__7PShaderFibPb(*(void **)pSlot, 0x80, false, 0);
+                (*(PShader **)pSlot)->Render(0x80, false, 0);
                 nFrag = 0;
                 nByte = 0;
                 while (nFrag < *(int *)(pSlot + 0x308)) {
@@ -162,7 +155,7 @@ int PSpacePartitionTree::Render(PLightManager *pLightManager, PMat4 *pMat, bool 
     vu1SetWorldMatrix(pMat);
     nCount = 0;
     if (m_unk404 != 0) {
-        CDS_ASSERT(0xB3, m_unk4->m_pMesh);
+        CDS_ASSERT(0xB3, m_unk4[0]->m_pMesh);
         if (bFlag && pLightManager) {
             nIndex = 0;
             nOffset = 0;
@@ -251,7 +244,7 @@ void PSpacePartitionTree::CullToFrustrum(PFrustrum *pFrustrum, float *pOut) {
             mfpc nStart, 0
         }
         m_unk404 = 0;
-        m_unk410 = TestNodeWithFrustrum__19PSpacePartitionNodeFP9PFrustrumPP19PSpacePartitionNodeRUi(m_unk0, pFrustrum, &m_unk4, &m_unk404);
+        m_unk410 = m_unk0->TestNodeWithFrustrum(pFrustrum, m_unk4, m_unk404);
         unsigned int nEnd;
         asm {
             mfpc nEnd, 0
@@ -276,33 +269,29 @@ int PSpacePartitionTree::Load(PPakFile *pFile, PArray *pArr1, PArray *pArr2, ePs
         CdsAssert("PSpacePartitionTree.cpp", 0x51, "poFile");
     }
     nTag = 0;
-    if (Read__7PCDFileFPvUi((void *)pFile, &nTag, 4) != 4) {
+    if (pFile->Read(&nTag, 4) != 4) {
         return 0;
     }
     if (nTag != 0xE) {
         return 0;
     }
-    PSpacePartitionNode *pNode = (PSpacePartitionNode *)__nw__FUi(0x40);
-    if (pNode != 0) {
-        pNode = __ct__19PSpacePartitionNodeFv(pNode);
-    }
-    m_unk0 = pNode;
+    m_unk0 = new PSpacePartitionNode;
     if (m_unk0 == 0) {
         return 0;
     }
-    if (Load__19PSpacePartitionNodeFP8PPakFileP6PArrayP6PArray16ePsx2FileVersion(m_unk0, pFile, pArr1, pArr2, nVersion) == 0) {
-        __dt__19PSpacePartitionNodeFv(m_unk0, 1);
+    if (m_unk0->Load(pFile, pArr1, pArr2, nVersion) == 0) {
+        delete m_unk0;
         m_unk0 = 0;
         return 0;
     }
-    m_unk408 = CountNodes__19PSpacePartitionNodeFv(m_unk0);
+    m_unk408 = m_unk0->CountNodes();
     return 1;
 }
 
 // FUNCTION: 0x00199B20 __dt__19PSpacePartitionTreeFv
 PSpacePartitionTree::~PSpacePartitionTree() {
     if (m_unk0) {
-        __dt__19PSpacePartitionNodeFv(m_unk0, 1);
+        delete m_unk0;
     }
 }
 

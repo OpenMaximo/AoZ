@@ -24,8 +24,7 @@ public:
     int Render(PLightManager *pLightManager, PMat4 *pMat, bool bFlag);
 
     PSpacePartitionNode *m_unk0;            // 0x000 root node, owned
-    PSpacePartitionNode *m_unk4;            // 0x004 child node set by Load
-    char _pad008[0x404 - 0x08];
+    PSpacePartitionNode *m_unk4[0x100];     // 0x004 visible nodes from TestNodeWithFrustrum (SPTREE_MAX_VISIBLE_NODES)
     unsigned int m_unk404;                  // 0x404
     int m_unk408;                           // 0x408 element count set by Load
     int m_unk40C;                           // 0x40C initialised to 0x3A98
