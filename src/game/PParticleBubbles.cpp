@@ -3,13 +3,17 @@
 #include "Debug.h"
 #include "PParticleBubbles.h"
 #include "PRandom.h"
+#include "PGfxEngine.h"
+#include "PShader.h"
+#include "PDisplayList.h"
+#include "PParticleManager.h"
+#include "FastMath.h"
 
-// TODO(header): foreign declarations
+// TODO(header): the destructor is a hand-written extern "C" function over a stored __vt__ pointer (PParticleSystem declares no virtuals), so its __dt__/__dl__ calls and the vtable stay.
 extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dla__FPv(void *);
 extern "C" void __dl__FPv(void *);
+// libc, SDK and data with no owning file
 extern "C" void *memset(void *, int, unsigned int);
-extern "C" void *__nwa__FUi(unsigned int nSize);
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" int rand();
 extern "C" float sqrtf(float x);
@@ -17,14 +21,8 @@ extern "C" void sceVu0CopyVector(float *pDst, float *pSrc);
 extern "C" void sceVu0AddVector(float *pDst, float *pA, float *pB);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" void sceVu0ScaleVectorXYZ(float *pDst, float *pSrc, float fScale);
-extern "C" void *GetResource__16PParticleManagerFUi(void *pThis, unsigned int nId);
 extern char gGfxEng[1504384];
 extern unsigned char __vt__16PParticleBubbles[];
-extern "C" void SetWorldMatrix__10PGfxEngineFP5PMat4(void *pThis, float *pMat);
-extern "C" void Render__7PShaderFibPb(void *pThis, int nArg, bool bFlag, bool *pbOut);
-extern "C" void BeginFxInstances__10PGfxEngineFPvib(void *pThis, void *pData, int nSize, bool bFlag);
-extern "C" void DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(void *pThis, void *pData, int nCount, bool bFlag);
-extern "C" void FastMath_ComputeMatrixLite__FPA4_A4_fPA4_fPA4_fPA4_fPA4_A4_f(void *pOut, void *pA, void *pB, void *pC, int nFlag);
 extern float gUnitMatrix[16];
 
 // DRAFT: 0x00201E60 SpawnBubble__16PParticleBubblesFPQ216PParticleBubbles9tagBubble
@@ -75,8 +73,8 @@ void PParticleBubbles::Render() {
     if (m_unk168 != 0) {
         ((float *)&vConst)[1] = -*(float *)&m_unk114;
     }
-    SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng + 0x6680, gUnitMatrix);
-    Render__7PShaderFibPb(*(void **)m_unk184, 0x80, true, 0);
+    ((PGfxEngine *)(gGfxEng + 0x6680))->SetWorldMatrix((PMat4 *)gUnitMatrix);
+    ((PShader *)*(void **)m_unk184)->Render(0x80, true, 0);
     if (nBatches > 0) {
         unsigned int nRemain = m_unk04;
         int nBubbleOff = 0;
@@ -91,7 +89,7 @@ void PParticleBubbles::Render() {
                     vPos[0] = pBubble->m_unk24;
                     vPos[1] = pBubble->m_unk24;
                     vPos[2] = pBubble->m_unk24;
-                    FastMath_ComputeMatrixLite__FPA4_A4_fPA4_fPA4_fPA4_fPA4_A4_f((void *)(0x70001000 + nScratch), vPos, &vConst, pBubble, 0);
+                    FastMath_ComputeMatrixLite((float (*)[4][4])(0x70001000 + nScratch), (float (*)[4])vPos, (float (*)[4])&vConst, (float (*)[4])pBubble, 0);
                     *(u_long128 *)((char *)0x70001000 + nScratch + 0x40) = *(u_long128 *)m_unk140;
                     nScratch += 0x60;
                     nBubbleOff += 0x30;
@@ -102,8 +100,8 @@ void PParticleBubbles::Render() {
             for (int k = 0; k < nCnt; k++) {
                 int w0 = (k < nCnt) ? *(int *)(pArr + k * 8) : 0;
                 int w4 = (k < nCnt) ? *(int *)(pArr + k * 8 + 4) : 0;
-                BeginFxInstances__10PGfxEngineFPvib(gGfxEng + 0x6680, (void *)w4, w0, false);
-                DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)(gGfxEng + 0x15B300), (void *)0x70001000, nCount, true);
+                ((PGfxEngine *)(gGfxEng + 0x6680))->BeginFxInstances((void *)w4, w0, false);
+                ((PDisplayList *)*(void **)(gGfxEng + 0x15B300))->DrawFxInstances((tagVuFxInstance *)0x70001000, nCount, true);
             }
         }
     }
@@ -160,7 +158,7 @@ int PParticleBubbles::Create(tagParticleBubblesParams *pParams, float fX, float 
     m_unk140[3] = 0.0078125f * m_unk140[3];
     sceVu0SubVector((float *)&m_unkE0, m_unk120, m_unk130);
     sceVu0AddVector(m_unkF0, m_unk120, m_unk130);
-    m_unk188 = (tagBubble *)__nwa__FUi(m_unk04 * 0x30);
+    m_unk188 = (tagBubble *)new char[m_unk04 * 0x30];
     if (m_unk188 == 0) {
         return 0;
     }
@@ -177,7 +175,7 @@ int PParticleBubbles::Create(tagParticleBubblesParams *pParams, float fX, float 
     sceVu0CopyVector((float *)&m_unk90, m_unk130);
     m_unk9C = sqrtf(m_unk90 * m_unk90 + m_unk94 * m_unk94 + m_unk98 * m_unk98);
     m_unkD0 = (int)(0.5f + (41235.0f + (-5823.0f * ((float)rand() / 2147483648.0f))));
-    m_unk184 = (int)GetResource__16PParticleManagerFUi(gGfxEng + 0x154F00, pParams->m_unk44);
+    m_unk184 = (int)((PParticleManager *)(gGfxEng + 0x154F00))->GetResource(pParams->m_unk44);
     if (m_unk184 == 0) {
         return 0;
     }
@@ -194,7 +192,7 @@ extern "C" void *__dt__16PParticleBubblesFv(void *pThis, short nFlag) {
         *(void **)pThis = __vt__16PParticleBubbles;
         pSelf->m_unk184 = 0;
         if (pSelf->m_unk188 != 0) {
-            __dla__FPv(pSelf->m_unk188);
+            delete[] (char *)pSelf->m_unk188;
             pSelf->m_unk188 = 0;
         }
         __dt__15PParticleSystemFv(pThis, 0);
