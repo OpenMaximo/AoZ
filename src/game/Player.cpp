@@ -1,5 +1,7 @@
 // FLAGS: -str readonly
 #include "Player.h"
+#include "PParticleManager.h"
+#include "EntityBaseClass.h"
 #include "Debug.h"
 #include "PResourceManager.h"
 #include "PArray.h"
@@ -207,17 +209,6 @@ struct AttackEntry {
     unsigned short m_unkA;
 };
 extern AttackEntry AttackTable[42];
-class EntityBaseClass {
-public:
-    int Render(PLightManager *pLightMgr);
-    int ProcessHitBack();
-    void SetState(int arg0);
-    int PlaySound(unsigned int arg0);
-    void ResetCollisions();
-    void Animate(int arg0, float arg1);
-    void StopSoundBySoundRef(unsigned int arg0);
-    void EnableSleep(bool arg0, bool arg1);
-};
 class PAnim;
 class PShadowVolume;
 class Shadow {
