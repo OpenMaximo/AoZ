@@ -1,31 +1,15 @@
 #include "types.h"
 #include "Debug.h"
 #include "EnemyGenerator.h"
+#include "EntityManager.h"
+#include "TimerAPI.h"
+#include "MathAPI.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
 // TODO(header): foreign declarations
-extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
-extern "C" void __dl__FPv(void *pMem);
-extern unsigned char __vt__14EnemyGenerator[];
-extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *, int, unsigned int);
-extern "C" void EnableSleep__15EntityBaseClassFbb(void *, bool, bool);
-extern void *mpEntMgr__15EntityBaseClass;
-extern "C" void *GetPtrToApparition__13EntityManagerFUi(void *pThis, unsigned int nId);
-extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
-extern "C" int CreateTimer__8TimerAPIFUiUib(void *pThis, unsigned int nArg0, unsigned int nArg1, bool bFlag);
-extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
+// MathAPI::Distance is declared non-static, but the original calls it without a this pointer.
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
-class TimerAPI {
-public:
-    char _pad000[0x20];
-    int CreateTimer(unsigned int, unsigned int, bool);
-};
-
-extern TimerAPI mTimerAPI__13EntityManager;
-extern void *mPlayerAPI__13EntityManager;
-extern "C" int RandomIntRange__7MathAPIFii(int nLo, int nHi);
-extern "C" void *InstanceIsValid__15EntityBaseClassFUi(unsigned int nId);
-extern "C" void *Spawn__13EntityManagerFUibi(void *pThis, unsigned int nType, bool bFlag, int nArg);
+extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 
 // Virtual slots of the apparition object, declared in slot order: virtual number N is
 // slot 0x08 + 4 * N. SetInnocentInstanceID (slot 0x30) and GetHealth (slot 0x34) are
@@ -61,15 +45,7 @@ public:
 };
 
 // FUNCTION: 0x0020DD90 __dt__14EnemyGeneratorFv
-extern "C" EnemyGenerator *__dt__14EnemyGeneratorFv(EnemyGenerator *pThis, short nFlag) {
-    if (pThis != 0) {
-        *(unsigned char **)pThis = __vt__14EnemyGenerator;
-        __dt__15EntityBaseClassFv(pThis, 0);
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
-    }
-    return pThis;
+EnemyGenerator::~EnemyGenerator() {
 }
 
 // FUNCTION: 0x0020DDF0 GetHealth__14EnemyGeneratorFv
@@ -106,19 +82,19 @@ void EnemyGenerator::OnTimerEvent(unsigned int arg0) {
 
 // FUNCTION: 0x0020DE60 CheckGeneratedEnemies__14EnemyGeneratorFv
 void EnemyGenerator::CheckGeneratedEnemies() {
-    for (int i = 0; i < m_unk1D8; i++) {
-        if (m_unk1E8 != -1) {
+    for (int i = 0; i < m_iNumEnemies; i++) {
+        if (m_iEmptyEnemySlot != -1) {
             return;
         }
-        void *pApp = GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, m_unk1DC[i]);
+        void *pApp = mpEntMgr->GetPtrToApparition(m_EnemyRefs[i]);
         bool bDead = true;
         if (pApp != 0) {
             bDead = ((EnemyGeneratorVirtuals *)pApp)->GetHealth() <= 0;
         }
         if (bDead) {
-            m_unk1D8--;
-            m_unk1E8 = i;
-            *(int *)((unsigned int)m_unk1DC + m_unk1E8 * 4) = 0;
+            m_iNumEnemies--;
+            m_iEmptyEnemySlot = i;
+            *(int *)((unsigned int)m_EnemyRefs + m_iEmptyEnemySlot * 4) = 0;
             return;
         }
     }
@@ -127,29 +103,29 @@ void EnemyGenerator::CheckGeneratedEnemies() {
 // DRAFT: 0x0020DF30 GenerateEnemy__14EnemyGeneratorFv
 // note: 209 words differ: loop-head compare uses $v1 not original $a0/$at, arm-end b targets and pointer-select layout differ; combined continue, reversed case order (211) and reversed upper-bound compare tried, no gain
 void EnemyGenerator::GenerateEnemy() {
-    if (m_unk1D4 == 0) {
+    if (m_iNumEnemyTypes == 0) {
         CdsAssert("EnemyGenerator.cpp", 0x7A, "m_iNumEnemyTypes");
     }
-    if (m_unk1D8 >= 3) {
+    if (m_iNumEnemies >= 3) {
         CdsAssert("EnemyGenerator.cpp", 0x7B, "m_iNumEnemies < MAX_GENERATED_ENEMIES");
     }
-    int nRoll = RandomIntRange__7MathAPIFii(0, 100);
-    int nStep = 100 / m_unk1D4;
-    for (int i = 0; i < m_unk1D4; i++) {
+    int nRoll = MathAPI::RandomIntRange(0, 100);
+    int nStep = 100 / m_iNumEnemyTypes;
+    for (int i = 0; i < m_iNumEnemyTypes; i++) {
         if (nRoll < nStep * i) {
             continue;
         }
-        if (nStep * m_unk1D4 < nRoll) {
+        if (nStep * m_iNumEnemyTypes < nRoll) {
             continue;
         }
         void *pEnt;
         switch (i) {
         case 0:
-            pEnt = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0x17, false, 0);
+            pEnt = mpEntMgr->Spawn(0x17, false, 0);
             if (pEnt == 0) {
                 CdsAssert("EnemyGenerator.cpp", 0x90, "apEntity");
             }
-            if (RandomIntRange__7MathAPIFii(0, 4) == 0) {
+            if (MathAPI::RandomIntRange(0, 4) == 0) {
                 void *pApp = m_unk3C;
                 float *pAlt = pApp ? (float *)((char *)pApp + 0x90) : (float *)((char *)this + 0x1A0);
                 float *pPos = pApp ? (float *)((char *)pApp + 0x80) : m_unk190;
@@ -162,11 +138,11 @@ void EnemyGenerator::GenerateEnemy() {
             }
             break;
         case 1:
-            pEnt = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0x22, false, 0);
+            pEnt = mpEntMgr->Spawn(0x22, false, 0);
             if (pEnt == 0) {
                 CdsAssert("EnemyGenerator.cpp", 0x9E, "apEntity");
             }
-            if (RandomIntRange__7MathAPIFii(0, 4) == 0) {
+            if (MathAPI::RandomIntRange(0, 4) == 0) {
                 void *pApp = m_unk3C;
                 float *pAlt = pApp ? (float *)((char *)pApp + 0x90) : (float *)((char *)this + 0x1A0);
                 float *pPos = pApp ? (float *)((char *)pApp + 0x80) : m_unk190;
@@ -179,11 +155,11 @@ void EnemyGenerator::GenerateEnemy() {
             }
             break;
         case 2:
-            pEnt = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0x37, false, 0);
+            pEnt = mpEntMgr->Spawn(0x37, false, 0);
             if (pEnt == 0) {
                 CdsAssert("EnemyGenerator.cpp", 0xA7, "apEntity");
             }
-            if (RandomIntRange__7MathAPIFii(0, 4) == 0) {
+            if (MathAPI::RandomIntRange(0, 4) == 0) {
                 void *pApp = m_unk3C;
                 float *pAlt = pApp ? (float *)((char *)pApp + 0x90) : (float *)((char *)this + 0x1A0);
                 float *pPos = pApp ? (float *)((char *)pApp + 0x80) : m_unk190;
@@ -202,23 +178,23 @@ void EnemyGenerator::GenerateEnemy() {
         if (pEnt == 0) {
             CdsAssert("EnemyGenerator.cpp", 0xB4, "apEntity");
         }
-        EnableSleep__15EntityBaseClassFbb(pEnt, false, false);
-        if (m_unk200 != 0 && InstanceIsValid__15EntityBaseClassFUi(m_unk200)) {
+        ((EntityBaseClass *)pEnt)->EnableSleep(false, false);
+        if (m_unk200 != 0 && InstanceIsValid(m_unk200)) {
             ((EnemyGeneratorVirtuals *)pEnt)->SetInnocentInstanceID(m_unk200);
         }
-        if (m_unk1E8 == -1) {
-            if (m_unk1DC[m_unk1D8] != 0) {
+        if (m_iEmptyEnemySlot == -1) {
+            if (m_EnemyRefs[m_iNumEnemies] != 0) {
                 CdsAssert("EnemyGenerator.cpp", 0xC3, "m_EnemyRefs[m_iNumEnemies] == 0");
             }
-            m_unk1DC[m_unk1D8] = ((EnemyGeneratorVirtuals *)pEnt)->m_unk4;
+            m_EnemyRefs[m_iNumEnemies] = ((EnemyGeneratorVirtuals *)pEnt)->m_unk4;
         } else {
-            if (m_unk1DC[m_unk1E8] != 0) {
+            if (m_EnemyRefs[m_iEmptyEnemySlot] != 0) {
                 CdsAssert("EnemyGenerator.cpp", 0xC9, "m_EnemyRefs[m_iEmptyEnemySlot] == 0");
             }
-            m_unk1DC[m_unk1E8] = ((EnemyGeneratorVirtuals *)pEnt)->m_unk4;
-            m_unk1E8 = -1;
+            m_EnemyRefs[m_iEmptyEnemySlot] = ((EnemyGeneratorVirtuals *)pEnt)->m_unk4;
+            m_iEmptyEnemySlot = -1;
         }
-        m_unk1D8++;
+        m_iNumEnemies++;
     }
 }
 
@@ -227,41 +203,41 @@ void EnemyGenerator::Execute() {
     switch (m_unk20) {
     case -1:
         memset(m_unk1C8, 0, 0xC);
-        memset(m_unk1DC, 0, 0xC);
-        m_unk1D4 = 0;
-        m_unk1D8 = 0;
+        memset(m_EnemyRefs, 0, 0xC);
+        m_iNumEnemyTypes = 0;
+        m_iNumEnemies = 0;
         {
             int *pEntry = m_unk1F0;
             for (int i = 0; i < 3; i++) {
                 int v = *pEntry;
                 if (v > -1) {
-                    m_unk1C8[m_unk1D4] = v;
-                    m_unk1D4++;
+                    m_unk1C8[m_iNumEnemyTypes] = v;
+                    m_iNumEnemyTypes++;
                 }
                 pEntry++;
             }
         }
-        if (m_unk1D4 == 0) {
+        if (m_iNumEnemyTypes == 0) {
             CdsAssert("EnemyGenerator.cpp", 0x34, "m_iNumEnemyTypes");
         }
-        m_unk1E8 = -1;
+        m_iEmptyEnemySlot = -1;
         if (m_unk1BC != 0) {
             m_unk1B0 = 0;
-            m_unk1B4 = mTimerAPI__13EntityManager.CreateTimer(m_unk4, *(unsigned int *)((char *)this + 0x1BC), true);
-            SetState__15EntityBaseClassFi(this, 0);
+            m_unk1B4 = EntityManager::mTimerAPI.CreateTimer(m_unk04, *(unsigned int *)((char *)this + 0x1BC), true);
+            SetState(0);
             break;
         }
-        SetState__15EntityBaseClassFi(this, 1);
+        SetState(1);
         break;
     case 0:
         if (m_unk1B8 != 0) {
             break;
         }
-        if (m_unk1B0 != 0 && m_unk1D8 < 3) {
+        if (m_unk1B0 != 0 && m_iNumEnemies < 3) {
             char *pApp;
             char *pPos;
             char *pPlayer;
-            pPlayer = (char *)mPlayerAPI__13EntityManager;
+            pPlayer = (char *)EntityManager::mPlayerAPI;
             pApp = *(char **)(pPlayer + 0x3C);
             pPos = pPlayer + 0x190;
             if (pApp != 0) {
@@ -269,19 +245,19 @@ void EnemyGenerator::Execute() {
             }
             float fDist = Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPos, &m_unk190);
             if (fDist < m_unk1EC) {
-                SetState__15EntityBaseClassFi(this, 1);
+                SetState(1);
                 break;
             }
         }
         CheckGeneratedEnemies();
         break;
     case 1:
-        if (*(int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058) == 0) {
+        if (mpEntMgr->m_unk5058 == 0) {
             GenerateEnemy();
             m_unk1C4++;
             m_unk1B0 = 0;
-            m_unk1B4 = mTimerAPI__13EntityManager.CreateTimer(m_unk4, *(unsigned int *)((char *)this + 0x1C0), true);
-            SetState__15EntityBaseClassFi(this, 0);
+            m_unk1B4 = EntityManager::mTimerAPI.CreateTimer(m_unk04, *(unsigned int *)((char *)this + 0x1C0), true);
+            SetState(0);
         }
         break;
     case -2:
@@ -290,10 +266,8 @@ void EnemyGenerator::Execute() {
 }
 
 // FUNCTION: 0x0020E580 __ct__14EnemyGeneratorFv
-EnemyGenerator::EnemyGenerator() {
-    __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(this, 5, 0);
-    *(unsigned char **)this = __vt__14EnemyGenerator;
-    EnableSleep__15EntityBaseClassFbb(this, 0, 0);
+EnemyGenerator::EnemyGenerator() : EntityBaseClass((LoadClass)5, 0) {
+    EnableSleep(false, false);
     m_unk1B8 = 0;
     m_unk1BC = 0x1E0;
     m_unk1C0 = 0x1E0;
