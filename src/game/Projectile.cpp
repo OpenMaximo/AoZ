@@ -3,6 +3,10 @@
 #include "Debug.h"
 #include "types.h"
 #include "EntityBaseClass.h"
+#include "EntityManager.h"
+#include "Physics.h"
+#include "PMNode.h"
+#include "Player.h"
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("Projectile.cpp", line, #cond))
 // The original names some tested members differently from the header; the message is given explicitly.
@@ -43,7 +47,6 @@ extern "C" void CreateHitMarkFx__15EntityBaseClassFPA4_fQ215EntityBaseClass14eHi
 extern "C" void *ApparitionIsValid__15EntityBaseClassFUi(unsigned int nHandle);
 extern "C" void StopShooting__10HighwaymanFv(void *pThis);
 extern "C" unsigned int PlaySound__15EntityBaseClassFUi(void *pThis, unsigned int nSound);
-extern void *mpEntMgr__15EntityBaseClass;
 extern "C" int CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(void *pThis, unsigned int nA, unsigned int nB, void *pA, void *pB, void *pC, float fScale, bool bA, int nC, bool bD);
 extern "C" void *EffectValid__9EffectAPIFUi(void *pThis, unsigned int nHandle);
 extern "C" void DeleteEffect__9EffectAPIFUi(void *pThis, unsigned int nHandle);
@@ -116,7 +119,7 @@ const char *Projectile::GetClassName() {
 void Projectile::Delete() {
     PMNode *pNode = m_unk3C;
     if (pNode != 0) {
-        ProcessFxTriggers__6PMNodeFfP5PMat4bb(pNode, -1.0f, 0, true, false);
+        pNode->ProcessFxTriggers(-1.0f, 0, true, false);
         ((EntityBaseClass *)this)->LoadMesh(0, false, true);
     }
     ((EntityBaseClass *)this)->SetState(-2);
@@ -146,12 +149,12 @@ void Projectile::OnAttackEvent(EntityBaseClass *pArg, int nArg) {
         if (nKind == 6) {
             nObjType = 3;
         } else if (nKind == 3) {
-            void *pPlayer = *(void **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
+            Player *pPlayer = (Player *)EntityBaseClass::mpEntMgr->m_unk505C;
             if (nArg == 3 || nArg == 4) {
-                ExtendCombo__6PlayerFv(pPlayer);
+                pPlayer->ExtendCombo();
             } else if (nArg == 1 || nArg == 2) {
                 if (m_unk15C != 0) {
-                    GameVarAdd__6PlayerFUiii(pPlayer, 0x12, 1, 0);
+                    pPlayer->GameVarAdd(0x12, 1, 0);
                 }
             }
             nObjType = (*(unsigned char *)((char *)pArg + 0x166) == 0) ? 4 : 2;
@@ -232,8 +235,8 @@ void Projectile::Execute() {
             m_unk1E4 = 0.0f;
             m_unk1E8 = 0.0f;
         }
-        CheckSwordBGAnim__13EntityManagerFP6PMNode(mpEntMgr__15EntityBaseClass, m_unk3C);
-        if (!(m_unkE8 & *(unsigned int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058))) {
+        EntityBaseClass::mpEntMgr->CheckSwordBGAnim(m_unk3C);
+        if (!(m_unkE8 & *(unsigned int *)((char *)EntityBaseClass::mpEntMgr + 0x5058))) {
             m_unk1B4 = m_unk1B4 - *(float *)((char *)gEng + 0x1E8);
             if (m_unk1B4 <= 0.0f) {
                 ((EntityBaseClass *)this)->SetState(-2);
@@ -251,14 +254,14 @@ void Projectile::Execute() {
         }
         break;
     case 3:
-        CheckSwordBGAnim__13EntityManagerFP6PMNode(mpEntMgr__15EntityBaseClass, m_unk3C);
+        EntityBaseClass::mpEntMgr->CheckSwordBGAnim(m_unk3C);
         if (m_unk1B4 != 0.0f) {
             m_unk1B4 = m_unk1B4 - *(float *)((char *)gEng + 0x1E8);
             if (m_unk1B4 <= 0.0f) {
                 m_unk1B4 = 0.0f;
                 m_unk1BC = m_unk1BC + 1;
                 if ((unsigned int)m_unk1BC < 5U) {
-                    void *pSpawn = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0x2D, 0, false);
+                    void *pSpawn = EntityBaseClass::mpEntMgr->Spawn(0x2D, false, 0);
                     CDS_ASSERT_NAMED(0x222, "pIce", pSpawn != 0);
                     ((Projectile *)pSpawn)->InitIceDoom(m_unk1BC, (float (*)[4])&m_unk1D0, (float (*)[4])&m_unk1C0);
                 }
@@ -338,41 +341,33 @@ void Projectile::InitProjectile(ProjectileType nType, float (*pA)[4], float (*pB
     m_unk15E = pRec->m_unk1A;
 
     if (nType < 9) {
-        void *pPhys = __nw__FUi(0x120);
-        if (pPhys != 0) {
-            pPhys = __ct__7PhysicsFv(pPhys);
-        }
-        m_unk38 = (Physics *)pPhys;
+        m_unk38 = new Physics();
         CDS_ASSERT_NAMED(0xDE, "mpPhysics", m_unk38 != 0);
         if (nType != 8) {
-            SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x14, 0);
+            m_unk38->SetPhysicsType(0x14, 0);
             *(int *)((char *)m_unk38 + 0xEC) = 0x58;
         }
         if (pC != 0) {
             *(u_long128 *)m_unk38 = *(u_long128 *)pC;
         } else {
-            SetVelocity__7PhysicsFff(m_unk38, pB[0][1], pRec->m_unk14);
+            m_unk38->SetVelocity(pB[0][1], pRec->m_unk14);
         }
-        *((unsigned char *)GetFirstMesh__6PMNodeFv(m_unk3C) + 0xE) = 0xA0;
+        *((unsigned char *)m_unk3C->GetFirstMesh() + 0xE) = 0xA0;
         *(u_long128 *)((char *)m_unk38 + 0x80) = *(u_long128 *)ProjectileBox[0];
         *(u_long128 *)((char *)m_unk38 + 0x90) = *(u_long128 *)ProjectileBox[1];
     } else if (nType == 0x1C) {
-        void *pPhys = __nw__FUi(0x120);
-        if (pPhys != 0) {
-            pPhys = __ct__7PhysicsFv(pPhys);
-        }
-        m_unk38 = (Physics *)pPhys;
+        m_unk38 = new Physics();
         CDS_ASSERT_NAMED(0xF8, "mpPhysics", m_unk38 != 0);
-        SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x14, 0);
+        m_unk38->SetPhysicsType(0x14, 0);
         *(int *)((char *)m_unk38 + 0xEC) = 0x00100080;
     } else {
         if (nType == 0x18) {
-            void *pSpawn = Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 0x2D, 0, false);
+            void *pSpawn = EntityBaseClass::mpEntMgr->Spawn(0x2D, false, 0);
             CDS_ASSERT_NAMED(0xFF, "pIce", pSpawn != 0);
             ((Projectile *)pSpawn)->InitIceDoom(0, pA, pB);
         }
         ShakeScreenUsingTable__9CameraAPIFiUi(&mCameraAPI__13EntityManager, 0, 0);
-        DisableAllHitBox__6PMNodeFv(m_unk3C);
+        m_unk3C->DisableAllHitBox();
     }
 
     if (pRec->m_unk8 != 0) {
