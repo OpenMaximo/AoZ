@@ -9,7 +9,7 @@
 #include "PTextureManager.h"
 #include "MemoryManager.h"
 
-// TODO(header): foreign declarations
+// TODO(header): PShader/PMesh/PMNode/PFragment stay local views (member types and the PMNode layout differ from the real headers; shared-mesh info is read as a PMNode); the raw __nw__/__dl__ are untyped allocations.
 class PShader {
 public:
     void *m_unk0;
@@ -64,7 +64,6 @@ extern float gUnitMatrix[16];
 extern "C" void QwordCopy__FP1P1Ui(u_long128 *, u_long128 *, unsigned int);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern "C" void __ct__6PArrayFv(void *pThis);
 extern "C" void __dl__FPv(void *);
 extern "C" void *__nw__FUi(unsigned int nSize);
 
