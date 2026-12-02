@@ -336,22 +336,22 @@ void PMNode::UpdateCameraFade(bool bFlag) {
 
 // FUNCTION: 0x001919E0 CreateObjectDisplayList__6PMNodeFv
 int PMNode::CreateObjectDisplayList() {
-    PObjectDisplayList *p = m_pObjDisplayList;
+    PObjectDisplayList *p = mpObjDisplayList;
     if (p != 0) {
         __dt__18PObjectDisplayListFv(p, 1);
-        m_pObjDisplayList = 0;
+        mpObjDisplayList = 0;
     }
     p = (PObjectDisplayList *)__nw__FUi(0x1F0);
     if (p != 0) {
         p = __ct__18PObjectDisplayListFv(p);
     }
-    m_pObjDisplayList = p;
-    if (m_pObjDisplayList == 0) {
+    mpObjDisplayList = p;
+    if (mpObjDisplayList == 0) {
         CdsAssert("PMNode.cpp", 0x99E, "mpObjDisplayList");
     }
-    if (Create__18PObjectDisplayListFP6PMNodePb(m_pObjDisplayList, this, &m_unkD4) == 0) {
-        __dt__18PObjectDisplayListFv(m_pObjDisplayList, 1);
-        m_pObjDisplayList = 0;
+    if (Create__18PObjectDisplayListFP6PMNodePb(mpObjDisplayList, this, &m_unkD4) == 0) {
+        __dt__18PObjectDisplayListFv(mpObjDisplayList, 1);
+        mpObjDisplayList = 0;
         return 0;
     }
     return 1;
@@ -407,8 +407,8 @@ int PMNode::Render(PLightManager *pLM, int nArg1, int nArg2) {
     if (m_unk0C != 0) {
         nArg1 = (int)((float)nArg1 * m_unk2C);
         if (nArg1 != 0) {
-            if (m_pObjDisplayList != 0 && nArg1 == 0x80 && !(m_unk3F & 0x10) && nArg2 == 0) {
-                nResult += Render__18PObjectDisplayListF13eBoxIntersect(m_pObjDisplayList, (eBoxIntersect)m_unk0C);
+            if (mpObjDisplayList != 0 && nArg1 == 0x80 && !(m_unk3F & 0x10) && nArg2 == 0) {
+                nResult += Render__18PObjectDisplayListF13eBoxIntersect(mpObjDisplayList, (eBoxIntersect)m_unk0C);
                 return nResult;
             }
             if (m_unk10 != 0) {
@@ -446,10 +446,10 @@ int PMNode::Render(PLightManager *pLM, int nArg1, int nArg2) {
 }
 
 // DRAFT: 0x00191E00 ProcessFxTriggers__6PMNodeFfP5PMat4bb
-// note: size 0x6d4 vs 0x71c, frame 0xC0 vs 0xD0; original asserts on a constant address (s4), not pMgr; 424 words differ; ternary assert form tried, same count.
+// note: size 0x6d4 vs 0x71c, frame 0xC0 vs 0xD0; original asserts on a constant address (s4), not apParticleMgr; 424 words differ; ternary assert form tried, same count.
 void PMNode::ProcessFxTriggers(float fTime, PMat4 *pMat, bool bA, bool bB) {
-    PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
-    ((pMgr != 0) ? (void)0 : CdsAssert("PMNode.cpp", 0x82D, "apParticleMgr"));
+    PParticleManager *apParticleMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
+    ((apParticleMgr != 0) ? (void)0 : CdsAssert("PMNode.cpp", 0x82D, "apParticleMgr"));
     if (fTime != 0.0f && fTime == m_unk38) {
         if (bB) {
             unsigned int nCount = m_unkD8;
@@ -460,11 +460,11 @@ void PMNode::ProcessFxTriggers(float fTime, PMat4 *pMat, bool bA, bool bB) {
                     if (pTrig != 0) {
                         PParticleSystem *pSys = (PParticleSystem *)pTrig->m_unk20;
                         if (pMat != 0) {
-                            if (pSys != 0 && pMgr->IsValid(pSys) != 0) {
+                            if (pSys != 0 && apParticleMgr->IsValid(pSys) != 0) {
                                 pSys->Slot3(pMat);
                             }
                         } else {
-                            if (pSys != 0 && pMgr->IsValid(pSys) != 0) {
+                            if (pSys != 0 && apParticleMgr->IsValid(pSys) != 0) {
                                 pSys->Slot3((PMat4 *)m_unk40);
                             }
                         }
@@ -500,27 +500,27 @@ void PMNode::ProcessFxTriggers(float fTime, PMat4 *pMat, bool bA, bool bB) {
                 } else {
                     bStartHit = (fTime == fStart);
                 }
-                if (pMgr->IsValid((PParticleSystem *)pTrig->m_unk20) == 0) {
+                if (apParticleMgr->IsValid((PParticleSystem *)pTrig->m_unk20) == 0) {
                     pTrig->m_unk20 = 0;
                 }
                 PParticleSystem *pSys = (PParticleSystem *)pTrig->m_unk20;
                 if (pSys == 0 && bStartHit) {
-                    pTrig->m_unk20 = (unsigned int)pMgr->Create(pTrig->m_unk00, *(float *)&pTrig->m_unk04,
+                    pTrig->m_unk20 = (unsigned int)apParticleMgr->Create(pTrig->m_unk00, *(float *)&pTrig->m_unk04,
                                                                 *(float *)&pTrig->m_unk08, *(float *)&pTrig->m_unk0C, this, true);
                     if (pMat != 0) {
                         pSys = (PParticleSystem *)pTrig->m_unk20;
-                        if (pSys != 0 && pMgr->IsValid(pSys) != 0) {
+                        if (pSys != 0 && apParticleMgr->IsValid(pSys) != 0) {
                             pSys->Slot3(pMat);
                         }
                     } else {
                         pSys = (PParticleSystem *)pTrig->m_unk20;
-                        if (pSys != 0 && pMgr->IsValid(pSys) != 0) {
+                        if (pSys != 0 && apParticleMgr->IsValid(pSys) != 0) {
                             pSys->Slot3((PMat4 *)m_unk40);
                         }
                     }
                     pTrig->m_unk24 &= ~1U;
                     pTrig->m_unk24 &= ~2U;
-                } else if (pMat != 0 && pSys != 0 && pMgr->IsValid(pSys) != 0) {
+                } else if (pMat != 0 && pSys != 0 && apParticleMgr->IsValid(pSys) != 0) {
                     pSys->Slot3(pMat);
                 }
                 float fEnd = *(float *)&pTrig->m_unk14;
@@ -532,7 +532,7 @@ void PMNode::ProcessFxTriggers(float fTime, PMat4 *pMat, bool bA, bool bB) {
                 }
                 if (bEndHit && !(pTrig->m_unk24 & 1)) {
                     pSys = (PParticleSystem *)pTrig->m_unk20;
-                    if (pSys != 0 && pMgr->IsValid(pSys) != 0) {
+                    if (pSys != 0 && apParticleMgr->IsValid(pSys) != 0) {
                         pSys->Slot6();
                     }
                     pTrig->m_unk24 |= 1;
@@ -547,13 +547,13 @@ void PMNode::ProcessFxTriggers(float fTime, PMat4 *pMat, bool bA, bool bB) {
                     bStopHit = (fTime == fStop);
                 }
                 if (bStopHit && !(pTrig->m_unk24 & 2)) {
-                    pMgr->Stop((unsigned int)pTrig->m_unk20);
+                    apParticleMgr->Stop((unsigned int)pTrig->m_unk20);
                     pTrig->m_unk24 |= 2;
                 } else if ((fTime < fStop) || (fTime == 0.0f && fTime != m_unk38)) {
                     pTrig->m_unk24 &= ~2U;
                 }
                 if (fTime == -1.0f) {
-                    pMgr->Destroy((unsigned int)pTrig->m_unk20);
+                    apParticleMgr->Destroy((unsigned int)pTrig->m_unk20);
                     pTrig->m_unk20 = 0;
                     pTrig->m_unk24 |= 1;
                     pTrig->m_unk24 |= 2;
@@ -579,8 +579,8 @@ void PMNode::ProcessFxTriggers(float fTime, PMat4 *pMat, bool bA, bool bB) {
 // DRAFT: 0x00192520 DestroyFxTriggersBySpawnFrame__6PMNodeFfb
 // note: 11 words differ: pTrig/pSystem swap s4/s5 only. Loop now for (unsigned idx = n - 1; (int)idx >= 0; idx--) like SetFxColorMultiplier. Tried: pSystem declared before/after pTrig, function-scope vs loop-scope, nested ifs, if-form pTrig load (68), initialised locals.
 void PMNode::DestroyFxTriggersBySpawnFrame(float fFrame, bool bFlag) {
-    PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
-    if (pMgr == 0) {
+    PParticleManager *apParticleMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
+    if (apParticleMgr == 0) {
         CdsAssert("PMNode.cpp", 0x80C, "apParticleMgr");
     }
     tagParticleFxTrigger *pTrig;
@@ -588,7 +588,7 @@ void PMNode::DestroyFxTriggersBySpawnFrame(float fFrame, bool bFlag) {
         pTrig = (idx < m_unkD8) ? m_unkE0[idx] : 0;
         if (pTrig != 0 && *(float *)&pTrig->m_unk10 == fFrame) {
             PParticleSystem *pSystem = (PParticleSystem *)pTrig->m_unk20;
-            if (pSystem != 0 && pMgr->IsValid(pSystem) != 0) {
+            if (pSystem != 0 && apParticleMgr->IsValid(pSystem) != 0) {
                 pSystem->Slot5(false);
             }
             __dl__FPv(pTrig);
@@ -606,14 +606,14 @@ void PMNode::DestroyFxTriggersBySpawnFrame(float fFrame, bool bFlag) {
 
 // FUNCTION: 0x001926C0 SetFxColorMultiplier__6PMNodeFPfb
 void PMNode::SetFxColorMultiplier(float *pColor, bool bFlag) {
-    PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
-    if (pMgr == 0) {
+    PParticleManager *apParticleMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
+    if (apParticleMgr == 0) {
         CdsAssert("PMNode.cpp", 0x7EE, "apParticleMgr");
     }
     tagParticleFxTrigger *pTrig;
     for (unsigned int idx = m_unkD8 - 1; (int)idx >= 0; idx--) {
         pTrig = (idx < m_unkD8) ? m_unkE0[idx] : 0;
-        if (pMgr->IsValid((PParticleSystem *)pTrig->m_unk20) != 0) {
+        if (apParticleMgr->IsValid((PParticleSystem *)pTrig->m_unk20) != 0) {
             *(char *)(pTrig->m_unk20 + 0x1C) = 0;
             sceVu0CopyVector((float *)(pTrig->m_unk20 + 0xC0), pColor);
         }
@@ -629,37 +629,37 @@ void PMNode::SetFxColorMultiplier(float *pColor, bool bFlag) {
 
 // FUNCTION: 0x00192820 AttachFx__6PMNodeFUiffffb
 void *PMNode::AttachFx(unsigned int uID, float fA, float fB, float fC, float fD, bool bFlag) {
-    char *pBlk;
-    PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
-    if (pMgr == 0) {
+    char *apTrigger;
+    PParticleManager *apParticleMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
+    if (apParticleMgr == 0) {
         CdsAssert("PMNode.cpp", 0x7B3, "apParticleMgr");
     }
-    if (pMgr->IsValid((PParticleSystem *)uID) != 0) {
-        pBlk = (char *)__nw__FUi(0x28);
-        if (pBlk == 0) {
+    if (apParticleMgr->IsValid((PParticleSystem *)uID) != 0) {
+        apTrigger = (char *)__nw__FUi(0x28);
+        if (apTrigger == 0) {
             CdsAssert("PMNode.cpp", 0x7B8, "apTrigger");
         }
-        *(int *)(pBlk + 0xC) = 0;
-        *(int *)(pBlk + 0x8) = 0;
-        *(int *)(pBlk + 0x4) = 0;
-        *(float *)(pBlk + 0x10) = fA;
-        *(float *)(pBlk + 0x14) = fB;
-        *(float *)(pBlk + 0x18) = fC;
-        *(float *)(pBlk + 0x1C) = fD;
-        *(unsigned int *)(pBlk + 0x20) = uID;
-        *(int *)(pBlk + 0x0) = 0;
-        *(int *)(pBlk + 0x24) = bFlag ? 4 : 0;
-        ((PArray *)((char *)this + 0xD8))->Add(pBlk);
-        return pBlk;
+        *(int *)(apTrigger + 0xC) = 0;
+        *(int *)(apTrigger + 0x8) = 0;
+        *(int *)(apTrigger + 0x4) = 0;
+        *(float *)(apTrigger + 0x10) = fA;
+        *(float *)(apTrigger + 0x14) = fB;
+        *(float *)(apTrigger + 0x18) = fC;
+        *(float *)(apTrigger + 0x1C) = fD;
+        *(unsigned int *)(apTrigger + 0x20) = uID;
+        *(int *)(apTrigger + 0x0) = 0;
+        *(int *)(apTrigger + 0x24) = bFlag ? 4 : 0;
+        ((PArray *)((char *)this + 0xD8))->Add(apTrigger);
+        return apTrigger;
     }
     return 0;
 }
 
 // DRAFT: 0x00192940 EnableFx__6PMNodeFbb
-// note: 74 words differ; original keeps pMgr in s0, cnt s1, idx s2, this s5, bA s4, bB s3, pSys s6 and no s7; ours puts pMgr in s7 and strength-reduces the m_unkE0 index (s3). Tried local pMgr (74), idx before cnt (74), in-loop m_unkD8 bound (91, also with local pMgr), pTrig via ?: (82), nested if for pSys (74).
+// note: 74 words differ; original keeps apParticleMgr in s0, cnt s1, idx s2, this s5, bA s4, bB s3, pSys s6 and no s7; ours puts apParticleMgr in s7 and strength-reduces the m_unkE0 index (s3). Tried local apParticleMgr (74), idx before cnt (74), in-loop m_unkD8 bound (91, also with local apParticleMgr), pTrig via ?: (82), nested if for pSys (74).
 void PMNode::EnableFx(bool bA, bool bB) {
-    PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
-    if (pMgr == 0) {
+    PParticleManager *apParticleMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
+    if (apParticleMgr == 0) {
         CdsAssert("PMNode.cpp", 0x796, "apParticleMgr");
     }
     unsigned int idx = 0;
@@ -673,7 +673,7 @@ void PMNode::EnableFx(bool bA, bool bB) {
             }
             if (pTrig != 0) {
                 PParticleSystem *pSys = (PParticleSystem *)pTrig->m_unk20;
-                if (pSys != 0 && pMgr->IsValid(pSys) != 0) {
+                if (pSys != 0 && apParticleMgr->IsValid(pSys) != 0) {
                     pSys->Enable(bA);
                 }
             }
@@ -764,20 +764,20 @@ void PMNode::CopyFxTriggers(PMNode &src) {
 }
 
 // FUNCTION: 0x00192D70 AddFxTriggers__6PMNodeFP6PArrayb
-void PMNode::AddFxTriggers(PArray *pArr, bool bFlag) {
+void PMNode::AddFxTriggers(PArray *poTriggers, bool bFlag) {
     tagParticleFxTrigger *pTrig;
     unsigned int count;
     unsigned int idx;
-    if (pArr == 0) {
+    if (poTriggers == 0) {
         CdsAssert("PMNode.cpp", 0x753, "poTriggers");
     }
-    count = pArr->m_unk0;
+    count = poTriggers->m_unk0;
     idx = 0;
     if (idx < count) {
         do {
             pTrig = 0;
-            if (idx < pArr->m_unk0) {
-                pTrig = (tagParticleFxTrigger *)pArr->m_unk8[idx];
+            if (idx < poTriggers->m_unk0) {
+                pTrig = (tagParticleFxTrigger *)poTriggers->m_unk8[idx];
             }
             AddFxTrigger(pTrig, bFlag);
         } while (++idx < count);
@@ -786,14 +786,14 @@ void PMNode::AddFxTriggers(PArray *pArr, bool bFlag) {
 
 // FUNCTION: 0x00192E30 AddFxTrigger__6PMNodeFP20tagParticleFxTriggerb
 int PMNode::AddFxTrigger(tagParticleFxTrigger *pTrigger, bool bFlag) {
-    char *pBlk = (char *)__nw__FUi(0x28);
-    if (pBlk == 0) {
+    char *apTrigger = (char *)__nw__FUi(0x28);
+    if (apTrigger == 0) {
         CdsAssert("PMNode.cpp", 0x746, "apTrigger");
     }
-    memcpy(pBlk, pTrigger, 0x28);
-    *(int *)(pBlk + 0x20) = 0;
-    *(int *)(pBlk + 0x24) = bFlag ? 4 : 0;
-    ((PArray *)((char *)this + 0xD8))->Add(pBlk);
+    memcpy(apTrigger, pTrigger, 0x28);
+    *(int *)(apTrigger + 0x20) = 0;
+    *(int *)(apTrigger + 0x24) = bFlag ? 4 : 0;
+    ((PArray *)((char *)this + 0xD8))->Add(apTrigger);
     return 1;
 }
 
@@ -801,23 +801,23 @@ int PMNode::AddFxTrigger(tagParticleFxTrigger *pTrigger, bool bFlag) {
 int PMNode::LoadFxTriggers(PPakFile *pFile) {
     unsigned int nCount = 0;
     unsigned int idx;
-    char *pBlk;
+    char *apTrigger;
     DestroyFxTriggers(false, false, false);
     if (((PCDFile *)pFile)->Read(&nCount, 4) != 4) {
         return 0;
     }
     idx = 0;
     while (idx < nCount) {
-        pBlk = (char *)__nw__FUi(0x28);
-        if (pBlk == 0) {
+        apTrigger = (char *)__nw__FUi(0x28);
+        if (apTrigger == 0) {
             CdsAssert("PMNode.cpp", 0x732, "apTrigger");
         }
-        if (((PCDFile *)pFile)->Read(pBlk, 0x28) != 0x28) {
+        if (((PCDFile *)pFile)->Read(apTrigger, 0x28) != 0x28) {
             return 0;
         }
-        *(int *)(pBlk + 0x20) = 0;
-        *(int *)(pBlk + 0x24) = 0;
-        ((PArray *)((char *)this + 0xD8))->Add(pBlk);
+        *(int *)(apTrigger + 0x20) = 0;
+        *(int *)(apTrigger + 0x24) = 0;
+        ((PArray *)((char *)this + 0xD8))->Add(apTrigger);
         idx++;
     }
     return 1;
@@ -1543,15 +1543,15 @@ PMNode *PMNode::FindAnimNode(unsigned int uID) {
 
 // DRAFT: 0x00194650 EnableOneRenderPassOnly__6PMNodeFi
 // note: 3 words (0x44, 0x4C, 0x54): the four flags are cleared through a bool* loop over &m_unkD4; the original materializes the constant 1 in a0 before adding nPass, ours adds first and uses a1. A real bool m_abPass[4] header member gives 36. Tried: ab[nPass] = 1, *(ab + nPass), ab += nPass, bool local, i outside the for, (&m_unkD4)[i] in the loop (3-4), indexed stores without the loop (4-36). Also (w-mn2): bool *p = ab + nPass; *p = true; ab[nPass] = (nPass < 4); four unrolled stores (all 3). Also (all 3 unless noted): bool*p = ab+nPass hoisted before the loop, const bool/int local holding 1, ab[nPass] = ~0, (unsigned)nPass index, int k = nPass, char*/unsigned char* ab, bool(*)[4] cast, ab = 0 after the store; chained = false assignment (47), do-while (49), reverse loop (49), pointer-end loop (53), four plain stores + *(&m_unkD4+nPass) (36).
-void PMNode::EnableOneRenderPassOnly(int nPass) {
-    if (nPass >= 4) {
+void PMNode::EnableOneRenderPassOnly(int iPassIndex) {
+    if (iPassIndex >= 4) {
         CdsAssert("PMNode.cpp", 0x446, "iPassIndex < MAX_PASSES_PER_SHADER");
     }
     bool *ab = &m_unkD4;
     for (int i = 0; i < 4; i++) {
         ab[i] = false;
     }
-    ab[nPass] = true;
+    ab[iPassIndex] = true;
     m_unk3E |= 0x80;
     m_unk18 = 0;
     PMNode *pChild = 0;
@@ -1764,23 +1764,23 @@ int PMNode::LoadMesh(PPakFile *pFile, PArray *pArr, ePsx2FileVersion eVersion) {
 }
 
 // FUNCTION: 0x00194DB0 LoadBone__6PMNodeFP8PPakFileP6PArray16ePsx2FileVersion
-int PMNode::LoadBone(PPakFile *pFile, PArray *pArr, ePsx2FileVersion eVersion) {
+int PMNode::LoadBone(PPakFile *poFile, PArray *poTextureHandles, ePsx2FileVersion eVersion) {
     unsigned char hdrA[0x60];
     unsigned char hdrB[0x44];
     unsigned int meshHdr[4];
     float box[2][4];
     unsigned int tag;
-    PMNode *apCloneChild;
+    PMNode *apChildBone;
 
-    ((pFile) ? (void)0 : CdsAssert("PMNode.cpp", 0x1F5, "poFile"));
-    ((pArr) ? (void)0 : CdsAssert("PMNode.cpp", 0x1F6, "poTextureHandles"));
+    ((poFile) ? (void)0 : CdsAssert("PMNode.cpp", 0x1F5, "poFile"));
+    ((poTextureHandles) ? (void)0 : CdsAssert("PMNode.cpp", 0x1F6, "poTextureHandles"));
 
     if ((int)eVersion >= 0x20000) {
-        if (((PCDFile *)pFile)->Read(hdrB, 0x44) != 0x44) { return 0; }
+        if (((PCDFile *)poFile)->Read(hdrB, 0x44) != 0x44) { return 0; }
         m_unk08 = *(int *)(hdrB + 0x00);
         m_unkD0 = *(int *)(hdrB + 0x34);
     } else {
-        if (((PCDFile *)pFile)->Read(hdrA, 0x60) != 0x60) { return 0; }
+        if (((PCDFile *)poFile)->Read(hdrA, 0x60) != 0x60) { return 0; }
         m_unk08 = *(int *)(hdrA + 0x00);
         m_unkD0 = *(int *)(hdrA + 0x50);
         memcpy(hdrB + 4, hdrA + 0x20, 0x10);
@@ -1791,17 +1791,17 @@ int PMNode::LoadBone(PPakFile *pFile, PArray *pArr, ePsx2FileVersion eVersion) {
     }
 
     if ((int)eVersion >= 0x10001) {
-        if (!LoadFxTriggers(pFile)) { return 0; }
+        if (!LoadFxTriggers(poFile)) { return 0; }
     }
 
-    if (((PCDFile *)pFile)->Read(meshHdr, 0x10) != 0x10) { return 0; }
+    if (((PCDFile *)poFile)->Read(meshHdr, 0x10) != 0x10) { return 0; }
     memcpy(m_unk80, hdrB + 4, 0x10);
 
     if (meshHdr[0] != 0) {
         m_unk10 = new PMesh();
         if (m_unk10 == 0) { CdsAssert("PMNode.cpp", 0x235, "mpMesh"); }
         m_unk3E |= 1;
-        if (((PMesh *)m_unk10)->Load(pFile, pArr, meshHdr[0], meshHdr[1], eVersion, false) == 0) { return 0; }
+        if (((PMesh *)m_unk10)->Load(poFile, poTextureHandles, meshHdr[0], meshHdr[1], eVersion, false) == 0) { return 0; }
         if (((PMesh *)m_unk10)->m_unkC != 0) { m_unk3E |= 0x10; }
         memcpy(box, hdrB + 0x14, 0x20);
         ((PMesh *)m_unk10)->SetBoundBox(&box);
@@ -1811,25 +1811,25 @@ int PMNode::LoadBone(PPakFile *pFile, PArray *pArr, ePsx2FileVersion eVersion) {
     }
 
     tag = 0;
-    if (((PCDFile *)pFile)->Read(&tag, 4) != 4) { return 0; }
+    if (((PCDFile *)poFile)->Read(&tag, 4) != 4) { return 0; }
     if (tag == 9) { return 1; }
     while (tag == 8) {
-        if ((apCloneChild = (PMNode *)__nw__FUi(0x100)) != 0) {
-            char *volatile pThis = (char *)apCloneChild;
-            *(void **)apCloneChild = __vt__9PResource;
+        if ((apChildBone = (PMNode *)__nw__FUi(0x100)) != 0) {
+            char *volatile pThis = (char *)apChildBone;
+            *(void **)apChildBone = __vt__9PResource;
             *(int *)(pThis + 4) = 0;
             *(void **)pThis = __vt__6PMNode;
             __ct__6PArrayFv((PArray *)(pThis + 0x14));
             sceVu0UnitMatrix((float (*)[4])(pThis + 0x40));
             __ct__6PArrayFv((PArray *)(pThis + 0xD8));
             ((PMNode *)pThis)->InitMembers();
-            apCloneChild = (PMNode *)pThis;
+            apChildBone = (PMNode *)pThis;
         }
-        ((apCloneChild) ? (void)0 : CdsAssert("PMNode.cpp", 0x25D, "apChildBone"));
-        Add__6PArrayFPv(&m_unk14, apCloneChild);
-        if (!apCloneChild->LoadBone(pFile, pArr, eVersion)) { return 0; }
+        ((apChildBone) ? (void)0 : CdsAssert("PMNode.cpp", 0x25D, "apChildBone"));
+        Add__6PArrayFPv(&m_unk14, apChildBone);
+        if (!apChildBone->LoadBone(poFile, poTextureHandles, eVersion)) { return 0; }
         tag = 0;
-        if (((PCDFile *)pFile)->Read(&tag, 4) != 4) { return 0; }
+        if (((PCDFile *)poFile)->Read(&tag, 4) != 4) { return 0; }
         if (tag == 9) { return 1; }
     }
     return 0;
@@ -2111,16 +2111,16 @@ struct PAnimHeader {
 
 // FUNCTION: 0x00195C20 LoadAnim__6PMNodeFP8PPakFile
 int PMNode::LoadAnim(PPakFile *pFile) {
-    PAnimHeader hdr;
+    PAnimHeader aHeader;
     PAnimFrame *pObj;
     DestroyAnim();
-    if (((PCDFile *)pFile)->Read(&hdr, 0x10) != 0x10) {
+    if (((PCDFile *)pFile)->Read(&aHeader, 0x10) != 0x10) {
         return 0;
     }
-    if (hdr.uNumChannels > 5) {
+    if (aHeader.uNumChannels > 5) {
         CdsAssert("PMNode.cpp", 0xFA, "aHeader.uNumChannels <= CHANNEL_MAX");
     }
-    if (hdr.uFlags == 0 && hdr.uA > 1) {
+    if (aHeader.uFlags == 0 && aHeader.uA > 1) {
         pObj = (PAnimFrame *)__nw__FUi(0x34);
         if (pObj != 0) {
             pObj = __ct__10PAnimFrameFs(pObj, 0);
@@ -2136,7 +2136,7 @@ int PMNode::LoadAnim(PPakFile *pFile) {
     if (m_unk24 == 0) {
         CdsAssert("PMNode.cpp", 0x102, "mpAnim");
     }
-    return ((PAnimFrame *)m_unk24)->LoadHeader(pFile, &hdr);
+    return ((PAnimFrame *)m_unk24)->LoadHeader(pFile, &aHeader);
 }
 
 // FUNCTION: 0x00195D30 DestroyAnim__6PMNodeFv
@@ -2188,9 +2188,9 @@ PMNode::~PMNode() {
     DestroyChildren();
     DestroyFxTriggers(false, false, false);
     m_unk04 = 0;
-    if (m_pObjDisplayList != 0) {
-        __dt__18PObjectDisplayListFv(m_pObjDisplayList, 1);
-        m_pObjDisplayList = 0;
+    if (mpObjDisplayList != 0) {
+        __dt__18PObjectDisplayListFv(mpObjDisplayList, 1);
+        mpObjDisplayList = 0;
     }
     StopAmbientSoundsByObject();
     m_unkEC = 0;
@@ -2225,7 +2225,7 @@ void PMNode::CopyMNode(PMNode &src, bool bFlag) {
     m_unk24 = src.m_unk24;
     m_unk2C = src.m_unk2C;
     m_unk04 = src.m_unk04;
-    m_pObjDisplayList = 0;
+    mpObjDisplayList = 0;
     m_unkD0 = src.m_unkD0;
     *(u_long128 *)m_unk80 = *(u_long128 *)src.m_unk80;
     *(u_long128 *)m_unk90 = *(u_long128 *)src.m_unk90;
@@ -2311,7 +2311,7 @@ void PMNode::InitMembers() {
     m_unkD6 = 1;
     m_unkD7 = 1;
     m_unkD0 = -1;
-    m_pObjDisplayList = 0;
+    mpObjDisplayList = 0;
     m_unkE8 = mst_NextPMNodeRef__6PMNode;
     mst_NextPMNodeRef__6PMNode = mst_NextPMNodeRef__6PMNode + 1;
     m_unkEC = 0;

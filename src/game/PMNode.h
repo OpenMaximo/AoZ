@@ -124,7 +124,7 @@ public:
     int m_unkF0;            // 0x0F0
     signed char m_unkF4;    // 0x0F4
     char _padF5[0x3];
-    PObjectDisplayList *m_pObjDisplayList; // 0x0F8
+    PObjectDisplayList *mpObjDisplayList; // 0x0F8
     char _pad0FC[0x14];
     float m_unk110[2][4];                  // 0x110 box used by DebugDrawBox
 };
