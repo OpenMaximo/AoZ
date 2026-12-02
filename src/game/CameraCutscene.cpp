@@ -1,58 +1,29 @@
 #include "CameraCutscene.h"
 #include "Debug.h"
+#include "Camera.h"
+#include "EntityAttackManager.h"
+#include "EntityBaseClass.h"
+#include "Font.h"
+#include "Player.h"
 
 // TODO(header): foreign declarations
-extern "C" void sceVu0CopyVector(float *dst, float *src);
-extern "C" void *InstanceIsValid__15EntityBaseClassFUi(unsigned int);
-extern "C" void __dt__5PListFv(void *pThis, short nFlag);
-extern "C" void __ct__5PListFv(void *pThis);
-extern "C" void RemoveAll__5PListFv(void *pThis);
-extern "C" void RemoveCurrent__5PListFv(void *pThis);
-extern "C" void Add__5PListFPv(void *pThis, void *pItem);
-extern "C" void sceVu0UnitMatrix(float *pMatrix);
-extern "C" void __dl__FPv(void *p);
-extern unsigned char mbGlobalSleep__15EntityBaseClass;
-extern unsigned char gInterface[];
-extern char gEng[105360];
-extern "C" void CallAllOnStopAttack__19EntityAttackManagerFv(void *pThis);
-extern "C" void ReleaseHeadCamera__6PlayerFv(void *pThis);
-extern "C" void UpdatePos__6CameraF5PVec35PVec3(void *pThis, float *pA, float *pB);
-extern "C" void CheckCameraShake__6CameraFR5PVec3R5PVec3b(void *pThis, float *pA, float *pB, bool bFlag);
-extern "C" void CreateViewMatrix__6CameraFR5PMat45PVec35PVec3(void *pThis, float *pMatrix, float *pA, float *pB);
-extern "C" void SetViewMatrix__6CameraF5PMat4(void *pThis, float *pMatrix);
-extern "C" void ShowPlayer__6PlayerFb(void *pThis, bool bFlag);
-extern "C" void FinishCutCamera__6PlayerFPA4_f(void *pThis, void *pMatrix);
-extern "C" void ResetAfterReposition__6CameraFv(void *pThis);
-extern "C" int printf(const char *pFormat, ...);
-// TODO(header): foreign declarations
-extern int InnocentDialogID[0x100];
-extern "C" void *__nw__FUi(unsigned int);
+extern "C" void sceVu0CopyVector(float *dst, float *src); // SDK
+extern "C" void sceVu0UnitMatrix(float *pMatrix); // SDK
+extern unsigned char mbGlobalSleep__15EntityBaseClass; // static member not declared in EntityBaseClass.h (header is in a shared batch)
+extern unsigned char gInterface[]; // data symbol, no owning header
+extern char gEng[105360]; // data symbol, no owning header
+extern "C" void UpdatePos__6CameraF5PVec35PVec3(void *pThis, float *pA, float *pB); // same: PVec3 by value (Camera.h does not declare it)
+extern "C" void CheckCameraShake__6CameraFR5PVec3R5PVec3b(void *pThis, float *pA, float *pB, bool bFlag); // same: PVec3 stand-in
+extern "C" void CreateViewMatrix__6CameraFR5PMat45PVec35PVec3(void *pThis, float *pMatrix, float *pA, float *pB); // same: PVec3 by value
+extern "C" void SetViewMatrix__6CameraF5PMat4(void *pThis, float *pMatrix); // Camera takes PVec3/PMat4 by value; PVec3 has no header (owner PMat4.cpp), so call stays raw
+extern "C" int printf(const char *pFormat, ...); // libc/SDK
+extern int InnocentDialogID[0x100]; // data symbol, no owning header
+extern "C" void *__nw__FUi(unsigned int); // three unrecovered camera classes (0x100/0xB0/0x80 bytes); CutSceneCamera_Generic is one merged stand-in, so `new` cannot size them
 // MemMgr is 908 bytes; the field at offset 0x18 is saved and cleared around the allocation.
 extern char MemMgr[908];
-extern unsigned char gPad[448];
-extern "C" void __mi__5PVec3FR5PVec3(float *pRet, float *pLhs, float *pRhs);
-extern "C" float sqrtf(float x);
-
-class FontManager {
-public:
-    void RemoveAll(bool bFlag);
-    void DisplayString(int nDialogID, int nX, int nY, bool bFlag);
-};
-
-class Camera {
-public:
-    void RestoreFollowCamPos(bool bRestore);
-    void SetCamMode(short nMode, bool bFlag);
-    char _pad000[0x10];
-    float m_unk10[4];
-    char _pad020[0x2B8 - 0x20];
-    unsigned char m_unk2B8;
-    char _pad2B9[0x2BC - 0x2B9];
-    int m_unk2BC;
-    char _pad2C0[0x2F0 - 0x2C0];
-    float m_unk2F0[4];
-    float m_unk300[4];
-};
+extern unsigned char gPad[448]; // data symbol, no owning header
+extern "C" void __mi__5PVec3FR5PVec3(float *pRet, float *pLhs, float *pRhs); // PVec3 operator-, struct return; PVec3 has no header
+extern "C" float sqrtf(float x); // libm
 
 class PVec3 {
 public:
@@ -130,11 +101,11 @@ void CameraCutManager::HideText() {
         CdsAssert("CameraCutscene.cpp", 0x48C, "apCamera");
     }
     if (*(int *)(pCam + 0x40) != 0) {
-        FontManager *pFont = (FontManager *)(gInterface + 0x80);
-        if (pFont == 0) {
+        FontManager *apoFontManager = (FontManager *)(gInterface + 0x80);
+        if (apoFontManager == 0) {
             CdsAssert("CameraCutscene.cpp", 0x493, "apoFontManager");
         }
-        pFont->RemoveAll(true);
+        apoFontManager->RemoveAll(true);
     }
 }
 
@@ -144,14 +115,14 @@ void CameraCutManager::ShowText() {
         CdsAssert("CameraCutscene.cpp", 0x470, "m_pCurrentCamera");
     }
     if (*(int *)(m_pCurrentCamera + 0x40) != 0) {
-        FontManager *pFont = (FontManager *)(gInterface + 0x80);
-        if (pFont == 0) {
+        FontManager *apoFontManager = (FontManager *)(gInterface + 0x80);
+        if (apoFontManager == 0) {
             CdsAssert("CameraCutscene.cpp", 0x477, "apoFontManager");
         }
         if ((unsigned int)*(int *)(m_pCurrentCamera + 0x40) >= 0x100) {
             CdsAssert("CameraCutscene.cpp", 0x479, "m_pCurrentCamera->m_iTextID < MAX_DIALOG");
         }
-        pFont->DisplayString(InnocentDialogID[*(int *)(m_pCurrentCamera + 0x40)], 0, 0, false);
+        apoFontManager->DisplayString(InnocentDialogID[*(int *)(m_pCurrentCamera + 0x40)], 0, 0, false);
     }
 }
 
@@ -183,19 +154,19 @@ public:
 void CameraCutManager::ActivateInstances(unsigned int arg0, unsigned int arg1, unsigned int arg2, unsigned int arg3) {
     CutEnt *p;
     if (arg0) {
-        p = (CutEnt *)InstanceIsValid__15EntityBaseClassFUi(arg0);
+        p = (CutEnt *)EntityBaseClass::InstanceIsValid(arg0);
         if (p != 0 && p->IsArenaApparition() == 0) {
             p->m_unk1A = 1;
         }
     }
     if (arg1) {
-        p = (CutEnt *)InstanceIsValid__15EntityBaseClassFUi(arg1);
+        p = (CutEnt *)EntityBaseClass::InstanceIsValid(arg1);
         if (p != 0 && p->IsArenaApparition() == 0) {
             p->m_unk1A = 1;
         }
     }
     if (arg2) {
-        p = (CutEnt *)InstanceIsValid__15EntityBaseClassFUi(arg2);
+        p = (CutEnt *)EntityBaseClass::InstanceIsValid(arg2);
         if (p != 0 && p->IsArenaApparition() == 0) {
             p->m_unk1A = 1;
         }
@@ -235,8 +206,8 @@ void CameraCutManager::StartCutCamera(unsigned int arg0, bool bArg) {
         if (CutCameraMovesPlayer(arg0) != 0) {
             m_unkCA = 1;
         }
-        CallAllOnStopAttack__19EntityAttackManagerFv((void *)(gEng + 0x137E0));
-        ReleaseHeadCamera__6PlayerFv(*(void **)(gEng + 0x1883C));
+        ((EntityAttackManager *)(gEng + 0x137E0))->CallAllOnStopAttack();
+        (*(Player **)(gEng + 0x1883C))->ReleaseHeadCamera();
         m_unkCC = mbGlobalSleep__15EntityBaseClass;
         mbGlobalSleep__15EntityBaseClass = 0;
         *(short *)(gInterface + 0x414) = 0x1E;
@@ -296,7 +267,7 @@ void *CameraCutManager::GetFirstCutCamera(unsigned int arg0) {
 
 // FUNCTION: 0x0017B240 GetTargetPositionFromInstance__16CameraCutManagerFUiR5PVec3
 void CameraCutManager::GetTargetPositionFromInstance(unsigned int nInstance, PVec3 &arg1) {
-    char *pEntity = (char *)InstanceIsValid__15EntityBaseClassFUi(nInstance);
+    char *pEntity = (char *)EntityBaseClass::InstanceIsValid(nInstance);
     if (pEntity != 0) {
         char *pAlt = *(char **)(pEntity + 0x3C);
         float *pSrc;
@@ -479,7 +450,7 @@ int CameraCutManager::ProcessCutCameras() {
     // bLoop persists across cases: a state that finishes its work in this frame
     // leaves it set so the next state runs in the same call; waiting states clear it.
     bool bLoop = false;
-    void *pPlayer;
+    Player *pPlayer;
     do {
         switch (m_unk88) {
         case 0:
@@ -515,9 +486,9 @@ int CameraCutManager::ProcessCutCameras() {
             }
             m_unkC0 = CUR_CAM->m_unk10;
             if (CUR_CAM->m_unk28) {
-                pPlayer = *(void **)(gEng + 0x1883C);
+                pPlayer = *(Player **)(gEng + 0x1883C);
                 CDS_ASSERT(0x1A6, pPlayer);
-                ShowPlayer__6PlayerFb(pPlayer, 0);
+                pPlayer->ShowPlayer(0);
                 m_unkC9 = 1;
             }
             ShowText();
@@ -534,16 +505,16 @@ int CameraCutManager::ProcessCutCameras() {
             m_unk88 = 5;
             if (m_unkC8) {
                 if (m_unkC9) {
-                    pPlayer = *(void **)(gEng + 0x1883C);
+                    pPlayer = *(Player **)(gEng + 0x1883C);
                     CDS_ASSERT(0x1C5, pPlayer);
-                    ShowPlayer__6PlayerFb(pPlayer, 1);
+                    pPlayer->ShowPlayer(1);
                     m_unkC9 = 0;
                 }
                 if (CUR_CAM->m_unk29) {
                     m_unk0->m_unk2BC = 0;
-                    pPlayer = *(void **)(gEng + 0x1883C);
+                    pPlayer = *(Player **)(gEng + 0x1883C);
                     CDS_ASSERT(0x1D3, pPlayer);
-                    FinishCutCamera__6PlayerFPA4_f(pPlayer, &CUR_CAM->m_unk30);
+                    pPlayer->FinishCutCamera(&CUR_CAM->m_unk30);
                     printf("Cut camera %d moved player\n", m_unk8C);
                     m_unkCB = 1;
                 }
@@ -553,9 +524,9 @@ int CameraCutManager::ProcessCutCameras() {
             }
             if (CUR_CAM->m_unk29) {
                 m_unk0->m_unk2BC = 0;
-                pPlayer = *(void **)(gEng + 0x1883C);
+                pPlayer = *(Player **)(gEng + 0x1883C);
                 CDS_ASSERT(0x1EA, pPlayer);
-                FinishCutCamera__6PlayerFPA4_f(pPlayer, &CUR_CAM->m_unk30);
+                pPlayer->FinishCutCamera(&CUR_CAM->m_unk30);
                 printf("Cut camera %d moved player\n", m_unk8C);
                 m_unkCB = 1;
             }
@@ -595,13 +566,13 @@ int CameraCutManager::ProcessCutCameras() {
             // Reached only from case 5 with bLoop already 0: finish the cut and
             // hand the camera back to the follow camera.
             if (m_unkC9) {
-                pPlayer = *(void **)(gEng + 0x1883C);
+                pPlayer = *(Player **)(gEng + 0x1883C);
                 CDS_ASSERT(0x235, pPlayer);
-                ShowPlayer__6PlayerFb(pPlayer, 1);
+                pPlayer->ShowPlayer(1);
                 m_unkC9 = 0;
             }
             if (m_unkCB) {
-                ResetAfterReposition__6CameraFv(m_unk0);
+                m_unk0->ResetAfterReposition();
             }
             printf("Follow camera reset after cut camera repositioned player\n");
             ActivateInstances(PREV_CAM->m_unk18, PREV_CAM->m_unk1C, PREV_CAM->m_unk20, PREV_CAM->m_unk24);
@@ -726,17 +697,17 @@ void CameraCutManager::FreeUpCameraStructure(CutSceneCamera_Generic *arg0) {
     switch (arg0->m_unk10) {
     case 1:
         if (arg0 != 0) {
-            __dl__FPv(arg0);
+            delete arg0;
         }
         break;
     case 2:
         if (arg0 != 0) {
-            __dl__FPv(arg0);
+            delete arg0;
         }
         break;
     case 3:
         if (arg0 != 0) {
-            __dl__FPv(arg0);
+            delete arg0;
         }
         break;
     default:
