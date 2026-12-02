@@ -106,7 +106,7 @@ extern "C" void *__ct__14OverlayManagerFUi(void *pThis, unsigned int nFlag);
 extern "C" void InitLoadSystem__15EntityBaseClassFv();
 struct TriggerNode {
     char _pad00[4];
-    unsigned short m_unk04;     // 0x04 flag index, bound by m_unk5054
+    unsigned short m_unk04;     // 0x04 flag index, bound by m_iEditedInstances
     short m_unk06;              // 0x06 cutscene key, negative when unused
     char _pad08;
     signed char m_unk09;        // 0x09 active flag
@@ -833,7 +833,7 @@ void *EntityManager::CalculateTallyData() {
     m_unk5B24[4].m_unk00 = 0;
     unsigned int i = 0;
     int off = 0;
-    for (; i < m_unk5054; i++) {
+    for (; i < m_iEditedInstances; i++) {
         signed char t = *(signed char *)((char *)this + 0x53A0 + off);
         switch (t) {
         case 1:
@@ -1061,7 +1061,7 @@ void EntityManager::SetHolyGround(float (*arg0)[4], float arg1, bool arg2) {
             if (key >= 0 && (gEng[key * 0x2140 + 0x235D] & 0x4)) {
                 Unload__15PCutScenePlayerFb(gEng + key * 0x2140 + 0x220, false);
                 flag = 1;
-            } else if (pTrigger->m_unk04 < m_unk5054 && m_unk53A1[pTrigger->m_unk04 * 4] < -1) {
+            } else if (pTrigger->m_unk04 < m_iEditedInstances && m_unk53A1[pTrigger->m_unk04 * 4] < -1) {
                 flag = 1;
             }
             if (flag) {
@@ -1092,23 +1092,23 @@ void EntityManager::ValidateDependencyList() {
     int i = 0;
     unsigned int v;
     int off = 0;
-    for (; i < m_unk519C; i++) {
+    for (; i < miDependencySize; i++) {
         v = *(unsigned int *)((char *)this + off + 0x51A4);
-        if (v < m_unk5054 && (signed char)m_unk53A1[v * 4] >= 0) {
+        if (v < m_iEditedInstances && (signed char)m_unk53A1[v * 4] >= 0) {
             m_unk53A1[*(int *)((char *)this + off + 0x51A0) * 4] = 0;
         }
         off += 8;
     }
-    m_unk519C = 0;
+    miDependencySize = 0;
 }
 
 // FUNCTION: 0x001477C0 Add2DependencyList__13EntityManagerFUiUi
 void EntityManager::Add2DependencyList(unsigned int arg0, unsigned int arg1) {
-    if (m_unk519C >= 0x40) {
+    if (miDependencySize >= 0x40) {
         CdsAssert("EntityManager.cpp", 0x4ED, "miDependencySize < MAX_DEPENDENCY");
     }
-    int n = m_unk519C;
-    m_unk519C = n + 1;
+    int n = miDependencySize;
+    miDependencySize = n + 1;
     DependencyEntry *e = &m_unk51A0[n];
     e->m_unk00 = arg0;
     e->m_unk04 = arg1;
@@ -1248,16 +1248,16 @@ struct EifEntry {
 
 // DRAFT: 0x00147BC0 SetEifPosition__13EntityManagerFUiUiPA4_f
 // note: 35 diffs; original keeps count+1 in a1 and the entry offset in v1, ours swaps them and stores count+1 early (not in the delay slot). Tried store placement, pointer-indexed entry, direct member test (36), ternary assert, if/else (about 12 variants).
-void EntityManager::SetEifPosition(unsigned int arg0, unsigned int arg1, float (*arg2)[4]) {
+void EntityManager::SetEifPosition(unsigned int iInstance, unsigned int arg1, float (*arg2)[4]) {
     unsigned int count = m_unk5D4C;
     if (count < 0x20) {
         unsigned int next = count + 1;
         EifEntry *entry = (EifEntry *)((char *)this + 0x5D50 + count * 0x10);
         m_unk5D4C = next;
-        if (arg0 >= 0x10000) {
+        if (iInstance >= 0x10000) {
             CdsAssert("EntityManager.cpp", 0x44E, "iInstance < 0x10000");
         }
-        entry->m_unk0C = (short)arg0;
+        entry->m_unk0C = (short)iInstance;
         entry->m_unk0E = (short)arg1;
         entry->m_unk00 = arg2[0][0];
         entry->m_unk04 = arg2[0][1];
@@ -1273,9 +1273,9 @@ void EntityManager::ModifyEifPosition() {
     EifEntry *entry = (EifEntry *)((char *)this + 0x5D50);
     if (count != 0) {
         do {
-            int numGroups = m_unk5194->GetNumInstanceGroups();
+            int numGroups = mpEifFile->GetNumInstanceGroups();
             for (int g = 0; g < numGroups; g++) {
-                CEifInstanceGroup *pGroup = m_unk5194->GetInstanceGroup(g);
+                CEifInstanceGroup *pGroup = mpEifFile->GetInstanceGroup(g);
                 if (pGroup == 0) {
                     CdsAssert("EntityManager.cpp", 0x433, "pEifInstanceGroup");
                 }
@@ -1307,9 +1307,9 @@ struct EditVarData {
 
 // FUNCTION: 0x00147DF0 SetEifWoken__13EntityManagerFUibUi
 int EntityManager::SetEifWoken(unsigned int arg0, bool arg1, unsigned int arg2) {
-    int numGroups = m_unk5194->GetNumInstanceGroups();
+    int numGroups = mpEifFile->GetNumInstanceGroups();
     for (int g = 0; g < numGroups; g++) {
-        CEifInstanceGroup *pGroup = m_unk5194->GetInstanceGroup(g);
+        CEifInstanceGroup *pGroup = mpEifFile->GetInstanceGroup(g);
         if (pGroup == 0) {
             CdsAssert("EntityManager.cpp", 0x414, "pEifInstanceGroup");
         }
@@ -1399,7 +1399,7 @@ void EntityManager::AfterSpawnEditedInstances() {
 
 // DRAFT: 0x00148240 SpawnEditedInstances__13EntityManagerFPcb
 // note: DIFF 348; bool copy of arg1 keeps andi (orig daddu), block layout differs at 0x40/0x12C (Load-fail path), 0x5050 tail and loop head; tried bool var_fp (390, reverted), new-file temp (349->348 kept)
-void EntityManager::SpawnEditedInstances(char *arg0, bool arg1) {
+void EntityManager::SpawnEditedInstances(char *pPsxFilename, bool arg1) {
     char sFile[0x100];
     char sp1D0[0x200];
     float sp1C0[4];
@@ -1428,33 +1428,33 @@ void EntityManager::SpawnEditedInstances(char *arg0, bool arg1) {
     CEifFile *pNewFile;
 
     var_fp = arg1;
-    if ((var_fp != 0) || (m_unk5194 == 0)) {
-        if (m_unk5194 != 0) {
-            __dt__8CEifFileFv(m_unk5194, 1);
+    if ((var_fp != 0) || (mpEifFile == 0)) {
+        if (mpEifFile != 0) {
+            __dt__8CEifFileFv(mpEifFile, 1);
         }
         pNewFile = (CEifFile *)__nw__FUi(0x330);
         if (pNewFile != 0) {
             pNewFile = __ct__8CEifFileFv(pNewFile);
         }
-        m_unk5194 = pNewFile;
-        if (m_unk5194 == 0) {
+        mpEifFile = pNewFile;
+        if (mpEifFile == 0) {
             CdsAssert("EntityManager.cpp", 0x2D0, "mpEifFile");
         }
-        if (arg0 == 0) {
+        if (pPsxFilename == 0) {
             CdsAssert("EntityManager.cpp", 0x2D3, "pPsxFilename");
         }
-        strcpy(sFile, arg0);
+        strcpy(sFile, pPsxFilename);
         sFile[strlen(sFile)] = 0;
         strcat(sFile, "EIF");
         if (strlen(sFile) >= 0x100U) {
             CdsAssert("EntityManager.cpp", 0x2D7, "strlen( pFileName ) < 256");
         }
-        if (m_unk5194->Load(sFile) == 0) {
-            __dt__8CEifFileFv(m_unk5194, 1);
-            m_unk5194 = 0;
+        if (mpEifFile->Load(sFile) == 0) {
+            __dt__8CEifFileFv(mpEifFile, 1);
+            mpEifFile = 0;
             return;
         }
-        strcpy(m_unk5C10, arg0);
+        strcpy(m_unk5C10, pPsxFilename);
         m_unk5B24[0].m_unk00 = 0;
         m_unk5B24[0].m_unk04 = 0;
         m_unk5B24[1].m_unk00 = 0;
@@ -1469,8 +1469,8 @@ void EntityManager::SpawnEditedInstances(char *arg0, bool arg1) {
     }
     spA0 = 0;
     m_unk5050 = 1;
-    while (spA0 < m_unk5194->GetNumInstanceGroups()) {
-        pGroup = m_unk5194->GetInstanceGroup(spA0);
+    while (spA0 < mpEifFile->GetNumInstanceGroups()) {
+        pGroup = mpEifFile->GetInstanceGroup(spA0);
         if (pGroup == 0) {
             CdsAssert("EntityManager.cpp", 0x2EB, "pEifInstanceGroup");
         }
@@ -1590,8 +1590,8 @@ block_32:
         }
         spA0 += 1;
     }
-    m_unk5054 = m_unk5050;
-    if (m_unk5054 >= 0x180U) {
+    m_iEditedInstances = m_unk5050;
+    if (m_iEditedInstances >= 0x180U) {
         CdsAssert("EntityManager.cpp", 0x380, "m_iEditedInstances < MAX_EDITED_INSTANCES");
     }
     AfterSpawnEditedInstances();
@@ -1978,7 +1978,7 @@ void EntityManager::Reset(bool arg0) {
     m_unk5058 = 0;
     m_unk5D4C = 0;
     m_unk5050 = 1;
-    m_unk5054 = 1;
+    m_iEditedInstances = 1;
     m_unk5D48 = 4;
     ((PHashTable *)m_unk5088)->RemoveAll();
     ((PHashTable *)m_unk5094)->RemoveAll();
@@ -2028,7 +2028,7 @@ void EntityManager::Reset(bool arg0) {
     if (arg0) {
         m_unk5B20 = 0;
         m_unk5B21 = 0;
-        m_unk519C = 0;
+        miDependencySize = 0;
     } else {
         ValidateDependencyList();
     }
@@ -2063,10 +2063,10 @@ void EntityManager::Reset(bool arg0) {
             m_unk5B70 = 0;
             m_unk5B74 = 0;
         }
-        CEifFile *pEif = m_unk5194;
+        CEifFile *pEif = mpEifFile;
         if (pEif != 0) {
             __dt__8CEifFileFv(pEif, 1);
-            m_unk5194 = 0;
+            mpEifFile = 0;
         }
     } else {
         int ofs = 0;
@@ -2208,7 +2208,7 @@ extern "C" EntityManager *__ct__13EntityManagerFv(EntityManager *volatile pThis)
     }
     InitLoadSystem__15EntityBaseClassFv();
     pThis->m_unk505C = 0;
-    pThis->m_unk5194 = 0;
+    pThis->mpEifFile = 0;
     pThis->m_unk5B20 = 0;
     pThis->m_unk5B21 = 0;
     *(int *)((char *)pThis + 0x5F60) = 1;

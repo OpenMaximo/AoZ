@@ -25,7 +25,7 @@ public:
 
     struct DependencyEntry {
         int m_unk00;            // 0x00 flag index (times 4, from 0x53A1)
-        int m_unk04;            // 0x04 flag index (times 4, from 0x53A1), bound by m_unk5054
+        int m_unk04;            // 0x04 flag index (times 4, from 0x53A1), bound by m_iEditedInstances
     };
 
     struct TallyEntry {
@@ -91,7 +91,7 @@ public:
     void BGAnimAdd(int);
     char _pad000[0x5050];
     unsigned int m_unk5050;     // 0x5050 entity id counter, used by Spawn
-    unsigned int m_unk5054;     // 0x5054 bound for dependency flag indices
+    unsigned int m_iEditedInstances; // 0x5054 bound for dependency flag indices
     int m_unk5058;              // 0x5058 physics pass argument, not yet named
     void *m_unk505C;            // 0x505C player entity, stored by Spawn for arg0 == 3
     float m_unk5060;            // 0x5060 16-byte copy from the SetHolyGround argument, also written by SpawnEditedInstances
@@ -116,9 +116,9 @@ public:
     char _pad50BC[0x50C0 - 0x50BC];
     void *m_unk50C0;            // 0x50C0 OverlayManager *, used by LoadOverlay
     char _pad50C4[0x5194 - 0x50C4];
-    CEifFile *m_unk5194;        // 0x5194 CEifFile *, walked by ModifyEifPosition
+    CEifFile *mpEifFile;        // 0x5194 CEifFile *, walked by ModifyEifPosition
     char _pad5198[0x519C - 0x5198];
-    int m_unk519C;             // 0x519C dependency count (max 0x40)
+    int miDependencySize;     // 0x519C dependency count (max 0x40)
     DependencyEntry m_unk51A0[0x40];    // 0x51A0 dependency list
     char _pad53A0[0x53A1 - 0x53A0];
     char m_unk53A1[0x59A0 - 0x53A1];    // 0x53A1 per-entry flag bytes, indexed by value*4
