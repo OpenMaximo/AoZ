@@ -17,7 +17,6 @@ extern unsigned char __vt__9PSkeleton[0x40]; // vtable data symbol
 extern unsigned char __vt__9PResource[0x40]; // vtable data symbol
 extern unsigned char __vt__6PMNode[0x40]; // vtable data symbol
 extern unsigned char __vt__9PMeshNode[0x40]; // vtable data symbol
-extern char gGfxEng[1504384]; // data symbol
 extern "C" float sceVu0InnerProduct(float *pA, float *pB); // SDK
 extern "C" float sqrtf(float fValue); // libc
 extern "C" void sceVu0ApplyMatrix(void *pDst, void *pMat, void *pSrc); // SDK
@@ -315,11 +314,11 @@ int PSkeleton::Render(PLightManager *pLights, int nFlag, int nMode) {
         int nScale = (int)((float)nFlag * m_unk2C);
         if (nScale != 0) {
             nRet = 0;
-            if (nScale == 0x80 && nMode != 1 && *(unsigned char *)((char *)gGfxEng + 0x158E21) == 0 && m_unkF8 != 0) {
+            if (nScale == 0x80 && nMode != 1 && *(unsigned char *)((char *)&gGfxEng + 0x158E21) == 0 && m_unkF8 != 0) {
                 nRet += m_unkF8->Render((eBoxIntersect)m_unk0C);
             } else {
                 if (m_unk10 != 0) {
-                    ((PDisplayList *)*(void **)((char *)gGfxEng + 0x154C80))->BeginMatrixList();
+                    ((PDisplayList *)*(void **)((char *)&gGfxEng + 0x154C80))->BeginMatrixList();
                     m_unk154 = 0;
                     if (*(unsigned int *)m_unk150 != 0) {
                         pNode = m_unk158[0];
@@ -335,20 +334,20 @@ int PSkeleton::Render(PLightManager *pLights, int nFlag, int nMode) {
                             pNode = 0;
                         }
                     }
-                    ((PDisplayList *)*(void **)((char *)gGfxEng + 0x154C80))->EndMatrixList();
+                    ((PDisplayList *)*(void **)((char *)&gGfxEng + 0x154C80))->EndMatrixList();
                     m_unk18 = 0;
                     if (m_unk14 != 0) {
-                        ((PGfxEngine *)gGfxEng)->BeginSharedMesh((eBoxIntersect)m_unk0C, (PMNode *)m_unk1C[0]);
+                        gGfxEng.BeginSharedMesh((eBoxIntersect)m_unk0C, (PMNode *)m_unk1C[0]);
                     } else {
-                        ((PGfxEngine *)gGfxEng)->BeginSharedMesh((eBoxIntersect)m_unk0C, 0);
+                        gGfxEng.BeginSharedMesh((eBoxIntersect)m_unk0C, 0);
                     }
                     if (m_unk3E & 0x80) {
                         nRet += ((PMesh *)m_unk10)->Render(nScale, &m_unkD4, 0);
                     } else {
                         nRet += ((PMesh *)m_unk10)->Render(nScale, 0, 0);
                     }
-                    *(unsigned char *)((char *)gGfxEng + 0x158E24) = 0;
-                    *(unsigned int *)((char *)gGfxEng + 0x16D400) = 0;
+                    *(unsigned char *)((char *)&gGfxEng + 0x158E24) = 0;
+                    *(unsigned int *)((char *)&gGfxEng + 0x16D400) = 0;
                 }
                 m_unk154 = 0;
                 if (*(unsigned int *)m_unk150 != 0) {

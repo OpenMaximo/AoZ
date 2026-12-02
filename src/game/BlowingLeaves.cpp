@@ -2,10 +2,9 @@
 #include "Debug.h"
 #include "BlowingLeaves.h"
 #include "PParticleManager.h"
+#include "PGfxEngine.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
 
-// TODO(header): foreign declarations
-extern char gGfxEng[1504384]; // data symbol, no owning header
 
 // FUNCTION: 0x001FCE40 OutputDebug__13BlowingLeavesFv
 void BlowingLeaves::OutputDebug() {
@@ -30,7 +29,7 @@ void BlowingLeaves::SetEditableVars(char *pSrc) {
 void BlowingLeaves::Execute() {
     switch (m_unk20) {
     case -1: {
-        PParticleManager *apParticleMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+        PParticleManager *apParticleMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
         if (apParticleMgr == 0) {
             CdsAssert("BlowingLeaves.cpp", 0x25, "apParticleMgr");
         }
@@ -58,7 +57,7 @@ void BlowingLeaves::Execute() {
     case 0:
         break;
     case -2: {
-        PParticleManager *apParticleMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+        PParticleManager *apParticleMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
         if (apParticleMgr == 0) {
             CdsAssert("BlowingLeaves.cpp", 0x42, "apParticleMgr");
         }
@@ -72,7 +71,7 @@ void BlowingLeaves::Execute() {
 // FUNCTION: 0x001FD020 __dt__13BlowingLeavesFv
 BlowingLeaves::~BlowingLeaves() {
     if (m_unk1F0 != 0) {
-        PParticleManager *apParticleMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+        PParticleManager *apParticleMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
         if (apParticleMgr == 0) {
             CdsAssert("BlowingLeaves.cpp", 0x14, "apParticleMgr");
         }

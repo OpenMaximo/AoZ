@@ -10,7 +10,6 @@
 extern "C" void sceVu0ApplyMatrix(float *dst, float *mat, float *src);
 extern "C" void sceVu0SubVector(float *dst, float *a, float *b);
 extern "C" void sceVu0Normalize(float *dst, float *src);
-extern char gGfxEng[1504384];
 extern "C" void memcpy(void *dst, const void *src, unsigned int n);
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("PLightManager.cpp", line, #cond))
@@ -195,11 +194,11 @@ void PLightManager::ComputeLights(float *pOut, bool bA, bool bB, bool bC, tagCom
         if (pLight == 0) {
             CdsAssert("PLightManager.cpp", 0x90, "apLight");
         }
-        ((PGfxEngine *)gGfxEng)->SetDirLight(i, (float *)((char *)pLight + 0x20), (float *)((char *)pLight + 0x30));
+        gGfxEng.SetDirLight(i, (float *)((char *)pLight + 0x20), (float *)((char *)pLight + 0x30));
     }
     if (nCount < 4) {
         for (int i = nCount; i < 4; i++) {
-            ((PGfxEngine *)gGfxEng)->SetDirLightColor(i, 0.0f, 0.0f, 0.0f);
+            gGfxEng.SetDirLightColor(i, 0.0f, 0.0f, 0.0f);
         }
     }
     int nRest = 4 - nCount;
@@ -213,24 +212,24 @@ void PLightManager::ComputeLights(float *pOut, bool bA, bool bB, bool bC, tagCom
                 }
                 sceVu0SubVector(aDir, pOut, (float *)pLight);
                 sceVu0Normalize(aDir, aDir);
-                ((PGfxEngine *)gGfxEng)->SetDirLight(nCount + i, aDir, (float *)((char *)pLight + 0x60));
+                gGfxEng.SetDirLight(nCount + i, aDir, (float *)((char *)pLight + 0x60));
             }
         }
     }
     if (bC) {
         float *pAmb = (pMatrix != 0) ? (float *)pMatrix : (float *)((char *)this + 0x20);
-        ((PGfxEngine *)gGfxEng)->SetAmbientLight(pAmb);
+        gGfxEng.SetAmbientLight(pAmb);
     }
     if (fScale < 1.0f) {
         aMod[0] = fScale;
         aMod[1] = fScale;
         aMod[2] = fScale;
         aMod[3] = 0.0f;
-        ((PGfxEngine *)gGfxEng)->ModulateAllLights(aMod);
+        gGfxEng.ModulateAllLights(aMod);
     }
-    ((PGfxEngine *)gGfxEng)->UpdateLights();
+    gGfxEng.UpdateLights();
     if (pCache != 0) {
-        ((PGfxEngine *)gGfxEng)->GetLightingInfo((PMat4 *)pCache, (PMat4 *)((char *)pCache + 0x40), (float (*)[4])((char *)pCache + 0x80));
+        gGfxEng.GetLightingInfo((PMat4 *)pCache, (PMat4 *)((char *)pCache + 0x40), (float (*)[4])((char *)pCache + 0x80));
     }
 }
 

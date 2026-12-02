@@ -3,10 +3,9 @@
 #include "Debug.h"
 #include "Rain.h"
 #include "PParticleManager.h"
+#include "PGfxEngine.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
 
-// TODO(header): foreign declarations
-extern char gGfxEng[1504384]; // data symbol, no owning header
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("Rain.cpp", line, #cond))
 
@@ -28,7 +27,7 @@ void Rain::SetEditableVars(char *pSrc) {
 void Rain::Execute() {
     switch (m_unk20) {
     case -1: {
-        PParticleManager *apParticleMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+        PParticleManager *apParticleMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
         CDS_ASSERT(0x22, apParticleMgr);
         apParticleMgr->CreateRain(m_unk1B0);
         apParticleMgr->SetLightningDensity(m_unk1B4);
@@ -38,7 +37,7 @@ void Rain::Execute() {
     case 0:
         break;
     case -2: {
-        PParticleManager *apParticleMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+        PParticleManager *apParticleMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
         CDS_ASSERT(0x30, apParticleMgr);
         apParticleMgr->DestroyRain();
         break;
@@ -48,7 +47,7 @@ void Rain::Execute() {
 
 // FUNCTION: 0x001CD5B0 __dt__4RainFv
 Rain::~Rain() {
-    PParticleManager *apParticleMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+    PParticleManager *apParticleMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
     CDS_ASSERT(0x12, apParticleMgr);
     apParticleMgr->DestroyRain();
 }

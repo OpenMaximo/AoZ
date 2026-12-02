@@ -17,7 +17,6 @@ extern "C" void __dla__FPv(void *);
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern "C" void sceVu0CopyVector(float *dst, float *src);
 extern unsigned char __vt__9PFrozenFx[];
-extern char gGfxEng[1504384];
 extern unsigned char gInterface[0xA60];
 extern float gUnitMatrix[16];
 extern "C" int rand(void);
@@ -192,22 +191,22 @@ struct PFrozenFxFxList {
 // note: DIFF 87 under opt_strength_reduction off (85 before; i*0x500 and pList-bound loops 123-152); original keeps this in s2 and i in s0 and reloads the list from m_unk1EC at the loop bottom, ours keeps this in s0; frame 0x264 vs 0x26c. Tried: decl order, pList local (DIFF 122 without, 85 with), pList inside loop (120), signed index (85), -str readonly not needed.
 void PFrozenFx::Render() {
     if (m_unk1EC != 0 && m_unk15 != 0 && m_unkA4 != 0) {
-        ((PGfxEngine *)gGfxEng)->SetZBufferUpdate(true, (eGsContext)0);
-        ((PGfxEngine *)gGfxEng)->SetWorldMatrix((PMat4 *)gUnitMatrix);
+        gGfxEng.SetZBufferUpdate(true, (eGsContext)0);
+        gGfxEng.SetWorldMatrix((PMat4 *)gUnitMatrix);
         ((PFrozenFxFxList *)m_unk1EC)->pShader->Render(0x80, true, 0);
         PFrozenFxFxList *pList = (PFrozenFxFxList *)m_unk1EC;
         for (unsigned int i = 0; i < (unsigned int)((PFrozenFxFxList *)m_unk1EC)->nCount; i++) {
             int nSize = (i < (unsigned int)pList->nCount) ? pList->pEntries[i].nSize : 0;
             void *pData = (i < (unsigned int)pList->nCount) ? pList->pEntries[i].pData : 0;
-            ((PGfxEngine *)gGfxEng)->BeginFxInstances(pData, nSize, false);
-            (*(PDisplayList **)(gGfxEng + 0x154C80))->DrawFxInstances((struct tagVuFxInstance *)mpInstanceData, m_unk1E4, false);
+            gGfxEng.BeginFxInstances(pData, nSize, false);
+            (*(PDisplayList **)((char *)&gGfxEng + 0x154C80))->DrawFxInstances((struct tagVuFxInstance *)mpInstanceData, m_unk1E4, false);
         }
-        ((PGfxEngine *)gGfxEng)->SetZBufferUpdate(false, (eGsContext)0);
+        gGfxEng.SetZBufferUpdate(false, (eGsContext)0);
     }
     if (mpMasterFx != 0 && ((PParticleSystem *)mpMasterFx)->m_unk15 != 0 && m_unkA4 != 0) {
         float aVec[4];
         sceVu0CopyVector(aVec, &((PParticleSystem *)mpMasterFx)->m_unkC0);
-        ((PGfxEngine *)gGfxEng)->SetMaterial((int)((PParticleSystem *)mpMasterFx)->m_unk10, aVec, true, ((PParticleSystem *)mpMasterFx)->m_unk30, 0x50000);
+        gGfxEng.SetMaterial((int)((PParticleSystem *)mpMasterFx)->m_unk10, aVec, true, ((PParticleSystem *)mpMasterFx)->m_unk30, 0x50000);
         unsigned int nRemain = ((PParticleSystem *)mpMasterFx)->m_unk04;
         unsigned int nChunks = nRemain / 40 + ((nRemain % 40) ? 1 : 0);
         char *pBase = (char *)((PParticleSystem *)mpMasterFx)->m_unk08;
@@ -215,8 +214,8 @@ void PFrozenFx::Render() {
         for (unsigned int i = 0; i < nChunks; i++) {
             unsigned int nCount = (nRemain < 0x28) ? nRemain : 0x28;
             nRemain -= nCount;
-            ((PGfxEngine *)gGfxEng)->BeginParticleInstances((struct tagVuParticle *)(pBase + nOff), nCount, ((PParticleSystem *)mpMasterFx)->m_unkB8, ((PParticleSystem *)mpMasterFx)->m_unkBC, false);
-            (*(PDisplayList **)(gGfxEng + 0x154C80))->DrawStaticInstances((struct tagVuStaticInstance *)mpFxInstanceData, m_unk1F8, 0x28, 0, 1, false);
+            gGfxEng.BeginParticleInstances((struct tagVuParticle *)(pBase + nOff), nCount, ((PParticleSystem *)mpMasterFx)->m_unkB8, ((PParticleSystem *)mpMasterFx)->m_unkBC, false);
+            (*(PDisplayList **)((char *)&gGfxEng + 0x154C80))->DrawStaticInstances((struct tagVuStaticInstance *)mpFxInstanceData, m_unk1F8, 0x28, 0, 1, false);
             nOff += 0x500;
         }
     }
@@ -262,7 +261,7 @@ int PFrozenFx::Create(PMNode *pNode, float *pVec, float fA, float fB, float fC) 
         GetValidNodes(pNode, (PMNode **)m_unkE0);
     }
     PParticleSystem::Create(miNumInstances, false);
-    m_unk1EC = GetResource__16PParticleManagerFUi(gGfxEng + 0x154F00, 0x86000003);
+    m_unk1EC = GetResource__16PParticleManagerFUi((char *)&gGfxEng + 0x154F00, 0x86000003);
     if (m_unk1EC == 0) {
         return 0;
     }

@@ -223,4 +223,6 @@ public:
     int m_unk16F448;                    // 0x16F448, frames to wait before dumping frame buffers
 };
 
+extern PGfxEngine gGfxEng;
+
 #endif

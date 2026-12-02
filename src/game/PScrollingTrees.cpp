@@ -14,7 +14,6 @@ extern "C" void __dla__FPv(void *pMem);
 extern "C" void __dl__FPv(void *pMem);
 extern "C" void sceVu0CopyVector(float *pDst, float *pSrc);
 #include "libvu0.h"
-extern char gGfxEng[1504384];
 extern float gUnitMatrix[16];
 extern "C" int rand(void);
 extern "C" void *__nwa__FUi(unsigned int nSize);
@@ -49,7 +48,7 @@ int PScrollingTrees::Render() {
     int nOff2;
     unsigned int j2;
     char *pE2;
-    ((PGfxEngine *)gGfxEng)->SetWorldMatrix((PMat4 *)gUnitMatrix);
+    gGfxEng.SetWorldMatrix((PMat4 *)gUnitMatrix);
     for (i = 0, nOff = 0; i < 3; i++) {
         pE = (char *)this + nOff;
         pRec = *(char **)(pE + 0x34);
@@ -58,8 +57,8 @@ int PScrollingTrees::Render() {
             for (j = 0; j < *(unsigned int *)(pRec + 8); j++) {
                 int nSize = ((PScrollingTreeLodList *)(pRec + 8))->Size(j);
                 void *pData = ((PScrollingTreeLodList *)(pRec + 8))->Data(j);
-                ((PGfxEngine *)gGfxEng)->BeginStaticInstances(pData, nSize);
-                ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->DrawStaticInstances(
+                gGfxEng.BeginStaticInstances(pData, nSize);
+                ((PDisplayList *)*(void **)((char *)&gGfxEng + 0x154C80))->DrawStaticInstances(
                     (tagVuStaticInstance *)*(void **)(pE + 0x38), *(int *)(pE + 0x3C), 0x28, 0, 1, true);
             }
             nTotal += *(int *)(pE + 0x3C) * *(int *)(pRec + 4);
@@ -74,8 +73,8 @@ int PScrollingTrees::Render() {
             for (j2 = 0; j2 < *(unsigned int *)(pRec2 + 8); j2++) {
                 int nSize = ((PScrollingTreeLodList *)(pRec2 + 8))->Size(j2);
                 void *pData = ((PScrollingTreeLodList *)(pRec2 + 8))->Data(j2);
-                ((PGfxEngine *)gGfxEng)->BeginStaticInstances(pData, nSize);
-                ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->DrawStaticInstances(
+                gGfxEng.BeginStaticInstances(pData, nSize);
+                ((PDisplayList *)*(void **)((char *)&gGfxEng + 0x154C80))->DrawStaticInstances(
                     (tagVuStaticInstance *)(pE2 + 0x80), *(int *)(pE2 + 0x120), 0x28, 0, 1, true);
             }
             nTotal += *(int *)(pE2 + 0x120) * *(int *)(pRec2 + 4);

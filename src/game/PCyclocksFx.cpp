@@ -3,10 +3,10 @@
 #include "Debug.h"
 #include "PCyclocksFx.h"
 #include "PParticleManager.h"
+#include "PGfxEngine.h"
 #include "PParticleSplineTrail.h"
 
 // TODO(header): foreign declarations
-extern char gGfxEng[1504384];
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 
 struct tagParticleSplineTrailParams {
@@ -48,7 +48,7 @@ public:
 
 // FUNCTION: 0x001F7850 StopFx__11PCyclocksFxFUi
 void PCyclocksFx::StopFx(unsigned int hFx) {
-    PParticleManager *pMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+    PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
     if (pMgr == 0) {
         CdsAssert("PCyclocksFx.cpp", 0x95, "apFxMgr");
     }
@@ -57,7 +57,7 @@ void PCyclocksFx::StopFx(unsigned int hFx) {
 
 // FUNCTION: 0x001F78B0 CreateSplineTrail__11PCyclocksFxFffffff
 PParticleSplineTrail *PCyclocksFx::CreateSplineTrail(float p0, float p1, float p2, float p3, float p4, float p5) {
-    PParticleManager *pMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+    PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
     tagParticleSplineTrailParams sp = {{0}, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0x14, 0xF, 0.0f, 0.0f, 0.0f, 0.0f, 20.0f};
     sp.m_unk1C = p5;
     sp.m_unk38 = p0;
@@ -84,7 +84,7 @@ PParticleSplineTrail *PCyclocksFx::CreateSplineTrail(float p0, float p1, float p
 
 // FUNCTION: 0x001F79E0 SetEyeBeamPos__11PCyclocksFxFPfPf
 void PCyclocksFx::SetEyeBeamPos(float *pA, float *pB) {
-    PParticleManager *pMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+    PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
     for (int i = 0; i < 3; i++) {
         PParticleSystemView *pSys = (PParticleSystemView *)m_unk00[i];
         if (pSys != 0 && pMgr->IsValid((PParticleSystem *)pSys)) {
@@ -99,7 +99,7 @@ void PCyclocksFx::SetEyeBeamPos(float *pA, float *pB) {
 
 // FUNCTION: 0x001F7AD0 StopEyeBeam__11PCyclocksFxFv
 void PCyclocksFx::StopEyeBeam() {
-    PParticleManager *pMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+    PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
     for (int i = 0; i < 3; i++) {
         pMgr->Stop(m_unk00[i]);
     }
@@ -108,7 +108,7 @@ void PCyclocksFx::StopEyeBeam() {
 
 // FUNCTION: 0x001F7B50 StartEyeBeam__11PCyclocksFxFv
 void PCyclocksFx::StartEyeBeam() {
-    PParticleManager *pMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+    PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
     for (int i = 0; i < 3; i++) {
         PParticleSystemView *pSys = (PParticleSystemView *)m_unk00[i];
         if (pSys != 0 && pMgr->IsValid((PParticleSystem *)pSys)) {
@@ -128,7 +128,7 @@ void PCyclocksFx::DestroyEyeBeam() {
     for (i = 0, nOff = 0; i < 3; i++, nOff += 4) {
         PParticleSystemView *pSys = *(PParticleSystemView **)((unsigned int)this + nOff);
         if (pSys != 0) {
-            PParticleManager *pMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+            PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
             if (pSys != 0 && pMgr->IsValid((PParticleSystem *)pSys)) {
                 pSys->FadeAndDie(0);
             }
@@ -137,7 +137,7 @@ void PCyclocksFx::DestroyEyeBeam() {
     }
     PParticleSystemView *pSys = (PParticleSystemView *)m_unk0C;
     if (pSys != 0) {
-        PParticleManager *pMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+        PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
         if (pSys != 0 && pMgr->IsValid((PParticleSystem *)pSys)) {
             pSys->FadeAndDie(0);
         }
@@ -147,7 +147,7 @@ void PCyclocksFx::DestroyEyeBeam() {
 // FUNCTION: 0x001F7CF0 CreateEyeBeamForAchille__11PCyclocksFxFv
 void PCyclocksFx::CreateEyeBeamForAchille() {
     unsigned int handles[3] = {0x830002F1, 0x830002F2, 0x830002F0};
-    PParticleManager *pMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+    PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
     for (int i = 0; i < 3; i++) {
         m_unk00[i] = (int)pMgr->Create(*(unsigned int *)((unsigned int)handles + i * 4), 0.0f, 0.0f, 0.0f, 0, true);
     }
@@ -157,7 +157,7 @@ void PCyclocksFx::CreateEyeBeamForAchille() {
 // FUNCTION: 0x001F7DA0 CreateEyeBeam__11PCyclocksFxFv
 void PCyclocksFx::CreateEyeBeam() {
     unsigned int handles[3] = {0x830001AB, 0x830001AE, 0x830001AD};
-    PParticleManager *pMgr = (PParticleManager *)(gGfxEng + 0x154F00);
+    PParticleManager *pMgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
     for (int i = 0; i < 3; i++) {
         m_unk00[i] = (int)pMgr->Create(*(unsigned int *)((unsigned int)handles + i * 4), 0.0f, 0.0f, 0.0f, 0, true);
     }

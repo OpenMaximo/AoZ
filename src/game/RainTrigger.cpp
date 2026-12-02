@@ -3,11 +3,10 @@
 #include "RainTrigger.h"
 #include "EntityManager.h"
 #include "PParticleManager.h"
+#include "PGfxEngine.h"
 #include "MathAPI.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
-// TODO(header): foreign declarations
-extern char gGfxEng[1504384]; // data symbol, no owning header
 
 // FUNCTION: 0x001CD6A0 __dt__11RainTriggerFv
 RainTrigger::~RainTrigger() {
@@ -73,7 +72,7 @@ void RainTrigger::Execute()
         break;
     }
     case 1: {
-        mgr = (PParticleManager *)(gGfxEng + 0x154F00);
+        mgr = (PParticleManager *)((char *)&gGfxEng + 0x154F00);
         if (mgr == 0) {
             CdsAssert("RainTrigger.cpp", 0x2D, "apParticleMgr");
         }

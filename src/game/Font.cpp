@@ -31,7 +31,6 @@ extern char Large_fontCharDef[0x100];
 extern float BOXX;
 extern float BOXY;
 extern float WARNING_FADE;
-extern char gGfxEng[1504384];
 extern unsigned char gEng[0x1A000];
 extern unsigned char gUnitMatrix[0x40];
 extern "C" unsigned int strlen(const char *pStr);
@@ -572,12 +571,12 @@ void FontManager::RenderWarning(int arg0) {
         }
     }
     ((Interface *)gInterface)->InitRender();
-    ((PGfxEngine *)gGfxEng)->BeginFxRender();
-    ((PGfxEngine *)gGfxEng)->SetScreenMatrix((PMat4 *)gInterface);
-    ((PGfxEngine *)gGfxEng)->SetViewMatrix((PMat4 *)(gInterface + 0x40));
-    ((PGfxEngine *)gGfxEng)->SetClipMatrix((PMat4 *)(gEng + 0x50));
-    ((PGfxEngine *)gGfxEng)->SetWorldMatrix((PMat4 *)gUnitMatrix);
-    ((PGfxEngine *)gGfxEng)->BeginSprites();
+    gGfxEng.BeginFxRender();
+    gGfxEng.SetScreenMatrix((PMat4 *)gInterface);
+    gGfxEng.SetViewMatrix((PMat4 *)(gInterface + 0x40));
+    gGfxEng.SetClipMatrix((PMat4 *)(gEng + 0x50));
+    gGfxEng.SetWorldMatrix((PMat4 *)gUnitMatrix);
+    gGfxEng.BeginSprites();
     m_unk114 = 0;
     int nRet = -1;
     FontNode *pNode = (m_unk110 != 0) ? m_unk118[0] : 0;
@@ -588,7 +587,7 @@ void FontManager::RenderWarning(int arg0) {
         m_unk114 = nNext;
         pNode = ((unsigned int)nNext < (unsigned int)m_unk110) ? m_unk118[m_unk114] : 0;
     }
-    ((PGfxEngine *)gGfxEng)->EndFxRender();
+    gGfxEng.EndFxRender();
 }
 
 // FUNCTION: 0x1340E0 AdvanceText__8FontNodeFv
@@ -643,11 +642,11 @@ int FontNode::Render(int nId, FontTable *pTable, bool bUnused) {
         int nTex = *(int *)((char *)pTable + 8);
         if (nTex != nId) {
             nId = nTex;
-            ((PGfxEngine *)gGfxEng)->SetMaterial(nTex, afColor, false, 0x44, 0x5048D);
+            gGfxEng.SetMaterial(nTex, afColor, false, 0x44, 0x5048D);
         } else {
-            ((PGfxEngine *)gGfxEng)->SetMaterial(afColor, false, 0x44, 0x5048D);
+            gGfxEng.SetMaterial(afColor, false, 0x44, 0x5048D);
         }
-        ((PGfxEngine *)gGfxEng)->DrawSprites((tagVuSprite *)m_unk0, m_unkC, false);
+        gGfxEng.DrawSprites((tagVuSprite *)m_unk0, m_unkC, false);
     }
     return nId;
 }
@@ -698,12 +697,12 @@ void FontManager::Render(bool arg0, bool arg1) {
     if (arg0) {
         ((Interface *)gInterface)->InitRender();
     }
-    ((PGfxEngine *)gGfxEng)->BeginFxRender();
-    ((PGfxEngine *)gGfxEng)->SetScreenMatrix((PMat4 *)gInterface);
-    ((PGfxEngine *)gGfxEng)->SetViewMatrix((PMat4 *)(gInterface + 0x40));
-    ((PGfxEngine *)gGfxEng)->SetClipMatrix((PMat4 *)(gEng + 0x50));
-    ((PGfxEngine *)gGfxEng)->SetWorldMatrix((PMat4 *)gUnitMatrix);
-    ((PGfxEngine *)gGfxEng)->BeginSprites();
+    gGfxEng.BeginFxRender();
+    gGfxEng.SetScreenMatrix((PMat4 *)gInterface);
+    gGfxEng.SetViewMatrix((PMat4 *)(gInterface + 0x40));
+    gGfxEng.SetClipMatrix((PMat4 *)(gEng + 0x50));
+    gGfxEng.SetWorldMatrix((PMat4 *)gUnitMatrix);
+    gGfxEng.BeginSprites();
     if (pNode != 0) {
         do {
             if (m_unk128 == 0.0f) {
@@ -717,7 +716,7 @@ void FontManager::Render(bool arg0, bool arg1) {
             pNode = ((unsigned int)++m_unk4 < (unsigned int)m_unk0) ? m_unk8[m_unk4] : 0;
         } while (pNode != 0);
     }
-    ((PGfxEngine *)gGfxEng)->EndFxRender();
+    gGfxEng.EndFxRender();
     if (FontNode::mbFadeOut != 0) {
         FontNode::mbFadeOut = 0;
         RemoveText((unsigned short)9);

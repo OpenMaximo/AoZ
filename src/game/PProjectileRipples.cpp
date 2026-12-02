@@ -9,7 +9,6 @@
 
 // TODO(header): foreign declarations
 extern unsigned char __vt__18PProjectileRipples[]; // data symbol, no owning header
-extern char gGfxEng[1504384]; // data symbol, no owning header
 extern "C" void sceVu0CopyVector(float *dst, float *src); // SDK
 extern "C" void sceVu0OuterProduct(float *dst, float *a, float *b); // SDK
 extern "C" void sceVu0Normalize(float *dst, float *src); // SDK
@@ -179,13 +178,13 @@ void PProjectileRipples::Render() {
     }
     if (m_unk19 != 0) {
         float a[4] = {1.1f, 1.1f, 1.1f, 1.0f};
-        ((PGfxEngine *)gGfxEng)->SetMaterial(a, true, m_unk30, 0x50000);
+        gGfxEng.SetMaterial(a, true, m_unk30, 0x50000);
     } else {
         float b[4] = {1.0f, 1.0f, 1.0f, 0.8f};
-        ((PGfxEngine *)gGfxEng)->SetMaterial(m_unk10, b, true, m_unk30, 0x50000);
+        gGfxEng.SetMaterial(m_unk10, b, true, m_unk30, 0x50000);
     }
-    ((PGfxEngine *)gGfxEng)->BeginFxInstances(m_unk12C, m_unk130, *(bool *)&m_unk19);
-    (*(PDisplayList **)(gGfxEng + 0x154C80))->DrawFxInstances((tagVuFxInstance *)m_unk134, m_unk138, false);
+    gGfxEng.BeginFxInstances(m_unk12C, m_unk130, *(bool *)&m_unk19);
+    (*(PDisplayList **)((char *)&gGfxEng + 0x154C80))->DrawFxInstances((tagVuFxInstance *)m_unk134, m_unk138, false);
 }
 
 // DRAFT: 0x00217B90 Animate__18PProjectileRipplesFf
@@ -208,7 +207,7 @@ void PProjectileRipples::Animate(float arg0) {
         m_unk15 = m_unk18;
         return;
     }
-    m_unk134 = (*(PDisplayList **)gGfxEng)->AllocParticles(m_unk124, 6);
+    m_unk134 = (*(PDisplayList **)&gGfxEng)->AllocParticles(m_unk124, 6);
     if (m_unk134 == 0) {
         CdsAssert("PProjectileRipples.cpp", 0x6B, "mpFxInstances");
     }
