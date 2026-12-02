@@ -4,10 +4,7 @@
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
 // TODO(header): foreign declarations
-extern "C" void *InstanceIsValid__15EntityBaseClassFUi(void *pThis, unsigned int nId);
-extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
-extern "C" void PlaySequence__15EntityBaseClassFPUi(void *pThis, unsigned int *pSeq);
-extern "C" void __dl__FPv(void *pMem);
+// Data symbols with no owning file.
 extern unsigned int ChurchCeilingDebris_FallSeq[16];
 extern unsigned int DeadseaCeilingDebris_FallSeq[16];
 
@@ -31,9 +28,9 @@ void CeilingDebris::SetEditableVars(char *pSrc) {
 void CeilingDebris::Execute() {
     switch (m_unk20) {
     case -1: {
-        void *pInst = InstanceIsValid__15EntityBaseClassFUi(m_unk1B4, -2);
+        void *pInst = InstanceIsValid(m_unk1B4);
         if (m_unk1B4 == 0) {
-            SetState__15EntityBaseClassFi(this, -2);
+            SetState(-2);
             return;
         }
         if (pInst == 0) {
@@ -42,24 +39,24 @@ void CeilingDebris::Execute() {
         if (*(int *)((char *)pInst + 0x20) <= -1) {
             return;
         }
-        SetState__15EntityBaseClassFi(this, 0);
+        SetState(0);
         break;
     }
     case 0:
-        if (m_unkE9 != 0) {
+        if (*((unsigned char *)this + 0xE9) != 0) { // 0xE9 is unnamed padding in EntityBaseClass.h
             switch (m_unk1B0) {
             case 0:
-                PlaySequence__15EntityBaseClassFPUi(this, ChurchCeilingDebris_FallSeq);
+                PlaySequence(ChurchCeilingDebris_FallSeq);
                 break;
             case 1:
-                PlaySequence__15EntityBaseClassFPUi(this, DeadseaCeilingDebris_FallSeq);
+                PlaySequence(DeadseaCeilingDebris_FallSeq);
                 break;
             default:
                 ((!m_unk1B0) ? (void)0 : CdsAssert("CeilingDebris.cpp", 0x41, "!mEVars.m_iDebrisType"));
                 break;
             }
         } else if ((m_unk160 != 0) ^ 1) {
-            SetState__15EntityBaseClassFi(this, -2);
+            SetState(-2);
         }
         break;
     case -2:
