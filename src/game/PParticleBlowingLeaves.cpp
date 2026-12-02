@@ -301,8 +301,8 @@ void PParticleBlowingLeaves::Render() {
             *(u_long128 *)(pDst + 0x00) = *(u_long128 *)(pLeaf + 0x120);
             *(u_long128 *)(pDst + 0x10) = *(u_long128 *)(pLeaf + 0x130);
             *(u_long128 *)(pDst + 0x20) = *(u_long128 *)(pLeaf + 0x140);
-            *(u_long128 *)(pDst + 0x30) = *(u_long128 *)((char *)m_unkE0 + nOff);
-            *(u_long128 *)(pDst + 0x40) = *(u_long128 *)((char *)m_unkE0 + nOff + 0x20);
+            *(u_long128 *)(pDst + 0x30) = *(u_long128 *)((char *)mpLeaves + nOff);
+            *(u_long128 *)(pDst + 0x40) = *(u_long128 *)((char *)mpLeaves + nOff + 0x20);
             nLeaf++;
             if (nLeaf == 0x14) {
                 nLeaf = 0;
@@ -366,7 +366,7 @@ void PParticleBlowingLeaves::Animate(float fDelta) {
     }
 
     for (i = 0; i < m_unkE4; i++) {
-        tagLeaf *pLeaf = (tagLeaf *)((char *)m_unkE0 + (i << 6));
+        tagLeaf *pLeaf = (tagLeaf *)((char *)mpLeaves + (i << 6));
         if (pLeaf == 0) {
             CdsAssert("PParticleBlowingLeaves.cpp", 0x9F, "apLeaf");
         }
@@ -470,8 +470,8 @@ int PParticleBlowingLeaves::Create(float *pA, float *pB, float *pC, int nNum, fl
     m_unkE4 = nNum;
     m_unk0C = 0x15;
     m_unk30 = 0x44;
-    m_unkE0 = __nwa__FUi(nNum * 0x40);
-    if (m_unkE0 == 0) {
+    mpLeaves = __nwa__FUi(nNum * 0x40);
+    if (mpLeaves == 0) {
         CdsAssert("PParticleBlowingLeaves.cpp", 0x40, "mpLeaves");
     }
     m_unk9F4 = fRate;
@@ -496,7 +496,7 @@ int PParticleBlowingLeaves::Create(float *pA, float *pB, float *pC, int nNum, fl
 
     int nOff = 0;
     for (int i = 0; i < m_unkE4; i++) {
-        char *pLeaf = (char *)m_unkE0 + nOff;
+        char *pLeaf = (char *)mpLeaves + nOff;
         if (pLeaf == 0) {
             CdsAssert("PParticleBlowingLeaves.cpp", 0x53, "apLeaf");
         }
@@ -518,9 +518,9 @@ extern "C" void *__dt__22PParticleBlowingLeavesFv(void *pThis, short nFlag) {
     if (pThis != 0) {
         PParticleBlowingLeaves *pSelf = (PParticleBlowingLeaves *)pThis;
         *(void **)pThis = __vt__22PParticleBlowingLeaves;
-        if (pSelf->m_unkE0 != 0) {
-            __dla__FPv(pSelf->m_unkE0);
-            pSelf->m_unkE0 = 0;
+        if (pSelf->mpLeaves != 0) {
+            __dla__FPv(pSelf->mpLeaves);
+            pSelf->mpLeaves = 0;
         }
         if (pSelf->m_unkA50 != 0) {
             __dla__FPv(pSelf->m_unkA50);
@@ -537,7 +537,7 @@ extern "C" void *__dt__22PParticleBlowingLeavesFv(void *pThis, short nFlag) {
 // FUNCTION: 0x001FE390 __ct__22PParticleBlowingLeavesFv
 PParticleBlowingLeaves::PParticleBlowingLeaves() {
     *(void **)this = __vt__22PParticleBlowingLeaves;
-    m_unkE0 = 0;
+    mpLeaves = 0;
     m_unkE4 = 0;
     m_unkA50 = 0;
     m_unkA54 = 0;

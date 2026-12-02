@@ -28,7 +28,7 @@ public:
     void Animate(float fDelta);
     void FrustrumTest(PFrustrum *, float *, float, float);
 
-    void *m_unkE0;
+    void *mpLeaves;
     int m_unkE4;
     PBlowingLeavesPad _padE8;
     // 20 leaves of 0x70 bytes each, from 0xF0 to 0x9B0.
