@@ -3,26 +3,20 @@
 #include "Debug.h"
 #include "PParticleFog.h"
 #include "MinMax.h"
+#include "PGfxEngine.h"
+#include "PFrustrum.h"
+#include "PMat4.h"
 
-// TODO(header): foreign declarations
-class PFrustrum;
-class PMat4;
-extern "C" void __dla__FPv(void *pBlock);
-extern char gGfxEng[1504384];
-extern float gUnitMatrix[16];
-extern "C" void SetMaterial__10PGfxEngineFiPfbUlUl(void *pThis, int nTexture, float *pColor, bool bFlag, unsigned long nArg4, unsigned long nArg5);
-extern "C" void SetWorldMatrix__10PGfxEngineFP5PMat4(void *pThis, PMat4 *pMat);
-extern "C" void BeginFogParticles__10PGfxEngineF13eBoxIntersect(void *pThis, int eBox);
-extern "C" void DrawFogParticles__10PGfxEngineFPA4_fifffPf(void *pThis, float (*pParticles)[4], int nCount, float fA, float fB, float fC, float *pVec);
+// TODO(header): EndFogParticles is declared only under PGFXENGINE_EMBED_DISPLAYLIST in PGfxEngine.h (a PGfxEngine.cpp-only layout).
 extern "C" void EndFogParticles__10PGfxEngineFv(void *pThis);
-extern "C" int IntersectBox__9PFrustrumFPA2_A4_fP5PMat4(void *pThis, float (*pBox)[2][4], PMat4 *pMat);
-extern "C" void MulVector__5PMat4FPfPf(void *pThis, float *pA, float *pB);
+// data and SDK/libc with no owning file
+extern PGfxEngine gGfxEng;
+extern float gUnitMatrix[16];
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" void sceVu0AddVector(float *pDst, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
 extern "C" void sceVu0Normalize(float *pDst, float *pA);
 extern "C" void sceVu0ScaleVectorXYZ(float *pDst, float *pA, float fScale);
-extern "C" void *__nwa__FUi(unsigned int nSize);
 extern "C" int rand(void);
 
 // FUNCTION: 0x001BDDA0 FrustrumTest__12PParticleFogFP9PFrustrumPfffP5PMat4
@@ -30,15 +24,15 @@ void PParticleFog::FrustrumTest(PFrustrum *pFrustum, float *pPos, float fNear, f
     if (pFrustum != 0) {
         float vec[4];
         if (pMat != 0) {
-            m_unk50 = IntersectBox__9PFrustrumFPA2_A4_fP5PMat4(pFrustum, &m_unk30, pMat);
+            m_unk50 = pFrustum->IntersectBox(&m_unk30, pMat);
         } else {
-            m_unk50 = IntersectBox__9PFrustrumFPA2_A4_fP5PMat4(pFrustum, &m_unk30, (PMat4 *)gUnitMatrix);
+            m_unk50 = pFrustum->IntersectBox(&m_unk30, (PMat4 *)gUnitMatrix);
         }
         if (m_unk50 != 0) {
             if (pMat != 0) {
-                MulVector__5PMat4FPfPf(pMat, vec, m_unk30[0]);
+                pMat->MulVector(vec, m_unk30[0]);
             } else {
-                MulVector__5PMat4FPfPf((PMat4 *)gUnitMatrix, vec, m_unk30[0]);
+                ((PMat4 *)gUnitMatrix)->MulVector(vec, m_unk30[0]);
             }
             sceVu0SubVector(vec, pPos, vec);
             float fDist = vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2];
@@ -62,15 +56,15 @@ void PParticleFog::Render(PMat4 *pMat) {
     if (m_unk50 != 0) {
         float vec[4] = {1.0f, 1.0f, 1.0f, 1.0f};
         vec[3] = m_unk20;
-        SetMaterial__10PGfxEngineFiPfbUlUl(gGfxEng, m_unk54, vec, true, *(unsigned long *)((char *)this + 0x58), 0x50000);
+        gGfxEng.SetMaterial(m_unk54, vec, true, *(unsigned long *)((char *)this + 0x58), 0x50000);
         if (pMat != 0) {
-            SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng, pMat);
+            gGfxEng.SetWorldMatrix(pMat);
         } else {
-            SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng, (PMat4 *)gUnitMatrix);
+            gGfxEng.SetWorldMatrix((PMat4 *)gUnitMatrix);
         }
-        BeginFogParticles__10PGfxEngineF13eBoxIntersect(gGfxEng, m_unk50);
-        DrawFogParticles__10PGfxEngineFPA4_fifffPf(gGfxEng, m_unk00, (unsigned int)m_unk04, m_unk08, m_unk0C, 1.5f, m_unk10);
-        EndFogParticles__10PGfxEngineFv(gGfxEng);
+        gGfxEng.BeginFogParticles((eBoxIntersect)m_unk50);
+        gGfxEng.DrawFogParticles(m_unk00, (unsigned int)m_unk04, m_unk08, m_unk0C, 1.5f, m_unk10);
+        EndFogParticles__10PGfxEngineFv(&gGfxEng);
     }
 }
 
@@ -111,7 +105,7 @@ int PParticleFog::Create(tagParticleFogData *pData, int nMode) {
         }
     }
 
-    m_unk00 = (float (*)[4])__nwa__FUi(m_unk04 * 0x10);
+    m_unk00 = (float (*)[4])new char[m_unk04 * 0x10];
     if (m_unk00 == 0) {
         return 0;
     }
@@ -179,7 +173,7 @@ int PParticleFog::Create(tagParticleFogData *pData, int nMode) {
 // FUNCTION: 0x001BE6E0 __dt__12PParticleFogFv
 PParticleFog::~PParticleFog() {
     if (m_unk00) {
-        __dla__FPv(m_unk00);
+        delete[] (char *)m_unk00;
         m_unk00 = 0;
     }
     m_unk04 = 0;
