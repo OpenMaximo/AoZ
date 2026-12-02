@@ -2,25 +2,22 @@
 #include "types.h"
 #include "Debug.h"
 #include "Rabite.h"
+#include "EntityBaseClass.h"
+#include "EntityManager.h"
+#include "MathAPI.h"
+#include "Player.h"
+#include "PMNode.h"
 
 // TODO(header): foreign declarations
-// Only the calls made by Rabite functions are declared; EntityBaseClass is partial here.
+// Rabite does not derive from EntityBaseClass (its header lays out the base bytes itself; 0xE9, 0x179 and 0x18C are unnamed in the base),
+// so base-class calls and the vtable/ctor/dtor plumbing stay extern "C". Player::GetAttachableJoint(int) is declared int but returns a pointer here.
 extern "C" void memcpy(void *, const void *, unsigned int);
-extern "C" int RandomIntRange__7MathAPIFii(int nMin, int nMax);
-class EntityBaseClass { public: char _pad000[0x8]; int m_unk8; char _pad00C[0x229 - 0x0C]; signed char m_unk229; };
 extern "C" void PlaySequence__15EntityBaseClassFPUi(void *pThis, unsigned int *pSequence);
 extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
-extern "C" void GetAttachableJoint__6PlayerFPi(void *pThis, int *pJoint);
-extern "C" void GetAttachableJointOffsets__6PlayerFiPA4_f(void *pThis, int nJoint, float (*pOffsets)[4]);
-extern "C" float RandomFloatRange__7MathAPIFff(float fMin, float fMax);
 extern unsigned char __vt__6Rabite[];
 extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
 extern "C" void __dl__FPv(void *pMem);
-extern "C" void DetachJoint__6PlayerFi(void *pThis, int nJoint);
 extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int nLoadClass, unsigned int nFlags);
-// Only the m_unk505C slot of EntityManager is used here.
-class EntityManager { public: char _pad000[0x505C]; void *m_unk505C; };
-extern EntityManager *mpEntMgr__15EntityBaseClass;
 // Mesh table sizes are unknown; the placeholders keep these globals out of small data (threshold 8 bytes).
 extern unsigned int Rabite_Mesh[4];
 extern unsigned int Rabite_Mean_Mesh[4];
@@ -33,20 +30,12 @@ extern "C" float acosf(float fValue);
 extern "C" float FastMath_Fabs__Ff(float fValue);
 // 20 hop offsets of four floats each; the size is a placeholder that keeps this global out of small data.
 extern float m_vRabiteOffsets[20][4];
-// Execute: the player API pointer is a 4-byte gp-relative global.
-extern void *mPlayerAPI__13EntityManager;
 extern unsigned char gEng[0x19B90];
 extern unsigned char gPad[448];
 extern "C" void *GetAttachableJoint__6PlayerFi(void *pThis, int nJoint);
-extern "C" void VectorRotateY__7MathAPIFPA4_ff(float (*pMatrix)[4], float fAngle);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern "C" int printf(const char *pFormat, ...);
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" void *__ct__6ShadowFQ26Shadow10ShadowTypeUi(void *pThis, int nType, unsigned int nFlags);
-extern "C" void *__ct__7PhysicsFv(void *pThis);
-extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *pThis, unsigned int nType, float (*pMatrix)[4]);
 extern "C" void SetVibrate__3PadFQ23Pad7VibTypeUc(void *pThis, int nType, unsigned char nCount);
-extern "C" void ScaleSet__6PMNodeFffff(void *pThis, float fX, float fY, float fZ, float fW);
 extern "C" int PlaySound__15EntityBaseClassFUi(void *pThis, unsigned int nSound);
 extern "C" void StopSoundBySoundRef__15EntityBaseClassFUi(void *pThis, int nSound);
 extern "C" void FacePlayer__15EntityBaseClassFf(void *pThis, float fWeight);
@@ -164,7 +153,7 @@ void Rabite::SetupHopToPoint() {
 // FUNCTION: 0x001FBC60 SetEditableVars__6RabiteFPc
 void Rabite::SetEditableVars(char *arg0) {
     memcpy((char *)this + 0x1B0, arg0, 0x30);
-    if (RandomIntRange__7MathAPIFii(1, 100) & 1) {
+    if (MathAPI::RandomIntRange(1, 100) & 1) {
         m_unk1E0 = 0x32;
     } else {
         m_unk1E0 = 0x5A;
@@ -196,16 +185,16 @@ void Rabite::OnWakeEvent() {
 void Rabite::OnAttackEvent(EntityBaseClass *arg0, int arg1) {
     static float aRandRot;
     static signed char init;
-    if (arg0->m_unk8 == 3 && arg1 != 3 && arg0->m_unk229 != 4) {
-        GetAttachableJoint__6PlayerFPi(arg0, &m_unk21C);
+    if (arg0->m_unk08 == 3 && arg1 != 3 && ((Player *)arg0)->m_unk229 != 4) {
+        ((Player *)arg0)->GetAttachableJoint(&m_unk21C);
         if (m_unk21C != -1) {
             SetState__15EntityBaseClassFi(this, 0xC);
             if (init == 0) {
                 aRandRot = 90.0f;
                 init = 1;
             }
-            m_unk220 = RandomFloatRange__7MathAPIFff(-aRandRot, aRandRot);
-            GetAttachableJointOffsets__6PlayerFiPA4_f(arg0, m_unk21C, (float (*)[4])m_unk230);
+            m_unk220 = MathAPI::RandomFloatRange(-aRandRot, aRandRot);
+            ((Player *)arg0)->GetAttachableJointOffsets(m_unk21C, (float (*)[4])m_unk230);
         }
     }
 }
@@ -253,17 +242,17 @@ void Rabite::Execute() {
             SCALESCALESCALE = 0.75f;
             init = 1;
         }
-        ScaleSet__6PMNodeFffff(m_unk3C, SCALESCALESCALE, SCALESCALESCALE, SCALESCALESCALE, 1.0f);
+        ((PMNode *)m_unk3C)->ScaleSet(SCALESCALESCALE, SCALESCALESCALE, SCALESCALESCALE, 1.0f);
     }
     if (m_unk21C != -1) {
-        pPlayer = mPlayerAPI__13EntityManager;
+        pPlayer = EntityManager::mPlayerAPI;
         if (*(void **)((char *)pPlayer + 0x3C) != 0) {
             pSrc = (char *)*(void **)((char *)pPlayer + 0x3C) + 0x90;
         } else {
             pSrc = (char *)pPlayer + 0x1A0;
         }
         *(u_long128 *)vPos = *(u_long128 *)pSrc;
-        pJoint = GetAttachableJoint__6PlayerFi(mpEntMgr__15EntityBaseClass->m_unk505C, m_unk21C);
+        pJoint = GetAttachableJoint__6PlayerFi(EntityBaseClass::mpEntMgr->m_unk505C, m_unk21C);
         if (pJoint == 0) {
             m_unk21C = -1;
             SetState__15EntityBaseClassFi(this, 5);
@@ -275,7 +264,7 @@ void Rabite::Execute() {
                 vOff[0] = 0.0f;
                 vOff[1] = 0.0f;
                 vOff[2] = m_unk230[1];
-                VectorRotateY__7MathAPIFPA4_ff((float (*)[4])vOff, vPos[1]);
+                MathAPI::VectorRotateY((float (*)[4])vOff, vPos[1]);
                 sceVu0AddVector(vJoint, vJoint, vOff);
             }
             vJoint[1] += m_unk230[0];
@@ -326,18 +315,14 @@ void Rabite::Execute() {
             }
         }
         {
-            void *pPlayer = mPlayerAPI__13EntityManager;
+            void *pPlayer = EntityManager::mPlayerAPI;
             float *pPos = (float *)((char *)pPlayer + 0x190);
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
             }
             if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])&m_unk200, (float (*)[4])pPos) <= m_unk1BC) {
                 if (mpShadow == 0) {
-                    void *pShadow = __nw__FUi(0x10);
-                    if (pShadow != 0) {
-                        pShadow = __ct__6ShadowFQ26Shadow10ShadowTypeUi(pShadow, 1, 0x87000006);
-                    }
-                    mpShadow = pShadow;
+                    mpShadow = new Shadow(Shadow::eShadowParticle, 0x87000006);
                     if (mpShadow == 0) {
                         CdsAssert("Rabite.cpp", 0x157, "mpShadow");
                     }
@@ -353,15 +338,11 @@ void Rabite::Execute() {
                     }
                 }
                 if (mpPhysics == 0) {
-                    void *pPhys = __nw__FUi(0x120);
-                    if (pPhys != 0) {
-                        pPhys = __ct__7PhysicsFv(pPhys);
-                    }
-                    mpPhysics = pPhys;
+                    mpPhysics = new Physics();
                     if (mpPhysics == 0) {
                         CdsAssert("Rabite.cpp", 0x15E, "mpPhysics");
                     }
-                    SetPhysicsType__7PhysicsFUiPA4_f(mpPhysics, 0x12, 0);
+                    mpPhysics->SetPhysicsType(0x12, 0);
                 }
                 SetState__15EntityBaseClassFi(this, 9);
                 return;
@@ -389,15 +370,15 @@ void Rabite::Execute() {
             m_unk214 = PlaySound__15EntityBaseClassFUi(this, 0x1C9U);
         }
         {
-            void *pPlayer = mPlayerAPI__13EntityManager;
+            void *pPlayer = EntityManager::mPlayerAPI;
             float *pPos = (float *)((char *)pPlayer + 0x190);
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
             }
             if (!(Distance__7MathAPIFPA4_fPA4_f((float (*)[4])m_unk1F0, (float (*)[4])pPos) <= m_unk1CC)) {
-                void *pAttached = mpEntMgr__15EntityBaseClass->m_unk505C;
+                Player *pAttached = (Player *)EntityBaseClass::mpEntMgr->m_unk505C;
                 if (pAttached != 0) {
-                    DetachJoint__6PlayerFi(pAttached, m_unk21C);
+                    pAttached->DetachJoint(m_unk21C);
                     m_unk21C = -1;
                     SetState__15EntityBaseClassFi(this, 5);
                     StopSoundBySoundRef__15EntityBaseClassFUi(this, m_unk214);
@@ -410,7 +391,7 @@ void Rabite::Execute() {
         float fDist;
         LoadCorrectMesh();
         {
-            void *pPlayer = mPlayerAPI__13EntityManager;
+            void *pPlayer = EntityManager::mPlayerAPI;
             float *pPos = (float *)((char *)pPlayer + 0x190);
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
@@ -470,7 +451,7 @@ void Rabite::Execute() {
         }
         RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])m_unk1F0), 0.4f);
         if (m_unk218 != 0) {
-            void *pPlayer = mPlayerAPI__13EntityManager;
+            void *pPlayer = EntityManager::mPlayerAPI;
             float *pPlayerPos = (float *)((char *)pPlayer + 0x190);
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPlayerPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
@@ -513,7 +494,7 @@ void Rabite::Execute() {
         }
         FacePlayer__15EntityBaseClassFf(this, 0.4f);
         {
-            void *pPlayer = mPlayerAPI__13EntityManager;
+            void *pPlayer = EntityManager::mPlayerAPI;
             float *pPlayerPos = (float *)((char *)pPlayer + 0x190);
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPlayerPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
@@ -523,7 +504,7 @@ void Rabite::Execute() {
             }
         }
         {
-            void *pPlayer = mPlayerAPI__13EntityManager;
+            void *pPlayer = EntityManager::mPlayerAPI;
             float *pPlayerPos = (float *)((char *)pPlayer + 0x190);
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPlayerPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
@@ -563,7 +544,7 @@ void Rabite::Execute() {
             }
         }
         {
-            void *pPlayer = mPlayerAPI__13EntityManager;
+            void *pPlayer = EntityManager::mPlayerAPI;
             float *pPlayerPos = (float *)((char *)pPlayer + 0x190);
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPlayerPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
@@ -574,7 +555,7 @@ void Rabite::Execute() {
             }
         }
         {
-            void *pPlayer = mPlayerAPI__13EntityManager;
+            void *pPlayer = EntityManager::mPlayerAPI;
             float *pPlayerPos = (float *)((char *)pPlayer + 0x190);
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPlayerPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
@@ -635,9 +616,9 @@ void Rabite::Execute() {
             FacePlayer__15EntityBaseClassFf(this, 0.4f);
         }
         if (m_unk160 == 0) {
-            float *pPlayerPos = (float *)((char *)mPlayerAPI__13EntityManager + 0x190);
-            if (*(void **)((char *)mPlayerAPI__13EntityManager + 0x3C) != 0) {
-                pPlayerPos = (float *)((char *)*(void **)((char *)mPlayerAPI__13EntityManager + 0x3C) + 0x80);
+            float *pPlayerPos = (float *)((char *)EntityManager::mPlayerAPI + 0x190);
+            if (*(void **)((char *)EntityManager::mPlayerAPI + 0x3C) != 0) {
+                pPlayerPos = (float *)((char *)*(void **)((char *)EntityManager::mPlayerAPI + 0x3C) + 0x80);
             }
             if (!(Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPos, (float (*)[4])m_unk1F0) <= m_unk1CC)) {
                 SetState__15EntityBaseClassFi(this, 0);
@@ -664,9 +645,9 @@ void Rabite::Execute() {
                     *(int *)((char *)pSub + 0x18) = 0;
                 }
             }
-            float *pPlayerPos = (float *)((char *)mPlayerAPI__13EntityManager + 0x190);
-            if (*(void **)((char *)mPlayerAPI__13EntityManager + 0x3C) != 0) {
-                pPlayerPos = (float *)((char *)*(void **)((char *)mPlayerAPI__13EntityManager + 0x3C) + 0x80);
+            float *pPlayerPos = (float *)((char *)EntityManager::mPlayerAPI + 0x190);
+            if (*(void **)((char *)EntityManager::mPlayerAPI + 0x3C) != 0) {
+                pPlayerPos = (float *)((char *)*(void **)((char *)EntityManager::mPlayerAPI + 0x3C) + 0x80);
             }
             if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPos, (float (*)[4])m_unk1F0) < m_unk1CC) {
                 SetState__15EntityBaseClassFi(this, 9);
@@ -676,9 +657,9 @@ void Rabite::Execute() {
         break;
     case 14:
         {
-            float *pPlayerPos = (float *)((char *)mPlayerAPI__13EntityManager + 0x190);
-            if (*(void **)((char *)mPlayerAPI__13EntityManager + 0x3C) != 0) {
-                pPlayerPos = (float *)((char *)*(void **)((char *)mPlayerAPI__13EntityManager + 0x3C) + 0x80);
+            float *pPlayerPos = (float *)((char *)EntityManager::mPlayerAPI + 0x190);
+            if (*(void **)((char *)EntityManager::mPlayerAPI + 0x3C) != 0) {
+                pPlayerPos = (float *)((char *)*(void **)((char *)EntityManager::mPlayerAPI + 0x3C) + 0x80);
             }
             if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPos, (float (*)[4])m_unk1F0) < m_unk1CC) {
                 LoadCorrectMesh();
@@ -722,9 +703,9 @@ extern "C" void *__dt__6RabiteFv(Rabite *pThis, short nFlag) {
     if (pThis != 0) {
         *(void **)pThis = __vt__6Rabite;
         if (pThis->m_unk21C != -1) {
-            void *pPlayer = mpEntMgr__15EntityBaseClass->m_unk505C;
+            Player *pPlayer = (Player *)EntityBaseClass::mpEntMgr->m_unk505C;
             if (pPlayer != 0) {
-                DetachJoint__6PlayerFi(pPlayer, pThis->m_unk21C);
+                pPlayer->DetachJoint(pThis->m_unk21C);
                 pThis->m_unk21C = -1;
             }
         }

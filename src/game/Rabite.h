@@ -2,6 +2,8 @@
 #define RABITE_H
 
 #include "types.h"
+#include "Physics.h"
+#include "Shadow.h"
 
 class EntityBaseClass;
 
@@ -27,10 +29,10 @@ public:
     char _pad004[0x20 - 0x04];
     int m_unk20;                    // 0x020 state
     char _pad024[0x38 - 0x24];
-    void *mpPhysics;                  // 0x038 Physics object, created by Execute
+    Physics *mpPhysics;               // 0x038 Physics object, created by Execute
     void *m_unk3C;                  // 0x03C pointer; +0x80 used as a hop target
     char _pad040[0xD4 - 0x40];
-    void *mpShadow;                  // 0x0D4 Shadow object, created by Execute
+    Shadow *mpShadow;                // 0x0D4 Shadow object, created by Execute
     char _padD8[0xE9 - 0xD8];
     unsigned char m_unkE9;          // 0x0E9 nonzero while the rabite is active
     unsigned char m_unkEA;          // 0x0EA cleared by constructor
