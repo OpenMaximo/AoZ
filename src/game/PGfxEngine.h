@@ -17,7 +17,8 @@ class PZBufferFog;
 #include "PDisplayList.h"
 #endif
 // TODO(header): ePSLayer belongs to PParticleManager.h. Placeholder until that header is included; only the name matters for mangling.
-#ifndef PPARTICLEMANAGER_H
+#if !defined(PPARTICLEMANAGER_H) && !defined(PSLAYER_PLACEHOLDER)
+#define PSLAYER_PLACEHOLDER
 enum ePSLayer { ePSLayer_2 = 2 };
 #endif
 // TODO(header): eBoxIntersect belongs to PMNode.h. Placeholder until that header is included; only the name matters for mangling.
@@ -143,7 +144,9 @@ public:
     char _padAA640End[0x154C80 - 0x14D9C4]; // 0x14D9C4, pad to m_unk154C80
     struct PDisplayList *m_unk154C80;   // 0x154C80
     char _pad154C84[0x154C90 - 0x154C84];
-    char m_unk154C90[0x158B00 - 0x154C90]; // 0x154C90, PTextureManager (SetTexture)
+    char m_unk154C90[0x154F00 - 0x154C90]; // 0x154C90, PTextureManager (SetTexture)
+    int m_unk154F00;                    // 0x154F00, particle count shown by the debug time display
+    char m_unk154F04[0x158B00 - 0x154F04]; // 0x154F04, rest of the PTextureManager
     char m_unk158B00[0x158BB0 - 0x158B00]; // 0x158B00, material block (SetMaterial copies from +0x60..+0xA0)
     char m_unk158BB0[0x158BE8 - 0x158BB0]; // 0x158BB0, sceGsDBuff passed to GsSwapDBuff; second display block at +0x28
     unsigned short m_unk158BE8;         // 0x158BE8, display size field masked by SetTvOffset

@@ -7,7 +7,10 @@ class PMeshNode;
 class MaxEngineSlot;
 class Camera;
 // TODO(header): ePSLayer belongs to the particle system header; only the value compared in this file is named.
+#if !defined(PPARTICLEMANAGER_H) && !defined(PSLAYER_PLACEHOLDER)
+#define PSLAYER_PLACEHOLDER
 enum ePSLayer { ePSLayer_2 = 2 };
+#endif
 
 class MaxEngine {
 public:

@@ -15,6 +15,7 @@ public:
     void InsertBefore(void *pItem);
     void Add(void *pItem);
     void Allocate(unsigned int nSize);
+    int Find(void *pItem);
 
     unsigned int m_unk0;    // 0x00 cleared by ctor, dtor and owners' Destroy
     int m_unk4;             // 0x04 current index

@@ -1,8 +1,19 @@
 // FLAGS: -str readonly
 #include "types.h"
 #include "Debug.h"
+#include "Timing.h"
+#include "EntityManager.h"
+#include "MemoryManager.h"
+#include "PArray.h"
+#include "MaxEngine.h"
+#include "PSound.h"
+#include "FileUtils.h"
+#include "PGfxEngine.h"
+#include "Camera.h"
+#include "pad.h"
 
 // TODO(header): foreign declarations
+// libc/SDK and data symbols have no owning header; Apparition and AnimObject have no header
 extern "C" int sceDevConsPrintf(const char *pFmt, ...);
 extern "C" void sceDevConsAttribute(char *pCons, unsigned char nAttr);
 extern "C" void sceDevConsClear(char *pCons);
@@ -17,15 +28,6 @@ extern short mDebugTime;
 extern short mSound;
 extern short gPlayerPos;
 extern "C" int sprintf(char *pBuf, const char *pFmt, ...);
-class EntityManager {
-public:
-    void *CalculateTallyData();
-};
-class MemoryManager {
-public:
-    void DisplayDebug();
-    char _pad000[0x20];
-};
 extern MemoryManager MemMgr;
 struct LoadEntry {
     int m0;
@@ -40,7 +42,6 @@ struct TallyEntry {
     int m4;
 };
 extern "C" void sceDevConsClose(char *pCons);
-extern "C" void __dl__FPv(void *pMem);
 extern short giRep;
 extern short gApparition;
 class Apparition {
@@ -54,53 +55,13 @@ public:
     char _pad040[0x190 - 0x40];
 };
 extern Apparition *gpApparition;
-class PArray {
-public:
-    int Find(void *pItem);
-};
-
-class PMat4;
-
-class MaxEngine {
-public:
-    void InitRenderFrame(bool bFlag, unsigned int nId);
-};
-
-class PSound {
-public:
-    void SoundEditEnter();
-    void SoundEditLeave();
-    char _pad000[0x10];
-};
 
 extern PSound gSound;
 // PSound::DebugInterface(unsigned int) takes the pad word without the andi a C++ unsigned parameter adds.
 extern "C" void DebugInterface__6PSoundFUi(PSound *pThis, int nPad);
-
-struct PadState {
-    char _pad000[0x10C];
-    unsigned short m_unk10C;
-    char _pad10E[2];
-    unsigned short m_unk110;
-    char _pad112[0x10];
-};
-
-extern PadState gPad;
-
-class FileUtils {
-public:
-    static int GetHung();
-};
-
-class PGfxEngine {
-public:
-    void UpdateLights(PMat4 *pA, PMat4 *pB, float (*pC)[4]);
-    void RefreshDisplay();
-    char _pad000[0x154F00];
-    int m_unk154F00;
-    char _pad154F04[0x158E22 - 0x154F04];
-    unsigned char m_unk158E22;
-};
+// ETiming::~ETiming is defined in Timing.cpp as a C function; declaring the destructor changes the bytes of new ETiming().
+extern "C" void __dt__7ETimingFv(ETiming *pThis, short nDestroy);
+extern Pad gPad;
 
 extern PGfxEngine gGfxEng;
 extern char mLightCache[0x100];
@@ -112,27 +73,6 @@ public:
     virtual void Slot1(int nA, int nB, int nC);
 };
 
-class ETiming {
-public:
-    ETiming();
-    char _pad000[0xD40];
-    void InitTimers();
-    void MaxesUpdate();
-    void ZeroAllOneFrameVals();
-    void StopSubTimer(unsigned int nId);
-    void StartSubTimer(unsigned int nId);
-    void PrintRenderTimings();
-    void PrintCalcTimings();
-    void PrintPerformanceMeter(unsigned int nId, PMat4 *pMat);
-    void PrintDisplayListStatusMeter(unsigned int nId, PMat4 *pMat);
-};
-
-class Camera {
-public:
-    void TextDebug();
-};
-
-extern "C" void __dt__7ETimingFv(ETiming *pThis, short nDestroy);
 extern "C" void sceDevConsInit();
 extern "C" int sceDevConsOpen(int nX, int nY, int nW, int nH);
 extern int SCREEN_WIDTH;
@@ -147,10 +87,7 @@ struct DebugTblEntry {
 
 extern DebugTblEntry DebugTbl[0x1A];
 
-#include "Debug.h"
 extern short gNoDamage;
-
-extern Debug gDebug;
 
 // FUNCTION: 0x16A700 RenderPerformanceMeters__5DebugFv
 void Debug::RenderPerformanceMeters() {

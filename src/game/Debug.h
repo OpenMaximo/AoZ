@@ -44,4 +44,6 @@ public:
     unsigned int m_unk34;           // 0x034 zeroed by InitDebug
 };
 
+extern Debug gDebug;                // 0x003064C0, 56 bytes
+
 #endif

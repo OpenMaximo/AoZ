@@ -58,6 +58,7 @@ public:
     unsigned int m_unkD30;      // 0xD30 ring index into the per-frame max history, wraps at 9
     int m_unkD34;               // 0xD34 countdown, reset to 0x14 when it reaches zero
     int m_unkD38;               // 0xD38 frame value, read by the print functions
-};                              // size 0xD3C
+    char _padD3C[4];            // 0xD3C
+};                              // size 0xD40 (operator new argument in InitDebug)
 
 #endif
