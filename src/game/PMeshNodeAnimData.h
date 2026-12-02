@@ -26,7 +26,7 @@ public:
     int Load(PPakFile *pFile, ePsx2FileVersion eVersion);
 
     int m_unk0;                      // 0x00
-    PAnim *m_unk4;                   // 0x04
+    PAnim *mpAnim;                   // 0x04
     PArray m_unk8;                   // 0x08 fx trigger records
 };
 

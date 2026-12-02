@@ -80,18 +80,18 @@ int PMeshNodeAnimData::Load(PPakFile *pFile, ePsx2FileVersion eVersion) {
     if (nTag != 4) {
         return 0;
     }
-    if (m_unk4 != 0) {
+    if (mpAnim != 0) {
         CdsAssert("PMeshNodeAnimData.cpp", 0x42, "mpAnim == NULL");
     }
-    m_unk4 = new PAnim;
-    if (m_unk4 == 0) {
+    mpAnim = new PAnim;
+    if (mpAnim == 0) {
         return 0;
     }
-    if (m_unk4->Load(pFile) == 0) {
+    if (mpAnim->Load(pFile) == 0) {
         return 0;
     }
-    if (m_unk4->m_unk4 == 1) {
-        m_unk4->m_unk4 = 0;
+    if (mpAnim->m_unk4 == 1) {
+        mpAnim->m_unk4 = 0;
     }
     if (eVersion >= 0x10001 && LoadFxTriggers(pFile) == 0) {
         return 0;
@@ -101,9 +101,9 @@ int PMeshNodeAnimData::Load(PPakFile *pFile, ePsx2FileVersion eVersion) {
 
 // FUNCTION: 0x001914A0 __dt__17PMeshNodeAnimDataFv
 PMeshNodeAnimData::~PMeshNodeAnimData() {
-    if (m_unk4 != 0) {
-        delete m_unk4;
-        m_unk4 = 0;
+    if (mpAnim != 0) {
+        delete mpAnim;
+        mpAnim = 0;
     }
     DestroyFxTriggers();
 }
@@ -111,5 +111,5 @@ PMeshNodeAnimData::~PMeshNodeAnimData() {
 // FUNCTION: 0x00191530 __ct__17PMeshNodeAnimDataFv
 PMeshNodeAnimData::PMeshNodeAnimData() {
     m_unk0 = 0;
-    m_unk4 = 0;
+    mpAnim = 0;
 }
