@@ -45,7 +45,7 @@ public:
     float m_unk210;             // 0x210 gradient start (B)
     float m_unk214;             // 0x214 gradient start (A)
     float m_unk218;             // 0x218 fog alpha, passed to SetClutFogAlpha
-    PZBufferFog *m_unk21C;      // 0x21C m_FogObj, the PZBufferFog driven by this volume
+    PZBufferFog *m_FogObj;      // 0x21C m_FogObj, the PZBufferFog driven by this volume
 };
 
 #endif

@@ -36,18 +36,18 @@ void Fog::SetEditableVars(char *pSrc) {
     int i;
 
     memcpy(&m_unk1B0, pSrc, 0x6C);
-    m_unk21C = (PZBufferFog *)(gEng + 0x8750);
-    if (m_unk21C == 0) {
+    m_FogObj = (PZBufferFog *)(gEng + 0x8750);
+    if (m_FogObj == 0) {
         CdsAssert("Fog.cpp", 0x34, "m_FogObj");
     }
-    m_unk21C->m_unk17A9 = 1;
+    m_FogObj->m_unk17A9 = 1;
     col[0] = 255.0f * m_unk1B4;
     col[1] = 255.0f * m_unk1B8;
     col[2] = 255.0f * m_unk1BC;
-    m_unk21C->SetColor(col, false, 15.0f);
-    m_unk21C->SetDensity(m_unk1B0, false, 15.0f);
-    m_unk21C->m_unk17AA = m_unk1C4 != 0;
-    m_unk21C->SetClutFogAlpha(m_unk218);
+    m_FogObj->SetColor(col, false, 15.0f);
+    m_FogObj->SetDensity(m_unk1B0, false, 15.0f);
+    m_FogObj->m_unk17AA = m_unk1C4 != 0;
+    m_FogObj->SetClutFogAlpha(m_unk218);
     memset(tbl, 0, 0x400);
 
     r = m_unk208 * 255.0f;
@@ -160,7 +160,7 @@ void Fog::SetEditableVars(char *pSrc) {
     a = 128.0f * m_unk1D4;
     tbl[0x1FF] = FOG_BYTE(a);
 
-    m_unk21C->SetClutFogTable((GsRGBA *)tbl);
+    m_FogObj->SetClutFogTable((GsRGBA *)tbl);
 }
 
 // FUNCTION: 0x001CFC20 Execute__3FogFv
@@ -172,18 +172,18 @@ void Fog::Execute() {
     case 0:
         break;
     case -2:
-        if (m_unk21C == 0) {
+        if (m_FogObj == 0) {
             CdsAssert("Fog.cpp", 0x25, "m_FogObj");
         }
-        m_unk21C->m_unk17A9 = 0;
+        m_FogObj->m_unk17A9 = 0;
         break;
     }
 }
 
 // FUNCTION: 0x001CFCA0 __dt__3FogFv
 Fog::~Fog() {
-    if (m_unk21C != 0) {
-        m_unk21C->m_unk17A9 = 0;
+    if (m_FogObj != 0) {
+        m_FogObj->m_unk17A9 = 0;
     }
 }
 
