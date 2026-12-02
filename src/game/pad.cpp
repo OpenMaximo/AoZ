@@ -1,28 +1,27 @@
 // FLAGS: -str readonly
 #include "pad.h"
 #include "Debug.h"
+#include "MaxEngine.h"
 
 // TODO(header): foreign declarations
-extern "C" void scePad2Init(int);
-extern "C" void scePad2End();
-extern "C" void sceDbcInit();
-extern "C" void sceDbcEnd();
-extern "C" void scePad2DeleteSocket(int);
-extern "C" int scePad2CreateSocket(int *, void *);
-extern "C" void sceVibSetActParam(int, int, void *, int, void *);
-extern "C" int sceOpen(const char *, int);
-extern "C" int sceWrite(int, void *, int);
-extern "C" int sceClose(int);
-extern "C" int printf(const char *fmt, ...);
-// Engine size is unknown; the placeholder keeps gEng out of small data (threshold 8 bytes).
-class Engine { public: char _pad000[0x19A80]; int m_unk19A80; };
-extern Engine gEng;
+extern "C" void scePad2Init(int); // libc/SDK, no game owner
+extern "C" void scePad2End(); // libc/SDK, no game owner
+extern "C" void sceDbcInit(); // libc/SDK, no game owner
+extern "C" void sceDbcEnd(); // libc/SDK, no game owner
+extern "C" void scePad2DeleteSocket(int); // libc/SDK, no game owner
+extern "C" int scePad2CreateSocket(int *, void *); // libc/SDK, no game owner
+extern "C" void sceVibSetActParam(int, int, void *, int, void *); // libc/SDK, no game owner
+extern "C" int sceOpen(const char *, int); // libc/SDK, no game owner
+extern "C" int sceWrite(int, void *, int); // libc/SDK, no game owner
+extern "C" int sceClose(int); // libc/SDK, no game owner
+extern "C" int printf(const char *fmt, ...); // libc/SDK, no game owner
+extern "C" int scePad2GetState(int); // libc/SDK, no game owner
+extern "C" int scePad2GetButtonProfile(int, void *); // libc/SDK, no game owner
+extern "C" int scePad2Read(int, unsigned short *); // libc/SDK, no game owner
+extern "C" unsigned int sceVibGetProfile(int, void *, int); // libc/SDK, no game owner
+extern MaxEngine gEng; // data symbol, tus.tsv maps code only
 // Vibration lookup table, two bytes per entry (16 entries used by SetVibrate). Placeholder size.
-extern unsigned char VibrateTable[0x20];
-extern "C" int scePad2GetState(int);
-extern "C" int scePad2GetButtonProfile(int, void *);
-extern "C" int scePad2Read(int, unsigned short *);
-extern "C" unsigned int sceVibGetProfile(int, void *, int);
+extern unsigned char VibrateTable[0x20]; // data symbol, tus.tsv maps code only
 // Pad profile tables: ActTable$491 holds word pairs, DigitalAnalog$492 holds halfwords.
 
 // FUNCTION: 0x0012CC60 ReadNew__3PadFv
