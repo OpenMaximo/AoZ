@@ -2,18 +2,14 @@
 #define TIMERAPI_H
 
 #include "types.h"
+#include "PList.h"
 
 // Timer node: 0x10 bytes, allocated with __nw(0x10).
 struct TimerNode {
+    TimerNode() : nTime(0), nId(0), nSeq(0) {}
     unsigned long long nTime;
     unsigned int nId;
     int nSeq;
-};
-
-// PList link: data pointer at 0x00, next link at 0x04.
-struct TimerLink {
-    void *pData;
-    TimerLink *pNext;
 };
 
 class EntityManager;
@@ -31,11 +27,7 @@ public:
 
 private:
     int m_unk0;
-    char m_unk4[4];
-    TimerLink *m_unk8;
-    void *m_unkC;
-    TimerLink *m_unk10;
-    char m_unk14[4];
+    PList mList;                // 0x04, head at 0x08, cursor at 0x10
     unsigned long long m_unk18;
     unsigned long long m_unk20;
 };
