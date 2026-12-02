@@ -5,6 +5,9 @@
 #include "PMNode.h"
 #include "PLightManager.h"
 #include "PArray.h"
+#include "PAnim.h"
+#include "PAnimFrame.h"
+#include "PChannel.h"
 
 // TODO(header): foreign declarations left: PObjectDisplayList.h pulls a PGfxEngine.h whose EndDebugRender is not in the same class (stand-ins kept; End* only under PGFXENGINE_EMBED_DISPLAYLIST); free functions, FastMath, vu1*, data and SDK symbols have no usable owner declaration
 extern "C" int Render__18PObjectDisplayListF13eBoxIntersect(PObjectDisplayList *, eBoxIntersect);
@@ -43,33 +46,6 @@ extern "C" void sceVu0CopyMatrix(float (*)[4], float (*)[4]);
 extern "C" void *__ct__6PArrayFv(void *);
 extern "C" void *__ct__9PMeshNodeFR9PMeshNode(void *, void *);
 extern "C" char __vt__6PMNode[];
-// TODO(header): PAnimFrame is the 0x34-byte frame object held at PMNode+0x24; only its vtable slots 0x0C and 0x10 are named here.
-class PAnimFrame {
-public:
-    virtual ~PAnimFrame();
-    virtual void Slot01();
-    virtual int LoadHeader(void *pFile, void *pHeader);
-    virtual void Slot03();
-    virtual signed char IsAnimate();
-    virtual void Slot05();
-    virtual void Slot06();
-    virtual void Slot07();
-    virtual void Slot08();
-    virtual void Slot09();
-    virtual void Slot10();
-    virtual void Slot11();
-    virtual void Slot12();
-    virtual void Slot13();
-    virtual void Slot14();
-    virtual void Slot15();
-    virtual float GetFrameRate();
-    char _pad04[0x22];
-    short m_unk26;
-    short m_unk28;
-};
-extern "C" PAnimFrame *__ct__10PAnimFrameFP5PAnim(PAnimFrame *, PAnim *);
-extern "C" PAnimFrame *__ct__10PAnimFrameFs(PAnimFrame *, short);
-extern "C" PAnim *__ct__5PAnimFv(PAnim *);
 class PMat4;
 class PDisplayList {
 public:
@@ -137,21 +113,6 @@ public:
 class AnimData;
 #include "PArray.h"
 
-// TODO(header): PAnim, PChannel and eAnimType belong to the animation headers. Placeholder shapes; only the names, the FindChannel/AnimateBox signatures and the byte at PAnim+0xA matter here.
-enum eAnimType { eAnimType_Placeholder = 0 };
-class PChannel {
-public:
-    void *AnimateBox(float fTime, unsigned char &bOut);
-    void EvaluateAnim(float fTime, float *pOut, int nA, float fB);
-};
-class PAnim {
-public:
-    PChannel *FindChannel(eAnimType eType);
-    float Animate(float fTime, float fUnused, float (*pMatrix)[4], float *pOut, bool bFlag);
-    char _pad000[0x8];
-    short m_unk8;
-    unsigned char m_unkA;
-};
 
 // TODO(header): PMNode objects carry a vptr at offset 0; this view names the slots SetFrameTime calls on a child.
 class PNodeVirtual {
@@ -1181,7 +1142,7 @@ int PMNode::CalculateMatrix(float fA, PMNode *pNode, float (*pOut)[4][4]) {
 
     sceVu0UnitMatrix(spA0);
     if (m_unk24 != 0 && ((PAnim *)m_unk24)->m_unk8 != 0) {
-        ((PAnim *)m_unk24)->Animate(fA, 0.0f, (float (*)[4])sp60, sp90, false);
+        ((PAnim *)m_unk24)->PAnim::Animate(fA, 0.0f, (float (*)[4])sp60, sp90, false);
         bAnim = ((PAnim *)m_unk24)->m_unkA;
         if (bAnim & 1) {
             if (m_unk04 == 3) {
@@ -2080,10 +2041,7 @@ void PMNode::AttachAnim(PAnim *pAnim, bool bFlag) {
     }
     DestroyAnim();
     if (bFlag) {
-        pFrame = (PAnimFrame *)__nw__FUi(0x34);
-        if (pFrame != 0) {
-            pFrame = __ct__10PAnimFrameFP5PAnim(pFrame, pAnim);
-        }
+        pFrame = new PAnimFrame(pAnim);
         m_unk24 = pFrame;
         if (m_unk24 == 0) {
             CdsAssert("PMNode.cpp", 0x113, "mpAnim");
@@ -2115,22 +2073,16 @@ int PMNode::LoadAnim(PPakFile *pFile) {
         CdsAssert("PMNode.cpp", 0xFA, "aHeader.uNumChannels <= CHANNEL_MAX");
     }
     if (aHeader.uFlags == 0 && aHeader.uA > 1) {
-        pObj = (PAnimFrame *)__nw__FUi(0x34);
-        if (pObj != 0) {
-            pObj = __ct__10PAnimFrameFs(pObj, 0);
-        }
+        pObj = new PAnimFrame((short)0);
         m_unk24 = pObj;
     } else {
-        pObj = (PAnimFrame *)__nw__FUi(0x20);
-        if (pObj != 0) {
-            pObj = (PAnimFrame *)__ct__5PAnimFv((PAnim *)pObj);
-        }
+        pObj = (PAnimFrame *)new PAnim();
         m_unk24 = pObj;
     }
     if (m_unk24 == 0) {
         CdsAssert("PMNode.cpp", 0x102, "mpAnim");
     }
-    return ((PAnimFrame *)m_unk24)->LoadHeader(pFile, &aHeader);
+    return ((PAnimFrame *)m_unk24)->Load(pFile, (tagMeshNodeAnimationHeader *)&aHeader);
 }
 
 // FUNCTION: 0x00195D30 DestroyAnim__6PMNodeFv
