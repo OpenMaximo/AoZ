@@ -14,12 +14,11 @@
 #include "WaypointManager.h"
 
 // TODO(header): foreign declarations
-// Left mangled: EntityManager.h (33 includers) lacks GetAllActiveApparitionsInRadius, EntityBaseClass.h lacks PlingInnocent/mTempArray/mbHard/CreateHitMarkFx signatures, MathAPI Distance/GetAngleYToPoint are non-static there; gEng/gInterface are data; HudBossMeter/FontManager have no header.
+// Left mangled: EntityManager.h (33 includers) lacks GetAllActiveApparitionsInRadius, EntityBaseClass.h lacks PlingInnocent/mTempArray/mbHard/CreateHitMarkFx signatures, MathAPI::GetAngleYToPoint is not in this pass; gEng/gInterface are data; HudBossMeter/FontManager have no header.
 class EntityBaseClass;
 class EntityManager;
 class PArray;
 class MathAPI;
-extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(float (*)[4], float (*)[4]);
 // Apparition scratch list used by GetAllActiveApparitionsInRadius (same layout as Innocent.cpp).
 struct TempApparitionArray { int m_count; int m_unk04; unsigned int *m_pData; char _pad0C[4]; };
 extern TempApparitionArray mTempArray__15EntityBaseClass;
@@ -37,7 +36,6 @@ extern unsigned char Tinker_Attack2Seq[0x10];
 extern "C" void PlingInnocent__15EntityBaseClassFv(void *pThis);
 extern "C" void DisplayString__11FontManagerFiiib(void *pThis, int nId, int nA, int nB, bool bFlag);
 extern int InnocentDialogID[256];
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*arg0)[4], float (*arg1)[4]);
 extern char *mPlayerAPI__13EntityManager;
 extern unsigned char Manda_AttackSeq[0x10];
 extern unsigned char Baron_WalkSeq[0x10];
@@ -92,10 +90,8 @@ extern "C" int MathAPI::RandomIntRange(int nMin, int nMax);
 extern "C" float MathAPI::RandomFloatRange(float fMin, float fMax);
 extern "C" float Round180__Ff(float);
 extern "C" int ReadApparitionData__15EntityBaseClassFiUi(void *pThis, int nMode, unsigned int nId);
-extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(EntityBaseClass *pEntity, float (*pPos)[4]);
 extern "C" float FastMath_Fabs__Ff(float f);
 extern "C" void memcpy(void *, const void *, unsigned int);
-extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *pThis, float *pOut);
 extern "C" float MathAPI::GetAngleBetweenVectors(float *pA, float *pB);
 extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pThis, float (*pPos)[4]);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
@@ -498,7 +494,7 @@ int Tinker::GetClosestWaypoint(float (&pos)[4], bool bFlag) {
             p[2] = wp[2];
             if (bFlag) {
                 unsigned char bNear;
-                bNear = FastMath_Fabs__Ff(GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f((EntityBaseClass *)this, &p)) <= 90.0f;
+                bNear = FastMath_Fabs__Ff(MathAPI::GetRelAngleYToPoint((EntityBaseClass *)this, &p)) <= 90.0f;
                 if (!bNear) {
                     continue;
                 }
@@ -509,7 +505,7 @@ int Tinker::GetClosestWaypoint(float (&pos)[4], bool bFlag) {
             } else {
                 pTarget = (float (*)[4])m_unk190;
             }
-            d = DistanceXZ__7MathAPIFPA4_fPA4_f(pTarget, &p);
+            d = MathAPI::DistanceXZ(pTarget, &p);
             if (d < fBest) {
                 *(u_long128 *)pos = *(u_long128 *)p;
                 fBest = d;
@@ -555,7 +551,7 @@ int Tinker::GetNextPosition(float (&pos)[4]) {
             } else {
                 pTarget = (float (*)[4])m_unk190;
             }
-            if (DistanceXZ__7MathAPIFPA4_fPA4_f(pTarget, &pos) > 1.0f) {
+            if (MathAPI::DistanceXZ(pTarget, &pos) > 1.0f) {
                 return 1;
             }
         }
@@ -602,8 +598,8 @@ int Tinker::IsStalled(float fDist, float (*arg1)[4]) {
     } else {
         pTarget = (float (*)[4])m_unk190;
     }
-    d1 = DistanceXZ__7MathAPIFPA4_fPA4_f((float (*)[4])m_unk250, arg1);
-    d2 = DistanceXZ__7MathAPIFPA4_fPA4_f(pTarget, arg1);
+    d1 = MathAPI::DistanceXZ((float (*)[4])m_unk250, arg1);
+    d2 = MathAPI::DistanceXZ(pTarget, arg1);
     return ((d1 - d2) <= fDist) ? 1 : 0;
 }
 
@@ -623,10 +619,10 @@ int Tinker::MoveTo(float (*arg0)[4], float arg1) {
     nFlags = 0;
     pPath = *(char **)((char *)m_unk38 + 0xE4);
     *(u_long128 *)pos = *(u_long128 *)arg0;
-    f20 = DistanceXZ__7MathAPIFPA4_fPA4_f((float (*)[4])pos, (m_unk3C != 0) ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190));
+    f20 = MathAPI::DistanceXZ((float (*)[4])pos, (m_unk3C != 0) ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190));
     if (pPath != 0) {
         *(u_long128 *)path = *(u_long128 *)(pPath + 0x10);
-        GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, fwd);
+        MathAPI::GetForwardVector((EntityBaseClass *)this, fwd);
         sceVu0SubVector(dir, pos, (float *)((m_unk3C != 0) ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190)));
         sceVu0Normalize(fwd, fwd);
         sceVu0Normalize(path, path);
@@ -699,7 +695,7 @@ void *Tinker::FindClosestEnemy(float (*pBox)[4], EntityBaseClass::LoadClass eLoa
         pApp = (EntityBaseClass *)EntityBaseClass::mpEntMgr->GetPtrToApparition(nHandle);
         if (pApp != 0 && pApp->m_unk163 != 6 && pApp->m_unk3C != 0) {
             pPos = (pApp->m_unk3C != 0) ? (float (*)[4])(pApp->m_unk3C + 0x80) : (float (*)[4])((char *)pApp + 0x190);
-            fDist = DistanceXZ__7MathAPIFPA4_fPA4_f(pBox, pPos);
+            fDist = MathAPI::DistanceXZ(pBox, pPos);
             if (fDist < fNearest) {
                 fSecond = fNearest;
                 pSecond = pNearestApparition;
@@ -1114,7 +1110,7 @@ void Tinker::Execute() {
             if (pTrack != 0) {
                 pBox = pTrack + 0x80;
             }
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pBox, (float (*)[4])&m_unk240) < m_unk1CC) {
+            if (MathAPI::Distance((float (*)[4])pBox, (float (*)[4])&m_unk240) < m_unk1CC) {
                 EnableSleep(false, false);
                 ActivateAttackingEnemies();
                 return;
@@ -1341,7 +1337,7 @@ void Tinker::Execute() {
                 float (*pAppBox2)[4] = (pApp->m_unk3C != 0) ? (float (*)[4])(pApp->m_unk3C + 0x80) : (float (*)[4])((char *)pApp + 0x190);
                 RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pAppBox2), 0.04f);
                 float (*pSelfBox)[4] = (m_unk3C != 0) ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190);
-                if (Distance__7MathAPIFPA4_fPA4_f(pSelfBox, pAppBox2) <= 6.0f) {
+                if (MathAPI::Distance(pSelfBox, pAppBox2) <= 6.0f) {
                     nOk = 0;
                 }
             }
