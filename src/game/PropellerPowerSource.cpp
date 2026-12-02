@@ -4,6 +4,8 @@
 #include "PropellerPowerSource.h"
 #include "PMNode.h"
 #include "CameraAPI.h"
+#include "Camera.h"
+#include "EntityManager.h"
 
 // TODO(header): foreign declarations
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
@@ -11,13 +13,9 @@ class PParticleSystem;
 extern unsigned char gEng[];
 extern unsigned char gGfxEng[];
 extern char mCameraAPI__13EntityManager;
-extern "C" void SpawnPickups__15EntityBaseClassFiiPA4_fb(EntityBaseClass *pSelf, int nA, int nB, float (*pTable)[4], bool bFlag);
-extern "C" void *InstanceIsValid__15EntityBaseClassFUi(unsigned int nId);
+extern "C" void *EntityBaseClass::InstanceIsValid(unsigned int nId);
 extern "C" void HalfDestroy__15PropellerEngineFv(void *pEngine);
 extern "C" void Destroy__15PropellerEngineFv(void *pEngine);
-extern "C" void TriggerBGAnim__15EntityBaseClassFUiibUi(EntityBaseClass *pSelf, unsigned int nA, int nB, bool bC, unsigned int nD);
-extern "C" void StartCutCamera__6CameraFUib(void *pCam, unsigned int nA, bool bB);
-extern "C" void *GetPtrToInstance__13EntityManagerFUi(void *pMgr, unsigned int nId);
 extern unsigned int Engine_IdleSeq[15];
 extern unsigned int HitSequences[5];
 extern unsigned char gInterface[0xA60];
@@ -114,7 +112,7 @@ int PropellerPowerSource::OnHitEvent(EntityBaseClass *pOther, int nA, unsigned i
         if (bType3) {
             m_unk1D8 += nA;
             if (m_unk1D8 >= 0x12C) {
-                SpawnPickups__15EntityBaseClassFiiPA4_fb(this, 4, 1, 0, 1);
+                SpawnPickups(4, 1, 0, 1);
                 m_unk1D8 = 0;
             }
         }
@@ -160,7 +158,7 @@ void PropellerPowerSource::Execute() {
                     ((PMNode *)m_unk3C)->DisableAllHitBox();
                     if (nS1 == 2) {
                         if (m_unk1B0 != 0) {
-                            void *pEngine = InstanceIsValid__15EntityBaseClassFUi(m_unk1B0);
+                            void *pEngine = EntityBaseClass::InstanceIsValid(m_unk1B0);
                             if (pEngine != 0) {
                                 HalfDestroy__15PropellerEngineFv(pEngine);
                             }
@@ -174,18 +172,18 @@ void PropellerPowerSource::Execute() {
                         WriteApparitionData(0, 1, 0U);
                         WriteApparitionData(1, -3, 0U);
                         if (m_unk1B4 != 0) {
-                            TriggerBGAnim__15EntityBaseClassFUiibUi(this, m_unk1B4, -1, 0, 0);
+                            TriggerBGAnim(m_unk1B4, -1, 0, 0);
                         }
                         if (m_unk1B8 != 0) {
-                            TriggerBGAnim__15EntityBaseClassFUiibUi(this, -1, m_unk1B8, 0, 0);
+                            TriggerBGAnim(-1, m_unk1B8, 0, 0);
                         }
                         if (m_unk1C0 != 0) {
-                            StartCutCamera__6CameraFUib(gEng + 0x19760, m_unk1C0, m_unk1C8 != 0);
+                            ((Camera *)(gEng + 0x19760))->StartCutCamera(m_unk1C0, m_unk1C8 != 0);
                             *(short *)(gInterface + 0x414) = 0x1E;
                             *(int *)(gInterface + 0x1C0) &= ~0xE;
                         }
                         if (m_unk1B0 != 0) {
-                            void *pEngine = InstanceIsValid__15EntityBaseClassFUi(m_unk1B0);
+                            void *pEngine = EntityBaseClass::InstanceIsValid(m_unk1B0);
                             if (pEngine != 0) {
                                 Destroy__15PropellerEngineFv(pEngine);
                             }
@@ -194,7 +192,7 @@ void PropellerPowerSource::Execute() {
                             ((CameraAPI *)&mCameraAPI__13EntityManager)->ShakeScreen(0.0f, 2.0f, 6.0f, 0);
                         }
                         if (m_unk1C4 != 0) {
-                            void *pInst = GetPtrToInstance__13EntityManagerFUi(gEng + 0x137E0, m_unk1C4);
+                            void *pInst = ((EntityManager *)(gEng + 0x137E0))->GetPtrToInstance(m_unk1C4);
                             if (pInst != 0) {
                                 *((unsigned char *)pInst + 0x1A) = 1;
                             }
