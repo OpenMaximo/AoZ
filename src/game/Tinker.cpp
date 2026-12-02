@@ -24,7 +24,6 @@ extern TempApparitionArray mTempArray__15EntityBaseClass;
 // The second argument is not set by the caller; the original leaves a1 untouched.
 // The game's assert evaluates the condition at runtime, so assert(!"msg") keeps the literal-address test.
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("Tinker.cpp", line, #cond))
-extern EntityManager *mpEntMgr__15EntityBaseClass;
 extern "C" int GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(EntityManager *pThis, int eLoadClass, PArray *pArray, float (*pBox)[4], float fRadius, int nFlags, bool bFlagA, bool bFlagB);
 extern unsigned char gInterface[0xA60];
 extern unsigned char gEng[0x19B90];
@@ -492,7 +491,7 @@ int Tinker::GetClosestWaypoint(float (&pos)[4], bool bFlag) {
         bLast = 0;
         fBest = 99999.0f;
         for (i = 0; i < m_unk2C8; i++) {
-            wp = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)mpEntMgr__15EntityBaseClass + 0x30, (tagWaypointGroup *)m_unk2A8, i, bWpFlag);
+            wp = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)EntityBaseClass::mpEntMgr + 0x30, (tagWaypointGroup *)m_unk2A8, i, bWpFlag);
             if (i == m_unk2C4 || IsBadWaypoint(i)) {
                 continue;
             }
@@ -539,7 +538,7 @@ int Tinker::GetNextPosition(float (&pos)[4]) {
     if (pGroup != 0) {
         if (m_unk2CC < m_unk2C8) {
             unsigned char bPrimary;
-            float *pWp = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)mpEntMgr__15EntityBaseClass + 0x30, pGroup, m_unk2CC, bPrimary);
+            float *pWp = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)EntityBaseClass::mpEntMgr + 0x30, pGroup, m_unk2CC, bPrimary);
             pos[0] = pWp[0];
             pos[1] = pWp[1];
             pos[2] = pWp[2];
@@ -547,7 +546,7 @@ int Tinker::GetNextPosition(float (&pos)[4]) {
             return 1;
         }
         unsigned char bFlag;
-        float *pWp = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)mpEntMgr__15EntityBaseClass + 0x30, pGroup, m_unk2C8 - 1, bFlag);
+        float *pWp = GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc((char *)EntityBaseClass::mpEntMgr + 0x30, pGroup, m_unk2C8 - 1, bFlag);
         if (bFlag) {
             pos[0] = pWp[0];
             pos[1] = pWp[1];
@@ -691,7 +690,7 @@ void *Tinker::FindClosestEnemy(float (*pBox)[4], EntityBaseClass::LoadClass eLoa
         mTempArray__15EntityBaseClass.m_count = 0;
         mTempArray__15EntityBaseClass.m_unk04 = 0;
     }
-    GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(mpEntMgr__15EntityBaseClass, eLoadClass, (PArray *)&mTempArray__15EntityBaseClass, pBox, m_unk1D0[3], nFlags, true, false);
+    GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(EntityBaseClass::mpEntMgr, eLoadClass, (PArray *)&mTempArray__15EntityBaseClass, pBox, m_unk1D0[3], nFlags, true, false);
     mTempArray__15EntityBaseClass.m_unk04 = 0;
     fNearest = 99999.0f;
     fSecond = 99999.0f;
@@ -719,7 +718,7 @@ void *Tinker::FindClosestEnemy(float (*pBox)[4], EntityBaseClass::LoadClass eLoa
     }
     if (pSecond != 0) {
         CDS_ASSERT(0x91B, pNearestApparition);
-        if (pNearestApparition->m_unk04 == *(int *)((char *)*(void **)((char *)mpEntMgr__15EntityBaseClass + 0x505C) + 0x1CC) || pNearestApparition->m_unk04 == m_unk2E8) {
+        if (pNearestApparition->m_unk04 == *(int *)((char *)*(void **)((char *)EntityBaseClass::mpEntMgr + 0x505C) + 0x1CC) || pNearestApparition->m_unk04 == m_unk2E8) {
             pNearestApparition = pSecond;
         }
     }
@@ -748,7 +747,7 @@ int Tinker::EnemiesInCheckRadius() {
     box[1] = m_unk1D0[1];
     box[2] = m_unk1D0[2];
     *pLast = m_unk1D0[3];
-    return GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(mpEntMgr__15EntityBaseClass, 3, 0, &box, *pLast, 0, true, false);
+    return GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(EntityBaseClass::mpEntMgr, 3, 0, &box, *pLast, 0, true, false);
 }
 
 // FUNCTION: 0x00209F10 ActivateAttackingEnemies__6TinkerFv
@@ -931,7 +930,7 @@ int Tinker::OnHitEvent(EntityBaseClass *pOther, int arg1, unsigned int arg2, uns
     if (nPrevState == 3 || nPrevState == 4) {
         return 5;
     }
-    if (*(int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058) != 0) {
+    if (*(int *)((char *)EntityBaseClass::mpEntMgr + 0x5058) != 0) {
         return 5;
     }
     FaceHitDirection(pOther);
@@ -950,7 +949,7 @@ int Tinker::OnHitEvent(EntityBaseClass *pOther, int arg1, unsigned int arg2, uns
     } else {
         SetState(4);
         if (bFlag) {
-            *(unsigned char *)(*(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C) + 0x26D) = 1;
+            *(unsigned char *)(*(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C) + 0x26D) = 1;
         }
     }
     return 1;
@@ -961,7 +960,7 @@ void Tinker::OnTouchEvent(EntityBaseClass *pOther) {
     if (((TinkerVirtual *)this)->Slot13() == 0) {
         return;
     }
-    switch (*(int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058)) {
+    switch (*(int *)((char *)EntityBaseClass::mpEntMgr + 0x5058)) {
     case 0:
         switch (m_unk1B4) {
         case 0:
@@ -992,7 +991,7 @@ void Tinker::OnDestroyEvent() {
 // DRAFT: 0x0020A6C0 Execute__6TinkerFv
 // note: all cases transcribed and compiling, DIFF 1637 (size 0x18A4 vs 0x1A90, frame 0x80 vs 0x140); the 14/3/4/19 additions raised it from 1480; case 20 sits before 13 here, not in draft order.
 void Tinker::Execute() {
-    if ((m_unk20 >= 0) && (*(int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058) == 0)) {
+    if ((m_unk20 >= 0) && (*(int *)((char *)EntityBaseClass::mpEntMgr + 0x5058) == 0)) {
         FootstepSound();
         if ((m_unk1B0 == 1) && (m_unk22C == 0) && (m_unk284 == 0)) {
             unsigned int nSound = 0;
@@ -1053,7 +1052,7 @@ void Tinker::Execute() {
             m_unk28C = EntityManager::mTimerAPI.CreateTimer(m_unk04, 2, 1);
         }
         if (m_unk1BC >= 0) {
-            m_unk2A8 = GetWaypointGroupInfo__15WaypointManagerFUi((char *)mpEntMgr__15EntityBaseClass + 0x30, (unsigned int)m_unk1BC);
+            m_unk2A8 = GetWaypointGroupInfo__15WaypointManagerFUi((char *)EntityBaseClass::mpEntMgr + 0x30, (unsigned int)m_unk1BC);
             if (m_unk2A8 == 0) {
                 char sMsg[0x40];
                 sprintf(sMsg, "Tinker refers to bad waypoint group ( group id = %d )", m_unk1BC);
@@ -1443,7 +1442,7 @@ void Tinker::Execute() {
             m_unk278 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 2, 0);
         }
         FacePlayer(0.04f);
-        if (m_unk2F4 != 0 && *(int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058) == 0) {
+        if (m_unk2F4 != 0 && *(int *)((char *)EntityBaseClass::mpEntMgr + 0x5058) == 0) {
             float (*pBox2)[4] = (m_unk3C != 0) ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190);
             if (FindClosestEnemy(pBox2, (EntityBaseClass::LoadClass)3, 0) != 0) {
                 SetState((m_unk1B4 != 0) ? 0x11 : 5);
@@ -1474,7 +1473,7 @@ void Tinker::Execute() {
             EnableSleep(1, 0);
         }
         PlingInnocent__15EntityBaseClassFv(this);
-        if (m_unk2F4 != 0 && *(int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058) == 0) {
+        if (m_unk2F4 != 0 && *(int *)((char *)EntityBaseClass::mpEntMgr + 0x5058) == 0) {
             float (*pBox)[4] = (m_unk3C != 0) ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190);
             if (FindClosestEnemy(pBox, (EntityBaseClass::LoadClass)3, 0) != 0) {
                 SetState((m_unk1B4 != 0) ? 0x11 : 5);
@@ -1493,7 +1492,7 @@ void Tinker::Execute() {
                 if (nDialog < 0x100U) {
                     DisplayString__11FontManagerFiiib(gInterface + 0x80, InnocentDialogID[nDialog], -1, 0, false);
                 }
-                *(unsigned char *)(*(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C) + 0x335) &= ~4;
+                *(unsigned char *)(*(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C) + 0x335) &= ~4;
             }
         }
         if (m_unk160 == 0) {
@@ -1544,7 +1543,7 @@ void Tinker::Execute() {
                 }
             }
             if (m_unk2C1 != 0) {
-                *(unsigned char *)(*(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C) + 0x335) &= ~4;
+                *(unsigned char *)(*(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C) + 0x335) &= ~4;
             }
         }
         FacePlayer(0.04f);
@@ -1583,7 +1582,7 @@ void Tinker::Execute() {
             if (m_unk1B0 == 0) {
                 WriteApparitionData(1, -3, 0U);
             }
-            *(unsigned char *)(*(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C) + 0x335) &= ~4;
+            *(unsigned char *)(*(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C) + 0x335) &= ~4;
             m_unk2C1 = 1;
         }
         if (m_unk160 == 0) {
@@ -1596,7 +1595,7 @@ void Tinker::Execute() {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
             PlaySequence(GetAnimSequence(m_unk20));
         }
-        if (*(int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058) == 0) {
+        if (*(int *)((char *)EntityBaseClass::mpEntMgr + 0x5058) == 0) {
             SetState(0xA);
             return;
         }
