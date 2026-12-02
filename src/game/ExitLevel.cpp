@@ -94,16 +94,16 @@ void ExitLevel::Execute()
     case -1:
         SetState__15EntityBaseClassFi(this, 0);
         EnableSleep__15EntityBaseClassFbb(this, false, false);
-        ((m_unk1B8 < 4) ? (void)0 : CdsAssert("ExitLevel.cpp", 0x2F, "mEVars.miExitType < EXIT_MAX"));
+        ((miExitType < 4) ? (void)0 : CdsAssert("ExitLevel.cpp", 0x2F, "mEVars.miExitType < EXIT_MAX"));
         m_unk1C0 = m_unk190;
         m_unk1B4 = 0;
         m_unk1D4 = 0;
         m_unk1E0 = 0.0f;
-        m_unk1DC = (m_unk1B8 == 2) ? 0xF0 : 0;
+        m_unk1DC = (miExitType == 2) ? 0xF0 : 0;
         return;
     case 0:
         fRadius = m_unk1B0;
-        switch (m_unk1B8) {
+        switch (miExitType) {
         case 3:
         case 0:
             pPlayer = *(char **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
@@ -244,7 +244,7 @@ block_67:
         }
         break;
     case 3:
-        if (m_unk1B8 == 2) {
+        if (miExitType == 2) {
             DisplayTime0(m_unk1DC, m_unk1E0);
         }
         t = m_unk1D0;
@@ -269,7 +269,7 @@ block_67:
         pFont->RemoveAll(true);
         t = m_unk1BC;
         if (t >= 0) {
-            if (m_unk1B8 == 3) {
+            if (miExitType == 3) {
                 pNode = FindAnimNode__6PMNodeFUi(*(void **)gEng, 0x1F3);
                 if (pNode != 0) {
                     TriggerSystemSound__6PSoundFUiUiP6PMNode(gSound, 0x1F3, *(unsigned int *)((char *)pNode + 0xE8), pNode);
