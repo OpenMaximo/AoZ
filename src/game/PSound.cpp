@@ -763,8 +763,7 @@ int PSound::ProcessTriglets() {
     return 0;
 }
 
-// DRAFT: 0x001A4D80 PointInEnclosure__6PSoundFPfP16tagBOX_OR_SPHEREP14tagVuMatrixBox17EnumEnclosureType
-// note: DIFF 2; bool return (callers mask it with & 0xFF) fixed the daddiu 1. Argument setup for the matrix call places the this adjust before jal, original in its delay slot. Tried: bool nRet with direct return (DIFF 4), function-scope bool and masked bool (4+), bool bIn inside sphere branch with unmasked else (DIFF 14), bool temporary and local MathAPI receiver (no change). Under bool: member-array, & member, uint this, MathAPI local, arg locals and casts (2), direct return in the else (13).; also tried & 0xFF on the call, float*/tagFLOAT3D*/tagVuMatrixBox* locals, third-arg cast (2-13); heavy pass: free 4-arg call with the member as first arg, function-scope pPos local, pPoint reassigned, &p[0], temps in arg order, static inline helpers (this or MathAPI* param), base-class and member-object overlays, MathAPI& reference (all 2), swapped branches (24), function-scope MathAPI* (29), switch (32); sizescan +0..64 gains nothing
+// FUNCTION: 0x001A4D80 PointInEnclosure__6PSoundFPfP16tagBOX_OR_SPHEREP14tagVuMatrixBox17EnumEnclosureType
 bool PSound::PointInEnclosure(float *pPoint, tagBOX_OR_SPHERE *pBox, tagVuMatrixBox *pMatrix, EnumEnclosureType eType) {
     float vDiff[4];
     float vCenter[4];
