@@ -6,6 +6,7 @@
 #include "PHashTable.h"
 #include "PList.h"
 #include "WaypointManager.h"
+#include "CEifInstance.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -354,19 +355,6 @@ extern "C" void Animate__9EffectAPIFf(EffectAPI *pApi, float arg0);
 extern "C" int Render__9EffectAPIFP13PLightManager(EffectAPI *pApi, PLightManager *arg0);
 extern EffectAPI mEffectAPI__13EntityManager;
 extern char gGfxEng[1504384];
-
-class CEifInstance {
-public:
-    int GetEntityID();
-    int GetInstanceID();
-    int GetFlags();
-    int GetNumEditVars();
-    char *GetInstanceName();
-    void SetStartPosition(float arg0, float arg1, float arg2);
-    void GetStartPosition(float &arg0, float &arg1, float &arg2);
-    void GetStartOrientation(float &arg0, float &arg1, float &arg2);
-    void *GetEditVarData(int arg0);
-};
 
 class CEifInstanceGroup {
 public:
