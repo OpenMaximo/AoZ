@@ -1,14 +1,11 @@
 // FLAGS: -str readonly
 #include "PSTAnimChannel.h"
+#include "PPakFile.h"
 #include "Debug.h"
 #include "types.h"
 
 // TODO(header): foreign declarations
-extern "C" void *memcpy(void *, const void *, unsigned int);
-class PCDFile {
-public:
-    int Read(void *pBuf, unsigned int nSize);
-};
+extern "C" void *memcpy(void *, const void *, unsigned int); // libc
 
 // DRAFT: 0x0019A2D0 GetNumFrames__14PSTAnimChannelFv
 // note: 3 words: mpKeyFrameTable[muNumKeyFrames - 1] with an unsigned index local; the original folds the -1 into the table base (addiu -8 on the table) where ours subtracts 1 from the count. Tried direct, pointer, base-minus-one, p--, (q-1)->, char* arithmetic and int-arithmetic indexing (5-8; every -1-on-base form folds -8 into the lwc1 offset), raw member reads (4-5), local declaration order (3), table-first local (3-8), inline accessors taking this/table with the -1 inside or outside (3-8), Prev() helper (8), raw unsigned arithmetic (5), int/short index locals (3/10), (int) cast, `+ -1`, `(t + n)[-1]`, `- 1U` (8/8/8/3), t--/t[n], (t+n)[-1] locals, end-pointer[-1], float*-2 base, long index, `l = t - 1; l += n`, `t -= 1; t += n`, `n = n - 1; *(t + n)` (all 3-10; best stay 3).
@@ -57,7 +54,7 @@ int PSTAnimChannel::Load(PPakFile *poFile) {
         CdsAssert("PSTAnimChannel.cpp", 0x2B, "poFile");
     }
     int aHeader[4];
-    if (((PCDFile *)poFile)->Read(aHeader, 0x10) != 0x10) {
+    if (poFile->Read(aHeader, 0x10) != 0x10) {
         return 0;
     }
     if (aHeader[0] == 0) {
@@ -69,7 +66,7 @@ int PSTAnimChannel::Load(PPakFile *poFile) {
         return 0;
     }
     unsigned int nBytes = aHeader[0] * 8;
-    if ((int)nBytes != ((PCDFile *)poFile)->Read(mpKeyFrameTable, nBytes)) {
+    if ((int)nBytes != poFile->Read(mpKeyFrameTable, nBytes)) {
         delete[] mpKeyFrameTable;
         mpKeyFrameTable = 0;
         return 0;

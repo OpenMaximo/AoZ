@@ -10,8 +10,8 @@ class PSTAnim {
 public:
     PSTAnim();
     void Animate(float fTime, bool bFlag);
-    int Load(PPakFile *pFile);
-    void Clone(PSTAnim *pSrc);
+    int Load(PPakFile *poFile);
+    void Clone(PSTAnim *poSource);
 
     unsigned char m_unk0;
     unsigned char m_unk1;
