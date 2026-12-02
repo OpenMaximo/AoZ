@@ -283,10 +283,10 @@ void Pickup::Execute() {
                 return;
             }
             this->m_unk10C &= 0xF8FFFFFF;
-            if (this->m_unk1F8 >= 0x27) {
+            if (this->m_iPickupTypeFromParent >= 0x27) {
                 CdsAssert("Pickup.cpp", 0x554, "m_iPickupTypeFromParent < PICKUP_MAX");
             }
-            rec = this->m_unk1F8 * 24;
+            rec = this->m_iPickupTypeFromParent * 24;
             *(unsigned int *)((char *)this->m_unk38 + 0x10C) = *(unsigned int *)(PickUpData + rec + 0x10);
             if (this->m_unk1EE != 0) {
                 pPlayer = *(void **)((char *)mpEntMgr__15EntityBaseClass + 0x505C);
@@ -329,7 +329,7 @@ void Pickup::Execute() {
             this->m_unk10C |= 0x05000000;
             this->m_unk104 = 0x3F333333;
             this->m_unk108 = 0x3F333333;
-            this->m_unk1B0 = this->m_unk1F8;
+            this->m_unk1B0 = this->m_iPickupTypeFromParent;
             ((EntityBaseClass *)this)->SetState(1);
         }
         break;
@@ -379,14 +379,14 @@ int Pickup::SetAbilityType(int arg0) {
 }
 
 // FUNCTION: 0x0019F120 GetPickupData__6PickupFi
-void *Pickup::GetPickupData(int arg0) {
-    if (arg0 < 0) {
+void *Pickup::GetPickupData(int iType) {
+    if (iType < 0) {
         CdsAssert("Pickup.cpp", 0x16E, "iType >= 0");
     }
-    if (arg0 >= 0x27) {
+    if (iType >= 0x27) {
         CdsAssert("Pickup.cpp", 0x16F, "iType < PICKUP_MAX");
     }
-    return &PickUpData[arg0 * 24];
+    return &PickUpData[iType * 24];
 }
 
 // FUNCTION: 0x0019F1A0 GetVarType__6PickupFi

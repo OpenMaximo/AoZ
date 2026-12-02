@@ -70,7 +70,7 @@ public:
     unsigned char m_unk1EF;         // 0x1EF set by Execute
     int m_unk1F0;                   // 0x1F0 cleared by the ctor
     void *m_unk1F4;                 // 0x1F4 apparition found by ApparitionIsValid in Execute
-    int m_unk1F8;                   // 0x1F8 ability index used by Execute case 4
+    int m_iPickupTypeFromParent;    // 0x1F8 ability index used by Execute case 4
     char _pad1FC[0x200 - 0x1FC];
     int m_unk200;                   // 0x200 cleared by the ctor
     char _pad204[0x20A - 0x204];
