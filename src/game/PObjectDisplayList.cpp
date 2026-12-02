@@ -101,17 +101,17 @@ int PObjectDisplayList::CreateDisplayList() {
     unsigned int count;
 
     gPDynamicBuffer.Open();
-    if (m_unk8 != 0) {
-        gPDynamicBuffer.WriteDmaCntTag(((PMNode *)m_unk8)->m_unk4 * 5, 0x10000000, 0);
-        ((PMNode *)m_unk8)->m_unk8 = gPDynamicBuffer.WriteGhostData(((PMNode *)m_unk8)->m_unk4 * 5);
+    if (mpSharedMeshInfo != 0) {
+        gPDynamicBuffer.WriteDmaCntTag(((PMNode *)mpSharedMeshInfo)->m_unk4 * 5, 0x10000000, 0);
+        ((PMNode *)mpSharedMeshInfo)->m_unk8 = gPDynamicBuffer.WriteGhostData(((PMNode *)mpSharedMeshInfo)->m_unk4 * 5);
         gPDynamicBuffer.WriteMatrix((PMat4 *)gUnitMatrix, 0x336);
-        ((PMNode *)m_unk8)->m_unkC = gPDynamicBuffer.WriteDmaCntTag(0, 0, 0);
-        for (i = 0; i < m_unk20; i++) {
+        ((PMNode *)mpSharedMeshInfo)->m_unkC = gPDynamicBuffer.WriteDmaCntTag(0, 0, 0);
+        for (i = 0; i < miNumShaders; i++) {
             shader = m_apoShaders[i];
             if (shader != 0) {
-                gPDynamicBuffer.WriteShader(shader, (bool *)m_unk1E0, (int *)((char *)m_unk8 + i * 0x10 + 0x10), true);
-                for (j = 0; j < (int)(((((PMesh *)((PMNode *)m_unk8)->m_unkD0)->m_unk4 - ((PMesh *)((PMNode *)m_unk8)->m_unkD0)->m_unk8)) & 0xFFFF); j++) {
-                    mesh = (PMesh *)((PMNode *)m_unk8)->m_unkD0;
+                gPDynamicBuffer.WriteShader(shader, (bool *)m_unk1E0, (int *)((char *)mpSharedMeshInfo + i * 0x10 + 0x10), true);
+                for (j = 0; j < (int)(((((PMesh *)((PMNode *)mpSharedMeshInfo)->m_unkD0)->m_unk4 - ((PMesh *)((PMNode *)mpSharedMeshInfo)->m_unkD0)->m_unk8)) & 0xFFFF); j++) {
+                    mesh = (PMesh *)((PMNode *)mpSharedMeshInfo)->m_unkD0;
                     apFragment = (j < mesh->m_unk4) ? (PFragment *)((char *)mesh->m_unk0 + j * 0x90) : 0;
                     CDS_ASSERT(0x2F7, apFragment);
                     if (apFragment->m_unk18 == shader->m_unkC) {
@@ -123,7 +123,7 @@ int PObjectDisplayList::CreateDisplayList() {
         }
     }
     if ((&m_unkC)->m_unk0 != 0) {
-        for (k = 0; k < m_unk20; k++) {
+        for (k = 0; k < miNumShaders; k++) {
             shader = m_apoShaders[k];
             if (shader != 0) {
                 gPDynamicBuffer.WriteShader(shader, (bool *)m_unk1E0, (int *)((char *)this + 0x24 + k * 0x10), false);
@@ -167,9 +167,9 @@ void PObjectDisplayList::Destroy() {
         MemMgr.DeAllocateAligned(m_unk0);
         m_unk0 = 0;
     }
-    if (m_unk8 != 0) {
-        __dl__FPv(m_unk8);
-        m_unk8 = 0;
+    if (mpSharedMeshInfo != 0) {
+        __dl__FPv(mpSharedMeshInfo);
+        mpSharedMeshInfo = 0;
     }
     m_unkC.m_unk4 = 0;
     for (pChild = (PMNode *)(m_unkC.m_unk0 != 0 ? m_unkC.m_unk8[0] : 0); pChild != 0;
@@ -180,11 +180,11 @@ void PObjectDisplayList::Destroy() {
         m_unkC.m_unk0 = 0;
         m_unkC.m_unk4 = 0;
     }
-    m_unk20 = 0;
-    m_unk114 = 0;
+    miNumShaders = 0;
+    miNumTextures = 0;
     memset(m_unk24, 0, 0xC0);
     memset(m_apoShaders, 0, 0x30);
-    memset(m_unk118, 0, 0xC0);
+    memset(mhTextures, 0, 0xC0);
     m_unk1E5 = 0;
     m_unk1E4 = 0;
     m_unk1C = 0;
@@ -197,7 +197,7 @@ int PObjectDisplayList::IsTextureUnique(int nTexture) {
     int t;
     i = 0;
     off = 0;
-    for (; i < m_unk114; i++) {
+    for (; i < miNumTextures; i++) {
         t = *(int *)((char *)this + off + 0x118);
         if (t == nTexture) {
             return 0;
@@ -214,7 +214,7 @@ int PObjectDisplayList::IsShaderUnique(PShader *pShader) {
     if (pShader == 0) {
         CdsAssert("PObjectDisplayList.cpp", 0x291, "pShader");
     }
-    for (i = 0, off = 0; i < m_unk20; off += 4, i++) {
+    for (i = 0, off = 0; i < miNumShaders; off += 4, i++) {
         if (pShader->m_unkC == (*(PShader **)((char *)this + off + 0xE4))->m_unkC) {
             return 0;
         }
@@ -245,11 +245,11 @@ void PObjectDisplayList::FindUniqueShaders(PMesh *pMesh) {
             }
             pShader = (PShader *)(pElem + 0xC);
             if (pShader != 0 && IsShaderUnique(pShader)) {
-                if (m_unk20 >= 0xC) {
+                if (miNumShaders >= 0xC) {
                     CdsAssert("PObjectDisplayList.cpp", 0x286, "miNumShaders < MAX_SHADERS");
                 }
-                m_apoShaders[m_unk20] = pShader;
-                m_unk20 += 1;
+                m_apoShaders[miNumShaders] = pShader;
+                miNumShaders += 1;
             }
             i += 1;
             off += 0x90;
@@ -285,11 +285,11 @@ void PObjectDisplayList::FindUniqueShaders(PArray *pArray) {
                     }
                     pShader = (PShader *)(pElem + 0xC);
                     if (pShader != 0 && IsShaderUnique(pShader)) {
-                        if (m_unk20 >= 0xC) {
+                        if (miNumShaders >= 0xC) {
                             CdsAssert("PObjectDisplayList.cpp", 0x269, "miNumShaders < MAX_SHADERS");
                         }
-                        m_apoShaders[m_unk20] = pShader;
-                        m_unk20 += 1;
+                        m_apoShaders[miNumShaders] = pShader;
+                        miNumShaders += 1;
                     }
                     i += 1;
                     off += 0x90;
@@ -340,11 +340,11 @@ void PObjectDisplayList::FindUniqueShaders(PMNode *pNode) {
                             j += 1;
                         }
                         if (nFlag != 0) {
-                            if (m_unk20 >= 0xC) {
+                            if (miNumShaders >= 0xC) {
                                 CdsAssert("PObjectDisplayList.cpp", 0x23A, "miNumShaders < MAX_SHADERS");
                             }
-                            m_apoShaders[m_unk20] = pShader;
-                            m_unk20 += 1;
+                            m_apoShaders[miNumShaders] = pShader;
+                            miNumShaders += 1;
                         }
                     }
                     i += 1;
@@ -379,7 +379,7 @@ void PObjectDisplayList::FindUniqueTextures() {
 
     off = 0;
     i = 0;
-    while (i < m_unk20) {
+    while (i < miNumShaders) {
         pShader = *(PShader **)((char *)this + off + 0xE4);
         if (pShader != 0) {
             j = 0;
@@ -387,9 +387,9 @@ void PObjectDisplayList::FindUniqueTextures() {
             while (j < pShader->m_unk8) {
                 nTexture = *(int *)((char *)pShader + nOff + 0x20);
                 if (nTexture != 0 && IsTextureUnique(nTexture) != 0 && m_unk1E0[j] != 0) {
-                    m_unk118[m_unk114] = nTexture;
-                    m_unk114 += 1;
-                    if ((unsigned int)m_unk114 > 0xC0) {
+                    mhTextures[miNumTextures] = nTexture;
+                    miNumTextures += 1;
+                    if ((unsigned int)miNumTextures > 0xC0) {
                         CdsAssert("PObjectDisplayList.cpp", 0x217, "miNumTextures <= sizeof(mhTextures)");
                     }
                 }
@@ -434,7 +434,7 @@ void PObjectDisplayList::WriteBoneMatrices(PMNode *pNode, int *pCount) {
     int nBone = pNode->m_unkD0;
 
     if (nBone >= 0) {
-        char *pDst = (char *)m_unk0 + (*(int *)((char *)m_unk8 + 8) * 0x10) + (*pCount * 0x50);
+        char *pDst = (char *)m_unk0 + (*(int *)((char *)mpSharedMeshInfo + 8) * 0x10) + (*pCount * 0x50);
         *(int *)(pDst + 0x0) = 0;
         *(int *)(pDst + 0x4) = 0;
         *(int *)(pDst + 0x8) = 0;
@@ -472,14 +472,14 @@ void PObjectDisplayList::SetupSharedMeshInfo(PMesh *pMesh, PMNode *pNode) {
         CdsAssert("PObjectDisplayList.cpp", 0x1BC, "poRootBone");
     }
     if ((pMesh->m_unk4 - pMesh->m_unk8) & 0xFFFF) {
-        m_unk8 = __nw__FUi(0xD4);
-        if (m_unk8 == 0) {
+        mpSharedMeshInfo = __nw__FUi(0xD4);
+        if (mpSharedMeshInfo == 0) {
             CdsAssert("PObjectDisplayList.cpp", 0x1C1, "mpSharedMeshInfo");
         }
-        memset(m_unk8, 0, 0xD4);
-        *(PMNode **)m_unk8 = pNode;
-        *(PMesh **)((char *)m_unk8 + 0xD0) = pMesh;
-        GetNumSharedBones(pNode, (int *)((char *)m_unk8 + 4));
+        memset(mpSharedMeshInfo, 0, 0xD4);
+        *(PMNode **)mpSharedMeshInfo = pNode;
+        *(PMesh **)((char *)mpSharedMeshInfo + 0xD0) = pMesh;
+        GetNumSharedBones(pNode, (int *)((char *)mpSharedMeshInfo + 4));
     }
     m_unk1E4 |= pMesh->m_unk8 > 0;
 }
@@ -570,7 +570,7 @@ int PObjectDisplayList::RenderBlendedFragments(eBoxIntersect eBox) {
     int i;
 
     nTotal = 0;
-    pNode = (PMNode *)m_unk8;
+    pNode = (PMNode *)mpSharedMeshInfo;
     if (pNode != 0) {
         pMesh = (PMesh *)pNode->m_unkD0;
         if (pMesh != 0) {
@@ -633,7 +633,7 @@ int PObjectDisplayList::Render(eBoxIntersect eBox) {
     if (gGfxEng.m_unk16D408 != 0) {
         UploadTextures__15PTextureManagerFPiiP12PDisplayList((void *)gGfxEng.m_unk154C90, &gGfxEng.m_unk16D408, 1, gGfxEng.m_unk154C80);
     } else {
-        UploadTextures__15PTextureManagerFPiiP12PDisplayList((void *)gGfxEng.m_unk154C90, m_unk118, m_unk114, gGfxEng.m_unk154C80);
+        UploadTextures__15PTextureManagerFPiiP12PDisplayList((void *)gGfxEng.m_unk154C90, mhTextures, miNumTextures, gGfxEng.m_unk154C80);
     }
     if (gGfxEng.m_unk16D408 > 0) {
         pTexEnv = GetTexEnv__15PTextureManagerFi((void *)gGfxEng.m_unk154C90, gGfxEng.m_unk16D408);
@@ -641,8 +641,8 @@ int PObjectDisplayList::Render(eBoxIntersect eBox) {
             CdsAssert("PObjectDisplayList.cpp", 0xB8, "apOverrideTexEnv");
         }
     }
-    if (m_unk8 != 0) {
-        for (fp = 0; fp < m_unk20; fp++) {
+    if (mpSharedMeshInfo != 0) {
+        for (fp = 0; fp < miNumShaders; fp++) {
             pShader = (PShader *)m_apoShaders[fp];
             if (pShader != 0) {
                 for (s4 = 0; s4 < pShader->m_unk8; s4++) {
@@ -656,7 +656,7 @@ int PObjectDisplayList::Render(eBoxIntersect eBox) {
                         } else {
                             pSrc = (char *)pTexEnv;
                         }
-                        nIdx = *(int *)((char *)m_unk8 + (fp << 4) + (s4 << 2) + 0x10);
+                        nIdx = *(int *)((char *)mpSharedMeshInfo + (fp << 4) + (s4 << 2) + 0x10);
                         pDst = (char *)m_unk0 + (nIdx << 4);
                         *(u_long128 *)(pDst + 0x00) = *(u_long128 *)(pSrc + 0x00);
                         *(u_long128 *)(pDst + 0x10) = *(u_long128 *)(pSrc + 0x10);
@@ -683,10 +683,10 @@ int PObjectDisplayList::Render(eBoxIntersect eBox) {
             }
         }
         nBones = 0;
-        WriteBoneMatrices(((PMNode *)m_unk8)->m_unk0, &nBones);
-        *(unsigned int *)((char *)m_unk0 + (((PMNode *)m_unk8)->m_unkC << 4) + 0xC) = nOffset | 0x14000000;
+        WriteBoneMatrices(((PMNode *)mpSharedMeshInfo)->m_unk0, &nBones);
+        *(unsigned int *)((char *)m_unk0 + (((PMNode *)mpSharedMeshInfo)->m_unkC << 4) + 0xC) = nOffset | 0x14000000;
     }
-    for (fp = 0; fp < m_unk20; fp++) {
+    for (fp = 0; fp < miNumShaders; fp++) {
         pShader = (PShader *)m_apoShaders[fp];
         if (pShader != 0) {
             for (s4 = 0; s4 < pShader->m_unk8; s4++) {
@@ -763,13 +763,13 @@ int PObjectDisplayList::Create(PMNode *pNode, bool *pFlags) {
     }
     memcpy(m_unk1E0, pFlags, 4);
     FindUniqueShaders(pNode);
-    for (i = 0, nOffset = 0; i < m_unk20; nOffset += 4, i++) {
+    for (i = 0, nOffset = 0; i < miNumShaders; nOffset += 4, i++) {
         if (((PShader *)*(PShader **)((char *)this + nOffset + 0xE4))->m_unkC == 0) {
             return 0;
         }
     }
     FindUniqueTextures();
-    if (m_unk20 == 0) {
+    if (miNumShaders == 0) {
         return 0;
     }
     if (pNode->m_unk4 == 2) {
@@ -805,14 +805,14 @@ int PObjectDisplayList::Create(PArray *pArray, PMNode *pNode, PMesh *pMesh, bool
     if (pMesh != 0) {
         FindUniqueShaders(pMesh);
     }
-    for (i = 0, off = 0; i < m_unk20; off += 4, i++) {
+    for (i = 0, off = 0; i < miNumShaders; off += 4, i++) {
         pShader = *(PShader **)((char *)this + off + 0xE4);
         if (pShader->m_unkC == 0) {
             return 0;
         }
     }
     FindUniqueTextures();
-    if (m_unk20 == 0) {
+    if (miNumShaders == 0) {
         m_unk1E5 = 0;
         return 0;
     }
@@ -832,13 +832,13 @@ PObjectDisplayList::~PObjectDisplayList() {
 PObjectDisplayList::PObjectDisplayList() {
     m_unk0 = 0;
     m_unk4 = 0;
-    m_unk8 = 0;
+    mpSharedMeshInfo = 0;
     m_unk1C = 0;
-    m_unk20 = 0;
-    m_unk114 = 0;
+    miNumShaders = 0;
+    miNumTextures = 0;
     memset(m_unk24, 0, 0xC0);
     memset(m_apoShaders, 0, 0x30);
-    memset(m_unk118, 0, 0xC0);
+    memset(mhTextures, 0, 0xC0);
     m_unk1E4 = 0;
     m_unk1E5 = 0;
 }
