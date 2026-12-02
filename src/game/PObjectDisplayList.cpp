@@ -6,6 +6,7 @@
 #include "PArray.h"
 #include "PDynamicBuffer.h"
 #include "PDisplayList.h"
+#include "PTextureManager.h"
 #include "MemoryManager.h"
 
 // TODO(header): foreign declarations
@@ -56,8 +57,6 @@ public:
     char _pad01C[0x74];     // entry size 0x90
 };
 
-extern "C" void UploadTextures__15PTextureManagerFPiiP12PDisplayList(void *pThis, int *pTextures, int nCount, void *pDisplayList);
-extern "C" void *GetTexEnv__15PTextureManagerFi(void *pThis, int nHandle);
 extern MemoryManager MemMgr;
 extern PGfxEngine gGfxEng;
 extern PDynamicBuffer gPDynamicBuffer;
@@ -619,12 +618,12 @@ int PObjectDisplayList::Render(eBoxIntersect eBox) {
     }
     gGfxEng.m_unk158E1C = pMicro;
     if (gGfxEng.m_unk16D408 != 0) {
-        UploadTextures__15PTextureManagerFPiiP12PDisplayList((void *)gGfxEng.m_unk154C90, &gGfxEng.m_unk16D408, 1, gGfxEng.m_unk154C80);
+        ((PTextureManager *)gGfxEng.m_unk154C90)->UploadTextures(&gGfxEng.m_unk16D408, 1, gGfxEng.m_unk154C80);
     } else {
-        UploadTextures__15PTextureManagerFPiiP12PDisplayList((void *)gGfxEng.m_unk154C90, mhTextures, miNumTextures, gGfxEng.m_unk154C80);
+        ((PTextureManager *)gGfxEng.m_unk154C90)->UploadTextures(mhTextures, miNumTextures, gGfxEng.m_unk154C80);
     }
     if (gGfxEng.m_unk16D408 > 0) {
-        pTexEnv = GetTexEnv__15PTextureManagerFi((void *)gGfxEng.m_unk154C90, gGfxEng.m_unk16D408);
+        pTexEnv = ((PTextureManager *)gGfxEng.m_unk154C90)->GetTexEnv(gGfxEng.m_unk16D408);
         if (pTexEnv == 0) {
             CdsAssert("PObjectDisplayList.cpp", 0xB8, "apOverrideTexEnv");
         }
