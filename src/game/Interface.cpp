@@ -181,10 +181,6 @@ public:
 extern char CoinAnim[0x10];
 extern char DefaultLoopAnim[0x10];
 
-// Placeholder size; gDebug is reached via lui/addiu, so its type must exceed the 8-byte small-data threshold.
-extern char gDebug[0x10];
-extern "C" void DebugClear__5DebugFv(void *pThis);
-extern "C" void DebugDispPos__5DebugFPcUiUii(void *pThis, char *text, unsigned int x, unsigned int y, int color);
 extern "C" void RefreshDisplay__10PGfxEngineFv(void *pThis);
 extern "C" void SoundOneFrameHasElapsed_R__9MaxEngineFRiRi(void *pThis, int *pA, int *pB);
 extern "C" void IncrementSecondarySyncCounts__9MaxEngineFv(void *pThis);
@@ -194,8 +190,6 @@ extern unsigned char MODE_PAL;
 extern int SCREEN_WIDTH;
 extern int SCREEN_HEIGHT;
 extern int SCREEN_OFFSET_Y;
-extern "C" void StartTimer__5DebugFUi(void *pThis, unsigned int nId);
-extern "C" void StopTimer__5DebugFUi(void *pThis, unsigned int nId);
 extern "C" void RenderAnimation__Fv(void);
 extern "C" int Find__6PArrayFPv(void *pThis, void *pItem);
 extern "C" void RenderParticleSystems__10PGfxEngineF8ePSLayerP11PZBufferFog(void *pThis, int nLayer, void *pZBuffer);
@@ -2463,13 +2457,13 @@ void Interface::LoadingDisplayGuts(unsigned int arg0) {
         st_uCount = 0;
         init = 1;
     }
-    DebugClear__5DebugFv(gDebug);
+    gDebug.DebugClear();
     st_uCount += 1;
     if (arg0 == 0) {
         st_uCount = 0;
     }
     if (st_uCount & 0x10) {
-        DebugDispPos__5DebugFPcUiUii(gDebug, "LOADING...", 10, 20, 7);
+        gDebug.DebugDispPos("LOADING...", 10, 20, 7);
     }
     RefreshDisplay__10PGfxEngineFv(gGfxEng);
 }
@@ -2782,7 +2776,7 @@ int Interface::Render(int arg0) {
         pd->ClearFrameBuffer(0x800, (short)(SCREEN_HEIGHT / 2 + 0x814 - m_unk416), SCREEN_WIDTH, 0x14, 0, 0, 0, -0x80, 0);
     }
     gGfxEng[0x158F01] = 1;
-    StartTimer__5DebugFUi(gDebug, 0xB);
+    gDebug.StartTimer(0xB);
     InitRender();
     if (m_unk1C0 & 0x20) {
         RenderAnimation__Fv();
@@ -2829,7 +2823,7 @@ int Interface::Render(int arg0) {
         }
     }
     gGfxEng[0x158F01] = 0;
-    StopTimer__5DebugFUi(gDebug, 0xB);
+    gDebug.StopTimer(0xB);
     return ret;
 }
 
