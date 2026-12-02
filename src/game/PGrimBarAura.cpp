@@ -36,7 +36,7 @@ void PGrimBarAura::Animate(float fDelta) {
         unsigned int i = 0;
         int off = 0;
         while (i < m_unk04) {
-            unsigned char *pElem = (unsigned char *)m_unkE0 + off;
+            unsigned char *pElem = (unsigned char *)mpAuraParticles + off;
             char *pOut = (char *)m_unk08 + off;
             if (*(float *)(pElem + 0x10) != 0.0f && pElem[0x14] == 0) {
                 float v = *(float *)(pElem + 0x10) - (fDelta * (1.0f / m_unk104));
@@ -56,14 +56,14 @@ void PGrimBarAura::Animate(float fDelta) {
 }
 
 // DRAFT: 0x00213F50 EnableParticle__12PGrimBarAuraFib
-// note: original keeps addiu +0x10/+0x14 before the index addu and reloads m_unkE0 per block;  Now 6 words via (unsigned int) integer add, index first; remaining diff is v1/a3 swap of base/index regs. Tried: inline offsets, locals, char* base, nOff local either order, single-expression add (worse).
+// note: original keeps addiu +0x10/+0x14 before the index addu and reloads mpAuraParticles per block;  Now 6 words via (unsigned int) integer add, index first; remaining diff is v1/a3 swap of base/index regs. Tried: inline offsets, locals, char* base, nOff local either order, single-expression add (worse).
 void PGrimBarAura::EnableParticle(int nIndex, bool bEnable) {
     if (nIndex < (int)m_unk04) {
         if (bEnable) {
-            char *pBase = m_unkE0 + 0x10;
+            char *pBase = mpAuraParticles + 0x10;
             *(float *)((nIndex << 5) + (unsigned int)pBase) = 1.0f;
         }
-        char *pByte = m_unkE0 + 0x14;
+        char *pByte = mpAuraParticles + 0x14;
         *(char *)((nIndex << 5) + (unsigned int)pByte) = bEnable;
     }
 }
@@ -71,7 +71,7 @@ void PGrimBarAura::EnableParticle(int nIndex, bool bEnable) {
 // FUNCTION: 0x00213FA0 SetParticlePos__12PGrimBarAuraFiPf
 void PGrimBarAura::SetParticlePos(int nIndex, float *pPos) {
     if (nIndex < (int)m_unk04) {
-        *(u_long128 *)(m_unkE0 + (nIndex << 5)) = *(u_long128 *)pPos;
+        *(u_long128 *)(mpAuraParticles + (nIndex << 5)) = *(u_long128 *)pPos;
     }
 }
 
@@ -82,11 +82,11 @@ int PGrimBarAura::Create(int nNum, float fA, float fB, float fC, float *pPos) {
         if (!PParticleSystem::Create(nNum, false)) {
             return 0;
         }
-        m_unkE0 = (char *)__nwa__FUi(nNum << 5);
-        if (m_unkE0 == 0) {
+        mpAuraParticles = (char *)__nwa__FUi(nNum << 5);
+        if (mpAuraParticles == 0) {
             CdsAssert("PGrimBarAura.cpp", 0x2D, "mpAuraParticles");
         }
-        memset(m_unkE0, 0, nNum << 5);
+        memset(mpAuraParticles, 0, nNum << 5);
         m_unk100 = fB;
         m_unk104 = fC;
         m_unkF0 = *(u_long128 *)pPos;
@@ -110,9 +110,9 @@ extern "C" void *__dt__12PGrimBarAuraFv(void *pThis, short nFlag) {
     if (pThis != 0) {
         PGrimBarAura *pSelf = (PGrimBarAura *)pThis;
         *(void **)pThis = __vt__12PGrimBarAura;
-        if (pSelf->m_unkE0 != 0) {
-            __dla__FPv(pSelf->m_unkE0);
-            pSelf->m_unkE0 = 0;
+        if (pSelf->mpAuraParticles != 0) {
+            __dla__FPv(pSelf->mpAuraParticles);
+            pSelf->mpAuraParticles = 0;
         }
         __dt__15PParticleSystemFv(pThis, 0);
         if (nFlag > 0) {
@@ -125,7 +125,7 @@ extern "C" void *__dt__12PGrimBarAuraFv(void *pThis, short nFlag) {
 // FUNCTION: 0x002141B0 __ct__12PGrimBarAuraFv
 PGrimBarAura::PGrimBarAura() {
     *(void **)this = __vt__12PGrimBarAura;
-    m_unkE0 = 0;
+    mpAuraParticles = 0;
     m_unk100 = 0.0f;
     m_unk104 = 0.0f;
     m_unk10C = 1.0f;

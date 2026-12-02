@@ -16,7 +16,7 @@ public:
     int Create(int nNum, float fA, float fB, float fC, float *pPos);
     void FrustrumTest(PFrustrum *, float *, float, float);
 
-    char *m_unkE0;              // 0x0E0 particle array, 0x20 bytes per element; freed by the destructor
+    char *mpAuraParticles;      // 0x0E0 particle array, 0x20 bytes per element; freed by the destructor
     char _pad0E4[0xC];          // 0x0E4
     u_long128 m_unkF0;          // 0x0F0 position copied from the Create argument
     float m_unk100;             // 0x100 Create argument, decay input
