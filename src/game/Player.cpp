@@ -2462,33 +2462,25 @@ void Player::CSliceMove() {
     }
 }
 
-// DRAFT: 0x0015CD50 SliceMove__6PlayerFv
-// note: 5 words differ (since CSliceMove matched; also tried !CancelAttack else-return (27), v1=0 first (9), else form (9)): CancelAttack branch form; also tried fR local with -1.0f literal (9) and one-case switch guards (42-46); earlier: (inverted test gives 27, a v1-first else gives 32), the ComboTarget literal order (a local float gives 9), and the t!=0 block placement.
+// FUNCTION: 0x0015CD50 SliceMove__6PlayerFv
 void Player::SliceMove() {
     static unsigned char SliceMoves[2] = {0x00, 0x73};
-    int v1;
     int t = (int)m_unk3C[13];
     if (t >= 0x20) {
         if (CancelAttack(0x30)) {
             return;
         }
-        v1 = t < 0x12;
-    } else {
-        if (t != 0) {
-            int a = 0;
-            if (m_unk1B2 & 0x8000) {
-                a = 1;
-            }
-            if (m_unk250 < a) {
-                m_unk250 = a;
-            }
+    } else if (t != 0) {
+        int a = 0;
+        if (m_unk1B2 & 0x8000) {
+            a = 1;
         }
-        v1 = t < 0x12;
+        if (m_unk250 < a) {
+            m_unk250 = a;
+        }
     }
-    if (v1 == 0 && m_unk250 != 0) {
-        float fRange = 100.0f;
-        float fDir = -1.0f;
-        ComboTarget(fDir, fRange, true);
+    if (t >= 0x12 && m_unk250 != 0) {
+        ComboTarget(-1.0f, 100.0f, true);
         SetAction(SliceMoves[m_unk250]);
     }
 }
