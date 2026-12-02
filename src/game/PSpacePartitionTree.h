@@ -32,7 +32,7 @@ public:
     int m_unk410;                           // 0x410
     float m_unk414;                         // 0x414 frame time from CullToFrustrum
     char _pad418[0x12480];                  // 0x418 block cleared by the constructor
-    int m_unk12898;                         // 0x12898
+    int miNumShaderGroups;                  // 0x12898
 };
 
 #endif

@@ -42,7 +42,7 @@ void PSpacePartitionTree::RenderMesh(PMesh *pMesh, bool bFlag) {
             gGfxEng.DrawFragment(pFrag, false, 0x80, 0);
         } else {
             int nGroup;
-            for (nGroup = 0; nGroup < m_unk12898; nGroup++) {
+            for (nGroup = 0; nGroup < miNumShaderGroups; nGroup++) {
                 char *pGroup = (char *)this + nGroup * 0x30C;
                 if (*(int *)(pShader + 0xC) == *(int *)(*(char **)(pGroup + 0x418) + 0xC)) {
                     if (bFlag) {
@@ -61,7 +61,7 @@ void PSpacePartitionTree::RenderMesh(PMesh *pMesh, bool bFlag) {
                 }
             }
             if (bNotFound) {
-                char *pGroup = (char *)this + m_unk12898 * 0x30C;
+                char *pGroup = (char *)this + miNumShaderGroups * 0x30C;
                 *(char **)(pGroup + 0x418) = pShader;
                 if (bFlag) {
                     int *pCount = (int *)(pGroup + 0x71C);
@@ -74,8 +74,8 @@ void PSpacePartitionTree::RenderMesh(PMesh *pMesh, bool bFlag) {
                     (*pCount)++;
                     ((*pCount < 0x60) ? (void)0 : CdsAssert("PSpacePartitionTree.cpp", 0x21A, "apGroup->iNumNoClipFragments < MAX_FRAGMENTS_PER_GROUP"));
                 }
-                m_unk12898++;
-                ((m_unk12898 < 0x60) ? (void)0 : CdsAssert("PSpacePartitionTree.cpp", 0x21D, "miNumShaderGroups < MAX_SHADER_GROUPS"));
+                miNumShaderGroups++;
+                ((miNumShaderGroups < 0x60) ? (void)0 : CdsAssert("PSpacePartitionTree.cpp", 0x21D, "miNumShaderGroups < MAX_SHADER_GROUPS"));
             }
         }
     }
@@ -89,7 +89,7 @@ void PSpacePartitionTree::RenderShaderGroups(bool bFlag) {
         int nFrag;
         int nByte;
         int nOffset = 0;
-        while (nIndex < m_unk12898) {
+        while (nIndex < miNumShaderGroups) {
             pSlot = (char *)this + nOffset + 0x418;
             if (*(int *)(pSlot + 0x304) != 0) {
                 Render__7PShaderFibPb(*(void **)pSlot, 0x80, false, 0);
@@ -112,7 +112,7 @@ void PSpacePartitionTree::RenderShaderGroups(bool bFlag) {
         int nFrag;
         int nByte;
         int nOffset = 0;
-        while (nIndex < m_unk12898) {
+        while (nIndex < miNumShaderGroups) {
             pSlot = (char *)this + nOffset + 0x418;
             if (*(int *)(pSlot + 0x308) != 0) {
                 Render__7PShaderFibPb(*(void **)pSlot, 0x80, false, 0);
@@ -136,7 +136,7 @@ void PSpacePartitionTree::RenderShaderGroups(bool bFlag) {
 void PSpacePartitionTree::ResetShaderGroups() {
     int nIndex = 0;
     int nOffset = 0;
-    while (nIndex < m_unk12898) {
+    while (nIndex < miNumShaderGroups) {
         char *pGroup = (char *)this + nOffset;
         nIndex++;
         *(int *)(pGroup + 0x418) = 0;
@@ -144,7 +144,7 @@ void PSpacePartitionTree::ResetShaderGroups() {
         *(int *)(pGroup + 0x71C) = 0;
         *(int *)(pGroup + 0x720) = 0;
     }
-    m_unk12898 = 0;
+    miNumShaderGroups = 0;
 }
 
 // DRAFT: 0x00199550 Render__19PSpacePartitionTreeFP13PLightManagerP5PMat4b
@@ -314,6 +314,6 @@ PSpacePartitionTree::PSpacePartitionTree() {
     m_unk414 = 0;
     m_unk40C = 0x3A98;
     m_unk410 = 0;
-    m_unk12898 = 0;
+    miNumShaderGroups = 0;
     memset(_pad418, 0, 0x12480);
 }
