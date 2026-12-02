@@ -105,10 +105,10 @@ public:
     void Reset(float fAngle);
     PMNode *CopyItemMesh(int nIndex);
     void ReplaceItem(int nItem);
-    bool IsValid() { return m_unk4 != 0; }
+    bool IsValid() { return m_pItemNode != 0; }
 
-    PMNode *m_unk0;                 // 0x000 rotate node (PArray at +0x14)
-    PMNode *m_unk4;                 // 0x004 item node
+    PMNode *m_pRotateNode;          // 0x000 rotate node (PArray at +0x14)
+    PMNode *m_pItemNode;            // 0x004 item node
     float m_unk8;                   // 0x008 animated scale
     float m_unkC;                   // 0x00C animated fade
     float m_unk10[4];               // 0x010 first AnimateVector target (m_unk10[0] = Animate arg0)

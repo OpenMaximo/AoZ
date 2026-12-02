@@ -381,15 +381,15 @@ bool PeddlerItems::Hide() {
     int bFadeDone;
     int bScaleDone;
 
-    fScale = m_unk4->m_unkA0[0];
-    fFade = m_unk4->m_unk2C;
+    fScale = m_pItemNode->m_unkA0[0];
+    fFade = m_pItemNode->m_unk2C;
     m_unk8 = 0.0f;
     m_unkC = 0.0f;
     bScaleDone = AnimateFloat(fScale, m_unk8, fStepScale) & 0xFF;
-    m_unk4->ScaleSet(fScale, fScale, fScale, 1.0f);
+    m_pItemNode->ScaleSet(fScale, fScale, fScale, 1.0f);
     bFadeDone = AnimateFloat(fFade, m_unkC, FloatBits(0x3CCCCCCD)) & 0xFF;
-    m_unk4->m_unk2C = fFade;
-    ((void (*)(PMNode *, int, int, int, float, float))(*(void ***)m_unk0)[6])(m_unk0, 0, 0, 0, 0.0f, 1.0f);
+    m_pItemNode->m_unk2C = fFade;
+    ((void (*)(PMNode *, int, int, int, float, float))(*(void ***)m_pRotateNode)[6])(m_pRotateNode, 0, 0, 0, 0.0f, 1.0f);
     return (bScaleDone != 0) ? (bFadeDone != 0) : 0;
 }
 
@@ -399,43 +399,43 @@ void PeddlerItems::ReplaceItem(int nItem) {
     char saved80[16];
     char saved90[16];
 
-    if (m_unk4 == 0) {
+    if (m_pItemNode == 0) {
         CdsAssert("Peddler.cpp", 0x6DF, "m_pItemNode");
     }
-    if (m_unk0 == 0) {
+    if (m_pRotateNode == 0) {
         CdsAssert("Peddler.cpp", 0x6E0, "m_pRotateNode");
     }
-    Remove__6PArrayFPv((char *)m_unk0 + 0x14, m_unk4);
-    *(u_long128 *)saved80 = *(u_long128 *)((char *)m_unk4 + 0x80);
-    *(u_long128 *)saved90 = *(u_long128 *)((char *)m_unk4 + 0x90);
-    if (m_unk4 != 0) {
-        delete m_unk4;
+    Remove__6PArrayFPv((char *)m_pRotateNode + 0x14, m_pItemNode);
+    *(u_long128 *)saved80 = *(u_long128 *)((char *)m_pItemNode + 0x80);
+    *(u_long128 *)saved90 = *(u_long128 *)((char *)m_pItemNode + 0x90);
+    if (m_pItemNode != 0) {
+        delete m_pItemNode;
     }
-    m_unk4 = GetResource__16PResourceManagerFUib(&gEng, ItemTable[nItem & 0x3F].m_unk8, false);
-    if (m_unk4 == 0) {
+    m_pItemNode = GetResource__16PResourceManagerFUib(&gEng, ItemTable[nItem & 0x3F].m_unk8, false);
+    if (m_pItemNode == 0) {
         CdsAssert("Peddler.cpp", 0x6EA, "m_pItemNode");
     }
-    if (m_unk4->Slot20(GetResource__16PResourceManagerFUib(&gEng, ItemTable[nItem & 0x3F].m_unkC, false)) == 0 && "Couldn't add animation") {
+    if (m_pItemNode->Slot20(GetResource__16PResourceManagerFUib(&gEng, ItemTable[nItem & 0x3F].m_unkC, false)) == 0 && "Couldn't add animation") {
         CdsAssert("Peddler.cpp", 0x6EE, "!\"Couldn't add animation\"");
     }
-    SetAnimLoopCount__6PMNodeFib(m_unk4, 0, true);
-    EnableAnim__6PMNodeFbb(m_unk4, true, true);
-    *(u_long128 *)((char *)m_unk4 + 0x80) = *(u_long128 *)saved80;
-    m_unk4->m_unk3E |= 8;
-    *(u_long128 *)((char *)m_unk4 + 0x90) = *(u_long128 *)saved90;
-    m_unk4->m_unk3E |= 8;
-    Add__6PArrayFPv((char *)m_unk0 + 0x14, m_unk4);
+    SetAnimLoopCount__6PMNodeFib(m_pItemNode, 0, true);
+    EnableAnim__6PMNodeFbb(m_pItemNode, true, true);
+    *(u_long128 *)((char *)m_pItemNode + 0x80) = *(u_long128 *)saved80;
+    m_pItemNode->m_unk3E |= 8;
+    *(u_long128 *)((char *)m_pItemNode + 0x90) = *(u_long128 *)saved90;
+    m_pItemNode->m_unk3E |= 8;
+    Add__6PArrayFPv((char *)m_pRotateNode + 0x14, m_pItemNode);
 }
 
 // FUNCTION: 0x001D0B80 CopyItemMesh__12PeddlerItemsFi
 PMNode *PeddlerItems::CopyItemMesh(int nIndex) {
-    bool bOk = m_unk4 && m_unk0;
+    bool bOk = m_pItemNode && m_pRotateNode;
     if (!bOk) {
         CdsAssert("Peddler.cpp", 0x6C9, "m_pItemNode && m_pRotateNode");
     }
     PMNode *pCopy = (PMNode *)__nw__FUi(0x140);
     if (pCopy) {
-        pCopy = __ct__9PMeshNodeFR9PMeshNode(pCopy, m_unk4);
+        pCopy = __ct__9PMeshNodeFR9PMeshNode(pCopy, m_pItemNode);
     }
     pCopy->ScaleSet(0.75f, 0.75f, 0.75f, 1.0f);
     PeddlerSeq *pSeq = &PeddlerSeqData[nIndex];
@@ -450,23 +450,23 @@ PMNode *PeddlerItems::CopyItemMesh(int nIndex) {
 
 // FUNCTION: 0x001D0C80 EnableDisplay__12PeddlerItemsFb
 void PeddlerItems::EnableDisplay(bool bEnable) {
-    if (m_unk0 == 0) {
+    if (m_pRotateNode == 0) {
         CdsAssert("Peddler.cpp", 0x6B9, "m_pRotateNode");
     }
     if (bEnable) {
-        if (Find__6PArrayFPv(gInterface + 0x404, m_unk0) < 0) {
-            AddMeshLayer__9InterfaceFP6PMNode(gInterface, m_unk0);
+        if (Find__6PArrayFPv(gInterface + 0x404, m_pRotateNode) < 0) {
+            AddMeshLayer__9InterfaceFP6PMNode(gInterface, m_pRotateNode);
         }
     } else {
-        Remove__6PArrayFPv(gInterface + 0x404, m_unk0);
+        Remove__6PArrayFPv(gInterface + 0x404, m_pRotateNode);
     }
 }
 
 // DRAFT: 0x001D0D20 Reset__12PeddlerItemsFf
-// note: 26 diff words, size 0xE4 vs 0xE8; the original copies R with mov.s f12,f0 before neg.s f0,f12, ours emits neg.s f0,f0 (one instruction short). Tried: cached m_unk4 pointer (38), cached pItem for block 1 (32), pItem for block 2 (57), fRot local for R and -R (27), fNeg before the store (26), -fRot inline at the store (26).
+// note: 26 diff words, size 0xE4 vs 0xE8; the original copies R with mov.s f12,f0 before neg.s f0,f12, ours emits neg.s f0,f0 (one instruction short). Tried: cached m_pItemNode pointer (38), cached pItem for block 1 (32), pItem for block 2 (57), fRot local for R and -R (27), fNeg before the store (26), -fRot inline at the store (26).
 void PeddlerItems::Reset(float fAngle) {
     float afVec[4];
-    PMNode *pRotate = m_unk4;
+    PMNode *pRotate = m_pItemNode;
 
     *(u_long128 *)(pRotate->_pad080) = *(u_long128 *)&gUnitMatrix[12];
     pRotate->m_unk3E |= 8;
@@ -474,21 +474,21 @@ void PeddlerItems::Reset(float fAngle) {
     afVec[1] = 7.0f;
     afVec[2] = 0.0f;
     afVec[3] = 1.0f;
-    PMNode *pItem = m_unk0;
+    PMNode *pItem = m_pRotateNode;
     *(u_long128 *)(pItem->_pad080) = *(u_long128 *)afVec;
     pItem->m_unk3E |= 8;
     afVec[1] = 0.0f;
     float fRot = Round180__Ff(fAngle);
     afVec[2] = fRot;
-    PMNode *pN = m_unk0;
+    PMNode *pN = m_pRotateNode;
     *(u_long128 *)(pN->_pad080 + 0x10) = *(u_long128 *)afVec;
     pN->m_unk3E |= 8;
     afVec[2] = -fRot;
-    PMNode *pM = m_unk4;
+    PMNode *pM = m_pItemNode;
     *(u_long128 *)(pM->_pad080 + 0x10) = *(u_long128 *)afVec;
     pM->m_unk3E |= 8;
-    m_unk4->ScaleSet(0.0f, 0.0f, 0.0f, 1.0f);
-    m_unk4->m_unk2C = 0.0f;
+    m_pItemNode->ScaleSet(0.0f, 0.0f, 0.0f, 1.0f);
+    m_pItemNode->m_unk2C = 0.0f;
 }
 
 // DRAFT: 0x001D0E10 AnimateFloat__12PeddlerItemsFRfff
@@ -560,10 +560,10 @@ int PeddlerItems::Animate(float fA, float fB, float fC, float fD) {
     unsigned char bDone0, bDone1, bDone2, bDone3;
     PMNode *pNode;
 
-    fScaleA = m_unk4->m_unkA0[0];
-    fScaleB = m_unk4->m_unk2C;
-    *(u_long128 *)afSp80 = *(u_long128 *)(m_unk4->_pad080);
-    *(u_long128 *)afSp90 = *(u_long128 *)(m_unk0->_pad080 + 0x10);
+    fScaleA = m_pItemNode->m_unkA0[0];
+    fScaleB = m_pItemNode->m_unk2C;
+    *(u_long128 *)afSp80 = *(u_long128 *)(m_pItemNode->_pad080);
+    *(u_long128 *)afSp90 = *(u_long128 *)(m_pRotateNode->_pad080 + 0x10);
 
     fDelta = fB - afSp90[2];
     fWrap = 360.0f - FastMath_Fabs__Ff(fDelta);
@@ -582,21 +582,21 @@ int PeddlerItems::Animate(float fA, float fB, float fC, float fD) {
     m_unk8 = fC;
     m_unkC = fD;
     bDone0 = AnimateVector(afSp80, m_unk10, 0.4f);
-    pNode = m_unk4;
+    pNode = m_pItemNode;
     *(u_long128 *)(pNode->_pad080) = *(u_long128 *)afSp80;
     pNode->m_unk3E |= 0x08;
     bDone1 = AnimateVector(afSp90, m_unk20, 3.5f);
-    pNode = m_unk0;
+    pNode = m_pRotateNode;
     *(u_long128 *)(pNode->_pad080 + 0x10) = *(u_long128 *)afSp90;
     pNode->m_unk3E |= 0x08;
     afSp90[2] *= -1.0f;
-    pNode = m_unk4;
+    pNode = m_pItemNode;
     *(u_long128 *)(pNode->_pad080 + 0x10) = *(u_long128 *)afSp90;
     pNode->m_unk3E |= 0x08;
     bDone2 = AnimateFloat(fScaleA, m_unk8, 0.25f);
-    m_unk4->ScaleSet(fScaleA, fScaleA, fScaleA, 1.0f);
+    m_pItemNode->ScaleSet(fScaleA, fScaleA, fScaleA, 1.0f);
     bDone3 = AnimateFloat(fScaleB, m_unkC, 0.1f);
-    pNode = m_unk4;
+    pNode = m_pItemNode;
     if (pNode->m_unk04 == 2) {
         pNode->m_unk14.m_unk4 = 0;
         pNode = (pNode->m_unk14.m_unk0 != 0) ? (PMNode *)pNode->m_unk14.m_unk8[0] : 0;
@@ -604,16 +604,16 @@ int PeddlerItems::Animate(float fA, float fB, float fC, float fD) {
     } else {
         pNode->m_unk2C = fScaleB;
     }
-    m_unk0->Animate(0, 0, 0, 0.0f, 1.0f);
+    m_pRotateNode->Animate(0, 0, 0, 0.0f, 1.0f);
     return bDone0 && bDone1 && bDone2 && bDone3;
 }
 
 // FUNCTION: 0x001D12F0 __dt__12PeddlerItemsFv
 PeddlerItems::~PeddlerItems() {
-    if (m_unk0 != 0) {
-        DeleteMeshLayer__9InterfaceFP6PMNode(gInterface, m_unk0);
-        m_unk0 = 0;
-        m_unk4 = 0;
+    if (m_pRotateNode != 0) {
+        DeleteMeshLayer__9InterfaceFP6PMNode(gInterface, m_pRotateNode);
+        m_pRotateNode = 0;
+        m_pItemNode = 0;
     }
 }
 
@@ -624,17 +624,17 @@ PeddlerItems::PeddlerItems(int nIndex) {
     *(u_long128 *)((char *)this + 0x20) = *(u_long128 *)&gUnitMatrix[12];
     m_unk8 = 0.0f;
     m_unkC = 0.0f;
-    m_unk0 = new PMeshNode;
-    m_unk4 = (PMNode *)GetResource__16PResourceManagerFUib((void *)((char *)&gEng + 0x188A4), entry.m_unk8, false);
-    if (m_unk4 == 0) {
+    m_pRotateNode = new PMeshNode;
+    m_pItemNode = (PMNode *)GetResource__16PResourceManagerFUib((void *)((char *)&gEng + 0x188A4), entry.m_unk8, false);
+    if (m_pItemNode == 0) {
         CdsAssert("Peddler.cpp", 0x60B, "m_pItemNode");
     }
-    if (m_unk4->Slot20(GetResource__16PResourceManagerFUib((void *)((char *)&gEng + 0x188A4), entry.m_unkC, false)) == 0) {
+    if (m_pItemNode->Slot20(GetResource__16PResourceManagerFUib((void *)((char *)&gEng + 0x188A4), entry.m_unkC, false)) == 0) {
         CDS_ASSERT(0x60F, !"Couldn't add animation");
     }
-    SetAnimLoopCount__6PMNodeFib(m_unk4, 0, true);
-    EnableAnim__6PMNodeFbb(m_unk4, true, true);
-    Add__6PArrayFPv((char *)m_unk0 + 0x14, m_unk4);
+    SetAnimLoopCount__6PMNodeFib(m_pItemNode, 0, true);
+    EnableAnim__6PMNodeFbb(m_pItemNode, true, true);
+    Add__6PArrayFPv((char *)m_pRotateNode + 0x14, m_pItemNode);
 }
 
 // DRAFT: 0x001D1550 LookAtPeddler__7PeddlerFv
@@ -687,7 +687,7 @@ int Peddler::AnimateItems() {
     nStep = 0;
     bDone = 1;
     do {
-        if (!(nSlot < 5 && m_pItems[nSlot]->m_unk4)) {
+        if (!(nSlot < 5 && m_pItems[nSlot]->m_pItemNode)) {
             CdsAssert("Peddler.cpp", 0x59F, "iItem < PEDDLER_MAX_ITEMS && m_pItems[iItem]->IsValid()");
         }
         bDone = bDone & m_pItems[nSlot]->Animate(
@@ -1081,7 +1081,7 @@ extern "C" Peddler *__dt__7PeddlerFv(Peddler *pThis, short nFlag) {
         do {
             ppSlot = (PeddlerItems **)((char *)pThis + nOff + 0x218);
             if (*ppSlot != 0) {
-                if ((*ppSlot)->m_unk4 == 0) {
+                if ((*ppSlot)->m_pItemNode == 0) {
                     CdsAssert("Peddler.cpp", 0x17B, "m_pItems[i]->IsValid()");
                 }
                 delete *ppSlot;
