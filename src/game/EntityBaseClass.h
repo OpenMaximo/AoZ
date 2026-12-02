@@ -140,7 +140,8 @@ public:
     float m_unkE0;              // 0x0E0 shadow volume scale
     char _padE4[0x4];           // 0x0E4..0x0E7
     signed char m_unkE8;        // 0x0E8
-    char _pad0E9[0x2];          // 0x0E9..0x0EA
+    unsigned char m_unkE9;      // 0x0E9 state first-entry flag, set to 1 on init
+    unsigned char m_unkEA;      // 0x0EA
     unsigned char m_unkEB;      // 0x0EB freeze enabled flag
     float m_unkEC;              // 0x0EC freeze value
     float m_unkF0;              // 0x0F0
@@ -187,7 +188,9 @@ public:
     unsigned char m_unk186;     // 0x186 ability/spawn enable flag
     unsigned char m_unk187;     // 0x187 combo bonus flag
     unsigned char m_unk188;     // 0x188
-    char _pad189[0x7];          // 0x189..0x18F; vec4 at 0x190 is reached through a cast
+    char _pad189[0x3];          // 0x189..0x18B
+    float m_unk18C;             // 0x18C arena radius (SetArenaRadius), 100.0f on init
+    // vec4 at 0x190 is reached through a cast
 };
 
 #endif
