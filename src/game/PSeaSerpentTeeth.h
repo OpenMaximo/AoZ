@@ -24,8 +24,8 @@ public:
     char m_unk10[0xB40];            // 0x010 tagToothInfo array, stride 0x30
     char m_unkB50[0x5A0];           // 0xB50 tagToothInfo array, stride 0x30
     char m_unk10F0[0x5A0];          // 0x10F0 tagToothInfo array, stride 0x30
-    void *m_unk1690;                // 0x1690 PShader holder
-    void *m_unk1694;                // 0x1694 PShader holder
+    void *mpLowerToothMesh;         // 0x1690 PShader holder
+    void *mpUpperToothMesh;         // 0x1694 PShader holder
     char _pad1698[8];               // 0x1698
     char m_unk16A0[0x12C0];         // 0x16A0 tagVuStaticInstance array
     char m_unk2960[0x960];          // 0x2960 tagVuStaticInstance array

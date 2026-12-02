@@ -32,7 +32,7 @@ extern char gLowerTeeth2Info[0x5A0];
 extern char gUpperTeeth1Info[0x5A0];
 extern char gUpperTeeth2Info[0x5A0];
 
-// Shader slot held at PSeaSerpentTeeth::m_unk1690 / m_unk1694.
+// Shader slot held at PSeaSerpentTeeth::mpLowerToothMesh / mpUpperToothMesh.
 struct tagShaderData {
     int nSize;
     void *pData;
@@ -103,17 +103,17 @@ void PSeaSerpentTeeth::Render() {
         ComputeInstanceData(m_unk8, (tagToothInfo *)m_unkB50, 0x11, (tagVuStaticInstance *)m_unk2960);
         ComputeInstanceData(m_unkC, (tagToothInfo *)m_unk10F0, 0x14, (tagVuStaticInstance *)m_unk32C0);
         ((PGfxEngine *)gGfxEng)->SetWorldMatrix((PMat4 *)gUnitMatrix);
-        ((tagShaderSlot *)m_unk1690)->pShader->Render(0x80, false, 0);
-        tagShaderSlot *pSlot1 = (tagShaderSlot *)m_unk1690;
+        ((tagShaderSlot *)mpLowerToothMesh)->pShader->Render(0x80, false, 0);
+        tagShaderSlot *pSlot1 = (tagShaderSlot *)mpLowerToothMesh;
         bool bHas1 = pSlot1->nCount != 0;
         ((PGfxEngine *)gGfxEng)->BeginStaticInstances(
             bHas1 ? pSlot1->pData->pData : 0,
             bHas1 ? pSlot1->pData->nSize : 0);
         ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->DrawStaticInstances((tagVuStaticInstance *)m_unk16A0, 0x1C, 0x28, 0, 1, false);
-        ((tagShaderSlot *)m_unk1694)->pShader->Render(0x80, false, 0);
+        ((tagShaderSlot *)mpUpperToothMesh)->pShader->Render(0x80, false, 0);
         ((PGfxEngine *)gGfxEng)->BeginStaticInstances(
-            ((tagShaderSlot *)m_unk1694)->nCount > 0 ?((tagShaderSlot *)m_unk1694)->pData->pData : 0,
-            ((tagShaderSlot *)m_unk1694)->nCount > 0 ?((tagShaderSlot *)m_unk1694)->pData->nSize : 0);
+            ((tagShaderSlot *)mpUpperToothMesh)->nCount > 0 ?((tagShaderSlot *)mpUpperToothMesh)->pData->pData : 0,
+            ((tagShaderSlot *)mpUpperToothMesh)->nCount > 0 ?((tagShaderSlot *)mpUpperToothMesh)->pData->nSize : 0);
         ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->DrawStaticInstances((tagVuStaticInstance *)m_unk2960, 0x11, 0x28, 0, 1, false);
         ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->DrawStaticInstances((tagVuStaticInstance *)m_unk32C0, 0x14, 0x28, 0, 1, false);
     }
@@ -163,10 +163,10 @@ void PSeaSerpentTeeth::Create(PMNode *pLowerJaw1, PMNode *pLowerJaw2, PMNode *pU
         off += 0x30;
     } while (i < 0x1E);
 
-    m_unk1690 = pResMgr->GetResource(0x06000022U, false);
-    if (m_unk1690 == 0) CdsAssert("PSeaSerpentTeeth.cpp", 0xA8, "mpLowerToothMesh");
-    m_unk1694 = pResMgr->GetResource(0x06000021U, false);
-    if (m_unk1694 == 0) CdsAssert("PSeaSerpentTeeth.cpp", 0xAB, "mpUpperToothMesh");
+    mpLowerToothMesh = pResMgr->GetResource(0x06000022U, false);
+    if (mpLowerToothMesh == 0) CdsAssert("PSeaSerpentTeeth.cpp", 0xA8, "mpLowerToothMesh");
+    mpUpperToothMesh = pResMgr->GetResource(0x06000021U, false);
+    if (mpUpperToothMesh == 0) CdsAssert("PSeaSerpentTeeth.cpp", 0xAB, "mpUpperToothMesh");
     m_unk3C20 = 1;
 }
 
