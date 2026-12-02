@@ -10,10 +10,10 @@ struct tagAnimationKeyFrameSplineData;
 float GetSpline(float fDt, tagAnimationKeyFrameSplineData *pA, tagAnimationKeyFrameSplineData *pNext);
 
 // DRAFT: 0x0018D4E0 AnimateBox__8PChannelFfRUc
-// note: 4 diff lines (also tried (m_unkA<<3) first/last, (n-1)*32 first, &((char*)this)[...], parenthesised base+idx: 6-7); only the v0/v1 register swap of (nIndex-1)<<5 and this+0x10 remains. Kept (unsigned int)this + 0x10 + m_unkA*8 + ((nIndex-1)<<5) (6->4). Tried: int nCount (20->7), hoisted base (46), local offset, member array base, plain term reorders (7), signed int cast (4), unkA<<3 (4), (nIndex-1)*32 (5), a float (*)[2][4] box pointer indexed by nIndex-1 (5-7), reversed sum (4), nIndex-1 or the shifted offset in a local (4); also tried this-first reorders (6, 21), (char*)this + (n-1)*32 + (A*8+0x10) (6), idx-term before 0x10 (6, 21), (n<<5)-32 (13)
+// note: 4 diff lines (also tried (muNumKeyFrames[2]<<3) first/last, (n-1)*32 first, &((char*)this)[...], parenthesised base+idx: 6-7); only the v0/v1 register swap of (nIndex-1)<<5 and this+0x10 remains. Kept (unsigned int)this + 0x10 + muNumKeyFrames[2]*8 + ((nIndex-1)<<5) (6->4). Tried: int nCount (20->7), hoisted base (46), local offset, member array base, plain term reorders (7), signed int cast (4), unkA<<3 (4), (nIndex-1)*32 (5), a float (*)[2][4] box pointer indexed by nIndex-1 (5-7), reversed sum (4), nIndex-1 or the shifted offset in a local (4); also tried this-first reorders (6, 21), (char*)this + (n-1)*32 + (A*8+0x10) (6), idx-term before 0x10 (6, 21), (n<<5)-32 (13)
 void *PChannel::AnimateBox(float fTime, unsigned char &ucMask) {
     void *pResult = 0;
-    int nCount = m_unk6;
+    int nCount = muNumKeyFrames[0];
     char *pRec = (char *)this + 0x10;
     if (nCount != 0) {
         do {
@@ -27,10 +27,10 @@ void *PChannel::AnimateBox(float fTime, unsigned char &ucMask) {
     ucMask = *(unsigned char *)(pRec - 4);
     unsigned int nIndex = ucMask & ~0xE0;
     if (nIndex != 0) {
-        if (m_unk8 < nIndex) {
+        if (muNumKeyFrames[1] < nIndex) {
             CdsAssert("PChannel.cpp", 0x218, "iMask <= muNumKeyFrames[1]");
         }
-        pResult = (char *)((unsigned int)this + 0x10 + m_unkA * 8 + ((nIndex - 1) << 5));
+        pResult = (char *)((unsigned int)this + 0x10 + muNumKeyFrames[2] * 8 + ((nIndex - 1) << 5));
     }
     return pResult;
 }
@@ -56,11 +56,11 @@ void PChannel::EvaluateAnim(float fTime, float *pOut, int nCount, float fDefault
         void *pKey[6] = {0, 0, 0, 0, 0, 0};
         unsigned int nRec = 0;
         int nLeft;
-        if (m_unk6 == 0) {
+        if (muNumKeyFrames[0] == 0) {
             CdsAssert("PChannel.cpp", 0x128, "muNumKeyFrames[0]");
         }
-        if ((int)m_unk6 >= 2) {
-            while (nRec < m_unk6) {
+        if ((int)muNumKeyFrames[0] >= 2) {
+            while (nRec < muNumKeyFrames[0]) {
                 char *pRec = (char *)this + 0x10 + nRec * 0x10;
                 if (!(*(float *)pRec <= fTime)) {
                     break;
@@ -86,7 +86,7 @@ void PChannel::EvaluateAnim(float fTime, float *pOut, int nCount, float fDefault
             if (pKey[4] != 0) {
                 nLeft += 1;
             }
-            while (nLeft != 0 && nRec < m_unk6) {
+            while (nLeft != 0 && nRec < muNumKeyFrames[0]) {
                 char *pRec = (char *)this + 0x10 + nRec * 0x10;
                 if (pKey[1] == 0 && *(float *)(pRec + 4) != 1.1754944e-38f) {
                     pKey[1] = pRec;
@@ -125,7 +125,7 @@ void PChannel::EvaluateAnim(float fTime, float *pOut, int nCount, float fDefault
         char *pKey = (char *)this + 0x10;
         unsigned int ch;
         for (ch = 0; ch < (unsigned int)nCount; ch++) {
-            unsigned short cnt = (&m_unk6)[ch];
+            unsigned short cnt = muNumKeyFrames[ch];
             if (cnt == 0) {
                 pOut[ch] = fDefault;
             } else {
@@ -174,7 +174,7 @@ void PChannel::EvaluateAnim(float fTime, float *pOut, int nCount, float fDefault
     case 4: {
         char *pRec = (char *)this + 0x10;
         int nI = 0;
-        while (nI < (int)m_unk6) {
+        while (nI < (int)muNumKeyFrames[0]) {
             if (!(fTime < *(float *)pRec)) {
                 pRec += 8;
                 nI = (nI + 1) & 0xFF;
@@ -201,7 +201,7 @@ void PChannel::EvaluateAnim(float fTime, float *pOut, int nCount, float fDefault
         char *pVals = (char *)this + 0x10;
         unsigned int ch;
         for (ch = 0; ch < (unsigned int)nCount; ch++) {
-            unsigned short cnt = (&m_unk6)[ch];
+            unsigned short cnt = muNumKeyFrames[ch];
             float fRes = fDefault;
             if (cnt == 0) {
             } else if ((unsigned int)nIdx7 >= (unsigned int)(cnt - 1)) {
@@ -241,7 +241,7 @@ PChannel *LoadChannel(PPakFile *pFile) {
 // FUNCTION: 0x0018DE40 __dt__8PChannelFv
 PChannel::~PChannel() {
     m_unk0 = 0;
-    m_unkA = 0;
-    m_unk8 = 0;
-    m_unk6 = 0;
+    muNumKeyFrames[2] = 0;
+    muNumKeyFrames[1] = 0;
+    muNumKeyFrames[0] = 0;
 }
