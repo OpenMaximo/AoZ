@@ -25,7 +25,6 @@ extern char ClockworkStalker_JuggleSeq[52];
 extern char ClockworkStalker_JuggleInAirSeq[52];
 extern char ClockworkStalker_KnockDownSeq[52];
 extern char ClockworkStalker_GetUpSeq[52];
-extern "C" int GetGroundPos__7MathAPIFPA4_f(void *);
 class EntityBaseClass;
 
 class TimerAPI {
@@ -66,13 +65,10 @@ extern char ClockworkStalker_JumpFromShellSeq[52];
 extern "C" void SetState__15EntityBaseClassFi(void *, int);
 extern "C" void PlaySequence__15EntityBaseClassFPUi(void *, unsigned int *);
 extern "C" float Round180__Ff(float f);
-// MathAPI::FacingPoint is declared bool; the original uses the int result (static/bool form costs words elsewhere)
-extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(EntityBaseClass *, EntityBaseClass *, float (*)[4], float);
 extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *, void *, unsigned int);
 extern EntityManager *mpEntMgr__15EntityBaseClass;
 extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *, int, unsigned int);
 extern "C" void PlaySound__15EntityBaseClassFUi(void *, unsigned int);
-extern "C" float GetAngleBetweenVectors__7MathAPIFPfPf(float *, float *);
 extern "C" void RemoveFromAttackSystem__15EntityBaseClassFv(void *);
 extern "C" void *InstanceIsValid__15EntityBaseClassFUi(unsigned int);
 extern char ClockworkStalker_IdleSeq[52];
@@ -80,7 +76,6 @@ extern char ClockworkStalker_ComboAttackSeq[80];
 extern char ClockworkStalker_LowSweepSeq[72];
 extern "C" int CreateOneshot__9EffectAPIFUiUiPA4_fPA4_fP15EntityBaseClassfbib(void *, unsigned int, unsigned int, float (*)[4], float (*)[4], void *, float, bool, int, bool);
 extern "C" void ResetCollisions__15EntityBaseClassFv(void *);
-extern int miRandom__7MathAPI;
 // Shadow object layout used by the attack-start and case 25 states: byte at 0x0, pointer at 0xC, byte at 0x18.
 class ClockworkShadowShell {
 public:
@@ -90,7 +85,6 @@ public:
     char _pad010[0x18 - 0x10];
     unsigned char unk18;
 };
-extern "C" void VectorRotateY__7MathAPIFPA4_ff(float *, float);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
 extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float s);
@@ -103,7 +97,6 @@ extern "C" void *__nw__FUi(unsigned int);
 extern "C" void *__ct__6ShadowFQ26Shadow10ShadowTypeUi(void *, int, unsigned int);
 extern "C" void *__ct__7PhysicsFv(void *);
 extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *, unsigned int, float (*)[4]);
-extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, float (*)[4]);
 extern "C" float cosf(float x);
 extern "C" float sinf(float x);
 extern float m_vDefaultSpawnVelocity[4];
@@ -136,7 +129,6 @@ extern "C" void EnableSleep__15EntityBaseClassFbb(void *, bool, bool);
 extern "C" void SetShellStartAndDest__8ZinShellFRA4_fRA4_f(void *, float (*)[4], float (*)[4]);
 extern "C" void TriggerBGAnim__15EntityBaseClassFUiibUi(void *, unsigned int, int, bool, unsigned int);
 extern "C" ZinShell *GetPtrToApparition__13EntityManagerFUi(void *, unsigned int);
-extern "C" float RandomFloatRange__7MathAPIFff(float, float);
 extern "C" void SetAllFade__6PMNodeFf(void *, float);
 extern "C" void FacePlayer__15EntityBaseClassFf(void *, float);
 extern char ClockworkStalker_NormalMesh[0x10];
@@ -255,13 +247,13 @@ void ClockworkStalker::CircleAround(float *arg0, float arg1) {
     sceVu0Normalize(v40, v40);
     *(u_long128 *)v50 = *(u_long128 *)v40;
     if (m_iSideStepDir == 1) {
-        VectorRotateY__7MathAPIFPA4_ff(v50, arg1);
+        MathAPI::VectorRotateY(&v50, arg1);
     } else {
-        VectorRotateY__7MathAPIFPA4_ff(v50, -arg1);
+        MathAPI::VectorRotateY(&v50, -arg1);
     }
     MathAPI::GetForwardVector((EntityBaseClass *)this, v60);
     sceVu0Normalize(v60, v60);
-    f20 = GetAngleBetweenVectors__7MathAPIFPfPf(v50, v60);
+    f20 = MathAPI::GetAngleBetweenVectors(v50, v60);
     if (m_iSideStepDir == 2) {
         f20 *= -1.0f;
     }
@@ -270,7 +262,7 @@ void ClockworkStalker::CircleAround(float *arg0, float arg1) {
     } else if (!(f20 <= 180.0f)) {
         f20 -= 360.0f;
     }
-    if (!(GetAngleBetweenVectors__7MathAPIFPfPf(v40, v60) <= arg1)) {
+    if (!(MathAPI::GetAngleBetweenVectors(v40, v60) <= arg1)) {
         f20 *= -1.0f;
     }
     float *t = (float *)(m_unk3C ? m_unk3C + 0x90 : m_unk1A0);
@@ -418,11 +410,10 @@ int ClockworkStalker::PlayerFacingUs() {
     EntityBaseClass *player = mPlayerAPI__13EntityManager;
     if (player != 0) {
         char *target = &m_unk190;
-        float (*unused)[4];
         if (m_unk3C != 0) {
             target = m_unk3C + 0x80;
         }
-        if (FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(player, (EntityBaseClass *)target, unused, 60.0f) != 0) {
+        if (MathAPI::FacingPoint(player, (float (*)[4])target, 60.0f)) {
             return 1;
         }
     }
@@ -735,7 +726,7 @@ void ClockworkStalker::Execute() {
                 EntityBaseClass *pl = mPlayerAPI__13EntityManager;
                 char *a1 = (pl->m_unk3C != 0) ? pl->m_unk3C + 0x80 : (char *)pl + 0x190;
                 char *s0 = (m_unk3C != 0) ? m_unk3C + 0x90 : (char *)&m_unk1A0;
-                *(float *)(s0 + 4) = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])a1);
+                *(float *)(s0 + 4) = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])a1);
             }
             *(int *)(m_unk240 + 0x10) = m_unk1B8;
             *(int *)(m_unk240 + 0x14) = m_unk1BC;
@@ -821,7 +812,7 @@ block_99:
             } else {
                 temp_v0_11 = GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, m_unk228);
                 if (temp_v0_11 == 0 || temp_v0_11->m_unk22D != 0) {
-                    *(float *)&m_unk224 = RandomFloatRange__7MathAPIFff(0.0f, 360.0f);
+                    *(float *)&m_unk224 = MathAPI::RandomFloatRange(0.0f, 360.0f);
                     SetState__15EntityBaseClassFi(this, 8);
                     EnableSleep__15EntityBaseClassFbb(this, 1, 0);
                 }
@@ -1239,8 +1230,8 @@ block_266:
             if (!(MathAPI::Distance((float (*)[4])ownSide2, (float (*)[4])playerSide2) <= 13.0f)) {
                 SetState__15EntityBaseClassFi(this, 0xD);
             } else {
-                miRandom__7MathAPI = miRandom__7MathAPI * 0x343FD + 0x269EC3;
-                if (miRandom__7MathAPI & 1) {
+                MathAPI::miRandom = MathAPI::miRandom * 0x343FD + 0x269EC3;
+                if (MathAPI::miRandom & 1) {
                     if (PlayerFacingUs() != 0) {
                         if (m_unk2EC <= 0) {
                             SetState__15EntityBaseClassFi(this, 0x1F);
@@ -1273,11 +1264,11 @@ block_305:
             }
             *(u_long128 *)spA0 = *(u_long128 *)&m_unk2C0;
             spA0[1] += 10.0f;
-            if (GetGroundPos__7MathAPIFPA4_f(spA0) == 0) {
+            if (MathAPI::GetGroundPos(&spA0) == 0) {
                 SetState__15EntityBaseClassFi(this, 0xD);
                 return;
             }
-            RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])&m_unk2C0), 0.15f);
+            RotateTo__15EntityBaseClassFff(this, MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])&m_unk2C0), 0.15f);
             goto block_319;
         }
 block_319:
@@ -1339,7 +1330,7 @@ block_319:
         if (m_unkE9 != 0) {
             *(u_long128 *)spB0 = *(u_long128 *)&m_unk2C0;
             spB0[1] += 10.0f;
-            if (GetGroundPos__7MathAPIFPA4_f(spB0) == 0) {
+            if (MathAPI::GetGroundPos(&spB0) == 0) {
                 SetState__15EntityBaseClassFi(this, 0xD);
                 return;
             }
@@ -1351,7 +1342,7 @@ block_319:
 block_360:
         PlaySoundOnFrame(0x2ACU, 0x10U);
         PlaySoundOnFrame(0x2A5U, 0x1EU);
-        RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])&m_unk2C0), 0.15f);
+        RotateTo__15EntityBaseClassFff(this, MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])&m_unk2C0), 0.15f);
         if (*(int *)(m_unk240 + 0x20) < m_unk264) {
             char *ownSide = (m_unk3C != 0) ? m_unk3C + 0x80 : &m_unk190;
             if (MathAPI::Distance((float (*)[4])ownSide, (float (*)[4])&m_unk2C0) < 5.0f) {
@@ -1408,7 +1399,7 @@ block_365:
             EntityBaseClass *player = mPlayerAPI__13EntityManager;
             char *playerSide = (player->m_unk3C != 0) ? player->m_unk3C + 0x80 : (char *)player + 0x190;
             char *dst = (m_unk3C != 0) ? m_unk3C + 0x90 : m_unk1A0;
-            *(float *)(dst + 4) = GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])playerSide);
+            *(float *)(dst + 4) = MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])playerSide);
             switch (m_unk21C) {
             case 0x8F: case 0x108: case 0x48: case 0xF:
                 PlaySound__15EntityBaseClassFUi(this, 0x4E3CU);
@@ -1548,7 +1539,7 @@ block_365:
             return;
         }
         char *tgtA = (inst3->m_unk3C != 0) ? inst3->m_unk3C + 0x80 : (char *)inst3 + 0x190;
-        RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])tgtA), 0.15f);
+        RotateTo__15EntityBaseClassFff(this, MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])tgtA), 0.15f);
         char *ownA = (m_unk3C != 0) ? m_unk3C + 0x80 : &m_unk190;
         if (MathAPI::Distance((float (*)[4])ownA, (float (*)[4])tgtA) <= 7.0f) {
             SetState__15EntityBaseClassFi(this, 6);
@@ -1584,7 +1575,7 @@ block_365:
             return;
         }
         char *tgt6 = (inst6->m_unk3C != 0) ? inst6->m_unk3C + 0x80 : (char *)inst6 + 0x190;
-        RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])tgt6), 0.04f);
+        RotateTo__15EntityBaseClassFff(this, MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])tgt6), 0.04f);
         if (*(unsigned char *)((char *)this + 0x160) == 0) {
             PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)ClockworkStalker_IdleSeq);
             m_unk2E4 = (unsigned int *)ClockworkStalker_IdleSeq;
@@ -1608,7 +1599,7 @@ block_365:
                 return;
             }
             char *tgt7 = (ent7->m_unk3C != 0) ? ent7->m_unk3C + 0x80 : (char *)ent7 + 0x190;
-            RotateTo__15EntityBaseClassFff(this, GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, (float (*)[4])tgt7), 0.04f);
+            RotateTo__15EntityBaseClassFff(this, MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])tgt7), 0.04f);
             if (m_unk2D5 != 0) {
                 SetState__15EntityBaseClassFi(this, 6);
             }
