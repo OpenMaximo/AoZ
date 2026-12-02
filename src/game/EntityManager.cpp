@@ -14,6 +14,7 @@
 #include "TriggerSystem.h"
 #include "PResourceManager.h"
 #include "Debug.h"
+#include "TimerAPI.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -208,12 +209,6 @@ public:
     void ResetCamBoxCount();
     void SetEntityYOffset(unsigned short arg0);
     unsigned short GetEntityYOffset();
-};
-
-class TimerAPI {
-public:
-    void ProcessTimers(class EntityManager *arg0);
-    char _pad000[0x10];         // placeholder size, keeps mTimerAPI out of small data
 };
 
 class EntityBaseClass {
