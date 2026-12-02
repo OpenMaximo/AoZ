@@ -32,8 +32,8 @@ public:
     float m_unk1B4[4];          // 0x1B4 trigger box
     char _pad1C4[0x1E4 - 0x1C4];
     int m_unk1E4;               // 0x1E4 volume mode selector
-    int m_unk1E8;               // 0x1E8 hit state (must be 1)
-    int m_unk1EC;               // 0x1EC sequence index
+    int m_iTriggerType;         // 0x1E8 hit state (must be 1)
+    int m_iMeshType;            // 0x1EC sequence index
     int m_unk1F0;               // 0x1F0 anim ID
     short m_unk1F4;             // 0x1F4 anim data start
     char _pad1F6[2];

@@ -96,7 +96,7 @@ int AnimSegmentTrigger::OnHitEvent(EntityBaseClass *pOther, int nArg1, unsigned 
 
     nResult = 0;
     if (*(int *)((char *)pOther + 0x10C) & 1) {
-        switch (m_unk1E8) {
+        switch (m_iTriggerType) {
         case 1:
             switch (nFlags & ~0x100) {
             case 0x41:
@@ -137,20 +137,20 @@ void AnimSegmentTrigger::Execute()
             SetState__15EntityBaseClassFi(this, -2);
             return;
         }
-        if (m_unk1EC != 0) {
-            CDS_ASSERT(0x45, m_unk1EC >= 0, "mEVars.m_iMeshType >= 0");
-            CDS_ASSERT(0x46, m_unk1EC <= 1, "mEVars.m_iMeshType <= 1");
+        if (m_iMeshType != 0) {
+            CDS_ASSERT(0x45, m_iMeshType >= 0, "mEVars.m_iMeshType >= 0");
+            CDS_ASSERT(0x46, m_iMeshType <= 1, "mEVars.m_iMeshType <= 1");
         }
         m_unk10C &= 0xFDFFFFFF;
         SetState__15EntityBaseClassFi(this, 0);
         return;
     case 0:
-        if (m_unk1EC != 0) {
+        if (m_iMeshType != 0) {
             if (ReadApparitionData__15EntityBaseClassFiUi(this, 2, 0) == 0) {
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)AnimSegmentTriggerInitSeqTable[m_unk1EC - 1]);
+                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)AnimSegmentTriggerInitSeqTable[m_iMeshType - 1]);
             } else {
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)AnimSegmentTriggerInitSeqTable[m_unk1EC - 1]);
-                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)AnimSegmentTriggeredSeqTable[m_unk1EC - 1]);
+                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)AnimSegmentTriggerInitSeqTable[m_iMeshType - 1]);
+                PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)AnimSegmentTriggeredSeqTable[m_iMeshType - 1]);
                 DestroyFxTriggers__6PMNodeFbbb(m_unk3C, 1, 1, 1);
             }
         }
@@ -159,11 +159,11 @@ void AnimSegmentTrigger::Execute()
     case 1:
         if (m_unkE9 != 0) {
             if (ReadApparitionData__15EntityBaseClassFiUi(this, 2, 0) == 0) {
-                if (m_unk1E8 != 0) {
-                    if (m_unk1E8 == 1) {
+                if (m_iTriggerType != 0) {
+                    if (m_iTriggerType == 1) {
                         m_unk10C |= 0x02000000;
                         *(u_long128 *)(m_unk3C + 0x120) = *(u_long128 *)vHitBoxHalfSize;
-                    } else if (m_unk1E8 != 0) {
+                    } else if (m_iTriggerType != 0) {
                         CdsAssert("AnimSegmentTrigger.cpp", 0x7A, "!mEVars.m_iTriggerType");
                     }
                 }
@@ -178,8 +178,8 @@ void AnimSegmentTrigger::Execute()
         }
         if (PlayerInsideTriggerVolume() != 0) {
             EnableSleep__15EntityBaseClassFbb(this, 0, 0);
-            if (m_unk1E8 != 0) {
-                switch (m_unk1E8) {
+            if (m_iTriggerType != 0) {
+                switch (m_iTriggerType) {
                 case 0:
                     if (IsPlayerOnAnimNode__6PlayerFUi(*(void **)(gEng + 0x1883C), m_unk1F0) != 0) {
                         goto block_39;
@@ -187,7 +187,7 @@ void AnimSegmentTrigger::Execute()
                     goto block_40;
                 case 1:
                     if (m_unk22A != 0) {
-                        PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)AnimSegmentTriggerAnimSeqTable[m_unk1EC - 1]);
+                        PlaySequence__15EntityBaseClassFPUi(this, (unsigned int *)AnimSegmentTriggerAnimSeqTable[m_iMeshType - 1]);
                         m_unk22A = 0;
                         goto block_39;
                     }
