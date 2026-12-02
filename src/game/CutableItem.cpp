@@ -5,6 +5,7 @@
 #include "Physics.h"
 
 // TODO(header): foreign declarations
+// CutableItemState has no header; ItemTable is a data symbol with no owning file.
 // Placeholder for the object at CutableItem::m_unk3C. Only its vtable slot 0x1C
 // (index 5, the sixth virtual after the dtor) and its byte at +0x3F are used.
 class CutableItemState {
@@ -18,37 +19,22 @@ public:
     char _pad004[0x3F - 0x04];
     signed char m_unk3F;
 };
-extern EntityManager *mpEntMgr__15EntityBaseClass;
-extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int eLoadClass, unsigned int nFlags);
-extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
-extern "C" void __dl__FPv(void *pMem);
-extern unsigned char __vt__11CutableItem[];
-extern int mstuiShrubCount__11CutableItem;
-extern "C" void CheckVariable__15EntityBaseClassFii(void *pThis, int nA, int nB);
-extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern "C" int printf(const char *pFmt, ...);
-extern unsigned char ItemTable[0x24 * 0x3C];
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize); // libc/SDK, no game owner
+extern "C" int printf(const char *pFmt, ...); // libc/SDK, no game owner
+extern unsigned char ItemTable[0x24 * 0x3C]; // data symbol, no owning header
+
+unsigned int CutableItem::mstuiShrubCount;
 
 // FUNCTION: 0x001BB100 __dt__11CutableItemFv
-extern "C" CutableItem *__dt__11CutableItemFv(CutableItem *pThis, short nFlag) {
-    if (pThis != 0) {
-        pThis->m_unk0 = __vt__11CutableItem;
-        __dt__15EntityBaseClassFv(pThis, 0);
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
-    }
-    return pThis;
-}
+CutableItem::~CutableItem() {}
 
 // FUNCTION: 0x001BB160 SetEditableVars__11CutableItemFPc
 void CutableItem::SetEditableVars(char *pArg) {
     memcpy(&m_unk1B0, pArg, 0x10);
-    CheckVariable__15EntityBaseClassFii(this, m_unk1B0, 0x12);
+    CheckVariable(m_unk1B0, 0x12);
     if (*(int *)(ItemTable + m_unk1B0 * 36) == 0) {
         printf("CutableItem %d was removed\n", m_unk1B0);
-        SetState__15EntityBaseClassFi(this, -2);
+        SetState(-2);
     }
 }
 
@@ -67,13 +53,13 @@ int CutableItem::OnHitEvent(EntityBaseClass *pArg, int nHit, unsigned int nFlags
     if (nType == 2) {
         unsigned int nMasked = nFlagsA & ~0x580;
         if (nMasked == 0x220 || nMasked == 0x201 || nMasked == 0x4F || nMasked == 0x44 || nMasked == 0x42 || nMasked == 3) {
-            SetState__15EntityBaseClassFi(this, 3);
+            SetState(3);
             return 1;
         }
         return 0;
     }
     if (nType == 1) {
-        SetState__15EntityBaseClassFi(this, 3);
+        SetState(3);
         if (nFlagsA & 0x800) {
             return 0;
         } else {
@@ -81,7 +67,7 @@ int CutableItem::OnHitEvent(EntityBaseClass *pArg, int nHit, unsigned int nFlags
         }
     }
     if (nType == 0) {
-        SetState__15EntityBaseClassFi(this, 3);
+        SetState(3);
     }
     return 1;
     }
@@ -94,10 +80,10 @@ void CutableItem::OnTouchEvent(EntityBaseClass *pArg) {
     int nType = *(signed char *)(ItemTable + nIndex * 36 + 0x20);
     switch (nType) {
     case 1:
-        if (!(pArg->m_unkE8 & mpEntMgr__15EntityBaseClass->m_unk5058)) {
+        if (!(pArg->m_unkE8 & mpEntMgr->m_unk5058)) {
             Physics *pPhys = pArg->m_unk38;
             if (pPhys != 0 && ((*(unsigned short *)((char *)pPhys + 0x106)) & 4) && m_unk20 != 3) {
-                SetState__15EntityBaseClassFi(this, 3);
+                SetState(3);
             }
         }
         break;
@@ -133,8 +119,6 @@ const char *CutableItem::GetClassName() {
 }
 
 // FUNCTION: 0x001BBB60 __ct__11CutableItemFv
-CutableItem::CutableItem() {
-    __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(this, 2, 2U);
-    this->m_unk0 = __vt__11CutableItem;
-    mstuiShrubCount__11CutableItem = 0;
+CutableItem::CutableItem() : EntityBaseClass((LoadClass)2, 2) {
+    mstuiShrubCount = 0;
 }
