@@ -3,20 +3,17 @@
 #include "PRandom.h"
 #include "Debug.h"
 #include "PParticleShockwaveRing.h"
+#include "FastMath.h"
 
 // TODO(header): foreign declarations
+// why: an explicit ~PParticleSystem() call passes flag -1, the original passes 0
+extern "C" void *__dt__15PParticleSystemFv(void *, short);
 extern "C" void sceVu0InterVector(float *pDst, float *pA, float *pB, float fT);
 extern "C" void sceVu0UnitMatrix(void *pMat);
 extern "C" void sceVu0CopyVector(float *pDst, float *pSrc);
-void FastMath_RotateMatrix(float (*pDst)[4][4], float (*pSrc)[4][4], float (*pAngles)[4], float (*pMat)[4][4]);
-float FastMath_Sin180(float fAngle);
-float FastMath_Cos180(float fAngle);
 extern "C" void sceVu0MulVector(float *pDst, float *pSrc, float *pT);
 extern "C" void *memcpy(void *, const void *, unsigned int);
 extern "C" void *memset(void *, int, unsigned int);
-extern "C" void *__ct__15PParticleSystemFv(void *);
-extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dl__FPv(void *);
 extern unsigned char __vt__22PParticleShockwaveRing[0x40];
 
 // FUNCTION: 0x001F9850 Start__22PParticleShockwaveRingFv
@@ -120,7 +117,7 @@ extern "C" void *__dt__22PParticleShockwaveRingFv(void *pThis, short nFlag) {
         *(void **)pThis = (void *)__vt__22PParticleShockwaveRing;
         __dt__15PParticleSystemFv(pThis, 0);
         if (nFlag > 0) {
-            __dl__FPv(pThis);
+            delete pThis;
         }
     }
     return pThis;
