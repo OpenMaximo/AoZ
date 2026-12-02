@@ -111,7 +111,7 @@ void PFallingShellsFx::SpawnShell() {
     *(float *)(pShell + 0x1C) = 1.0f;
     *(float *)(pShell + 0x50) = 1.0f;
     *(unsigned char *)(pShell + 0x62) = 1;
-    m_unk1D50++;
+    miNumInstances++;
 }
 
 // DRAFT: 0x0020CE60 ModifyPosition__16PFallingShellsFxFP5PMat4
@@ -169,7 +169,7 @@ void PFallingShellsFx::Render() {
     int off;
     int rec;
 
-    if (!m_unk15 || !m_unkA4 || !m_unk1D50) {
+    if (!m_unk15 || !m_unkA4 || !miNumInstances) {
         return;
     }
     gGfxEng.SetZBufferUpdate(true, (eGsContext)0);
@@ -180,7 +180,7 @@ void PFallingShellsFx::Render() {
     gGfxEng.BeginFxInstances((((FxResource *)m_unk148)->nCount) ? (void *)((FxResource *)m_unk148)->pEntries[1] : 0,
                              (((FxResource *)m_unk148)->nCount) ? ((FxResource *)m_unk148)->pEntries[0] : 0, false);
 
-    if (m_unk1D50 * 96 >= 0x2000) {
+    if (miNumInstances * 96 >= 0x2000) {
         CdsAssert("PFallingShellsFx.cpp", 0xC5, "miNumInstances * sizeof(VuFxInstance) < SPAD_TEMP_BUFFER_SIZE");
     }
 
@@ -197,7 +197,7 @@ void PFallingShellsFx::Render() {
         }
     }
 
-    DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)gUnk45B300, (void *)0x70001000, m_unk1D50, true);
+    DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)gUnk45B300, (void *)0x70001000, miNumInstances, true);
     gGfxEng.SetZBufferUpdate(false, (eGsContext)0);
 }
 
@@ -251,7 +251,7 @@ void PFallingShellsFx::Animate(float fStep) {
                     if (pShell->fDyingTimer <= 0.0f) {
                         pShell->fDyingTimer = 0.0f;
                         pShell->bLive = 0;
-                        m_unk1D50 -= 1;
+                        miNumInstances -= 1;
                     }
                 } else {
                     if (pShell->bBounce != 0) {
@@ -350,6 +350,6 @@ extern "C" void *__dt__16PFallingShellsFxFv(void *pThis, short nFlag) {
 PFallingShellsFx::PFallingShellsFx() {
     *(void **)this = __vt__16PFallingShellsFx;
     m_unk148 = 0;
-    m_unk1D50 = 0;
+    miNumInstances = 0;
     memset((char *)this + 0x150, 0, 0x1C00);
 }

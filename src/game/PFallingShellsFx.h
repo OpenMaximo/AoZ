@@ -36,7 +36,7 @@ public:
     int m_unk148;               // 0x148
     int m_unk14C;               // 0x14C seed copy stored by Create
     char m_unk150[0x1C00];      // 0x150 shell array, 0x40 entries of 0x70 bytes
-    int m_unk1D50;              // 0x1D50
+    int miNumInstances;   // 0x1D50
 };
 
 #endif
