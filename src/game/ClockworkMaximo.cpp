@@ -33,7 +33,6 @@ public:
     virtual int GetHealth();
 };
 extern unsigned int FootSound[8];
-extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(void *, void *, float); // MathAPI::FacingPoint is declared bool; the original uses the int result (member form costs 11 words each)
 extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *, void *, unsigned int);
 // The game's assert evaluates the condition at runtime, so assert(!"msg") keeps the literal-address test.
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("ClockworkMaximo.cpp", line, #cond))
@@ -430,7 +429,7 @@ bool ClockworkMaximo::TargetFacingUs() {
     if (m3C != 0) {
         a1 = (void *)(m3C + 0x80);
     }
-    if (FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(apTarget, a1, 60.0f) != 0) {
+    if (MathAPI::FacingPoint((EntityBaseClass *)apTarget, (float (*)[4])a1, 60.0f)) {
         return true;
     }
     return false;
@@ -446,7 +445,7 @@ bool ClockworkMaximo::FacingTarget(EntityBaseClass *thepTarget) {
     if (m3C != 0) {
         a1 = (void *)(m3C + 0x80);
     }
-    if (FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(this, a1, 60.0f) != 0) {
+    if (MathAPI::FacingPoint((EntityBaseClass *)this, (float (*)[4])a1, 60.0f)) {
         return true;
     }
     return false;
