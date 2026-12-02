@@ -45,12 +45,6 @@ public:
     static float GetAngleYToPoint(EntityBaseClass *arg0, float (*arg1)[4]);
 
     static int miRandom;
-    float m_unk00[4];   // 0x00
-    float m_unk10[4];   // 0x10
-    char _pad20[0x1C];
-    int m_unk3C;        // 0x3C
-    char _pad40[0x160];
-    float m_unk1A0[4];  // 0x1A0
 };
 
 #endif
