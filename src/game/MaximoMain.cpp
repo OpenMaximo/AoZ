@@ -509,11 +509,10 @@ struct MemorySettingBytes {
     char _pad0A[2];
 };
 
-// DRAFT: 0x00135FB0 RefreshOptionsValue__10MaximoMainFP13MemorySettingb
-// note: DIFF 14 words; the original keeps the MemorySetting pointer in s1 and the bool in s0, ours swaps them (only the 14 s0/s1 lines differ). Tried: bool->unsigned char for SetMonoOut and EnableVibrate (147->45->14), inline cast without local (139), bool/int local copy of arg1 (14/130), mem declared then assigned (14), arg1-first condition (54), register hint on mem (14), !m_unk19B44 form (14), direct arg0 cast in first block (14), unsigned char* mem (105).
+// FUNCTION: 0x00135FB0 RefreshOptionsValue__10MaximoMainFP13MemorySettingb
 void MaximoMain::RefreshOptionsValue(MemorySetting *arg0, bool arg1) {
-    MemorySettingBytes *mem = (MemorySettingBytes *)arg0;
     if (m_unk19B44 == 0 || arg1) {
+        MemorySettingBytes *mem = (MemorySettingBytes *)arg0;
         SetMonoOut__6PSoundFb(&gSound, mem->m_unk3);
         if (mem->m_unk3 != 0) {
             SetColor__8FontNodeF9FontColor(m_unk19AE0, 7);
@@ -524,14 +523,17 @@ void MaximoMain::RefreshOptionsValue(MemorySetting *arg0, bool arg1) {
         }
     }
     if (m_unk19B44 == 1 || arg1) {
+        MemorySettingBytes *mem = (MemorySettingBytes *)arg0;
         SetMainMusicRelVolume__6PSoundFUi(&gSound, (unsigned int)mem->m_unk4);
         ScaleSet__6PMNodeFffff(m_unk19B3C, (float)mem->m_unk4 / 100.0f, 1.0f, 1.0f, 1.0f);
     }
     if (m_unk19B44 == 2 || arg1) {
+        MemorySettingBytes *mem = (MemorySettingBytes *)arg0;
         SetEffectsRelVolume__6PSoundFUi(&gSound, (unsigned int)mem->m_unk5);
         ScaleSet__6PMNodeFffff(m_unk19B40, (float)mem->m_unk5 / 100.0f, 1.0f, 1.0f, 1.0f);
     }
     if (m_unk19B44 == 3 || arg1) {
+        MemorySettingBytes *mem = (MemorySettingBytes *)arg0;
         EnableVibrate__3PadFb(&gPad, mem->m_unk1);
         if (mem->m_unk1 != 0) {
             SetColor__8FontNodeF9FontColor(m_unk19B04, 4);
