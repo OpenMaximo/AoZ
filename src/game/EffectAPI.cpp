@@ -60,7 +60,7 @@ public:
     virtual int Slot4(int arg0, int arg1, int arg2, float arg3, float arg4);
 };
 
-// Pling and ghost entries are scanned through vtable slots 3 (type id) and 4 (owner pointer).
+// Pling and ghost entries are scanned through vtable slots 3 (type id) and 4 (pNode pointer).
 class EffectEntry {
 public:
     virtual void Slot0();
@@ -195,17 +195,17 @@ MotionBlurEffect *EffectAPI::CreateMotionBlurEffect(PMNode *arg0, unsigned int a
 }
 
 // DRAFT: 0x00155AC0 Update__11PlingEffectFf
-// note: 81 words differ; float reg for t/m14, lq/lw order in owner copy, one-word shift before jal (also tried: swapped float compare operands, local m14 variant, no change)
+// note: 81 words differ; float reg for t/m14, lq/lw order in pNode copy, one-word shift before jal (also tried: swapped float compare operands, local m14 variant, no change)
 int PlingEffect::Update(float arg0) {
     float f20 = arg0;
     if (mpMeshNode != 0) {
         if (m_unk10 != 0 && m_unk20[0] == 0.0f) {
-            EntityBaseClass *owner = m_unk10;
+            EntityBaseClass *pNode = m_unk10;
             u_long128 *src;
-            if (owner->m_unk3C != 0) {
-                src = (u_long128 *)((char *)owner->m_unk3C + 0x80);
+            if (pNode->m_unk3C != 0) {
+                src = (u_long128 *)((char *)pNode->m_unk3C + 0x80);
             } else {
-                src = (u_long128 *)((char *)owner + 0x190);
+                src = (u_long128 *)((char *)pNode + 0x190);
             }
             u_long128 tmp = *src;
             ((float *)&tmp)[1] += m_unk20[1];
@@ -560,11 +560,11 @@ OneshotEffect::OneshotEffect(unsigned int arg0, unsigned int arg1, float (*arg2)
         }
     } else {
         m_unk18 = arg4->m_unk4;
-        void *owner = arg4->m_unk3C;
-        if (owner == 0) {
+        void *pNode = arg4->m_unk3C;
+        if (pNode == 0) {
             CdsAssert("EffectAPI.cpp", 0xD6, "pNode");
         }
-        m_unk10 = (int)((char *)owner + 0x40);
+        m_unk10 = (int)((char *)pNode + 0x40);
     }
     if (arg1 != 0) {
         PMNode *pAnim = mpResMgr__15EntityBaseClass->GetResource(arg1, 0);
