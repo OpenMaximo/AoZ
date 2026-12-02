@@ -20,14 +20,14 @@ public:
     ~PGasTexture();
     void Reset();
     void Update();
-    int Init(struct tagProceduralTextureData *pData, PArray *pArray);
+    int Init(struct tagProceduralTextureData *pData, PArray *poTextureHandles);
     int Init(int nIndex);
 
     int m_unk0;                      // 0x00 active flag
     char _pad4[0xC];                 // 0x04
     char m_unk10[0x560];             // 0x10 embedded PParticleTexture
-    PGasTextureHandle *m_unk570;     // 0x570
-    PGasTextureHandle *m_unk574;     // 0x574
+    PGasTextureHandle *mpGasFx1;     // 0x570
+    PGasTextureHandle *mpGasFx2;     // 0x574
 };
 
 #endif

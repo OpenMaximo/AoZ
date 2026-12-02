@@ -54,13 +54,13 @@ public:
 // FUNCTION: 0x001EF530 Reset__11PGasTextureFv
 void PGasTexture::Reset()
 {
-    if (m_unk570 != 0) {
-        delete m_unk570;
-        m_unk570 = 0;
+    if (mpGasFx1 != 0) {
+        delete mpGasFx1;
+        mpGasFx1 = 0;
     }
-    if (m_unk574 != 0) {
-        delete m_unk574;
-        m_unk574 = 0;
+    if (mpGasFx2 != 0) {
+        delete mpGasFx2;
+        mpGasFx2 = 0;
     }
     m_unk0 = 0;
     Reset__16PParticleTextureFv(m_unk10);
@@ -69,14 +69,14 @@ void PGasTexture::Reset()
 // FUNCTION: 0x001EF5B0 Update__11PGasTextureFv
 void PGasTexture::Update()
 {
-    if (!m_unk0 || !m_unk570 || !m_unk574) {
+    if (!m_unk0 || !mpGasFx1 || !mpGasFx2) {
         return;
     }
     Update__16PParticleTextureFf(m_unk10, 1.0f);
 }
 
 // FUNCTION: 0x001EF600 Init__11PGasTextureFP24tagProceduralTextureDataP6PArray
-int PGasTexture::Init(struct tagProceduralTextureData *pData, PArray *pArray)
+int PGasTexture::Init(struct tagProceduralTextureData *pData, PArray *poTextureHandles)
 {
     int nIndex;
     int nResult;
@@ -85,15 +85,15 @@ int PGasTexture::Init(struct tagProceduralTextureData *pData, PArray *pArray)
     if (pData == 0) {
         CdsAssert("PGasTexture.cpp", 0x5C, "pData");
     }
-    if (pArray == 0) {
+    if (poTextureHandles == 0) {
         CdsAssert("PGasTexture.cpp", 0x5D, "poTextureHandles");
     }
     nSlot = *(int *)((char *)pData + 0x20);
     nResult = 1;
     if (nSlot > 0) {
         nIndex = 0;
-        if ((unsigned int)nSlot < pArray->m_unk0) {
-            nIndex = (int)pArray->m_unk8[nSlot];
+        if ((unsigned int)nSlot < poTextureHandles->m_unk0) {
+            nIndex = (int)poTextureHandles->m_unk8[nSlot];
         }
         nResult = Init(nIndex);
     }
@@ -135,12 +135,12 @@ int PGasTexture::Init(int nIndex)
         if (pGas != 0) {
             pGas = __ct__12PParticleGasFv(pGas);
         }
-        m_unk570 = (PGasTextureHandle *)pGas;
-        ((void)((m_unk570) ? (void)0 : CdsAssert("PGasTexture.cpp", 0x3A, "mpGasFx1")));
-        Create__12PParticleGasFP20tagParticleGasParamsfff(m_unk570, &params, 0.0f, 0.0f, 0.0f);
-        ((PParticleSystem *)m_unk570)->m_unk10 = hTexture;
-        ((PParticleSystem *)m_unk570)->m_unk30 = 0x48;
-        ((PGasParticleView *)m_unk570)->Start();
+        mpGasFx1 = (PGasTextureHandle *)pGas;
+        ((void)((mpGasFx1) ? (void)0 : CdsAssert("PGasTexture.cpp", 0x3A, "mpGasFx1")));
+        Create__12PParticleGasFP20tagParticleGasParamsfff(mpGasFx1, &params, 0.0f, 0.0f, 0.0f);
+        ((PParticleSystem *)mpGasFx1)->m_unk10 = hTexture;
+        ((PParticleSystem *)mpGasFx1)->m_unk30 = 0x48;
+        ((PGasParticleView *)mpGasFx1)->Start();
 
         params.m_unk0 = 0;
         params.m_unk4 = 0;
@@ -166,14 +166,14 @@ int PGasTexture::Init(int nIndex)
         if (pGas != 0) {
             pGas = __ct__12PParticleGasFv(pGas);
         }
-        m_unk574 = (PGasTextureHandle *)pGas;
-        ((void)((m_unk574) ? (void)0 : CdsAssert("PGasTexture.cpp", 0x4D, "mpGasFx2")));
-        Create__12PParticleGasFP20tagParticleGasParamsfff(m_unk574, &params, 0.0f, 0.0f, 0.0f);
-        ((PParticleSystem *)m_unk574)->m_unk10 = hTexture;
-        ((PParticleSystem *)m_unk574)->m_unk30 = 0x48;
-        ((PGasParticleView *)m_unk574)->Start();
+        mpGasFx2 = (PGasTextureHandle *)pGas;
+        ((void)((mpGasFx2) ? (void)0 : CdsAssert("PGasTexture.cpp", 0x4D, "mpGasFx2")));
+        Create__12PParticleGasFP20tagParticleGasParamsfff(mpGasFx2, &params, 0.0f, 0.0f, 0.0f);
+        ((PParticleSystem *)mpGasFx2)->m_unk10 = hTexture;
+        ((PParticleSystem *)mpGasFx2)->m_unk30 = 0x48;
+        ((PGasParticleView *)mpGasFx2)->Start();
 
-        Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb(m_unk10, m_unk0, m_unk570, m_unk574, true);
+        Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb(m_unk10, m_unk0, mpGasFx1, mpGasFx2, true);
     }
     return 1;
 }
@@ -190,6 +190,6 @@ PGasTexture::PGasTexture()
 {
     __ct__16PParticleTextureFv(m_unk10);
     m_unk0 = 0;
-    m_unk570 = 0;
-    m_unk574 = 0;
+    mpGasFx1 = 0;
+    mpGasFx2 = 0;
 }
