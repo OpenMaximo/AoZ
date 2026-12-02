@@ -2,15 +2,13 @@
 #include "PProgressBar.h"
 #include "PMat4.h"
 #include "PGfxEngine.h"
+#include "PDisplayList.h"
 
-// TODO(header): foreign declarations
+// TODO(header): foreign declarations (SDK/libc and SCREEN_OFFSET data have no owner header)
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern int SCREEN_OFFSET_X;
 extern int SCREEN_OFFSET_Y;
-extern "C" void SetReading__12PProgressBarFf(void *pThis, float fReading);
 extern "C" void sceVu0UnitMatrix(float (*pMat)[4]);
-extern "C" void EndMesh__12PDisplayListFv(void *pThis);
-extern "C" void DrawRawVertices__12PDisplayListFPA4_fPA4_fPA4_fPA4_fi(void *pThis, float (*p0)[4], float (*p1)[4], float (*p2)[4], float (*p3)[4], int nCount);
 extern PGfxEngine gGfxEng;
 extern "C" void sceVu0InterVector(float *pDst, float *pA, float *pB, float fT);
 // FUNCTION: 0x0016B610 SetMarker__12PProgressBarFPQ212PProgressBar16tagRawVertexDataPfff
@@ -93,11 +91,11 @@ void PProgressBar::Render() {
     gGfxEng.SetScreenMatrix((PMat4 *)sp20);
     gGfxEng.SetMaterial(0, sp60, true, 0x44, 0x31001);
     gGfxEng.BeginMesh((eBoxIntersect)1);
-    DrawRawVertices__12PDisplayListFPA4_fPA4_fPA4_fPA4_fi(gGfxEng.m_unk154C80, (float (*)[4])((char *)this + 0x80), 0, (float (*)[4])m_unkC0, 0, 4);
-    DrawRawVertices__12PDisplayListFPA4_fPA4_fPA4_fPA4_fi(gGfxEng.m_unk154C80, (float (*)[4])this, 0, (float (*)[4])m_unk40, 0, 4);
-    DrawRawVertices__12PDisplayListFPA4_fPA4_fPA4_fPA4_fi(gGfxEng.m_unk154C80, (float (*)[4])((char *)this + 0x100), 0, (float (*)[4])((char *)this + 0x140), 0, 4);
-    DrawRawVertices__12PDisplayListFPA4_fPA4_fPA4_fPA4_fi(gGfxEng.m_unk154C80, (float (*)[4])((char *)this + 0x180), 0, (float (*)[4])((char *)this + 0x1C0), 0, 4);
-    EndMesh__12PDisplayListFv(gGfxEng.m_unk154C80);
+    gGfxEng.m_unk154C80->DrawRawVertices((float (*)[4])((char *)this + 0x80), 0, (float (*)[4])m_unkC0, 0, 4);
+    gGfxEng.m_unk154C80->DrawRawVertices((float (*)[4])this, 0, (float (*)[4])m_unk40, 0, 4);
+    gGfxEng.m_unk154C80->DrawRawVertices((float (*)[4])((char *)this + 0x100), 0, (float (*)[4])((char *)this + 0x140), 0, 4);
+    gGfxEng.m_unk154C80->DrawRawVertices((float (*)[4])((char *)this + 0x180), 0, (float (*)[4])((char *)this + 0x1C0), 0, 4);
+    gGfxEng.m_unk154C80->EndMesh();
     gGfxEng.SetScreenMatrix((PMat4 *)sp70);
     gGfxEng.SetViewMatrix((PMat4 *)spB0);
 }
@@ -180,7 +178,7 @@ void PProgressBar::SetRange(float fRange) {
     m_unk234 = fRange;
     float fReading = m_unk238;
     fReading = (fReading < m_unk234) ? fReading : m_unk234;
-    SetReading__12PProgressBarFf(this, fReading);
+    SetReading(fReading);
 }
 
 // FUNCTION: 0x0016C220 SetColor2__12PProgressBarFffff
