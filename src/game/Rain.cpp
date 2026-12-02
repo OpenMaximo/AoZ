@@ -2,14 +2,11 @@
 #include "types.h"
 #include "Debug.h"
 #include "Rain.h"
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
+#include "PParticleManager.h"
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
 
 // TODO(header): foreign declarations
-extern unsigned char __vt__4Rain[];
-extern char gGfxEng[1504384];
-extern "C" void CreateRain__16PParticleManagerFf(void *pThis, float fDensity);
-extern "C" void SetLightningDensity__16PParticleManagerFf(void *pThis, float fDensity);
-extern "C" void DestroyRain__16PParticleManagerFv(void *pThis);
+extern char gGfxEng[1504384]; // data symbol, no owning header
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("Rain.cpp", line, #cond))
 
@@ -31,19 +28,19 @@ void Rain::SetEditableVars(char *pSrc) {
 void Rain::Execute() {
     switch (m_unk20) {
     case -1: {
-        void *apParticleMgr = gGfxEng + 0x154F00;
+        PParticleManager *apParticleMgr = (PParticleManager *)(gGfxEng + 0x154F00);
         CDS_ASSERT(0x22, apParticleMgr);
-        CreateRain__16PParticleManagerFf(apParticleMgr, m_unk1B0);
-        SetLightningDensity__16PParticleManagerFf(apParticleMgr, m_unk1B4);
+        apParticleMgr->CreateRain(m_unk1B0);
+        apParticleMgr->SetLightningDensity(m_unk1B4);
         SetState(0);
         break;
     }
     case 0:
         break;
     case -2: {
-        void *apParticleMgr = gGfxEng + 0x154F00;
+        PParticleManager *apParticleMgr = (PParticleManager *)(gGfxEng + 0x154F00);
         CDS_ASSERT(0x30, apParticleMgr);
-        DestroyRain__16PParticleManagerFv(apParticleMgr);
+        apParticleMgr->DestroyRain();
         break;
     }
     }
@@ -51,9 +48,9 @@ void Rain::Execute() {
 
 // FUNCTION: 0x001CD5B0 __dt__4RainFv
 Rain::~Rain() {
-    void *apParticleMgr = gGfxEng + 0x154F00;
+    PParticleManager *apParticleMgr = (PParticleManager *)(gGfxEng + 0x154F00);
     CDS_ASSERT(0x12, apParticleMgr);
-    DestroyRain__16PParticleManagerFv(apParticleMgr);
+    apParticleMgr->DestroyRain();
 }
 
 // FUNCTION: 0x001CD650 __ct__4RainFv
