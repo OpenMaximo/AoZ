@@ -29,7 +29,7 @@ Maximo: The Army of Zin (USA, PS2, SLUS-20722) reaches a 100% byte-for-byte C/C+
 1. **30-minute hard cap per worker.** Every hand-back checks `started` in `build/queue/active.json`. A worker past 30 minutes is stopped, its compiling state is committed as DRAFT with a note, and the job is closed.
 2. **No function over 0x400 bytes goes to a Haiku writer.** Such a function is split into case-sized chunk jobs, or, if it cannot be split, routed to one Sonnet task (effort medium).
 3. **The queue is filled with small-diff draft jobs first.** `takedraft.py` skips addresses an earlier draft job already left as DRAFT. Those addresses go to the permuter (`tools/permute.py`) or to idiom sweeps (`src/scratch/ternary_sweep.py`).
-4. **Worker limits:** at most 3 concurrent workers, Haiku at effort high (`decomp-worker` / `decomp-writer`), each under 100k context. A worker owns only the files its job names.
+4. **Worker limits:** at most 3 concurrent workers, Haiku at effort high, each under 100k context. A worker owns only the files its job names.
 5. **Coordinator loop:** hand-back → verify the file plus every includer of its header → small commit with explicit staging → `tools/queue.py done ID` → take the next job.
 
 ## Proven MWCC idioms
