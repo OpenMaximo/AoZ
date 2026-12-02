@@ -76,15 +76,15 @@ void FogTrigger::Execute()
         }
         break;
     case 1:
-        m_unk204 = (PZBufferFog *)(gEng + 0x8750);
-        if (m_unk204 == 0) {
+        m_FogObj = (PZBufferFog *)(gEng + 0x8750);
+        if (m_FogObj == 0) {
             CdsAssert("FogTrigger.cpp", 0x2F, "m_FogObj");
         }
         fColor[0] = 255.0f * m_unk1BC;
         fColor[1] = 255.0f * m_unk1C0;
         fColor[2] = 255.0f * m_unk1C4;
-        SetColor__11PZBufferFogFPfbf(m_unk204, fColor, m_unk1CC != 0, m_unk1D0);
-        SetDensity__11PZBufferFogFfbf(m_unk204, m_unk1B0, m_unk1B4 != 0, m_unk1B8);
+        SetColor__11PZBufferFogFPfbf(m_FogObj, fColor, m_unk1CC != 0, m_unk1D0);
+        SetDensity__11PZBufferFogFfbf(m_FogObj, m_unk1B0, m_unk1B4 != 0, m_unk1B8);
         m_unk200 = 1;
         SetState__15EntityBaseClassFi(this, 0);
         break;

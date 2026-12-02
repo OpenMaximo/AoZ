@@ -33,7 +33,7 @@ public:
     float m_unk1F0[4];          // 0x1F0 current position (Distance operand)
     unsigned char m_unk200;     // 0x200 armed flag
     char _pad201[3];
-    PZBufferFog *m_unk204;      // 0x204 fog object inside gEng
+    PZBufferFog *m_FogObj;      // 0x204 fog object inside gEng
 };
 
 #endif
