@@ -5,26 +5,12 @@
 #include "Timing.h"
 #include "PGfxEngine.h"
 #include "PDisplayList.h"
+#include "PProgressBar.h"
 
 // TODO(header): foreign declarations
+// What stays: libc/SDK, data symbols, compiler array helpers, and the PProgressBar/ESubTimer ctor/dtor calls on embedded char[] storage.
 extern "C" void __dl__FPv(void *pMem);
 
-class PProgressBar {
-public:
-    void SetReading(float fReading);
-    void Render();
-    void Init(float fX, float fY, float fW, float fH, int nFrames);
-    void SetColor1(float fR, float fG, float fB, float fA);
-    void SetColor2(float fR, float fG, float fB, float fA);
-    void SetBgColor(float fR, float fG, float fB, float fA);
-    void SetRange(float fRange);
-    void ResetReading();
-};
-
-struct PGfxEngineRef {
-    char *pDisplayList;
-    char _pad04[0x10];
-};
 extern PGfxEngine gGfxEng;
 extern float GAME_FPS;
 extern "C" char *strcat(char *pDst, char *pSrc);
@@ -38,7 +24,6 @@ extern "C" void *__ct__9ESubTimerFv(void *pThis);
 extern "C" void *__ct__12PProgressBarFv(void *pThis);
 extern "C" void *__construct_array(void *pBlock, void *(*pCtor)(void *), void *(*pDtor)(void *, short), int nSize, int nCount);
 extern int SCREEN_HEIGHT;
-extern Debug gDebug;
 // Engine size is unknown; the placeholder keeps gEng out of small data (threshold 8 bytes).
 class Engine { public: char _pad000[0x1E8]; float m_unk1E8; char _pad1EC[0x10]; };
 extern Engine gEng;
