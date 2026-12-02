@@ -11,18 +11,16 @@
 #include "PParticleManager.h"
 
 // TODO(header): foreign declarations
+// MathAPI::GetRelAngleYToPoint is declared non-static but the original passes no this; data symbols, __vt__ and the explicit EntityBaseClass ctor/dtor calls have no owning header
 extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int nLoadClass, unsigned int nFlags);
 extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
 extern unsigned char __vt__10HolyGround[0x7C];
 extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(EntityBaseClass *pEnt, float (*pMatrix)[4]);
-extern "C" void SpawnPickups__15EntityBaseClassFiiPA4_fb(EntityBaseClass *pThis, int nType, int nCount, float (*pRect)[4], bool bFlag);
-extern "C" void SetHolyGround__13EntityManagerFPA4_ffb(EntityManager *pThis, float (*pRect)[4], float fValue, bool bFlag);
-extern "C" EntityManager *mpEntMgr__15EntityBaseClass;
 extern float gEng[4][4];
 extern unsigned int HolyGround_IdleSeq[0x10];
 extern unsigned int HolyGround_ActiveSeq[0x10];
 extern unsigned int HolyGround_ShatterSeq[0x10];
-extern "C" void *__nw__FUi(unsigned int nSize);
+extern "C" void *__nw__FUi(unsigned int nSize); // why: new PParticleRipples changes CreateRipplesFx (2 words)
 extern "C" void *__ct__16PParticleRipplesFv(void *pThis);
 extern "C" void sceVu0UnitMatrix(float *pOut);
 extern "C" void sceVu0ScaleVector(float *pOut, float *pIn, float fScale);
@@ -155,9 +153,9 @@ void HolyGround::Execute() {
     case 1:
         if (*((unsigned char *)this + 0xE9)) {
             WriteApparitionData(3, 1, 0);
-            SetHolyGround__13EntityManagerFPA4_ffb(mpEntMgr__15EntityBaseClass, &m_unk190, m_unk1A4, true);
+            mpEntMgr->SetHolyGround(&m_unk190, m_unk1A4, true);
             PlaySequence(HolyGround_ShatterSeq);
-            SpawnPickups__15EntityBaseClassFiiPA4_fb(this, 4, 2, 0, true);
+            SpawnPickups(4, 2, 0, true);
             m_unk1C0 = ((PMNode *)m_unk3C)->Find(0x6A25E855);
         }
         if (m_unk1C0) {
