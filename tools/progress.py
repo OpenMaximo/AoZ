@@ -46,6 +46,11 @@ def pretty(mangled: str, addr: int) -> str:
     return mangled or f"func_{addr:08X}"
 
 
+# Mnemonics mwccps2 never emits from C (besides VU0 `v*` macro ops); inline asm may hold these.
+COMPILER_CANNOT = {"lqc2", "sqc2", "qmtc2", "qmfc2", "ctc2", "cfc2", "sync", "ei", "di",
+                   "cache", "mfc0", "mtc0", "mfpc", "mtpc", "pcgtw", "prot3w", "{"}
+
+
 def asm_body(lines: list[str], line: int) -> bool:
     """Whether the function after the tag on line `line` (1-based) is hand-written asm."""
     code = [l.strip() for l in lines[line:] if l.strip() and not l.lstrip().startswith("//")]
@@ -59,7 +64,12 @@ def asm_body(lines: list[str], line: int) -> bool:
         return False
     # The asm block holds no braces; the function is all asm when its close follows the block's.
     j = next((k for k in range(i + 2, len(code)) if code[k] == "}"), None)
-    return j is not None and j + 1 < len(code) and code[j + 1] == "}"
+    if j is None or j + 1 >= len(code) or code[j + 1] != "}":
+        return False
+    # A body of only COP2/system instructions is fine (the compiler emits the frame and
+    # return); any ordinary MIPS instruction there means the function was transcribed.
+    ops = (l.split()[0].rstrip("{").split(".")[0] for l in code[i + 1:j] if l.split())
+    return any(op and op not in COMPILER_CANNOT and not op.startswith(("v", ".", "asm")) for op in ops)
 
 
 def load():
