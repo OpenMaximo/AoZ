@@ -1,3 +1,8 @@
+---
+paths:
+  - "src/game/{ClockworkMaximo.cpp,FileSys.cpp,PCutScenePlayer.cpp,PIOPFile.cpp,PMNode.cpp}"
+---
+
 # CodeWarrior: delete and virtual calls
 
 - `delete p` testing `p` twice deletes a class with an inline `~T() {}`; a call through vtable +8 with `a1 = 1` is `delete p;` on a virtual dtor, with no explicit `if`.

@@ -1,3 +1,8 @@
+---
+paths:
+  - "src/game/{PTextureManager.cpp,PZBufferFog.cpp,sound.c}"
+---
+
 # CodeWarrior: integer arithmetic
 
 - `ori v,$zero,0xFFFF` + `and` on a low-half store means a `>> 16` store was masked too: `d[3] = (y >> 16) & 0xFFFF;`.

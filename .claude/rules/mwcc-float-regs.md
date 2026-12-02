@@ -1,3 +1,8 @@
+---
+paths:
+  - "src/game/{PMat4.cpp,PParticleSystem.cpp,PShadowBuffer.cpp,Player.cpp}"
+---
+
 # CodeWarrior: float registers
 
 - `x *= -1.0f` gives `mul.s x,x,c`, `x = x * -1.0f` gives `mul.s x,c,x`; a constant operand order otherwise wrong takes `float fK = -1.0f;`.

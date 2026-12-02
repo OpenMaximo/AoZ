@@ -1,3 +1,8 @@
+---
+paths:
+  - "src/game/{EntityAttackManager.cpp,Interface.cpp,PFlashScreen.cpp,PSTAnim.cpp,PZBufferFog.cpp}"
+---
+
 # CodeWarrior: float conversions
 
 - `bltz; srl; mtc1; cvt.s.w` then `andi 1; or; ...; add.s` is `(float)v` with `v` unsigned.

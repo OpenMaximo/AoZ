@@ -1,3 +1,8 @@
+---
+paths:
+  - "src/game/{ClockworkPuncher.cpp,EffectAPI.cpp,EntityAllocator.cpp,Interface.cpp,MaximoMain.cpp,PCutScenePlayer.cpp,PMNode.cpp,PSkeleton.cpp}"
+---
+
 # CodeWarrior: new and inline construction
 
 - `__nw__FUi`, a null test and a ctor call are one `p = new X;`; a shell `class X { public: X(); char _pad[0x290]; };` suffices.

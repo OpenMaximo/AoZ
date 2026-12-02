@@ -1,3 +1,8 @@
+---
+paths:
+  - "src/game/{BGCollision.cpp,ClockworkMaximo.cpp,EntityBaseClass.cpp,Interface.cpp,PCutScenePlayer.cpp,PDynamicSplinePatch.cpp,PGfxEngine.cpp,PParticleBlowingLeaves.cpp,PParticleShockwaveRing.cpp,PSTAnim.cpp,PScrollingTrees.cpp,PZBufferFog.cpp}"
+---
+
 # CodeWarrior: integer data
 
 - A byte store of `addiu t,zero,0x80` (not `-0x80`) writes an `unsigned char` member: retype it in the header.

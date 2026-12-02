@@ -1,3 +1,8 @@
+---
+paths:
+  - "src/game/{EntityBaseClass.cpp,PCDFile.cpp,PGfxEngine.cpp,PGrid.cpp,Tinker.cpp}"
+---
+
 # CodeWarrior: exits and returns
 
 - A `nop` exit-branch slot where ours holds call setup needs `return;` after the final call.

@@ -1,3 +1,8 @@
+---
+paths:
+  - "src/game/{BGCollision.cpp,Camera.cpp,MathAPI.cpp,PZBufferFog.cpp}"
+---
+
 # CodeWarrior: float operations
 
 - One `abs.s` is the intrinsic `__s_abs(f)`; `fabsf` and a ternary give a call or a branch.

@@ -1,3 +1,8 @@
+---
+paths:
+  - "src/game/{ClockworkMaximo.cpp,PDynamicBuffer.cpp,Player.cpp,ZinShellExplosion.cpp}"
+---
+
 # CodeWarrior: bool tests
 
 - Unsigned `sltu v0,$zero,x; xori 1` is `bool b = !(x > 0); if (!b)`; `x == 0` gives `xor`/`sltiu`.

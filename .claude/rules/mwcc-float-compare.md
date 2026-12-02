@@ -1,3 +1,8 @@
+---
+paths:
+  - "src/game/{Bridge.cpp,EffectAPI.cpp,Font.cpp,PCDFile.cpp,PCutScenePlayer.cpp,PDynamicSplinePatch.cpp,PGrid.cpp,PParticleFog.cpp,PParticleLiteFire.cpp,PParticleRain.cpp,PParticleSystem.cpp,PSound.cpp,PZBufferFog.cpp,Physics.cpp}"
+---
+
 # CodeWarrior: float compares
 
 - `c.eq.s $f1,$f0` with the loaded value first is a bare `if (f)`; `f != 0.0f` puts the zero first.
