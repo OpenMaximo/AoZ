@@ -2,28 +2,13 @@
 #include "Raven.h"
 #include "Debug.h"
 #include "types.h"
+#include "EntityBaseClass.h"
+#include "EntityManager.h"
+#include "Player.h"
+#include "PMNode.h"
 
 // TODO(header): foreign declarations
 extern unsigned char jtbl_00269CE0[64];
-class Player;
-class EntityBaseClass {
-public:
-    char _pad000[0x8];
-    int m_unk8;                     // 0x008 type tag (3 is checked by OnTouchEvent)
-    char _pad00C[0x505C - 0x0C];
-    Player *m_unk505C;              // 0x505C player pointer
-};
-
-class Player {
-public:
-    char _pad000[0x163];
-    unsigned char m_unk163;         // 0x163
-    char _pad164[0x1CC - 0x164];
-    int m_unk1CC;                   // 0x1CC
-    char _pad1D0[0x229 - 0x1D0];
-    signed char m_unk229;           // 0x229
-};
-
 // Virtual dispatch view: slot 0x58 is virtual index 20 (dtor is index 0).
 class EntityBaseView {
 public:
@@ -50,8 +35,8 @@ public:
     virtual int OnHitEvent(EntityBaseClass *pAttacker, int nDamage, unsigned int nA, unsigned int nB);
 };
 
-class PMNode;
-class EntityManager {
+// The player entity as seen through EntityManager::mPlayerAPI.
+class RavenPlayerView {
 public:
     char _pad000[0x3C];
     PMNode *m_unk3C;                // 0x03C
@@ -60,9 +45,7 @@ public:
     char _pad19C[0x1E0 - 0x19C];
     int m_unk1E0;                   // 0x1E0
 };
-extern EntityManager *mPlayerAPI__13EntityManager;
-extern EntityBaseClass *mpEntMgr__15EntityBaseClass;
-extern "C" int IsPauseDisabled__6PlayerFv(Player *pPlayer);
+extern RavenPlayerView *mPlayerAPI__13EntityManager;
 
 extern Debug gDebug;
 
@@ -205,11 +188,11 @@ void Raven::OutputDebug() {
 int Raven::CanAttack() {
     int bCan = mPlayerAPI__13EntityManager->m_unk1E0 > 0;
     if (bCan != 0) {
-        Player *pPlayer = mpEntMgr__15EntityBaseClass->m_unk505C;
+        Player *pPlayer = (Player *)EntityBaseClass::mpEntMgr->m_unk505C;
         if (pPlayer == 0) {
             CdsAssert("Raven.cpp", 0x3DA, "apPlayer");
         }
-        if (pPlayer->m_unk163 == 3 || pPlayer->m_unk229 == 4 || IsPauseDisabled__6PlayerFv(pPlayer) != 0) {
+        if (*((unsigned char *)pPlayer + 0x163) == 3 || pPlayer->m_unk229 == 4 || pPlayer->IsPauseDisabled() != 0) {
             bCan = 0;
         }
     }
@@ -337,16 +320,16 @@ struct V4 { float v[4]; };
 
 // FUNCTION: 0x001B2D30 OnTouchEvent__5RavenFP15EntityBaseClass
 void Raven::OnTouchEvent(EntityBaseClass *pArg) {
-    if (pArg != 0 && pArg->m_unk8 == 3 && m_unk20 == 0xD) {
+    if (pArg != 0 && *(int *)((char *)pArg + 0x8) == 3 && m_unk20 == 0xD) {
         float *pSrc = mPlayerAPI__13EntityManager->m_unk3C ? (float *)((char *)mPlayerAPI__13EntityManager->m_unk3C + 0x80) : mPlayerAPI__13EntityManager->m_unk190;
         if (DistanceXZ__7MathAPIFPA4_fPA4_f((float (*)[4])pSrc, (float (*)[4])m_unk1E0) > 10.0f) {
             SetState__15EntityBaseClassFi(this, 7);
             m_unk10C &= 0xFBFFFFFF;
-            Player *pPlayer = mpEntMgr__15EntityBaseClass->m_unk505C;
+            Player *pPlayer = (Player *)EntityBaseClass::mpEntMgr->m_unk505C;
             if (pPlayer == 0) {
                 CdsAssert("Raven.cpp", 0x314, "apPlayer");
             }
-            if (pPlayer->m_unk163 == 2 && pPlayer->m_unk1CC == m_unk4) {
+            if (*((unsigned char *)pPlayer + 0x163) == 2 && pPlayer->m_unk1CC == m_unk4) {
                 return;
             }
             float *pPos = m_unk3C ? (float *)((char *)m_unk3C + 0x80) : m_unk190;
@@ -550,7 +533,7 @@ void Raven::Execute() {
             if (CanAttack()) {
                 int nLevel = mPlayerAPI__13EntityManager->m_unk1E0;
                 void *pNode;
-                m_unk250 = (EntityBaseClass *)Spawn__13EntityManagerFUibi(mpEntMgr__15EntityBaseClass, 8U, false, 0);
+                m_unk250 = (EntityBaseClass *)Spawn__13EntityManagerFUibi(EntityBaseClass::mpEntMgr, 8U, false, 0);
                 CDS_ASSERT(0x1F8, m_unk250 != 0);
                 pNode = *(void **)((char *)m_unk250 + 0x3C);
                 if (pNode != 0) {
@@ -592,7 +575,7 @@ void Raven::Execute() {
         }
         if (DistanceXZ__7MathAPIFPA4_fPA4_f(RAVEN_SELF_POS, &m_unk1E0) < 7.0f) {
             if (m_unk250 != 0 && ApparitionIsValid__15EntityBaseClassFUi((unsigned int)m_unk254) != 0) {
-                Destroy__13EntityManagerFUiUi(mpEntMgr__15EntityBaseClass, (unsigned int)m_unk254, 0U);
+                Destroy__13EntityManagerFUiUi(EntityBaseClass::mpEntMgr, (unsigned int)m_unk254, 0U);
                 m_unk250 = 0;
                 m_unk254 = 0;
             }
