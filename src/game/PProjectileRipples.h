@@ -2,6 +2,7 @@
 #define PPROJECTILERIPPLES_H
 
 #include "types.h"
+#include "PParticleSystem.h"
 
 // One ring slot, 0x60 bytes. The flag at +0x50 is zero while the slot is free.
 struct PProjectileRing {
@@ -20,9 +21,10 @@ struct PProjectileRing {
 struct tagProjectileRippesParams;
 
 class PFrustrum;
-class PProjectileRipples {
+class PProjectileRipples : public PParticleSystem {
 public:
     PProjectileRipples();
+    ~PProjectileRipples();
     int FindFreeRing();
     void ComputeAxes(float *pSrc, float *pAxis0, float *pAxis1, float *pVec);
     int CreateRingTriStrip(int, float, float, int, int, float (*)[4], float (*)[4], float (*)[4]);
@@ -34,23 +36,7 @@ public:
     void Animate(float arg0);
 
     void FrustrumTest(PFrustrum *, float *, float, float);
-    void *m_unk000;
-    char _pad004[0x08];
-    int m_unkC;
-    int m_unk10;
-    unsigned char m_unk14;
-    unsigned char m_unk15;
-    unsigned char m_unk16;
-    unsigned char m_unk17;
-    unsigned char m_unk18;
-    unsigned char m_unk19;
-    char _pad1A[0x16];
-    unsigned long long m_unk30;
-    char _pad38[0x08];
-    float m_unk40[4][4];
-    char _pad80[0x50];
-    int m_unkD0;
-    char _padD4[0x0C];
+    // PParticleSystem base ends at 0x0E0; vtable pointer at 0x00 is stored by the constructor and destructor.
     float m_unkE0[4];
     float m_unkF0[4];
     float m_unk100;

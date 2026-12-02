@@ -3,38 +3,23 @@
 #include "Debug.h"
 #include "PProjectileRipples.h"
 #include "PRandom.h"
+#include "FastMath.h"
+#include "PDisplayList.h"
+#include "PGfxEngine.h"
 
 // TODO(header): foreign declarations
-extern "C" void FadeAndDie__15PParticleSystemFUi(void *, unsigned int);
-extern "C" void *__ct__15PParticleSystemFv(void *);
-extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dla__FPv(void *);
-extern "C" void __dl__FPv(void *);
-extern unsigned char __vt__18PProjectileRipples[];
-extern "C" void SetMaterial__10PGfxEngineFPfbUlUl(void *, float *, bool, unsigned long, unsigned long);
-extern "C" void SetMaterial__10PGfxEngineFiPfbUlUl(void *, int, float *, bool, unsigned long, unsigned long);
-extern "C" void BeginFxInstances__10PGfxEngineFPvib(void *, void *, int, unsigned char);
-extern "C" void DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(void *, void *, int, bool);
-extern unsigned char gGfxEng[0x10];
-extern unsigned char gDisplayListPtr[0x10];
-extern "C" void sceVu0CopyVector(float *dst, float *src);
-extern "C" void sceVu0OuterProduct(float *dst, float *a, float *b);
-extern "C" void sceVu0Normalize(float *dst, float *src);
-extern "C" float FastMath_Fabs__Ff(float f);
-extern "C" float FastMath_Sin180__Ff(float f);
-extern "C" float FastMath_Cos180__Ff(float f);
-extern "C" void *__nwa__FUi(unsigned int);
-extern "C" void QwordCopy__FP1P1Ui(u_long128 *, u_long128 *, unsigned int);
-extern "C" void memcpy(void *, const void *, unsigned int);
-extern "C" void *memset(void *, int, unsigned int);
-extern "C" int rand(void);
-extern "C" void sceVu0UnitMatrix(float (*pMatrix)[4]);
-extern "C" void sceVu0SubVector(float *dst, float *a, float *b);
-extern "C" void sceVu0MulMatrix(float (*dst)[4], float (*a)[4], float (*b)[4]);
-extern "C" void *AllocParticles__12PDisplayListFii(void *, int, int);
-extern "C" float FastMath_IntSin180__Fi(int);
-extern "C" float FastMath_IntCos180__Fi(int);
-
+extern unsigned char __vt__18PProjectileRipples[]; // data symbol, no owning header
+extern char gGfxEng[1504384]; // data symbol, no owning header
+extern "C" void sceVu0CopyVector(float *dst, float *src); // SDK
+extern "C" void sceVu0OuterProduct(float *dst, float *a, float *b); // SDK
+extern "C" void sceVu0Normalize(float *dst, float *src); // SDK
+void QwordCopy(u_long128 *, u_long128 *, unsigned int); // owner PMat4.h has 29 includers
+extern "C" void memcpy(void *, const void *, unsigned int); // libc
+extern "C" void *memset(void *, int, unsigned int); // libc
+extern "C" int rand(void); // libc
+extern "C" void sceVu0UnitMatrix(float (*pMatrix)[4]); // SDK
+extern "C" void sceVu0SubVector(float *dst, float *a, float *b); // SDK
+extern "C" void sceVu0MulMatrix(float (*dst)[4], float (*a)[4], float (*b)[4]); // SDK
 
 // DRAFT: 0x00217410 InitRingMeshPacket__18PProjectileRipplesFRiib
 // note: DIFF 9 in address order (5 when it sat after its callees); head and both CreateRingTriStrip calls match (hoisted fLo/fHi/fEnd locals, int n set to 0 in else, byte-offset pointers); only the p0/p1 base/offset register choice (a0/v1 swapped, addu operand order) differs; tried base-first/offset-first per pointer, char* base local, offset locals; in address order also tried fLo/fHi/fEnd declaration orders, literal arguments for each, sp40[s0] indexing (52), base-first sums (10), p1 declared before p0 (9), p1=p0+4 (59)
@@ -43,7 +28,7 @@ void *PProjectileRipples::InitRingMeshPacket(int &arg0, int arg1, bool arg2) {
     float sp360[0x32][4];
     float sp680[0x32][4];
     int s0;
-    int s1;
+    int iNumVerts;
     int n;
     float fHi = 0.375f;
     float fLo = 0.25f;
@@ -56,25 +41,25 @@ void *PProjectileRipples::InitRingMeshPacket(int &arg0, int arg1, bool arg2) {
         s0 = CreateRingTriStrip(arg1, 0.0f, 0.5f, 0x80, 0x80, sp40, sp360, sp680);
         n = 0;
     }
-    s1 = s0 + n;
-    if (s1 >= 0x32) {
+    iNumVerts = s0 + n;
+    if (iNumVerts >= 0x32) {
         CdsAssert("PProjectileRipples.cpp", 0x18A, "iNumVerts < fx_i_instance_max_vertices");
     }
     unsigned int *p0 = (unsigned int *)((s0 << 4) + (unsigned int)sp40);
     unsigned int *p1 = (unsigned int *)(((s0 + 1) << 4) + (unsigned int)sp40);
     p0[3] |= 0x8000;
     p1[3] |= 0x8000;
-    int *pkt = (int *)__nwa__FUi(0x970);
+    int *pkt = new int[0x25C];
     if (pkt == 0) {
         CdsAssert("PProjectileRipples.cpp", 0x192, "apPacket");
     }
-    pkt[0] = s1;
+    pkt[0] = iNumVerts;
     pkt[1] = 0;
     pkt[2] = 0;
     pkt[3] = 0;
-    QwordCopy__FP1P1Ui((u_long128 *)(pkt + 4), (u_long128 *)sp360, 0x32);
-    QwordCopy__FP1P1Ui((u_long128 *)(pkt + 0xCC), (u_long128 *)sp680, 0x32);
-    QwordCopy__FP1P1Ui((u_long128 *)(pkt + 0x194), (u_long128 *)sp40, 0x32);
+    QwordCopy((u_long128 *)(pkt + 4), (u_long128 *)sp360, 0x32);
+    QwordCopy((u_long128 *)(pkt + 0xCC), (u_long128 *)sp680, 0x32);
+    QwordCopy((u_long128 *)(pkt + 0x194), (u_long128 *)sp40, 0x32);
     arg0 = 0x970;
     return pkt;
 }
@@ -85,8 +70,8 @@ int PProjectileRipples::CreateRingTriStrip(int arg0, float arg1, float arg2, int
     float angle = 0.0f;
     float step = 360.0f / (float)arg0;
     for (i = 0; i < count; i += 2) {
-        float s = FastMath_Sin180__Ff(angle - 180.0f);
-        float c = FastMath_Cos180__Ff(angle - 180.0f);
+        float s = FastMath_Sin180(angle - 180.0f);
+        float c = FastMath_Cos180(angle - 180.0f);
         arg5[i][0] = arg1 * c;
         arg5[i][1] = arg1 * s;
         arg5[i][2] = 0.0f;
@@ -134,9 +119,9 @@ void PProjectileRipples::ComputeAxes(float *pSrc, float *pAxis0, float *pAxis1, 
     pAxis0[1] = 0.0f;
     pAxis0[0] = 0.0f;
     pAxis0[3] = 1.0f;
-    float fx = FastMath_Fabs__Ff(pVec[0]);
-    float fy = FastMath_Fabs__Ff(pVec[1]);
-    float fz = FastMath_Fabs__Ff(pVec[2]);
+    float fx = FastMath_Fabs(pVec[0]);
+    float fy = FastMath_Fabs(pVec[1]);
+    float fz = FastMath_Fabs(pVec[2]);
     if (fx <= fy) {
         if (fz <= fx) {
             pAxis0[2] = 1.0f;
@@ -183,7 +168,7 @@ void PProjectileRipples::CreateRing(float *arg0, float *arg1) {
 
 // FUNCTION: 0x00217A70 FadeAndDie__18PProjectileRipplesFUi
 void PProjectileRipples::FadeAndDie(unsigned int uArg) {
-    FadeAndDie__15PParticleSystemFUi(this, uArg);
+    PParticleSystem::FadeAndDie(uArg);
     m_unk18 = 0;
 }
 
@@ -194,13 +179,13 @@ void PProjectileRipples::Render() {
     }
     if (m_unk19 != 0) {
         float a[4] = {1.1f, 1.1f, 1.1f, 1.0f};
-        SetMaterial__10PGfxEngineFPfbUlUl(gGfxEng, a, true, m_unk30, 0x50000);
+        ((PGfxEngine *)gGfxEng)->SetMaterial(a, true, m_unk30, 0x50000);
     } else {
         float b[4] = {1.0f, 1.0f, 1.0f, 0.8f};
-        SetMaterial__10PGfxEngineFiPfbUlUl(gGfxEng, m_unk10, b, true, m_unk30, 0x50000);
+        ((PGfxEngine *)gGfxEng)->SetMaterial(m_unk10, b, true, m_unk30, 0x50000);
     }
-    BeginFxInstances__10PGfxEngineFPvib(gGfxEng, m_unk12C, m_unk130, m_unk19);
-    DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)(gGfxEng + 0x154C80), m_unk134, m_unk138, false);
+    ((PGfxEngine *)gGfxEng)->BeginFxInstances(m_unk12C, m_unk130, *(bool *)&m_unk19);
+    (*(PDisplayList **)(gGfxEng + 0x154C80))->DrawFxInstances((tagVuFxInstance *)m_unk134, m_unk138, false);
 }
 
 // DRAFT: 0x00217B90 Animate__18PProjectileRipplesFf
@@ -223,7 +208,7 @@ void PProjectileRipples::Animate(float arg0) {
         m_unk15 = m_unk18;
         return;
     }
-    m_unk134 = AllocParticles__12PDisplayListFii(*(void **)gGfxEng, m_unk124, 6);
+    m_unk134 = (*(PDisplayList **)gGfxEng)->AllocParticles(m_unk124, 6);
     if (m_unk134 == 0) {
         CdsAssert("PProjectileRipples.cpp", 0x6B, "mpFxInstances");
     }
@@ -285,8 +270,8 @@ void PProjectileRipples::Animate(float arg0) {
             sceVu0MulMatrix((float (*)[4])out, (float (*)[4])ring, (float (*)[4])out);
             if (m_unk19 != 0) {
                 float a = angle - 180.0f;
-                float s = FastMath_IntSin180__Fi((int)a);
-                *(float *)&out->m_unk50 = ring->m_unk48 * FastMath_IntCos180__Fi((int)a);
+                float s = FastMath_IntSin180((int)a);
+                *(float *)&out->m_unk50 = ring->m_unk48 * FastMath_IntCos180((int)a);
                 *(float *)((char *)out + 0x54) = ring->m_unk4C * s;
             }
             m_unk138 += 1;
@@ -296,7 +281,7 @@ void PProjectileRipples::Animate(float arg0) {
 
 // FUNCTION: 0x00217E80 FrustrumTest__18PProjectileRipplesFP9PFrustrumPfff
 void PProjectileRipples::FrustrumTest(PFrustrum *, float *, float, float) {
-    *(int *)((char *)this + 0xA4) = 1;
+    m_unkA4 = 1;
 }
 
 // FUNCTION: 0x00217E90 Create__18PProjectileRipplesFP25tagProjectileRippesParams
@@ -307,12 +292,12 @@ void PProjectileRipples::Create(tagProjectileRippesParams *pParams) {
     if (m_unk12C != 0) {
         CdsAssert("PProjectileRipples.cpp", 0x2E, "mpRingMeshPacket == NULL");
     }
-    memcpy((char *)this + 0xE0, pParams, 0x40);
+    memcpy(m_unkE0, pParams, 0x40);
     m_unk12C = InitRingMeshPacket(m_unk130, 8, true);
     if (m_unk12C == 0) {
         CdsAssert("PProjectileRipples.cpp", 0x33, "mpRingMeshPacket");
     }
-    m_unk120 = (PProjectileRing *)__nwa__FUi(m_unk10C * 0x60);
+    m_unk120 = new PProjectileRing[m_unk10C];
     if (m_unk120 == 0) {
         CdsAssert("PProjectileRipples.cpp", 0x36, "mpRings");
     }
@@ -323,41 +308,32 @@ void PProjectileRipples::Create(tagProjectileRippesParams *pParams) {
     m_unk15 = 1;
     m_unk18 = 1;
     m_unk14 = 1;
-    sceVu0UnitMatrix(m_unk40);
-    m_unkC = 0x12;
+    sceVu0UnitMatrix((float (*)[4])&m_unk40);
+    m_unk0C = 0x12;
     m_unk19 = m_unk110;
     m_unkD0 = (int)(0.5f + (26731.0f + (-12208.0f * ((float)rand() / 2147483648.0f))));
     m_unk30 = 0x44;
 }
 
 // FUNCTION: 0x00218030 __dt__18PProjectileRipplesFv
-extern "C" void *__dt__18PProjectileRipplesFv(void *pThis, short nFlag) {
-    if (pThis != 0) {
-        PProjectileRipples *pSelf = (PProjectileRipples *)pThis;
-        *(void **)pThis = __vt__18PProjectileRipples;
-        if (pSelf->m_unk12C != 0) {
-            __dla__FPv(pSelf->m_unk12C);
-            pSelf->m_unk12C = 0;
-            pSelf->m_unk130 = 0;
-        }
-        if (pSelf->m_unk120 != 0) {
-            __dla__FPv(pSelf->m_unk120);
-            pSelf->m_unk120 = 0;
-        }
-        pSelf->m_unk124 = 0;
-        pSelf->m_unk134 = 0;
-        __dt__15PParticleSystemFv(pThis, 0);
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
+PProjectileRipples::~PProjectileRipples() {
+    *(void **)this = __vt__18PProjectileRipples;
+    if (m_unk12C != 0) {
+        delete[] (char *)m_unk12C;
+        m_unk12C = 0;
+        m_unk130 = 0;
     }
-    return pThis;
+    if (m_unk120 != 0) {
+        delete[] m_unk120;
+        m_unk120 = 0;
+    }
+    m_unk124 = 0;
+    m_unk134 = 0;
 }
 
 // FUNCTION: 0x002180D0 __ct__18PProjectileRipplesFv
-PProjectileRipples::PProjectileRipples() {
-    __ct__15PParticleSystemFv(this);
-    m_unk000 = __vt__18PProjectileRipples;
+PProjectileRipples::PProjectileRipples() : PParticleSystem() {
+    *(void **)this = __vt__18PProjectileRipples;
     m_unk12C = 0;
     m_unk130 = 0;
     m_unk124 = 0;
