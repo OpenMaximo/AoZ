@@ -3,6 +3,7 @@
 #include "Debug.h"
 #include "EffectAPI.h"
 #include "EntityManager.h"
+#include "PMNode.h"
 #include "PSkeleton.h"
 #include "Shadow.h"
 #include "TimerAPI.h"
@@ -121,22 +122,8 @@ struct tagParticleFxTrigger {
     unsigned int m_unk24;
 };
 
-class PMNode {
-public:
-    char _pad000[4];
-    int m_unk04;
-    char _pad008[4];
-    int m_unk0C;
-    void *m_unk10;
-    char _pad014[0x3E - 0x14];
-    unsigned char m_unk3E;
-    signed char m_unk3F;
-};
-extern "C" float GetFrameTime__6PMNodeFv(PMNode *);
-extern "C" void AddFxTrigger__6PMNodeFP20tagParticleFxTriggerb(PMNode *, tagParticleFxTrigger *, bool);
 extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(MathAPI *, float (*)[4]);
 extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, void *);
-extern "C" PMNode *Find__6PMNodeFUi(PMNode *, unsigned int);
 extern "C" PMNode *GetResource__16PResourceManagerFUib(void *, unsigned int, bool);
 extern void *mpResMgr__15EntityBaseClass;
 extern "C" int RandomIntRange__7MathAPIFii(int, int);
@@ -308,7 +295,7 @@ void ClockworkReaper::AttachSoulStoneEffect(PMNode *arg0) {
     trig.m_unk1C = 0xBF800000;
     trig.m_unk20 = 0;
     trig.m_unk24 = 0;
-    AddFxTrigger__6PMNodeFP20tagParticleFxTriggerb(arg0, &trig, 0);
+    arg0->AddFxTrigger(&trig, false);
     m_unk2E0 = 1;
 }
 
@@ -685,7 +672,7 @@ void ClockworkReaper::LoadCorrectMesh(bool arg0) {
                 if (node == 0) {
                     CdsAssert("ClockworkReaper.cpp", 0xBE4, "pSkeleton");
                 }
-                PMNode *found = Find__6PMNodeFUi(node, 0x8EA3DD30U);
+                PMNode *found = node->Find(0x8EA3DD30U);
                 if (found == 0) {
                     CdsAssert("ClockworkReaper.cpp", 0xBE7, "pHeadJoint");
                 }
@@ -693,7 +680,7 @@ void ClockworkReaper::LoadCorrectMesh(bool arg0) {
                 if (res == 0) {
                     CdsAssert("ClockworkReaper.cpp", 0xBEA, "pHeadNode");
                 }
-                PMNode *found2 = Find__6PMNodeFUi(res, 0x8EA3DD30U);
+                PMNode *found2 = res->Find(0x8EA3DD30U);
                 if (found2 == 0) {
                     CdsAssert("ClockworkReaper.cpp", 0xBED, "pNewHeadJoint");
                 }
@@ -731,7 +718,7 @@ void ClockworkReaper::OutputDebug() {
     gDebug.DebugDisp(buf);
     PMNode *node = (PMNode *)m_unk3C;
     if (node != 0) {
-        sprintf(buf, "Anim Frame = %f\n", (double)(GetFrameTime__6PMNodeFv(node)));
+        sprintf(buf, "Anim Frame = %f\n", (double)(node->GetFrameTime()));
         gDebug.DebugDisp(buf);
         sprintf(buf, "Anim Loop = %d\n", (signed char)(((PMNode *)m_unk3C)->m_unk3F & 7) & 4);
         gDebug.DebugDisp(buf);
@@ -751,7 +738,7 @@ void ClockworkReaper::CheckOnWakeTasks() {
         if (pSkeleton == 0) {
             CdsAssert("ClockworkReaper.cpp", 0xBA4, "pSkeleton");
         }
-        PMNode *pHeadJoint = Find__6PMNodeFUi(pSkeleton, 0x8EA3DD30);
+        PMNode *pHeadJoint = pSkeleton->Find(0x8EA3DD30U);
         if (pHeadJoint == 0) {
             CdsAssert("ClockworkReaper.cpp", 0xBA7, "pHeadJoint");
         }
@@ -759,7 +746,7 @@ void ClockworkReaper::CheckOnWakeTasks() {
         if (v0 == 0) {
             CdsAssert("ClockworkReaper.cpp", 0xBAA, "pHeadNode");
         }
-        v0 = Find__6PMNodeFUi(v0, 0x8EA3DD30);
+        v0 = v0->Find(0x8EA3DD30U);
         if (v0 == 0) {
             CdsAssert("ClockworkReaper.cpp", 0xBAD, "pNewHeadJoint");
         }
@@ -950,7 +937,7 @@ int ClockworkReaper::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
 
     state = m_unk20;
     if (state == 0x21) {
-        if (GetFrameTime__6PMNodeFv((PMNode *)m_unk3C) < 10.0f) {
+        if (((PMNode *)m_unk3C)->GetFrameTime() < 10.0f) {
             return 0;
         }
     }
@@ -991,7 +978,7 @@ int ClockworkReaper::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
     }
     if (state == 0xF) {
         ret = 1;
-        if (GetFrameTime__6PMNodeFv((PMNode *)m_unk3C) < 30.0f) {
+        if (((PMNode *)m_unk3C)->GetFrameTime() < 30.0f) {
             m_unk278 = (arg2 & 0x200) ? ret : 0;
             m_unk22C = arg2;
             m_unk208 -= arg1;
@@ -1006,7 +993,7 @@ int ClockworkReaper::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
         }
     }
     if (state == 0x10) {
-        if (GetFrameTime__6PMNodeFv((PMNode *)m_unk3C) < 20.0f) {
+        if (((PMNode *)m_unk3C)->GetFrameTime() < 20.0f) {
             m_unk278 = (arg2 & 0x200) ? 1 : 0;
             m_unk22C = arg2;
             m_unk208 -= arg1;
@@ -1021,7 +1008,7 @@ int ClockworkReaper::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
         }
     }
 
-    if (m_unk240 == 0 && !(GetFrameTime__6PMNodeFv((PMNode *)m_unk3C) < (float)m_unk248)) {
+    if (m_unk240 == 0 && !(((PMNode *)m_unk3C)->GetFrameTime() < (float)m_unk248)) {
         if (masked == 2) {
             m_unk208 = 0;
             m_unk10C &= 0xFDFFFFFF;
@@ -1079,7 +1066,7 @@ int ClockworkReaper::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
             if (head == 0) {
                 CdsAssert("ClockworkReaper.cpp", 0xAB5, "pSkeleton");
             }
-            headJoint = Find__6PMNodeFUi(head, 0x8EA3DD30);
+            headJoint = head->Find(0x8EA3DD30U);
             if (headJoint == 0) {
                 CdsAssert("ClockworkReaper.cpp", 0xAB8, "pHeadJoint");
             }
@@ -1087,7 +1074,7 @@ int ClockworkReaper::OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int ar
             if (headNode == 0) {
                 CdsAssert("ClockworkReaper.cpp", 0xABB, "pHeadNode");
             }
-            headNode = Find__6PMNodeFUi(headNode, 0x8EA3DD30);
+            headNode = headNode->Find(0x8EA3DD30U);
             if (headNode == 0) {
                 CdsAssert("ClockworkReaper.cpp", 0xABE, "pNewHeadJoint");
             }
@@ -1558,7 +1545,7 @@ void ClockworkReaper::Execute() {
             LoadCorrectMesh(false);
             Play(this, ClockworkReaper_OverheadAttackSeq);
             m_unk10C = m_unk10C & 0xF9FFFFFF;
-        } else if ((int)GetFrameTime__6PMNodeFv((PMNode *)m_unk3C) >= 0x14) {
+        } else if ((int)((PMNode *)m_unk3C)->GetFrameTime() >= 0x14) {
             m_unk10C = m_unk10C | 0x06000000;
         }
         PlaySoundOnFrame(0xF1U, 0x16U);
@@ -1801,7 +1788,7 @@ void ClockworkReaper::Execute() {
             }
             m_unk2E8 = EntityManager::mTimerAPI.CreateTimer(m_unk04, nTime, false);
         }
-        if (!(GetFrameTime__6PMNodeFv((PMNode *)m_unk3C) < (float)m_unk248)) {
+        if (!(((PMNode *)m_unk3C)->GetFrameTime() < (float)m_unk248)) {
             m_unk10C |= 0x02000000;
         }
         if (m_unk160 == 0) {
@@ -1942,7 +1929,7 @@ void ClockworkReaper::Execute() {
                 switch (m_unk228) {
                 default:
                     if (m_unk3C != 0) {
-                        PMNode *pJoint = Find__6PMNodeFUi((PMNode *)m_unk3C, 0x72C7C29BU);
+                        PMNode *pJoint = ((PMNode *)m_unk3C)->Find(0x72C7C29BU);
                         if (pJoint != 0) {
                             PosOf(m_unk3C, &m_unk190)[1] = ((float *)((char *)pJoint + 0x70))[1] - 2.7f;
                         }
@@ -2154,7 +2141,7 @@ void ClockworkReaper::Execute() {
             m_unk2EC = EntityManager::mEffectAPI.CreateOneshot(0x81000193U, 0x82000327U, 0, 0, 0, 0.5f, 0, 0, 0);
         }
         if (m_unk2B5 == 0) {
-            if (!(GetFrameTime__6PMNodeFv((PMNode *)m_unk3C) < 30.0f)) {
+            if (!(((PMNode *)m_unk3C)->GetFrameTime() < 30.0f)) {
                 m_unk2B5 = 1;
                 ResetCollisions();
                 m_unk15C = 0x32;
@@ -2172,7 +2159,7 @@ void ClockworkReaper::Execute() {
         if (*((unsigned char *)this + 0xE9) != 0) {
             Play(this, ClockworkReaper_VeteranDashSeq);
         }
-        if (GetFrameTime__6PMNodeFv((PMNode *)m_unk3C) < 30.0f) {
+        if (((PMNode *)m_unk3C)->GetFrameTime() < 30.0f) {
             FacePlayer(0.04f);
         }
         PlaySoundOnFrame(0x299U, 0x23U);
@@ -2198,14 +2185,14 @@ void ClockworkReaper::Execute() {
             m_unk2B9 = 0;
         }
         if (m_unk2B9 == 0) {
-            if (!(GetFrameTime__6PMNodeFv((PMNode *)m_unk3C) < 24.0f)) {
+            if (!(((PMNode *)m_unk3C)->GetFrameTime() < 24.0f)) {
                 PlaySound(0xDEU);
                 ZinShell *pSpear = (ZinShell *)mpEntMgr->Spawn(0x69U, false, 0);
                 if (pSpear == 0) {
                     CdsAssert("ClockworkReaper.cpp", 0x90B, "pSpearEnt");
                 }
                 m_unk2B9 = 1;
-                PMNode *pHand = Find__6PMNodeFUi((PMNode *)m_unk3C, 0xC7701CB0U);
+                PMNode *pHand = ((PMNode *)m_unk3C)->Find(0xC7701CB0U);
                 if (pHand == 0) {
                     CdsAssert("ClockworkReaper.cpp", 0x911, "pHandJoint");
                 }
@@ -2257,7 +2244,7 @@ void ClockworkReaper::Execute() {
             m_unk2EC = EntityManager::mEffectAPI.CreateOneshot(0x81000193U, 0x82000327U, 0, 0, 0, 0.5f, 0, 0, 0);
         }
         if (m_unk2B5 == 0) {
-            if (!(GetFrameTime__6PMNodeFv((PMNode *)m_unk3C) < 30.0f)) {
+            if (!(((PMNode *)m_unk3C)->GetFrameTime() < 30.0f)) {
                 m_unk2B5 = 1;
                 ResetCollisions();
                 m_unk15C = 0x32;
