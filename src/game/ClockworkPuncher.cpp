@@ -9,7 +9,7 @@
 #include "Physics.h"
 #include "Shadow.h"
 
-// TODO(header): foreign declarations -- left: SDK/libc symbols; MathAPI Distance/DistanceXZ/GetAngleYToPoint/GetRelAngleYToPoint/GetForwardVector are non-static in MathAPI.h but the original calls them without this; MathAPI::FacingPoint is declared bool but the original uses the int result; RequestAttack is declared void but the original uses an int; FastMath_Fabs, Round180, GetGroundPos and mangled Spawn/GetPtrToApparition/SetVelocity/SetPhysicsType/__nw__/__ct__/PArray/InitProjectile/SetShellStartAndDest/GetResource/BuildDispList/CopyMNode/InitMembers calls are not yet converted
+// TODO(header): foreign declarations -- left: SDK/libc symbols; MathAPI::GetAngleYToPoint is still mangled; one Distance call in ChooseNextState-adjacent code stays mangled (static call costs AttachSparkEffect 4 words); MathAPI::FacingPoint is declared bool but the original uses the int result; RequestAttack is declared void but the original uses an int; FastMath_Fabs, Round180, GetGroundPos and mangled Spawn/GetPtrToApparition/SetVelocity/SetPhysicsType/__nw__/__ct__/PArray/InitProjectile/SetShellStartAndDest/GetResource/BuildDispList/CopyMNode/InitMembers calls are not yet converted
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void sceVu0SubVector(float *, float *, float *);
 extern "C" void sceVu0Normalize(float *, float *);
@@ -39,12 +39,9 @@ public:
     virtual int Slot13();
 };
 
-extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(EntityBaseClass *, float (*)[4]);
-extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(MathAPI *, float (*)[4]);
-extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(EntityBaseClass *, float (*)[4]);
+extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*)[4], float (*)[4]);
 extern "C" int FacingPoint__7MathAPIFP15EntityBaseClassPA4_ff(MathAPI *, EntityBaseClass *, float (*)[4], float); // MathAPI::FacingPoint is declared bool; the original uses the int result
 extern "C" float Round180__Ff(float);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*)[4], float (*)[4]);
 
 extern "C" void SetVelocity__7PhysicsFff(void *, float, float);
 extern int miRandom__7MathAPI;
@@ -161,8 +158,8 @@ void ClockworkPuncher::ChooseNextState() {
     RemoveFromAttackSystem();
     char *pPlayerPt = *(char **)((char *)EntityManager::mPlayerAPI + 0x3C);
     pPlayerPt = pPlayerPt ? pPlayerPt + 0x80 : (char *)EntityManager::mPlayerAPI + 0x190;
-    if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPt, (float (*)[4])m_unk200) < m_unk1D4) {
-        fDist = Distance__7MathAPIFPA4_fPA4_f(
+    if (MathAPI::Distance((float (*)[4])pPlayerPt, (float (*)[4])m_unk200) < m_unk1D4) {
+        fDist = MathAPI::Distance(
             (float (*)[4])(m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190),
             (float (*)[4])(*(char **)((char *)EntityManager::mPlayerAPI + 0x3C)
                                ? *(char **)((char *)EntityManager::mPlayerAPI + 0x3C) + 0x80
@@ -172,7 +169,7 @@ void ClockworkPuncher::ChooseNextState() {
             if (pValid != 0 && ((EntityVirtualSlots *)pValid)->Slot13() != 0) {
                 char *pOtherPt = ((ClockworkPuncher *)pValid)->m_unk3C;
                 pOtherPt = pOtherPt ? pOtherPt + 0x80 : (char *)pValid + 0x190;
-                if (Distance__7MathAPIFPA4_fPA4_f(
+                if (MathAPI::Distance(
                         (float (*)[4])(m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190),
                         (float (*)[4])pOtherPt) < fDist) {
                     SetState(4);
@@ -199,6 +196,7 @@ void ClockworkPuncher::ChooseAttack() {
     float fDist;
     char *pPlayerPt = *(char **)((char *)EntityManager::mPlayerAPI + 0x3C);
     pPlayerPt = pPlayerPt ? pPlayerPt + 0x80 : (char *)EntityManager::mPlayerAPI + 0x190;
+    // static MathAPI::Distance here costs AttachSparkEffect 4 words (literal order)
     fDist = Distance__7MathAPIFPA4_fPA4_f(
         (float (*)[4])(m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190), (float (*)[4])pPlayerPt);
     if (fDist > 4.0f) {
@@ -407,7 +405,7 @@ void ClockworkPuncher::DeleteTimers() {
 void ClockworkPuncher::FaceHit() {
     float vFwd[4];
     EntityBaseClass *pPlayer = (EntityBaseClass *)EntityBaseClass::mpEntMgr->m_unk505C;
-    GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(pPlayer, &vFwd);
+    MathAPI::GetForwardVector(pPlayer, vFwd);
     char *pSrc = *(char **)((char *)pPlayer + 0x3C);
     pSrc = pSrc ? pSrc + 0x90 : (char *)pPlayer + 0x1A0;
     float fDelta = *(float *)(pSrc + 4);
@@ -441,7 +439,7 @@ int ClockworkPuncher::Stalled(float fDist) {
     } else {
         target = ((char *)this + 0x190);
     }
-    dist = DistanceXZ__7MathAPIFPA4_fPA4_f((MathAPI *)m_unk250, (float (*)[4])target);
+    dist = MathAPI::DistanceXZ((float (*)[4])m_unk250, (float (*)[4])target);
     if (dist <= fDist) {
         return 1;
     }
@@ -484,7 +482,7 @@ void ClockworkPuncher::CheckBlockAttack() {
             char *pThisPt = m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190;
             char *pPlayerPt = *(char **)(pPlayer + 0x3C);
             pPlayerPt = pPlayerPt ? pPlayerPt + 0x80 : pPlayer + 0x190;
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPt, (float (*)[4])pThisPt) <= 20.0f) {
+            if (MathAPI::Distance((float (*)[4])pPlayerPt, (float (*)[4])pThisPt) <= 20.0f) {
                 if (PlayerFacingUs()) {
                     if (MathAPI::RandomIntRange(1, 100) < 0x10) {
                         SetState(0xC);
@@ -501,7 +499,7 @@ int ClockworkPuncher::CanAttackPlayer() {
         char *pThisPt = m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190;
         char *pPlayerPt = *(char **)((char *)EntityManager::mPlayerAPI + 0x3C);
         pPlayerPt = pPlayerPt ? pPlayerPt + 0x80 : (char *)EntityManager::mPlayerAPI + 0x190;
-        if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPt, (float (*)[4])pThisPt) <= 30.0f) {
+        if (MathAPI::Distance((float (*)[4])pPlayerPt, (float (*)[4])pThisPt) <= 30.0f) {
             int nRoll = MathAPI::RandomIntRange(1, 100);
             if (nRoll < 0x33) {
                 if (RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, EntityManager::mPlayerAPI, 0)) {
@@ -725,7 +723,7 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
         }
     }
 
-    fRot = GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f((EntityBaseClass *)this, (float (*)[4])(m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190));
+    fRot = MathAPI::GetRelAngleYToPoint((EntityBaseClass *)this, (float (*)[4])(m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190));
     fRot = fRot + 180.0f;
     if (fRot < -180.0f) {
         fRot += 360.0f;
@@ -744,7 +742,7 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
     }
 
     pPlayer = *(char **)((char *)EntityManager::mPlayerAPI + 0x3C);
-    fDist = GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f((EntityBaseClass *)this, (float (*)[4])(pPlayer ? pPlayer + 0x80 : (char *)EntityManager::mPlayerAPI + 0x190));
+    fDist = MathAPI::GetRelAngleYToPoint((EntityBaseClass *)this, (float (*)[4])(pPlayer ? pPlayer + 0x80 : (char *)EntityManager::mPlayerAPI + 0x190));
     if (FastMath_Fabs__Ff(fDist) < 90.0f) {
         m_unk274 = 1;
     } else {
@@ -765,7 +763,7 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
 
     if (nFlags & 0x20) {
         pPlayer = m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190;
-        fDist = Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayer, (float (*)[4])m_unk200);
+        fDist = MathAPI::Distance((float (*)[4])pPlayer, (float (*)[4])m_unk200);
         if (fDist < m_unk1D4) {
             fRot = fDist;
         }
@@ -823,7 +821,7 @@ int ClockworkPuncher::OnHitEvent(EntityBaseClass *pEntity, int nArg, unsigned in
 
     if (nFlags & 0x20) {
         pTgt = m_unk3C ? m_unk3C + 0x80 : (char *)this + 0x190;
-        fDist = Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pTgt, (float (*)[4])m_unk200);
+        fDist = MathAPI::Distance((float (*)[4])pTgt, (float (*)[4])m_unk200);
         if (fDist < m_unk1D4) {
             fRot = fDist;
         }
@@ -861,7 +859,7 @@ void ClockworkPuncher::OnStopAttack() {
 #define CP_P(o) ((float (*)[4])((char *)this + (o)))
 #define CP_PTR(o) (*(char **)((char *)this + (o)))
 #define CP_PICK_SIDE() \
-    if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) <= Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), CP_P(0x240)))) { \
+    if (!(MathAPI::Distance(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) <= MathAPI::Distance(PosOf((char *)this), CP_P(0x240)))) { \
         m_unk276 = 1; \
     } else { \
         m_unk276 = 0; \
@@ -955,7 +953,7 @@ void ClockworkPuncher::Execute() {
             CP_F(0x200) = CP_F(0x1C8);
             CP_F(0x204) = CP_F(0x1CC);
             CP_F(0x208) = CP_F(0x1D0);
-            if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), CP_P(0x200)) <= m_unk1D4)) {
+            if (!(MathAPI::Distance(PosOf((char *)this), CP_P(0x200)) <= m_unk1D4)) {
                 printf("ERROR - Clockwork Puncher shutdown as initial position wasn't inside attack radius\n");
                 SetState(-2);
                 return;
@@ -1011,7 +1009,7 @@ void ClockworkPuncher::Execute() {
             CP_F(0x234) = CP_F(0x1BC);
             CP_F(0x238) = CP_F(0x1C0);
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(CP_P(0x230), PosOf((char *)EntityManager::mPlayerAPI)) <= m_unk1C4) {
+        if (MathAPI::Distance(CP_P(0x230), PosOf((char *)EntityManager::mPlayerAPI)) <= m_unk1C4) {
             if (CP_PTR(0x38) == 0) {
                 void *pPhys = __nw__FUi(0x120U);
                 if (pPhys != 0) {
@@ -1120,7 +1118,7 @@ void ClockworkPuncher::Execute() {
         if (CP_B(0xE9) != 0) {
             float vFwd[4];
             *(int *)(CP_PTR(0x38) + 0x10C) = 0x3E4CCCCD;
-            GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f((EntityBaseClass *)this, (float (*)[4])vFwd);
+            MathAPI::GetForwardVector((EntityBaseClass *)this, vFwd);
             sceVu0Normalize(vFwd, vFwd);
             sceVu0ScaleVector(vFwd, vFwd, m_unk1F8);
             *(u_long128 *)CP_PTR(0x38) = *(u_long128 *)vFwd;
@@ -1196,7 +1194,7 @@ void ClockworkPuncher::Execute() {
         PlaySoundOnFrame(0x4E2BU, 0x2DU);
         FacePlayer(0.04f);
         SetBoundBoxW(13.0f);
-        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)EntityManager::mPlayerAPI), CP_P(0x200)) < m_unk1D4) {
+        if (MathAPI::Distance(PosOf((char *)EntityManager::mPlayerAPI), CP_P(0x200)) < m_unk1D4) {
             ChooseNextState();
             return;
         }
@@ -1218,11 +1216,11 @@ void ClockworkPuncher::Execute() {
             ChooseAttack();
             return;
         }
-        if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)EntityManager::mPlayerAPI), CP_P(0x200)) <= m_unk1D4)) {
+        if (!(MathAPI::Distance(PosOf((char *)EntityManager::mPlayerAPI), CP_P(0x200)) <= m_unk1D4)) {
             SetState(0);
             return;
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) < 4.0f) {
+        if (MathAPI::Distance(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) < 4.0f) {
             m_unk276 = 1;
             SetState(0x10);
             return;
@@ -1279,8 +1277,8 @@ void ClockworkPuncher::Execute() {
             return;
         }
         if (m_unk160 == 0) {
-            float fD1 = Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI));
-            if (!(fD1 <= Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), CP_P(0x240)))) {
+            float fD1 = MathAPI::Distance(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI));
+            if (!(fD1 <= MathAPI::Distance(PosOf((char *)this), CP_P(0x240)))) {
                 m_unk276 = 1;
             } else {
                 m_unk276 = 0;
@@ -1296,11 +1294,11 @@ void ClockworkPuncher::Execute() {
         PlaySoundOnFrame(0x4E2BU, 0xAU);
         PlaySoundOnFrame(0x4E2BU, 0x24U);
         FacePlayer(0.04f);
-        if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)EntityManager::mPlayerAPI), CP_P(0x200)) <= m_unk1D4)) {
+        if (!(MathAPI::Distance(PosOf((char *)EntityManager::mPlayerAPI), CP_P(0x200)) <= m_unk1D4)) {
             SetState(0);
             return;
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) < 4.0f) {
+        if (MathAPI::Distance(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) < 4.0f) {
             m_unk276 = 1;
             SetState(0x10);
             return;
@@ -1308,7 +1306,7 @@ void ClockworkPuncher::Execute() {
         if (CanAttackPlayer() != 0) {
             ChooseAttack();
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) <= 9.0f) {
+        if (MathAPI::Distance(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) <= 9.0f) {
             ChooseNextState();
         }
         if (m_unk3C[0x3F] & 4) {
@@ -1430,7 +1428,7 @@ void ClockworkPuncher::Execute() {
             float vE[4];
             float vF[4];
             float vG[4];
-            if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) < 9.0f) {
+            if (MathAPI::Distance(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) < 9.0f) {
                 nHit = 1;
                 sceVu0SubVector(vE, (float *)PosOf((char *)EntityManager::mPlayerAPI), (float *)PosOf((char *)this));
                 sceVu0Normalize(vE, vE);
@@ -1443,7 +1441,7 @@ void ClockworkPuncher::Execute() {
                 if (pPrj == 0) {
                     CdsAssert("ClockworkPuncher.cpp", 0x513, "pPrj");
                 }
-                GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f((EntityBaseClass *)EntityBaseClass::mpEntMgr->m_unk505C, (float (*)[4])vF);
+                MathAPI::GetForwardVector((EntityBaseClass *)EntityBaseClass::mpEntMgr->m_unk505C, vF);
                 sceVu0Normalize(vF, vF);
                 MathAPI::VectorRotateY((float (*)[4])vF, 90.0f * (float)nK + MathAPI::RandomFloatRange(0.0f, 90.0f));
                 static signed char init2;
@@ -1495,11 +1493,11 @@ void ClockworkPuncher::Execute() {
         PlaySoundOnFrame(0x4E2BU, 0xAU);
         PlaySoundOnFrame(0x4E2BU, 0x24U);
         FacePlayer(0.04f);
-        if (!(Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)EntityManager::mPlayerAPI), CP_P(0x200)) <= m_unk1D4)) {
+        if (!(MathAPI::Distance(PosOf((char *)EntityManager::mPlayerAPI), CP_P(0x200)) <= m_unk1D4)) {
             SetState(0);
             return;
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) < 4.0f) {
+        if (MathAPI::Distance(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) < 4.0f) {
             ChooseAttack();
             return;
         }
@@ -1518,7 +1516,7 @@ void ClockworkPuncher::Execute() {
                 ChooseNextState();
             }
         }
-        if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) <= 4.0f) {
+        if (MathAPI::Distance(PosOf((char *)this), PosOf((char *)EntityManager::mPlayerAPI)) <= 4.0f) {
             ChooseAttack();
         }
         break;
@@ -1576,7 +1574,7 @@ void ClockworkPuncher::Execute() {
                     return;
                 }
                 RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf(pInst)), 0.04f);
-                if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf(pInst)) <= 5.0f && (int)(unsigned char)pInst[0x163] < 2) {
+                if (MathAPI::Distance(PosOf((char *)this), PosOf(pInst)) <= 5.0f && (int)(unsigned char)pInst[0x163] < 2) {
                     SetState(5);
                 }
                 break;
@@ -1626,7 +1624,7 @@ void ClockworkPuncher::Execute() {
                 }
                 RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, PosOf(pInst)), 0.04f);
                 if (m_unk278 != 0) {
-                    if (Distance__7MathAPIFPA4_fPA4_f(PosOf((char *)this), PosOf(pInst)) <= 4.0f) {
+                    if (MathAPI::Distance(PosOf((char *)this), PosOf(pInst)) <= 4.0f) {
                         SetState(5);
                     } else {
                         SetState(4);
