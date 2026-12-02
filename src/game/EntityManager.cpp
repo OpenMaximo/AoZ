@@ -22,6 +22,7 @@
 #include "PMNode.h"
 #include "Player.h"
 #include "EntityBaseClass.h"
+#include "Overlay.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -78,11 +79,6 @@ extern unsigned char gInterface[2656];
 
 extern "C" void sceVu0ApplyMatrix(float *, float (*)[4], float *);
 static int BoxSphereCheck(float (*pBox)[4][4], float (*pSphere)[2][4], float fRadius);
-
-class OverlayManager {
-public:
-    int LoadOverlay(const char *pName);
-};
 
 class Icon {
 public:
