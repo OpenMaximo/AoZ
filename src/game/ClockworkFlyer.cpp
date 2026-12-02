@@ -5,7 +5,7 @@
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
 // TODO(header): still local to this file
-//  - EntityBaseClass has no member for 0x0E9 (first-entry flag) or 0x18C (int); reached by raw offset.
+//  - EntityBaseClass names 0x0E9 (m_unkE9, first-entry flag) and 0x18C (m_unk18C, read as int via *(int *)&m_unk18C).
 //  - EntityBaseClass has no IsValidTarget virtual (vtable slot 13); EntityBaseVtSlots below stands in.
 //  - Physics/Shadow/WaypointManager/Camera/TimerAPI/ZinShell and the
 //    EntityManager statics below are foreign declarations awaiting their own headers.
@@ -661,7 +661,7 @@ void ClockworkFlyer::Execute() {
     switch (m_unk20) {
     case -1:
     case 9:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk10C &= 0xF8FFFFFF;
             m_unk10C |= 0x071B1902;
             m_unk103 = 0x40;
@@ -686,8 +686,8 @@ void ClockworkFlyer::Execute() {
             *(int *)&m_unk104 = 0x40400000;
             *(int *)&m_unk108 = 0x40600000;
             if (m_unk1DC != 0) {
-                m_unk1C8 = *(int *)((char *)this + 0x18C);
-                m_unk1D8 = *(int *)((char *)this + 0x18C);
+                m_unk1C8 = *(int *)&m_unk18C;
+                m_unk1D8 = *(int *)&m_unk18C;
             }
             m_unk2A4 = 0;
             if (m_unk200 >= 0) {
@@ -770,7 +770,7 @@ void ClockworkFlyer::Execute() {
         break;
     case 0:
     case 10:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             temp_v0_10 = m_unk1E4;
             switch (temp_v0_10) {
             case 1:
@@ -863,7 +863,7 @@ void ClockworkFlyer::Execute() {
         break;
     case 1:
     case 11:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence((unsigned int *)ClockworkFlyer_JumpFromShellSeq);
         }
         FaceTarget(0.05f);
@@ -875,7 +875,7 @@ void ClockworkFlyer::Execute() {
         break;
     case 2:
     case 12:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence((unsigned int *)ClockworkFlyer_DiveDownFromCheeseSeq);
         }
         FaceTarget(0.05f);
@@ -887,7 +887,7 @@ void ClockworkFlyer::Execute() {
         break;
     case 3:
     case 13:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence((unsigned int *)ClockworkFlyer_JumpFromShellSeq);
         }
         FaceTarget(0.05f);
@@ -899,7 +899,7 @@ void ClockworkFlyer::Execute() {
         break;
     case 4:
     case 14:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence((unsigned int *)ClockworkFlyer_DartSeq);
         }
         RotateTo(MathAPI::GetAngleYToPoint((EntityBaseClass *)this, (float (*)[4])&m_unk2B0), 0.05f);
@@ -910,7 +910,7 @@ void ClockworkFlyer::Execute() {
         break;
     case 5:
     case 15:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             RemoveFromAttackSystem();
             EnableSleep(1, 0);
             PlaySequence((unsigned int *)ClockworkFlyer_IdleSeq);
@@ -928,7 +928,7 @@ void ClockworkFlyer::Execute() {
         break;
     case 6:
     case 16:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence((unsigned int *)ClockworkFlyer_TauntSeq);
             PlaySound(0x4E56U);
         }
@@ -941,7 +941,7 @@ void ClockworkFlyer::Execute() {
         break;
     case 7:
     case 17:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence((unsigned int *)ClockworkFlyer_FlyNoZSeq);
         }
         {
@@ -988,7 +988,7 @@ void ClockworkFlyer::Execute() {
         return;
     case 8:
     case 18:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence((unsigned int *)ClockworkFlyer_FlyNoZSeq);
         }
         {
@@ -1019,7 +1019,7 @@ void ClockworkFlyer::Execute() {
         }
         break;
     case 19: {
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             char *temp_v0_20;
             char *var_a2_3;
 
@@ -1046,7 +1046,7 @@ void ClockworkFlyer::Execute() {
         break;
     }
     case 20: {
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence((unsigned int *)ClockworkFlyer_DartSeq);
         }
         if (DoDartTasks() != 0) {
@@ -1055,7 +1055,7 @@ void ClockworkFlyer::Execute() {
         break;
     }
     case 21: {
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             float *temp_a0_4;
 
             temp_a0_4 = (float *)m_unk38;
@@ -1073,7 +1073,7 @@ void ClockworkFlyer::Execute() {
         break;
     }
     case 23: {
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             if (MathAPI::RandomIntRange(0, 1) == 0) {
                 PlaySequence((unsigned int *)ClockworkFlyer_DiveFinishLeftSeq);
             } else {
@@ -1108,7 +1108,7 @@ void ClockworkFlyer::Execute() {
         break;
     }
     case 24: {
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             ClockworkFlyer *pTgt = GetTarget();
             char *var_a1_6 = (char *)pTgt + 0x190;
             if (pTgt->m_unk3C != 0) {
@@ -1183,7 +1183,7 @@ block_236:
         break;
     }
     case 26: {
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             SpawnBonus(m_vBonusSpawnOffset, 1, 1);
             m_unk10C &= 0xF8FFFFFF;
             if (MathAPI::RandomIntRange(0, 1) == 0) {
@@ -1202,7 +1202,7 @@ block_236:
         break;
     }
     case 27: {
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk10C &= 0xF8FFFFFF;
             EnableSleep(false, false);
             WriteApparitionData(1, -3, 0U);
