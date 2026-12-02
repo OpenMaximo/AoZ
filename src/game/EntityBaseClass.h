@@ -111,16 +111,48 @@ public:
     void ProcessSequence();
     char ReadApparitionData(int arg0, unsigned int arg1);
     void WriteApparitionData(int arg0, char arg1, unsigned int arg2);
+    // Defined in EntityManager.cpp. Several are vtable entries; they stay non-virtual here
+    // until the vtable order is recovered, so derived classes keep their own slots.
+    int GetHealth();
+    int NeedsToBeWoken();
+    int IsArenaApparition();
+    int GetWokenVarPos();
+    int GetArenaWaveID();
+    void SetArenaRadius(float arg0);
+    void ReceivedSpirit();
+    int SequenceViewer(unsigned int **arg0, int arg1);
+    int AnimationViewer(int arg0);
+    void SetSpawnedFromEntity(float *arg0, float *arg1, int arg2);
+    int IsAlive();
+    void SetInnocentInstanceID(unsigned int arg0);
+    void OnEffectDelete(unsigned int arg0);
+    int GetTallyType();
+    int OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int arg2, unsigned int arg3);
+    void OnDestroyEvent();
+    void OnWakeEvent();
+    void OnSleepEvent();
+    void SetDefaultVars();
+    void SetEditableVars(char *arg0);
+    void OnAttackEvent(EntityBaseClass *arg0, int arg1);
+    void OnTouchEvent(EntityBaseClass *arg0);
+    void OnStopAttack();
+    void OnTimerEvent(unsigned int arg0);
+    void OutputDebug();
+    bool CameraLookingAtMe();
+    void PlingInnocent();
 
     int m_unk04;                // 0x004 (0x000 holds the vptr from the virtual destructor)
     int m_unk08;                // 0x008
-    char _pad00C[0x4];          // 0x00C..0x00F
+    char _pad00C[0x4];          // 0x00C..0x00F instance id; Innocent.cpp reads it as _pad00C
     int m_unk10;                // 0x010
     int m_unk14;                // 0x014
     unsigned char m_unk18;      // 0x018
     unsigned char m_unk19;      // 0x019 active-load flag
     unsigned char m_unk1A;      // 0x01A
-    char _pad01B[0x4];          // 0x01B..0x01E
+    unsigned char m_unk1B;      // 0x01B
+    unsigned char m_unk1C;      // 0x01C sleeping flag
+    char _pad01D[0x1];          // 0x01D
+    unsigned char m_unk1E;      // 0x01E nonzero while the entity is active
     unsigned char m_unk1F;      // 0x01F restore-on-wake flag
     int m_unk20;                // 0x020
     int m_unk24;                // 0x024 set to -2 on wake
@@ -181,10 +213,12 @@ public:
     float m_unk170;             // 0x170 mesh fade timer
     float m_unk174;             // 0x174 mesh fade accumulator
     unsigned char m_unk178;     // 0x178 mesh fade active flag
-    char _pad179[0x2];          // 0x179..0x17A
+    char _pad179[0x2];          // 0x179..0x17A; Innocent.cpp writes _pad179[1]
     unsigned char m_unk17B;     // 0x17B ShakeScreen active flag
     int m_unk17C;               // 0x17C ShakeScreen frame that triggered
-    char _pad180[0x6];          // 0x180..0x185
+    char _pad180[0x2];          // 0x180..0x181
+    unsigned short m_unk182;    // 0x182 camera range, compared against DistanceXZ
+    unsigned short m_unk184;    // 0x184 camera Y offset applied when in range
     unsigned char m_unk186;     // 0x186 ability/spawn enable flag
     unsigned char m_unk187;     // 0x187 combo bonus flag
     unsigned char m_unk188;     // 0x188

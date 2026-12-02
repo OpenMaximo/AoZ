@@ -21,6 +21,7 @@
 #include "PWorld.h"
 #include "PMNode.h"
 #include "Player.h"
+#include "EntityBaseClass.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -44,7 +45,6 @@ public:
 
 class AnimData;
 class PMat4;
-class EntityBaseClass;
 
 extern PSound gSound;
 
@@ -174,82 +174,6 @@ public:
     int m_unk18;                // 0x18 set around Process
 };
 extern MemMgrType MemMgr;
-
-class EntityBaseClass {
-public:
-    bool CameraLookingAtMe();
-    int CheckSleep(bool arg0);
-    void ProcessPhysics(float arg0, int arg1);
-    void PlingInnocent();
-    void CollisionCheck(EntityBaseClass *arg0);
-    int SequenceViewer(unsigned int **arg0, int arg1);
-    int LoadMesh(unsigned int arg0, bool arg1, bool arg2);
-    int LoadAnim(unsigned int arg0, bool arg1);
-    void SetAnimData(AnimData *arg0);
-    int ChangedState();
-    void ProcessSequence();
-    void ProcessMeshFade();
-    void SetState(int arg0);
-    int AddToLoad();
-    void RestoreOnWake();
-    int WantsToWake();
-    int GetHealth();
-    int NeedsToBeWoken();
-    int IsArenaApparition();
-    int GetWokenVarPos();
-    int GetArenaWaveID();
-    void SetArenaRadius(float);
-    void ReceivedSpirit();
-    int AnimationViewer(int);
-    void SetSpawnedFromEntity(float *, float *, int);
-    int IsAlive();
-    void SetInnocentInstanceID(unsigned int);
-    void OnEffectDelete(unsigned int);
-    int GetTallyType();
-    int OnHitEvent(EntityBaseClass *, int, unsigned int, unsigned int);
-    void OnDestroyEvent();
-    void OnWakeEvent();
-    void OnSleepEvent();
-    void SetDefaultVars();
-    void SetEditableVars(char *);
-    void OnAttackEvent(EntityBaseClass *, int);
-    void OnTouchEvent(EntityBaseClass *);
-    void OnStopAttack();
-    void OnTimerEvent(unsigned int);
-    void OutputDebug();
-
-    char _pad000[0x04];
-    unsigned int m_unk04;       // 0x04
-    int m_unk08;                // 0x08 key compared by AddToRenderList
-    unsigned int m_unk0C;       // 0x0C
-    int m_unk10;                // 0x10 group key compared by WakeUpApparitions
-    char _pad14[0x18 - 0x14];
-    unsigned char m_unk18;      // 0x18
-    unsigned char m_unk19;      // 0x19
-    unsigned char m_unk1A;      // 0x1A
-    unsigned char m_unk1B;      // 0x1B
-    unsigned char m_unk1C;      // 0x1C
-    char _pad1D[0x1E - 0x1D];
-    unsigned char m_unk1E;      // 0x1E nonzero while the entity is active
-    char _pad1F[0x20 - 0x1F];
-    int m_unk20;                // 0x20 state, -2 takes the sleep path
-    char _pad24[0x3C - 0x24];
-    char *m_unk3C;              // 0x3C
-    char _pad040[0xE9 - 0x40];
-    unsigned char m_unkE9;      // 0xE9 flag set from ChangedState
-    char _padEA[0x10C - 0xEA];
-    unsigned int m_unk10C;      // 0x10C collision flags, bits 24-26 mark collidable
-    char _pad110[0x166 - 0x110];
-    unsigned char m_unk166;     // 0x166
-    char _pad167[0x179 - 0x167];
-    unsigned char m_unk179;     // 0x179
-    char _pad17A[0x182 - 0x17A];
-    unsigned short m_unk182;    // 0x182 range, compared against DistanceXZ
-    unsigned short m_unk184;    // 0x184 camera Y offset applied when in range
-    char _pad186[0x190 - 0x186];
-    float m_unk190[4];          // 0x190
-    float m_unk1A0[4];          // 0x1A0
-};
 
 extern char *mpEntMgr__15EntityBaseClass;   // pointer global, its target holds the Player at 0x505C
 
@@ -522,7 +446,7 @@ void EntityManager::ExecuteApparitions() {
                 if ((((Camera *)mCameraAPI)->GetEntityYOffset() & 0xFFFF) == 0) {
                     unsigned short range = pEntity->m_unk182;
                     if (range != 0) {
-                        float (*pt)[4] = (pEntity->m_unk3C != 0) ? (float (*)[4])(pEntity->m_unk3C + 0x80) : &pEntity->m_unk190;
+                        float (*pt)[4] = (pEntity->m_unk3C != 0) ? (float (*)[4])(pEntity->m_unk3C + 0x80) : (float (*)[4])((char *)pEntity + 0x190);
                         float dist = MathAPI::DistanceXZ(pt, (float (*)[4])mCameraAPI);
                         float limit = (float)range;
                         if (dist < limit) {
@@ -531,7 +455,7 @@ void EntityManager::ExecuteApparitions() {
                     }
                 }
             }
-            float (*target)[4] = (pEntity->m_unk3C != 0) ? (float (*)[4])(pEntity->m_unk3C + 0x80) : &pEntity->m_unk190;
+            float (*target)[4] = (pEntity->m_unk3C != 0) ? (float (*)[4])(pEntity->m_unk3C + 0x80) : (float (*)[4])((char *)pEntity + 0x190);
             if (target[0][1] <= -1000.0f) {
                 pEntity->SetState(-3);
                 apTerminated[nTerminated] = pEntity;
@@ -546,7 +470,7 @@ void EntityManager::ExecuteApparitions() {
         int idx = 0;
         do {
             EntityBaseClass *pEntity = apTerminated[idx];
-            Destroy(pEntity->m_unk04, pEntity->m_unk0C);
+            Destroy(pEntity->m_unk04, *(unsigned int *)&pEntity->_pad00C[0]);
             idx++;
         } while (idx < nTerminated);
     }
@@ -599,9 +523,9 @@ void EntityManager::WakeUpApparitions() {
                         if (pOther->m_unk10 == key && pOther->m_unk19 != 0) {
                             Player *pPlayer = (Player *)EntityManager::mPlayerAPI;
                             float (*pPlayerPt)[4] = (pPlayer->m_unk3C != 0) ? (float (*)[4])((char *)pPlayer->m_unk3C + 0x80) : &pPlayer->m_unk190;
-                            float (*pWakePt)[4] = (pWake->m_unk3C != 0) ? (float (*)[4])(pWake->m_unk3C + 0x80) : &pWake->m_unk190;
+                            float (*pWakePt)[4] = (pWake->m_unk3C != 0) ? (float (*)[4])(pWake->m_unk3C + 0x80) : (float (*)[4])((char *)pWake + 0x190);
                             float fWake = MathAPI::DistanceSquared(pWakePt, pPlayerPt);
-                            float (*pOtherPt)[4] = (pOther->m_unk3C != 0) ? (float (*)[4])(pOther->m_unk3C + 0x80) : &pOther->m_unk190;
+                            float (*pOtherPt)[4] = (pOther->m_unk3C != 0) ? (float (*)[4])(pOther->m_unk3C + 0x80) : (float (*)[4])((char *)pOther + 0x190);
                             float fOther = MathAPI::DistanceSquared(pOtherPt, pPlayerPt);
                             if (fWake < fOther && pOther->m_unk1B != 0 && pOther->m_unk1C == 0) {
                                 pOther->CheckSleep(true);
@@ -658,7 +582,7 @@ void EntityManager::PutApparitionsToSleep() {
             }
             if (pEntity->m_unk1B != 0 && pEntity->m_unk1C == 0) {
                 if (pEntity->CheckSleep(false)) {
-                    Destroy(pEntity->m_unk04, pEntity->m_unk0C);
+                    Destroy(pEntity->m_unk04, *(unsigned int *)&pEntity->_pad00C[0]);
                 }
             }
             off += 4;
@@ -986,7 +910,7 @@ extern "C" bool GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseC
                     bool bOk = false;
                     switch (nKey) {
                     case -2:
-                        if (pEntity->m_unk179 != 0) {
+                        if (*(unsigned char *)&pEntity->_pad179[0] != 0) {
                             bOk = true;
                         }
                         break;
@@ -1005,7 +929,7 @@ extern "C" bool GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseC
                         break;
                     }
                     if (bOk) {
-                        float (*pt)[4] = (pEntity->m_unk3C != 0) ? (float (*)[4])(pEntity->m_unk3C + 0x80) : &pEntity->m_unk190;
+                        float (*pt)[4] = (pEntity->m_unk3C != 0) ? (float (*)[4])(pEntity->m_unk3C + 0x80) : (float (*)[4])((char *)pEntity + 0x190);
                         float vDiff[4];
                         sceVu0SubVector(vDiff, (float *)pt, (float *)pPos);
                         if (sqrtf(sceVu0InnerProduct(vDiff, vDiff)) <= fRadius && (!bAlive || pEntity->m_unk20 >= 0)) {
@@ -1243,7 +1167,7 @@ void EntityManager::AfterSpawnEditedInstances() {
         int idx = 0;
         do {
             EntityBaseClass *pEntity = apTerminated[idx];
-            Destroy(pEntity->m_unk04, pEntity->m_unk0C);
+            Destroy(pEntity->m_unk04, *(unsigned int *)&pEntity->_pad00C[0]);
             idx++;
         } while (idx < iNTerminated);
     }
@@ -1344,12 +1268,12 @@ void EntityManager::SpawnEditedInstances(char *pPsxFilename, bool arg1) {
                             if (var_fp == 0) {
                                 *(u_long128 *)sp1C0 = *(u_long128 *)&m_unk5060;
                                 sp1C0[3] = 1.0f;
-                                *(u_long128 *)pEnt->m_unk190 = *(u_long128 *)sp1C0;
+                                *(u_long128 *)((char *)pEnt + 0x190) = *(u_long128 *)sp1C0;
                                 sp1C0[0] = 0.0f;
                                 sp1C0[1] = m_unk506C;
                                 sp1C0[2] = 0.0f;
                                 sp1C0[3] = 0.0f;
-                                *(u_long128 *)pEnt->m_unk1A0 = *(u_long128 *)sp1C0;
+                                *(u_long128 *)((char *)pEnt + 0x1A0) = *(u_long128 *)sp1C0;
                                 ((EntityBaseVirtuals *)pEnt)->Slot02();
                             } else {
                                 pInst->GetStartPosition(m_unk5060, m_unk5064, m_unk5068);
@@ -1363,7 +1287,7 @@ block_32:
                             sp1C0[1] = sp3DC;
                             sp1C0[2] = sp3E0;
                             sp1C0[3] = 1.0f;
-                            *(u_long128 *)pEnt->m_unk190 = *(u_long128 *)sp1C0;
+                            *(u_long128 *)((char *)pEnt + 0x190) = *(u_long128 *)sp1C0;
                             pInst->GetStartOrientation(sp3E4, sp3E8, sp3EC);
                             sp1C0[0] = sp3E4;
                             sp1C0[1] = sp3E8;
@@ -1377,7 +1301,7 @@ block_32:
                                 sp1C0[2] = 0.0f;
                                 sp1C0[3] = 0.0f;
                             }
-                            *(u_long128 *)pEnt->m_unk1A0 = *(u_long128 *)sp1C0;
+                            *(u_long128 *)((char *)pEnt + 0x1A0) = *(u_long128 *)sp1C0;
                             nEditVars = pInst->GetNumEditVars();
                             if (nEditVars > 0) {
                                 nSize = 0;
@@ -1424,7 +1348,7 @@ block_32:
                                 pEnt->m_unk1A = 0;
                             }
                             if (pInst->GetInstanceID() != 0) {
-                                pEnt->m_unk0C = pInst->GetInstanceID();
+                                *(unsigned int *)&pEnt->_pad00C[0] = pInst->GetInstanceID();
                                 nSavedMem = MemMgr.m_unk18;
                                 MemMgr.m_unk18 = 0;
                                 ((PHashTable *)m_unk5094)->Add((void *)pInst->GetInstanceID(), pEnt);
@@ -2225,7 +2149,7 @@ void EntityBaseClass::OutputDebug() {
 bool EntityBaseClass::CameraLookingAtMe() {
     float (*pCam)[4] = (float (*)[4])EntityManager::mCameraAPI;
     float *pf = pCam[2];
-    float (*p)[4] = m_unk3C != 0 ? (float (*)[4])(m_unk3C + 0x80) : &m_unk190;
+    float (*p)[4] = m_unk3C != 0 ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190);
     float a = FastMath_Fabs(MathAPI::GetRelAngleYToPoint(pCam, pf[1], p));
     return a <= 35.0f;
 }
@@ -2234,7 +2158,7 @@ bool EntityBaseClass::CameraLookingAtMe() {
 void EntityBaseClass::PlingInnocent() {
     float sp40[4];
     Player *player = *(Player **)(mpEntMgr__15EntityBaseClass + 0x505C);
-    char *a2 = m_unk3C != 0 ? m_unk3C + 0x80 : (char *)m_unk190;
+    char *a2 = m_unk3C != 0 ? m_unk3C + 0x80 : (char *)this + 0x190;
     char *a1 = player->m_unk3C != 0 ? (char *)player->m_unk3C + 0x80 : (char *)player->m_unk190;
     sceVu0SubVector(sp40, (float *)a1, (float *)a2);
     if (sceVu0InnerProduct(sp40, sp40) < 36.0f && CameraLookingAtMe()) {
