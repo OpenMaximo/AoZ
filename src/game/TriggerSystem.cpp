@@ -1,30 +1,23 @@
 #include "TriggerSystem.h"
+#include "Camera.h"
+#include "PSound.h"
+#include "CameraAPI.h"
+#include "MaximoMain.h"
+#include "EntityManager.h"
+#include "PMNode.h"
+#include "PCutScenePlayer.h"
+#include "Player.h"
 #include "types.h"
 
 // TODO(header): foreign declarations
+// libc/SDK declarations stay; gEng/gSound/gInterface are data symbols (tus.tsv maps code only)
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
-extern "C" int CheckHammer__6PlayerFb(void *pThis, bool bFlag);
-extern "C" void ResetCutScene__15PCutScenePlayerFv(void *pThis);
-extern "C" void RecurseResetAnimByID__6PMNodeFUi(void *pThis, unsigned int nID);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
 extern "C" int printf(const char *fmt, ...);
-extern "C" void *FindTrigger__13EntityManagerFUii(void *pThis, unsigned int nId, int nUnk);
-extern "C" void *GetPtrToInstance__13EntityManagerFUi(void *pThis, unsigned int nId);
-extern "C" void SetEifWoken__13EntityManagerFUibUi(void *pThis, unsigned int nId, bool bFlag, unsigned int nArg);
-extern "C" void Add2DependencyList__13EntityManagerFUiUi(void *pThis, unsigned int nA, unsigned int nB);
-extern "C" void Destroy__13EntityManagerFUiUi(void *pThis, unsigned int nA, unsigned int nB);
-extern "C" void *FindAnimNode__6PMNodeFUi(void *pThis, unsigned int nId);
-extern "C" int StartCutScene__10MaximoMainFi(void *pThis, int nId);
-extern "C" void ShakeScreen__9CameraAPIFfffUi(void *pThis, float fA, float fB, float fC, unsigned int nD);
-extern "C" void TriggerSystemSound__6PSoundFUiUiP6PMNode(void *pThis, unsigned int nA, unsigned int nB, void *pNode);
-extern "C" void RecurseApplyAnimLoopByID__6PMNodeFUisib(void *pThis, unsigned int nId, short nS, int nI, bool bB);
-extern "C" void StartCutCamera__6CameraFUib(void *pThis, unsigned int nId, bool bFlag);
-extern "C" void BackToMaximo__6PlayerFv(void *pThis);
 extern unsigned char gEng[0x19B90];
 extern unsigned char gSound[0x10];
 extern unsigned char gInterface[0x2000];
-extern unsigned char mCameraAPI__13EntityManager[1];
 
 // DRAFT: 0x0014F620 TriggerCheck__13TriggerSystemFPA4_fP9PMeshNodeP6Player
 // note: frame 0xB0 vs 0xC0, pPlayer/pNode/this in wrong s-registers, size 0x3D0 vs 0x3D4, 223 words; tried decl order, dropping self-assign, pMgr hoisting (165 words only with pMgr uninitialised)
@@ -68,11 +61,11 @@ int TriggerSystem::TriggerCheck(float (*pMatrix)[4], PMeshNode *pNode, Player *p
         return 0;
     }
     if (m_unk20 >= 2) {
-        pTrig = FindTrigger__13EntityManagerFUii((char *)gEng + 0x137E0, m_unk20, -1);
+        pTrig = ((EntityManager *)((char *)gEng + 0x137E0))->FindTrigger(m_unk20, -1);
         if (pTrig != 0 && *((signed char *)pTrig + 9) == 0) {
             return 0;
         }
-        pAnim = FindAnimNode__6PMNodeFUi(*(void **)gEng, m_unk20);
+        pAnim = ((PMNode *)(*(void **)gEng))->FindAnimNode(m_unk20);
         if (pAnim != 0 && (signed char)(*((signed char *)pAnim + 0x3F) & 7) != 0) {
             return 0;
         }
@@ -97,23 +90,20 @@ block20:
         char *pSlot = (char *)this + nOff;
         unsigned int nA = *(unsigned int *)(pSlot + 0x28);
         if (nA != 0) {
-            pEntry = GetPtrToInstance__13EntityManagerFUi(pMgr, nA);
+            pEntry = ((EntityManager *)pMgr)->GetPtrToInstance(nA);
             if (pEntry != 0) {
                 *((char *)pEntry + 0x1A) = 1;
                 if (bSwap) {
-                    SetEifWoken__13EntityManagerFUibUi(pMgr, *(unsigned int *)((char *)pEntry + 0xC), false,
-                                                       *(unsigned int *)((char *)pEntry + 8));
+                    ((EntityManager *)pMgr)->SetEifWoken(*(unsigned int *)((char *)pEntry + 0xC), false, *(unsigned int *)((char *)pEntry + 8));
                 } else {
-                    Add2DependencyList__13EntityManagerFUiUi(pMgr, (unsigned short)m_unk4,
-                                                             *(unsigned int *)((char *)pEntry + 4));
+                    ((EntityManager *)pMgr)->Add2DependencyList((unsigned short)m_unk4, *(unsigned int *)((char *)pEntry + 4));
                 }
             }
         }
         if (*(unsigned int *)(pSlot + 0x38) != 0) {
-            pEntry = GetPtrToInstance__13EntityManagerFUi(pMgr, *(unsigned int *)(pSlot + 0x38));
+            pEntry = ((EntityManager *)pMgr)->GetPtrToInstance(*(unsigned int *)(pSlot + 0x38));
             if (pEntry != 0) {
-                Destroy__13EntityManagerFUiUi(pMgr, *(unsigned int *)((char *)pEntry + 4),
-                                              *(unsigned int *)(pSlot + 0x38));
+                ((EntityManager *)pMgr)->Destroy(*(unsigned int *)((char *)pEntry + 4), *(unsigned int *)(pSlot + 0x38));
             }
         }
         i++;
@@ -121,33 +111,33 @@ block20:
     } while (i < 4);
 
     if (m_unk6 >= 0) {
-        if (StartCutScene__10MaximoMainFi(gEng, m_unk6) != 0) {
+        if (((MaximoMain *)gEng)->StartCutScene(m_unk6) != 0) {
             if (m_unkB) {
-                ShakeScreen__9CameraAPIFfffUi(mCameraAPI__13EntityManager, 0.0f, 2.0f, 3.0f, 0);
+                ((CameraAPI *)&EntityManager::mCameraAPI)->ShakeScreen(0.0f, 2.0f, 3.0f, 0);
             }
         }
         m_unk9 = 1;
         return nRet;
     }
-    pAnim = FindAnimNode__6PMNodeFUi(pNode, m_unk0);
+    pAnim = ((PMNode *)pNode)->FindAnimNode(m_unk0);
     if (pAnim == 0) {
         printf("BG AnimID %d not found\n", m_unk0);
         m_unk9 = 1;
         return -1;
     }
-    TriggerSystemSound__6PSoundFUiUiP6PMNode(gSound, m_unk0, *(unsigned int *)((char *)pAnim + 0xE8), pAnim);
-    RecurseApplyAnimLoopByID__6PMNodeFUisib(pNode, m_unk0, m_unk2, m_unk8, true);
+    ((PSound *)gSound)->TriggerSystemSound(m_unk0, *(unsigned int *)((char *)pAnim + 0xE8), (PMNode *)pAnim);
+    ((PMNode *)pNode)->RecurseApplyAnimLoopByID(m_unk0, m_unk2, m_unk8, true);
     if (m_unk24 != 0) {
-        StartCutCamera__6CameraFUib((char *)gEng + 0x19760, m_unk24, m_unk49);
+        ((Camera *)((char *)gEng + 0x19760))->StartCutCamera(m_unk24, m_unk49);
         *(short *)((char *)gInterface + 0x1B24) = 30;
         *(int *)((char *)gInterface + 0x18D0) &= ~0xE;
     }
     m_unk9 = 1;
     if (m_unkB) {
-        ShakeScreen__9CameraAPIFfffUi(mCameraAPI__13EntityManager, 0.0f, 2.0f, 3.0f, 0);
+        ((CameraAPI *)&EntityManager::mCameraAPI)->ShakeScreen(0.0f, 2.0f, 3.0f, 0);
     }
     if (m_unk48) {
-        BackToMaximo__6PlayerFv(pPlayer);
+        ((Player *)pPlayer)->BackToMaximo();
     }
     return nRet;
 }
@@ -225,7 +215,7 @@ int TriggerSystem::ConditionCheck(Player *pPlayer)
 {
     switch (m_unkA) {
     case 1:
-        return CheckHammer__6PlayerFb(pPlayer, true);
+        return ((Player *)pPlayer)->CheckHammer(true);
     }
     return 1;
 }
@@ -241,11 +231,11 @@ void TriggerSystem::ResetTrigger(PMeshNode *pNode)
         return;
     }
     if (m_unk6 >= 0) {
-        ResetCutScene__15PCutScenePlayerFv((char *)gEng + m_unk6 * 0x2140 + 0x220);
+        ((PCutScenePlayer *)((char *)gEng + m_unk6 * 0x2140 + 0x220))->ResetCutScene();
         gEng[0x8720] = 0;
         return;
     }
     if (m_unk0 > 1) {
-        RecurseResetAnimByID__6PMNodeFUi(pNode, m_unk0);
+        ((PMNode *)pNode)->RecurseResetAnimByID(m_unk0);
     }
 }
