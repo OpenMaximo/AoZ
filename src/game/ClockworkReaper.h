@@ -2,17 +2,16 @@
 #define CLOCKWORKREAPER_H
 
 #include "types.h"
+#include "EntityBaseClass.h"
 
-// ClockworkReaper derives from EntityBaseClass at offset 0; the base is not
-// declared here, so every member is named by its offset from the object start.
 class PMNode;
-class Physics;
 class Shadow;
-class EntityBaseClass;
 
-class ClockworkReaper {
+// EntityBaseClass occupies 0x000..0x18F; ClockworkReaper adds its fields from 0x190 on.
+class ClockworkReaper : public EntityBaseClass {
 public:
     ClockworkReaper();
+    virtual ~ClockworkReaper();
     int OnHitEvent(EntityBaseClass *arg0, int arg1, unsigned int arg2, unsigned int arg3);
     void SetRiseAndAttack(float (*arg0)[4], float arg1, float arg2);
     void AttachSoulStoneEffect(PMNode *arg0);
@@ -48,35 +47,6 @@ public:
     void SetSpawnedFromLift();
     void OnWakeEvent();
     void OnSleepEvent();
-    char _pad000[0x4];
-    int m_unk4;             // 0x004 compared with the player's 0x1CC by CheckBlockAttack
-    int m_unk8;             // 0x008 compared with 0x6C and 0x1D by OnHitEvent
-    char _pad00C[0x20 - 0xC];
-    int m_unk20;           // 0x020 state
-    char _pad024[0x38 - 0x24];
-    Physics *mpPhysics;     // 0x038 physics object
-    PMNode *m_unk3C;        // 0x03C node whose frame time and flags OutputDebug reads
-    char _pad040[0xD4 - 0x40];
-    Shadow *mpShadow;       // 0x0D4 shadow object, LoadCorrectMesh
-    char _pad0D8[0xE9 - 0xD8];
-    unsigned char m_unkE9;  // 0x0E9 set on the first frame of a state
-    char _pad0EA[0xF4 - 0xEA];
-    int m_unkF4;            // 0x0F4 nonzero makes CheckBlockAttack return 0
-    char _pad0F8[0x103 - 0xF8];
-    signed char m_unk103;   // 0x103
-    float m_unk104;         // 0x104
-    float m_unk108;         // 0x108
-    unsigned int m_unk10C;  // 0x10C, masked by OnHitEvent
-    char _pad110[0x140 - 0x110];
-    unsigned int *m_unk140; // 0x140 current sequence
-    char _pad144[0x15C - 0x144];
-    short m_unk15C;         // 0x15C
-    short m_unk15E;         // 0x15E
-    unsigned char m_unk160; // 0x160 sequence playing
-    char _pad161[0x163 - 0x161];
-    unsigned char m_unk163; // 0x163
-    char _pad164[0x18C - 0x164];
-    float m_unk18C;         // 0x18C
     u_long128 m_unk190;     // 0x190 spawn copy target, SetSpawnedFromEntity
     u_long128 m_unk1A0;     // 0x1A0 second spawn copy target, SetSpawnedFromEntity
     int m_iType;            // 0x1B0 render pass selector
