@@ -186,7 +186,7 @@ void ClockworkReaperSpear::Execute() {
         break;
     }
     case 2: {
-        if (*((unsigned char *)this + 0xE9) != 0) { // 0xE9 is unnamed padding in EntityBaseClass.h
+        if (m_unkE9 != 0) {
             PlaySound(0x128);
             ((PMNode *)m_unk3C)->SetAnimLoopCount(1, true);
             if (m_unk3C != 0) {
@@ -207,7 +207,7 @@ void ClockworkReaperSpear::Execute() {
         break;
     }
     case 3: {
-        if (*((unsigned char *)this + 0xE9) != 0) { // 0xE9 is unnamed padding in EntityBaseClass.h
+        if (m_unkE9 != 0) {
             PlaySequence(ClockworkReaperSpear_FadeSeq);
         }
         if (m_unk160 == 0) {
