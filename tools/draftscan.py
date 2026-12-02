@@ -2,7 +2,7 @@
 """Score every DRAFT tag against the objects `ninja` already built.
 
 The coordinator queues the closest drafts first, so the scan reads
-build/obj/src/**/X.o rather than recompiling: run `ninja` beforehand.
+the rbit-built objects (rbitproj.obj) rather than recompiling: run `ninja` beforehand.
 A draft scores the number of differing words fncmp.py reports; a size
 mismatch or a missing definition scores 9999.
 
@@ -21,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import disasm  # noqa: E402
 import fncmp  # noqa: E402
+import rbitproj  # noqa: E402
 import srcmeta  # noqa: E402
 
 ROOT = disasm.ROOT
@@ -49,7 +50,7 @@ def main() -> int:
     for src in sorted((p for p in (ROOT / "src").rglob("*.c*") if p.suffix in (".c", ".cpp"))):
         if "scratch" in src.relative_to(ROOT).parts:
             continue
-        obj = ROOT / "build/obj" / src.relative_to(ROOT).with_suffix(".o")
+        obj = rbitproj.obj(src)
         tags = [t for t in srcmeta.tags(src) if t[0] == "DRAFT"]
         if not tags or not obj.exists():
             continue
