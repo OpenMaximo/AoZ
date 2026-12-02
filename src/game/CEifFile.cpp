@@ -21,31 +21,31 @@ extern "C" int sceClose(int nFd);
 // FUNCTION: 0x172E00 Cleanup__8CEifFileFv
 void CEifFile::Cleanup()
 {
-    if (m_unk110 != 0 && m_unk10C == 1) {
+    if (m_unk110 != 0 && meMode == 1) {
         Close(0);
     } else if (m_unk110 != 0) {
         sceClose((int)m_unk110);
         m_unk110 = 0;
     }
-    if (m_unk0 != 0) {
-        for (int i = 0; i < m_unk4; i++) {
-            CEifInstanceGroup *pGroup = m_unk0[i];
+    if (mpInstanceGroups != 0) {
+        for (int i = 0; i < miNumInstanceGroups; i++) {
+            CEifInstanceGroup *pGroup = mpInstanceGroups[i];
             if (pGroup != 0) {
                 __dt__17CEifInstanceGroupFv(pGroup, 1);
             }
         }
-        __dla__FPv(m_unk0);
-        m_unk0 = 0;
-        m_unk4 = 0;
+        __dla__FPv(mpInstanceGroups);
+        mpInstanceGroups = 0;
+        miNumInstanceGroups = 0;
     }
     memset(_pad114, 0, 0x218);
     memset(_pad008, 0, 0x104);
-    m_unk10C = 0;
+    meMode = 0;
 }
 
 // FUNCTION: 0x00172F00 GetNumInstanceGroups__8CEifFileFv
 int CEifFile::GetNumInstanceGroups() {
-    return m_unk4;
+    return miNumInstanceGroups;
 }
 
 // FUNCTION: 0x172F10 Load__8CEifFileFPCc
@@ -61,13 +61,13 @@ int CEifFile::Load(const char *pszFilename)
         char _pad18[0xC];
     } hdr;
 
-    if (m_unk10C != 0) {
+    if (meMode != 0) {
         CdsAssert("CEifFile.cpp", 0xED, "meMode == EIF_INVALID");
     }
     if (pszFilename == 0) {
         CdsAssert("CEifFile.cpp", 0xEE, "pszFilename");
     }
-    if (m_unk0 != 0) {
+    if (mpInstanceGroups != 0) {
         CdsAssert("CEifFile.cpp", 0xEF, "mpInstanceGroups == NULL");
     }
     if (gPFile.Open(pszFilename, OPEN_READ) == 0) {
@@ -84,8 +84,8 @@ int CEifFile::Load(const char *pszFilename)
         m_unk110 = 0;
         return 0;
     }
-    m_unk4 = hdr.nGroupCount;
-    m_unk10C = 2;
+    miNumInstanceGroups = hdr.nGroupCount;
+    meMode = 2;
     if (hdr.nHasBlock > 0) {
         memset(_pad114, 0, 0x218);
         if (m_unk110->Read(_pad114, 0x218) != 0x218) {
@@ -94,12 +94,12 @@ int CEifFile::Load(const char *pszFilename)
             return 0;
         }
     }
-    m_unk0 = (CEifInstanceGroup **)__nwa__FUi(m_unk4 * 4);
-    if (m_unk0 == 0) {
+    mpInstanceGroups = (CEifInstanceGroup **)__nwa__FUi(miNumInstanceGroups * 4);
+    if (mpInstanceGroups == 0) {
         CdsAssert("CEifFile.cpp", 0x140, "mpInstanceGroups");
     }
-    memset(m_unk0, 0, m_unk4 * 4);
-    for (int i = 0; i < m_unk4; i++) {
+    memset(mpInstanceGroups, 0, miNumInstanceGroups * 4);
+    for (int i = 0; i < miNumInstanceGroups; i++) {
         CEifInstanceGroup *pGroup = (CEifInstanceGroup *)__nw__FUi(0xC);
         if (pGroup != 0) {
             pGroup = (CEifInstanceGroup *)__ct__17CEifInstanceGroupFv(pGroup);
@@ -113,14 +113,14 @@ int CEifFile::Load(const char *pszFilename)
             Cleanup();
             return 0;
         }
-        m_unk0[i] = pGroup;
+        mpInstanceGroups[i] = pGroup;
     }
     if (hdr.nWaypointSize != 0) {
-        m_unk32C = (WaypointManager *)(gEng + 0x13810);
-        if (m_unk32C == 0) {
+        m_pWpMgr = (WaypointManager *)(gEng + 0x13810);
+        if (m_pWpMgr == 0) {
             CdsAssert("CEifFile.cpp", 0x163, "m_pWpMgr");
         }
-        if (m_unk32C->LoadWaypoints((PPakFile *)m_unk110, hdr.nWaypointSize) == 0) {
+        if (m_pWpMgr->LoadWaypoints((PPakFile *)m_unk110, hdr.nWaypointSize) == 0) {
             m_unk110->Close();
             m_unk110 = 0;
             Cleanup();
@@ -135,10 +135,10 @@ int CEifFile::Load(const char *pszFilename)
 // FUNCTION: 0x173200 GetInstanceGroup__8CEifFileFi
 CEifInstanceGroup *CEifFile::GetInstanceGroup(int nIndex)
 {
-    if (nIndex >= m_unk4) {
+    if (nIndex >= miNumInstanceGroups) {
         CdsAssert("CEifFile.cpp", 0xE2, "iIndex < miNumInstanceGroups");
     }
-    return m_unk0[nIndex];
+    return mpInstanceGroups[nIndex];
 }
 
 // FUNCTION: 0x00173260 Close__8CEifFileFb
@@ -153,9 +153,9 @@ CEifFile::~CEifFile() {
 
 // FUNCTION: 0x001732D0 __ct__8CEifFileFv
 CEifFile::CEifFile() {
-    m_unk0 = 0;
-    m_unk4 = 0;
-    m_unk10C = 0;
+    mpInstanceGroups = 0;
+    miNumInstanceGroups = 0;
+    meMode = 0;
     m_unk110 = 0;
     memset(_pad008, 0, 0x104);
     memset(_pad114, 0, 0x218);
