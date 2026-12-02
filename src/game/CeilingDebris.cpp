@@ -43,7 +43,7 @@ void CeilingDebris::Execute() {
         break;
     }
     case 0:
-        if (*((unsigned char *)this + 0xE9) != 0) { // 0xE9 is unnamed padding in EntityBaseClass.h
+        if (m_unkE9 != 0) {
             switch (m_unk1B0) {
             case 0:
                 PlaySequence(ChurchCeilingDebris_FallSeq);
