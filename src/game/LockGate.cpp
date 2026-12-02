@@ -3,17 +3,16 @@
 #include "LockGate.h"
 #include "PMNode.h"
 #include "Player.h"
+#include "EntityManager.h"
+#include "FastMath.h"
+#include "PMat4.h"
 
-// TODO(header): foreign declarations
+// SDK/libc and data symbol declarations (no owning header)
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
-extern "C" float FastMath_Fabs__Ff(float f);
-extern "C" float Round180__Ff(float f);
-extern "C" int ReadApparitionData__15EntityBaseClassFiUi(void *pThis, int nArg, unsigned int nFlags);
 extern unsigned char GateTable[0x50];
 extern unsigned char gEng[0x19B90];
-extern char *mpEntMgr__15EntityBaseClass;
 
 // GateTable rows are 0x10 bytes; word 0 is a sequence pointer, word 4 and 8 likewise, word 0xC a PlingType.
 #define GATE_WORD(off) (*(unsigned int *)(GateTable + m_unk1B0 * 0x10 + (off)))
@@ -47,23 +46,23 @@ void LockGate::Execute() {
     case -1:
         CheckVariable(m_unk1B0, 5);
         m_unk1BC = 0;
-        if (ReadApparitionData__15EntityBaseClassFiUi(this, 1, 0)) {
+        if (ReadApparitionData(1, 0)) {
             SetState(2);
             return;
         }
         PlaySequence((unsigned int *)GATE_WORD(0));
         SetState(0);
     case 0: {
-        char *pPlayer = *(char **)(mpEntMgr__15EntityBaseClass + 0x505C);
+        char *pPlayer = (char *)mpEntMgr->m_unk505C;
         char *pPlayerM3C = *(char **)(pPlayer + 0x3C);
         char *pA = (m_unk3C != 0) ? (m_unk3C + 0x80) : ((char *)this + 0x190);
         char *pB = (pPlayerM3C != 0) ? (pPlayerM3C + 0x80) : (pPlayer + 0x190);
         sceVu0SubVector(sp50, (float *)pB, (float *)pA);
-        if (FastMath_Fabs__Ff(sp50[1]) < 1.5f && sceVu0InnerProduct(sp50, sp50) < 16.0f &&
-            FastMath_Fabs__Ff(sceVu0InnerProduct((float *)(m_unk3C + 0x40), sp50)) < 2.0f) {
+        if (FastMath_Fabs(sp50[1]) < 1.5f && sceVu0InnerProduct(sp50, sp50) < 16.0f &&
+            FastMath_Fabs(sceVu0InnerProduct((float *)(m_unk3C + 0x40), sp50)) < 2.0f) {
             float *pV0 = (pPlayerM3C != 0) ? (float *)(pPlayerM3C + 0x90) : (float *)(pPlayer + 0x1A0);
             float *pV1 = (m_unk3C != 0) ? (float *)(m_unk3C + 0x90) : (float *)((char *)this + 0x1A0);
-            float fAng = FastMath_Fabs__Ff(Round180__Ff(pV1[1] - pV0[1]));
+            float fAng = FastMath_Fabs(Round180(pV1[1] - pV0[1]));
             if (sceVu0InnerProduct((float *)(m_unk3C + 0x60), sp50) < 0.0f && !(fAng <= 90.0f) && fAng < 270.0f) {
                 ((Player *)pPlayer)->SetPling((Player::PlingType)GATE_WORD(0xC), this, 0);
                 return;
