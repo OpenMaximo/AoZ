@@ -124,7 +124,7 @@ public:
 
     unsigned char m_unk2C4;             // 0x2C4 flag cleared by SetupDartDest
     char _pad2C5[0x2C8 - 0x2C5];
-    void *m_unk2C8;                     // 0x2C8 GetTarget cache
+    void *m_pTarget;                    // 0x2C8 GetTarget cache
 };
 
 #endif

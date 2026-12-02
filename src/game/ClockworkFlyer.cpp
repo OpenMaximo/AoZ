@@ -234,7 +234,7 @@ int ClockworkFlyer::DoDartTasks() {
             SetState__15EntityBaseClassFi(this, 6);
             return 1;
         }
-        if (!RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_unk2C8, 0x3C)) {
+        if (!RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(this, m_pTarget, 0x3C)) {
             SetState__15EntityBaseClassFi(this, 6);
             return 1;
         }
@@ -371,20 +371,20 @@ void ClockworkFlyer::FaceTarget(float fAngle) {
 // FUNCTION: 0x001E9520 GetTarget__14ClockworkFlyerFv
 ClockworkFlyer *ClockworkFlyer::GetTarget() {
     if (m_unk248 != 0) {
-        m_unk2C8 = InstanceIsValid__15EntityBaseClassFUi((unsigned int)m_unk248);
-        if (m_unk2C8 == 0 || ((EntityBaseVtSlots *)m_unk2C8)->IsValidTarget() == 0) {
-            m_unk2C8 = mPlayerAPI__13EntityManager;
-            if (m_unk2C8 == 0) {
+        m_pTarget = InstanceIsValid__15EntityBaseClassFUi((unsigned int)m_unk248);
+        if (m_pTarget == 0 || ((EntityBaseVtSlots *)m_pTarget)->IsValidTarget() == 0) {
+            m_pTarget = mPlayerAPI__13EntityManager;
+            if (m_pTarget == 0) {
                 CdsAssert("ClockworkFlyer.cpp", 0x55A, "m_pTarget");
             }
         }
     } else {
-        m_unk2C8 = mPlayerAPI__13EntityManager;
-        if (m_unk2C8 == 0) {
+        m_pTarget = mPlayerAPI__13EntityManager;
+        if (m_pTarget == 0) {
             CdsAssert("ClockworkFlyer.cpp", 0x561, "m_pTarget");
         }
     }
-    return (ClockworkFlyer *)m_unk2C8;
+    return (ClockworkFlyer *)m_pTarget;
 }
 
 // FUNCTION: 0x001E95E0 DetermineStateByDistance__14ClockworkFlyerFv
@@ -1301,6 +1301,6 @@ ClockworkFlyer::ClockworkFlyer() {
     *(int *)((char *)this + 0x298) = 0;
     *(int *)((char *)this + 0x29C) = 0;
     this->m_unk2A0 = 0;
-    this->m_unk2C8 = 0;
+    this->m_pTarget = 0;
     *((unsigned char *)this + 0x166) = 1;
 }
