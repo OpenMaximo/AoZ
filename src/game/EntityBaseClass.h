@@ -87,6 +87,8 @@ public:
     void CreateFireDamageFx(float arg0);
     void InitLoadSystem();
     static void InitStatic(PResourceManager *arg0, EntityManager *arg1, PFrustrum *arg2);
+    static EntityManager *mpEntMgr;     // 0x002C42D0, set by InitStatic
+    static bool mbGlobalSleep;          // 0x002C3FD0
     void RestoreOnWake();
     int WantsToWake();
     void FadeMesh(short arg0, short arg1, unsigned int arg2);

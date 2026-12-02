@@ -87,6 +87,7 @@ public:
     static TimerAPI mTimerAPI;  // TimerAPI instance ticked by Process
 
     static void *mCameraAPI;    // MathAPI instance read by EntityBaseClass::CameraLookingAtMe
+    static void *mPlayerAPI;    // 0x002C4640, 4-byte pointer; pointee type not yet recovered
 
     void BGAnimAdd(int);
     char _pad000[0x5050];
