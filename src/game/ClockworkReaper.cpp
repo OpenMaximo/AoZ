@@ -13,6 +13,7 @@
 #include "types.h"
 
 // TODO(header): foreign declarations
+// why: data symbols (sequence tables) have no owner header and stay local.
 extern unsigned int ClockworkReaper_ViewerIdleGruntSeq[];
 extern unsigned int ClockworkReaper_Idle1Seq[];
 extern unsigned int ClockworkReaper_Idle2Seq[];
@@ -130,6 +131,7 @@ extern unsigned int ClockworkReaper_InitVeteranSeq[4];
 extern unsigned int ClockworkReaper_InitEliteSeq[4];
 
 // TODO(header): foreign declarations for Execute
+// why: GetGroundPos__7PhysicsFv is called without `this`, so no Physics member declaration fits; the rest is SDK/libc.
 extern "C" void GetGroundPos__7PhysicsFv(float *);
 extern "C" void sceVu0ScaleVector(float *, float *, float);
 extern "C" void sceVu0AddVector(float *, float *, float *);
