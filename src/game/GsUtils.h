@@ -126,6 +126,7 @@ typedef struct tagTexturedFogSpritePacket {
 } tagTexturedFogSpritePacket;   // size >= 0x290
 
 void GsInitClut256(tagGsClut256 *pClut);
+void DmaScratchPadToMainMem(void *pDst, void *pSrc, short nSize, bool bA, bool bB);
 int GsSwapDBuff(sceGsDBuff *pDBuff, int nIdx);
 void GsInitFrameBufferCopyInfo(tagGsFrameBufferCopy *pInfo, int nA1, int nA2, int nA3, int nA4, int nA5, int nA6, int nA7, int nA8, int nA9, int nA10, short nA11);
 void GsSetFrameBufferCopyInfo(tagGsFrameBufferCopy *pInfo, int nX, int nY);

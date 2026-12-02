@@ -2,13 +2,14 @@
 #include "PRandom.h"
 #include "Debug.h"
 #include "PParticleGas.h"
+#include "FastMath.h"
+#include "GsUtils.h"
+#include "PDisplayList.h"
 
-// TODO(header): foreign declarations
-extern "C" void *__dt__15PParticleSystemFv(void *, short);
-extern "C" void __dla__FPv(void *);
+// TODO(header): the vtable is stored by hand (PParticleSystem declares no virtuals), so __vt__12PParticleGas stays.
+// libc, SDK and data with no owning file
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern "C" void *__nwa__FUi(unsigned int nSize);
 extern "C" int rand(void);
 extern "C" void sceVu0SubVector(void *pDst, void *pA, void *pB);
 extern "C" void sceVu0AddVector(void *pDst, void *pA, void *pB);
@@ -20,14 +21,8 @@ union tagLitF4 {
     u_long128 q;
 };
 extern unsigned char __vt__12PParticleGas[];
-extern "C" void *AllocParticles__12PDisplayListFii(void *pThis, int nCount, int nSize);
-extern "C" void DmaScratchPadToMainMem__FPvPvsbb(void *pDst, void *pSrc, short nSize, bool bA, bool bB);
 extern "C" void sceVu0MulVector(void *pDst, void *pA, void *pB);
 extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float fScale);
-extern "C" float FastMath_Sin180__Ff(float fAngle);
-extern "C" float FastMath_Cos180__Ff(float fAngle);
-extern "C" void Vu0_SinCos(void);
-extern "C" void FastMath_Vu0SinCos__FfPf(float fAngle, float *pOut);
 extern char gGfxEng[1504384];
 
 // Parameter block passed to PParticleGas::Create (0x70 bytes, copied into the object at 0xE0).
@@ -139,7 +134,7 @@ void PParticleGas::AnimateRotatableParticles(float fTime) {
         fRate = 1.0f - (fFade / m_unk12C);
     }
 
-    pBase = (VuRotatableParticle *)AllocParticles__12PDisplayListFii(gGfxEng + 0x154C80, m_unk04, 3);
+    pBase = (VuRotatableParticle *)((PDisplayList *)(gGfxEng + 0x154C80))->AllocParticles(m_unk04, 3);
     ((pBase != 0) ? (void)0 : CdsAssert("PParticleGas.cpp", 0x19F, "apVuParticles"));
     m_unk08 = pBase;
     nCount = m_unk04;
@@ -243,7 +238,7 @@ void PParticleGas::AnimateRotatableParticles(float fTime) {
         if (!(fAngle2 <= 360.0f)) {
             fAngle2 -= 360.0f;
         }
-        FastMath_Vu0SinCos__FfPf(fAngle2 - 180.0f, vSin);
+        FastMath_Vu0SinCos(fAngle2 - 180.0f, vSin);
         fTmp = vSin[0] * vSin[1];
         vTmp[0] = 0.0f;
         vTmp[1] = vSin[0];
@@ -290,7 +285,7 @@ void PParticleGas::AnimateRotatableParticles(float fTime) {
     }
 
     if (((int)pBase & 0x70000000) == 0x70000000) {
-        DmaScratchPadToMainMem__FPvPvsbb(pBase, m_unk08, (short)(m_unk04 * 0x30), false, false);
+        DmaScratchPadToMainMem(pBase, m_unk08, (short)(m_unk04 * 0x30), false, false);
     }
 }
 
@@ -405,7 +400,7 @@ void PParticleGas::Animate(float fTime) {
         fScale = 1.0f - (fFade / m_unk12C);
     }
 
-    pOut = AllocParticles__12PDisplayListFii((char *)gGfxEng + 0x154C80, m_unk04, 2);
+    pOut = ((PDisplayList *)(gGfxEng + 0x154C80))->AllocParticles(m_unk04, 2);
     ((pOut) ? (void)0 : CdsAssert("PParticleGas.cpp", 0xAA, "apVuParticles"));
     m_unk08 = pOut;
     nCount = m_unk04;
@@ -511,8 +506,8 @@ void PParticleGas::Animate(float fTime) {
             fAngle -= 360.0f;
         }
         fAngle = fAngle - 180.0f;
-        fSin = FastMath_Sin180__Ff(fAngle);
-        fCos = FastMath_Cos180__Ff(fAngle);
+        fSin = FastMath_Sin180(fAngle);
+        fCos = FastMath_Cos180(fAngle);
         fTmp = fSin * fCos;
         vRot[0] = fCos;
         vRot[1] = fTmp;
@@ -547,7 +542,7 @@ void PParticleGas::Animate(float fTime) {
     }
 
     if (((int)pOut & 0x70000000) == 0x70000000) {
-        DmaScratchPadToMainMem__FPvPvsbb(pOut, m_unk08, (short)(m_unk04 * 2), false, false);
+        DmaScratchPadToMainMem(pOut, m_unk08, (short)(m_unk04 * 2), false, false);
     }
 }
 
@@ -577,7 +572,7 @@ int PParticleGas::Create(tagParticleGasParams *pParams, float fA, float fB, floa
     *(float *)&m_unk160 = pParams->m_unk4C;
     m_unk130 = (4.0f <= m_unk130) ? m_unk130 : 4.0f;
     m_unk134 = (1.0f <= m_unk134) ? m_unk134 : 1.0f;
-    m_unk150 = __nwa__FUi(m_unk04 << 5);
+    m_unk150 = new char[m_unk04 << 5];
     if (!m_unk150) {
         return 0;
     }
@@ -649,7 +644,7 @@ int PParticleGas::Create(tagParticleGasParams *pParams, float fA, float fB, floa
 PParticleGas::~PParticleGas() {
     *(unsigned char **)this = __vt__12PParticleGas;
     if (m_unk150) {
-        __dla__FPv(m_unk150);
+        delete[] (char *)m_unk150;
         m_unk150 = 0;
     }
 }
