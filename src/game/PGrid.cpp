@@ -2,19 +2,15 @@
 #include "PGrid.h"
 #include "MinMax.h"
 #include "PDisplayList.h"
+#include "FastMath.h"
+#include "Debug.h"
 
-// TODO(header): foreign declarations
+// libc and data with no owning file
 extern "C" int rand();
-extern "C" void __dla__FPv(void *pData);
-extern "C" void __dl__FPv(void *pData);
-extern "C" float FastMath_Sin180__Ff(float fAngle);
-void FTOI4(float *pDst, float *pSrc);
-void CdsAssert(char *pFile, int nLine, char *pExpr);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern float GAME_FPS;
 extern int SCREEN_WIDTH;
 extern int SCREEN_HEIGHT;
-extern "C" void *__nwa__FUi(unsigned int nSize);
 
 // 16-byte base row for InitStrip's float vector; the original value sits in bss and is set at run time.
 static u_long128 kStripBase;
@@ -62,7 +58,7 @@ void PGrid::AnimateAlphaGrid(float fAngle) {
             pCell = (char *)this + nRowOff + nColOff;
             pAlpha = (float *)(pCell + 0x1014);
             if (*pAlpha != 0.0f) {
-                fVal = *pAlpha * (0.75f * (1.0f + FastMath_Sin180__Ff(fAcc - 180.0f)));
+                fVal = *pAlpha * (0.75f * (1.0f + FastMath_Sin180(fAcc - 180.0f)));
                 if (fVal > 1.0f) {
                     fVal = 1.0f;
                 }
@@ -266,7 +262,7 @@ int PGrid::Init(float fA, float fB, int nA, int nB, float *pSrc, unsigned int uA
     m_08 = nB + 1;
     m_0C = nA;
     m_nSize = m_0C * m_08 * 6 + 1;
-    h = (unsigned char *)__nwa__FUi(m_nSize * 0x10);
+    h = new unsigned char[m_nSize * 0x10];
     m_pData = h;
     if (h == 0) {
         return 0;
@@ -327,7 +323,7 @@ int PGrid::Init(float fA, float fB, int nA, int nB, float *pSrc, unsigned int uA
 // FUNCTION: 0x001F2B20 Destroy__5PGridFv
 void PGrid::Destroy() {
     if (m_pData != 0) {
-        __dla__FPv(m_pData);
+        delete[] (unsigned char *)m_pData;
         m_pData = 0;
     }
     m_nSize = 0;
