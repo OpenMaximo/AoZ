@@ -2,6 +2,7 @@
 #include "types.h"
 #include "Debug.h"
 #include "EntityBaseClass.h"
+#include "MathAPI.h"
 #include "CameraAPI.h"
 
 // TODO(header): foreign declarations
@@ -91,14 +92,6 @@ public:
 };
 extern EffectAPI mEffectAPI__13EntityManager;
 
-class MathAPI {
-public:
-    static float Distance(float (*arg0)[4], float (*arg1)[4]);
-    static float GetAngleYToPoint(EntityBaseClass *arg0, float (*arg1)[4]);
-    static float RandomFloatRange(float arg0, float arg1);
-    static void GetForwardVector(EntityBaseClass *arg0, float (&arg1)[4]);
-    static void VectorRotateY(float (*arg0)[4], float arg1);
-};
 
 extern EntityBaseClass *mPlayerAPI__13EntityManager;
 
