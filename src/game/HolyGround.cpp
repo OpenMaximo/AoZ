@@ -9,13 +9,13 @@
 #include "PParticleRipples.h"
 #include "PParticleSystem.h"
 #include "PParticleManager.h"
+#include "MathAPI.h"
 
 // TODO(header): foreign declarations
-// MathAPI::GetRelAngleYToPoint is declared non-static but the original passes no this; data symbols, __vt__ and the explicit EntityBaseClass ctor/dtor calls have no owning header
+// data symbols, __vt__ and the explicit EntityBaseClass ctor/dtor calls have no owning header
 extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int nLoadClass, unsigned int nFlags);
 extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
 extern unsigned char __vt__10HolyGround[0x7C];
-extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(EntityBaseClass *pEnt, float (*pMatrix)[4]);
 extern float gEng[4][4];
 extern unsigned int HolyGround_IdleSeq[0x10];
 extern unsigned int HolyGround_ActiveSeq[0x10];
@@ -159,7 +159,7 @@ void HolyGround::Execute() {
             m_unk1C0 = ((PMNode *)m_unk3C)->Find(0x6A25E855);
         }
         if (m_unk1C0) {
-            *(float *)((char *)m_unk1C0 + 0x94) = GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, gEng);
+            *(float *)((char *)m_unk1C0 + 0x94) = MathAPI::GetRelAngleYToPoint(this, gEng);
             *((unsigned char *)m_unk1C0 + 0x3E) |= 8;
         }
         if (m_unk160 == 0) {
@@ -177,7 +177,7 @@ void HolyGround::Execute() {
             }
         }
         if (m_unk1C0) {
-            *(float *)((char *)m_unk1C0 + 0x94) = GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, gEng);
+            *(float *)((char *)m_unk1C0 + 0x94) = MathAPI::GetRelAngleYToPoint(this, gEng);
             *((unsigned char *)m_unk1C0 + 0x3E) |= 8;
             if (m_unk1C5) {
                 float t = *(float *)((char *)m_unk1C0 + 0x2C);

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "Debug.h"
 #include "FogTrigger.h"
+#include "MathAPI.h"
 
 // TODO(header): foreign declarations
 extern unsigned char __vt__10FogTrigger[];
@@ -8,7 +9,6 @@ extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
 extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int nLoadClass, unsigned int nFlags);
 extern "C" void __dl__FPv(void *pMem);
 extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern "C" void SetColor__11PZBufferFogFPfbf(void *pThis, float *pColor, bool bFlag, float fTime);
 extern "C" void SetDensity__11PZBufferFogFfbf(void *pThis, float fDensity, bool bFlag, float fTime);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
@@ -59,7 +59,7 @@ void FogTrigger::Execute()
             if (pAlt != 0) {
                 pTarget = pAlt + 0x80;
             }
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])m_unk1F0, (float (*)[4])pTarget) <= m_unk1E0) {
+            if (MathAPI::Distance((float (*)[4])m_unk1F0, (float (*)[4])pTarget) <= m_unk1E0) {
                 SetState__15EntityBaseClassFi(this, 1);
             }
         }
@@ -71,7 +71,7 @@ void FogTrigger::Execute()
                 pTarget = pA + 0x80;
             }
         }
-        if (!(Distance__7MathAPIFPA4_fPA4_f((float (*)[4])m_unk1F0, (float (*)[4])pTarget) <= m_unk1E0)) {
+        if (!(MathAPI::Distance((float (*)[4])m_unk1F0, (float (*)[4])pTarget) <= m_unk1E0)) {
             m_unk200 = 0;
         }
         break;

@@ -3,10 +3,10 @@
 #include "RainTrigger.h"
 #include "EntityManager.h"
 #include "PParticleManager.h"
+#include "MathAPI.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
 // TODO(header): foreign declarations
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]); // MathAPI::Distance is non-static but the original passes no this
 extern char gGfxEng[1504384]; // data symbol, no owning header
 
 // FUNCTION: 0x001CD6A0 __dt__11RainTriggerFv
@@ -49,7 +49,7 @@ void RainTrigger::Execute()
             if (pAlt != 0) {
                 pSelf = pAlt + 0x80;
             }
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pSelf, (float (*)[4])pTarget) <= m_unk1C8) {
+            if (MathAPI::Distance((float (*)[4])pSelf, (float (*)[4])pTarget) <= m_unk1C8) {
                 SetState(1);
             }
         }
@@ -67,7 +67,7 @@ void RainTrigger::Execute()
         if (pAlt != 0) {
             pSelf = pAlt + 0x80;
         }
-        if (!(Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pSelf, (float (*)[4])pTarget) <= m_unk1C8)) {
+        if (!(MathAPI::Distance((float (*)[4])pSelf, (float (*)[4])pTarget) <= m_unk1C8)) {
             m_unk1CC = 0;
         }
         break;
