@@ -57,9 +57,9 @@ public:
 // FUNCTION: 0x001F0330 Reset__11PFogTextureFv
 void PFogTexture::Reset()
 {
-    if (m_unk570 != 0) {
-        delete m_unk570;
-        m_unk570 = 0;
+    if (mpFogFx != 0) {
+        delete mpFogFx;
+        mpFogFx = 0;
     }
     m_unk0 = 0;
     Reset__16PParticleTextureFv(m_unk10);
@@ -68,7 +68,7 @@ void PFogTexture::Reset()
 // FUNCTION: 0x001F0390 Update__11PFogTextureFv
 void PFogTexture::Update()
 {
-    if (!m_unk0 || !m_unk570) {
+    if (!m_unk0 || !mpFogFx) {
         return;
     }
     Update__16PParticleTextureFf(m_unk10, 1.0f);
@@ -121,18 +121,18 @@ int PFogTexture::Init(int nIndex)
         60,
         1.0f
     };
-    m_unk570 = (PFogTextureHandle *)__nw__FUi(0x170);
-    if (m_unk570 != 0) {
-        __ct__12PParticleGasFv(m_unk570);
+    mpFogFx = (PFogTextureHandle *)__nw__FUi(0x170);
+    if (mpFogFx != 0) {
+        __ct__12PParticleGasFv(mpFogFx);
     }
-    if (m_unk570 == 0) {
+    if (mpFogFx == 0) {
         CdsAssert("PFogTexture.cpp", 0x37, "mpFogFx");
     }
-    Create__12PParticleGasFP20tagParticleGasParamsfff(m_unk570, &params, 0.0f, 0.0f, 0.0f);
-    ((PParticleSystem *)m_unk570)->m_unk10 = hTexture;
-    ((PParticleSystem *)m_unk570)->m_unk30 = 0x48;
-    ((PFogParticleView *)m_unk570)->Start();
-    Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb(m_unk10, m_unk0, m_unk570, 0, true);
+    Create__12PParticleGasFP20tagParticleGasParamsfff(mpFogFx, &params, 0.0f, 0.0f, 0.0f);
+    ((PParticleSystem *)mpFogFx)->m_unk10 = hTexture;
+    ((PParticleSystem *)mpFogFx)->m_unk30 = 0x48;
+    ((PFogParticleView *)mpFogFx)->Start();
+    Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb(m_unk10, m_unk0, mpFogFx, 0, true);
     return 1;
 }
 
@@ -148,5 +148,5 @@ PFogTexture::PFogTexture()
 {
     __ct__16PParticleTextureFv(m_unk10);
     m_unk0 = 0;
-    m_unk570 = 0;
+    mpFogFx = 0;
 }

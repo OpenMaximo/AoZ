@@ -25,7 +25,7 @@ public:
     int m_unk0;                 // 0x00 active flag
     char _pad4[0xC];            // 0x04
     char m_unk10[0x560];        // 0x10 embedded PParticleTexture
-    PFogTextureHandle *m_unk570; // 0x570
+    PFogTextureHandle *mpFogFx;  // 0x570
 };
 
 #endif
