@@ -2,6 +2,7 @@
 #include "types.h"
 #include "PDisplayList.h"
 #include "GsUtils.h"
+#include "PTextureDmaChain.h"
 
 // TEST register (eestruct.h sceGsTest); written after sceGsSetDefClear to enable the alpha test.
 typedef struct {
@@ -9,10 +10,9 @@ typedef struct {
     unsigned long DATE:1; unsigned long DATM:1; unsigned long ZTE:1; unsigned long ZTST:2; unsigned long pad19:45;
 } sceGsTest;
 
-// TODO(header): foreign declarations
+// TODO(header): foreign declarations left: embedded PTextureDmaChain ctor/dtor (header keeps a 1-byte placeholder), free functions and data symbols without owner headers
 extern "C" void __ct__16PTextureDmaChainFv(void *pThis);
 extern "C" void __dt__16PTextureDmaChainFv(void *pThis, short nFlag);
-extern "C" void Reset__16PTextureDmaChainFv(void *pThis);
 void CdsAssert(char *pFile, int nLine, char *pExpr);
 extern "C" int printf(const char *fmt, ...);
 void ExceptionCleanup();
@@ -1453,7 +1453,7 @@ void PDisplayList::KickVifDmaChain(bool bWait) {
 
 // FUNCTION: 0x184120 Reset__12PDisplayListFv
 void PDisplayList::Reset() {
-    Reset__16PTextureDmaChainFv(m_unkA3380);
+    ((PTextureDmaChain *)m_unkA3380)->Reset();
     m_unkA3340 = 0;
     m_unkA3344 = 0;
     mpMatrixListDmaTag = 0;
@@ -1474,7 +1474,7 @@ void PDisplayList::Init() {
     unsigned char *t8;
     unsigned char *s5;
 
-    Reset__16PTextureDmaChainFv(m_unkA3380);
+    ((PTextureDmaChain *)m_unkA3380)->Reset();
     m_unkA3348 = 1;
     *(int *)(gu3dPipelineVuConstants + 0x30) = 0x237;
     *(int *)(gu3dPipelineVuConstants + 0x3C) = 0x373;
