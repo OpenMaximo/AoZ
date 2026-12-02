@@ -19,6 +19,7 @@
 #include "Camera.h"
 #include "EffectAPI.h"
 #include "PWorld.h"
+#include "PMNode.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -46,32 +47,17 @@ class EntityBaseClass;
 
 extern PSound gSound;
 
-class PMNode {
+// why: PMNode.h declares only ~PMNode and Render virtual, but __vt__6PMNode (tools/vtable.py PMNode) also holds
+// SetFrameTime, CreateObjectDisplayList, Animate (0x18) and SetAllAnimFlags (0x1C); CheckSwordBGAnim and
+// ProcessIcons call the last two through this view to keep the original jalr.
+class PMNodeVirtuals {
 public:
-    virtual ~PMNode();
-    virtual void Slot01();
-    virtual void Slot02();
-    virtual void Slot03();
-    virtual void Animate(float arg0, float arg1, PMat4 *arg2, int arg3, bool arg4);   // 0x18, virtual #4
-    virtual void SetAllAnimFlags(AnimData *pData);   // 0x1C, virtual #5
-    int CheckAnimated();
-    void RecurseResetAnimByID(unsigned int arg0);
-    void RecurseApplyAnimFlagsByID(unsigned int arg0, bool arg1, int arg2);
-    void BuildAnimList(PArray *arg0, unsigned int arg1);
-    void ProcessFxTriggers(float arg0, PMat4 *arg1, bool arg2, bool arg3);
-    float GetFrameTime();
-
-    char _pad004[0x24 - 0x4];
-    int *m_unk24;               // 0x24 record whose [1] is the type id tested by SetHolyGround
-    float (*m_unk28)[2][4];     // 0x28
-    float m_unk2C;              // 0x2C
-    char _pad030[0x3C - 0x30];
-    unsigned char m_unk3C;      // 0x3C
-    char _pad03D[0x3F - 0x3D];
-    signed char m_unk3F;        // 0x3F, low 3 bits tested by ProcessIcons
-    float m_unk40[4][4];        // 0x40
-    char _pad080[0x110 - 0x80];
-    float m_unk110[2][4];       // 0x110
+    virtual ~PMNodeVirtuals();
+    virtual int Render(PLightManager *pLM, int nArg1, int nArg2);
+    virtual void SetFrameTime(float fTime);
+    virtual int CreateObjectDisplayList();
+    virtual int Animate(float fA, float fB, PMat4 *pMat, int nMode, bool bFlag);
+    virtual void SetAllAnimFlags(AnimData *pAnim);
 };
 
 extern "C" void DeleteMeshLayer__9InterfaceFP6PMNode(void *pThis, PMNode *pNode);
@@ -432,7 +418,7 @@ void EntityManager::CheckSwordBGAnim(PMNode *pNode) {
     }
     float vec[4];
     sceVu0ApplyMatrix(vec, pNode->m_unk40, (float *)pNode->m_unk28);
-    float f20 = pNode->m_unk28[0][1][3];
+    float f20 = ((float (*)[2][4])pNode->m_unk28)[0][1][3];
     m_unk5B54 = 0;
     PMNode *node;
     if (m_unk5B50 != 0) {
@@ -443,12 +429,12 @@ void EntityManager::CheckSwordBGAnim(PMNode *pNode) {
     if (node != 0) {
         do {
             if (node->CheckAnimated() == 0) {
-                float (*box)[2][4] = node->m_unk28;
+                float (*box)[2][4] = (float (*)[2][4])node->m_unk28;
                 if (box == 0) {
                     box = &node->m_unk110;
                 }
                 if (box != 0 && BoxSphereCheck(&node->m_unk40, box, f20) != 0) {
-                    node->SetAllAnimFlags(0);
+                    ((PMNodeVirtuals *)node)->SetAllAnimFlags(0);
                     ((PWorld *)gEng)->UpdateAnimate(node);
                 }
             }
@@ -751,7 +737,7 @@ void EntityManager::ProcessIcons() {
         do {
             if (pEntry->m_unk0D != 0) {
                 pNode = pEntry->m_unk00;
-                pNode->Animate(0.0f, 1.0f, 0, 0, false);
+                ((PMNodeVirtuals *)pNode)->Animate(0.0f, 1.0f, 0, 0, false);
                 if (pEntry->m_unk0C != 0) {
                     if ((pNode->m_unk3F & 7) == 0) {
                         if (pEntry->m_unk10 == 0) {
@@ -955,7 +941,7 @@ void EntityManager::SetHolyGround(float (*arg0)[4], float arg1, bool arg2) {
     m_unk5B74 = 0;
     pNode = m_unk5B70 ? (PMNode *)m_unk5B78[0] : 0;
     while (pNode != 0) {
-        if ((pNode->m_unk24 ? pNode->m_unk24[1] : 0) == 0x1FF || (pNode->m_unk24 ? pNode->m_unk24[1] : 0) == 0x202) {
+        if ((pNode->m_unk24 ? ((int *)pNode->m_unk24)[1] : 0) == 0x1FF || (pNode->m_unk24 ? ((int *)pNode->m_unk24)[1] : 0) == 0x202) {
             if (pNode->GetFrameTime() != 0.0f) {
                 ((PArray *)&m_unk5B70)->RemoveCurrent();
             }
