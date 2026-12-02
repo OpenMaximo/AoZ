@@ -26,30 +26,23 @@ extern "C" void *__nw__FUi(unsigned int nSize);
 extern unsigned char __vt__11WoodenChest[];
 extern "C" void CheckVariable__15EntityBaseClassFii(void *pThis, int nVar, int nValue);
 extern "C" void *SpawnPickups__15EntityBaseClassFiiPA4_fb(void *pThis, int nA, int nB, float (*pVec)[4], bool bC);
-extern "C" int GetVarType__6PickupFi(void *pThis, int nVar);
 extern "C" int PlaySequence__15EntityBaseClassFPUi(void *pThis, unsigned int *pSeq);
 extern "C" int PlaySoundOnFrame__15EntityBaseClassFUiUi(void *pThis, unsigned int nA, unsigned int nB);
 extern "C" void FacePlayer__15EntityBaseClassFf(void *pThis, float fA);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern "C" float Round180__Ff(float fA);
 extern "C" float FastMath_Fabs__Ff(float fA);
-extern "C" float GetFrameTime__6PMNodeFv(void *pThis);
-extern "C" int GetGround__11BGCollisionFPA4_fUi(void *pThis, float (*pVec)[4], unsigned int nFlag);
 extern "C" void *Create__16PParticleManagerFUifffP6PMNodeb(void *pThis, unsigned int nId, float fX, float fY, float fZ, void *pNode, bool bA);
 extern "C" int IsValid__16PParticleManagerFP15PParticleSystem(void *pThis, void *pSys);
 extern "C" float atan2f(float fY, float fX);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
-extern "C" void SetPling__6PlayerFQ26Player9PlingTypeP15EntityBaseClassUi(void *pThis, int nType, void *pEnt, unsigned int nA);
 extern "C" void RemoveFromBGAnimList__15EntityBaseClassFv(void *pThis);
 extern "C" void ModifyLoadClass__15EntityBaseClassFQ215EntityBaseClass9LoadClass(void *pThis, int eLoad);
 extern "C" void WriteApparitionData__15EntityBaseClassFicUi(void *pThis, int nIndex, char cVal, unsigned int nFlag);
-extern "C" void NotifyTreasure__6PlayerFPA4_ff(void *pThis, float (*pVec)[4], float fA);
 extern "C" void __dl__FPv(void *pThis);
-extern "C" void *__ct__6ShadowFQ26Shadow10ShadowTypeUi(void *pThis, int nType, unsigned int nId);
 extern char gEng[0x40000];
 extern char gGfxEng[0x200000];
-extern char mBGCollision__15EntityBaseClass[0x100];
 extern char mPlayerAPI__13EntityManager[0x10];
 extern unsigned int LockedChest_IdleSeq[4];
 extern unsigned int LockedChest_OpenSeq[4];
@@ -301,7 +294,7 @@ void WoodenChest::Execute()
         char *pPlayer = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
         float *pPos = (pSrc != 0) ? (float *)(pSrc + 0x80) : (float *)((char *)this + 0x190);
         float sp70[4];
-        NotifyTreasure__6PlayerFPA4_ff(pPlayer, (float (*)[4])pPos, this->m_unk1D0);
+        ((Player *)pPlayer)->NotifyTreasure((float (*)[4])pPos, this->m_unk1D0);
         if (WCX_U32(WCX_PTR(pPlayer, 0x38), 0x108) & 2) {
             char *pA = (char *)WCX_PTR(pPlayer, 0x3C);
             float *pA1 = (pA != 0) ? (float *)(pA + 0x80) : (float *)(pPlayer + 0x190);
@@ -332,7 +325,7 @@ void WoodenChest::Execute()
             pPos = (pSrc != 0) ? (float *)(pSrc + 0x80) : (float *)((char *)this + 0x190);
             *(u_long128 *)sp80 = *(u_long128 *)pPos;
             sp80[1] += 10.0f;
-            if (GetGround__11BGCollisionFPA4_fUi((void *)mBGCollision__15EntityBaseClass, (float (*)[4])sp80, 1U) == 0) {
+            if (EntityBaseClass::mBGCollision.GetGround((float (*)[4])sp80, 1U) == 0) {
                 WCX_PTR(this, 0x1EC) = Create__16PParticleManagerFUifffP6PMNodeb((void *)(gGfxEng + 0x154F00), 0x83000047U, pPos[0], pPos[1], pPos[2], 0, 1);
                 void *pPs = WCX_PTR(this, 0x1EC);
                 if (pPs != 0 && IsValid__16PParticleManagerFP15PParticleSystem((void *)(gGfxEng + 0x154F00), (void *)pPs) != 0) {
@@ -462,7 +455,7 @@ void WoodenChest::Execute()
                     float *pMyQ = (pMy != 0) ? (float *)(pMy + 0x90) : (float *)((char *)this + 0x1A0);
                     float f20 = FastMath_Fabs__Ff(Round180__Ff(pMyQ[1] - pPlQ[1]));
                     if (sceVu0InnerProduct((float *)((char *)pDir + 0x20), spC0) < 0.0f && !(f20 <= 90.0f) && (f20 < 270.0f)) {
-                        SetPling__6PlayerFQ26Player9PlingTypeP15EntityBaseClassUi(pPl, 3, this, 0U);
+                        ((Player *)pPl)->SetPling((Player::PlingType)3, this, 0U);
                         return;
                     }
                 }
@@ -482,7 +475,7 @@ void WoodenChest::Execute()
                     char *pPlA = (char *)WCX_PTR(pPl2, 0x3C);
                     float *pPlQ = (pPlA != 0) ? (float *)(pPlA + 0x90) : (float *)(pPl2 + 0x1A0);
                     if (FastMath_Fabs__Ff(Round180__Ff(fAng - pPlQ[1])) < 45.0f) {
-                        SetPling__6PlayerFQ26Player9PlingTypeP15EntityBaseClassUi(pPl2, 1, this, 0U);
+                        ((Player *)pPl2)->SetPling((Player::PlingType)1, this, 0U);
                         return;
                     }
                 }
@@ -522,7 +515,7 @@ void WoodenChest::Execute()
                 pCnt = &this->m_unk1B0;
                 for (i = 0; i < 3; i++) {
                     if (pCnt[1] > 0) {
-                        int nType = GetVarType__6PickupFi((void *)pCnt[0], 0);
+                        int nType = Pickup::GetVarType(pCnt[0]);
                         if (nType != 8 && nType != 7) {
                             if (nAny == 0) {
                                 nAny = 1;
@@ -599,11 +592,7 @@ void WoodenChest::Execute()
             pSub = (this->m_unk3C != 0) ? (this->m_unk3C + 0x90) : ((char *)this + 0x1A0);
             WCX_S32(pSub, 8) = 0;
             if (this->m_unkD4 == 0) {
-                void *pShadow = __nw__FUi(0x10U);
-                if (pShadow != 0) {
-                    pShadow = __ct__6ShadowFQ26Shadow10ShadowTypeUi(pShadow, 1, 0x87000007U);
-                }
-                this->m_unkD4 = (char *)pShadow;
+                this->m_unkD4 = (char *)new Shadow((Shadow::ShadowType)1, 0x87000007U);
                 if (this->m_unkD4 == 0) {
                     CdsAssert("WoodenChest.cpp", 0x243, "mpShadow");
                 }
@@ -773,7 +762,7 @@ void WoodenChest::Execute()
             }
             WriteApparitionData(0, (char)WCX_VCALL(this, 0xC), 0U);
         }
-        if (!(GetFrameTime__6PMNodeFv(this->m_unk3C) <= 30.0f)) {
+        if (!(((PMNode *)this->m_unk3C)->GetFrameTime() <= 30.0f)) {
             SetState(4);
         }
         break;
