@@ -11,38 +11,23 @@
 #include "PMNode.h"
 #include "BGCollision.h"
 #include "PParticleManager.h"
+#include "FastMath.h"
+#include "PMat4.h"
 
 // TODO(header): foreign declarations
+// Left mangled: MathAPI Distance/GetAngleYToPoint/RandomIntRange are non-static in MathAPI.h (shared, not editable here) and PParticleManager.h lacks Create; gEng/gGfxEng are data symbols.
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" int printf(const char *pFmt, ...);
-extern "C" void PlaySound__15EntityBaseClassFUi(void *pThis, unsigned int nSound);
-extern "C" void RotateTo__15EntityBaseClassFff(void *pThis, float fA, float fB);
 extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pThis, void *pEnt, float (*pVec)[4]);
 extern "C" int RandomIntRange__7MathAPIFii(void *pThis, int nMin, int nMax);
-extern "C" signed char ReadApparitionData__15EntityBaseClassFiUi(void *pThis, int nIndex, unsigned int nFlag);
-extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *pThis, unsigned int nType, float (*pVec)[4]);
-extern "C" void *__ct__7PhysicsFv(void *pThis);
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern unsigned char __vt__11WoodenChest[];
-extern "C" void CheckVariable__15EntityBaseClassFii(void *pThis, int nVar, int nValue);
-extern "C" void *SpawnPickups__15EntityBaseClassFiiPA4_fb(void *pThis, int nA, int nB, float (*pVec)[4], bool bC);
-extern "C" int PlaySequence__15EntityBaseClassFPUi(void *pThis, unsigned int *pSeq);
-extern "C" int PlaySoundOnFrame__15EntityBaseClassFUiUi(void *pThis, unsigned int nA, unsigned int nB);
-extern "C" void FacePlayer__15EntityBaseClassFf(void *pThis, float fA);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
-extern "C" float Round180__Ff(float fA);
-extern "C" float FastMath_Fabs__Ff(float fA);
 extern "C" void *Create__16PParticleManagerFUifffP6PMNodeb(void *pThis, unsigned int nId, float fX, float fY, float fZ, void *pNode, bool bA);
 extern "C" int IsValid__16PParticleManagerFP15PParticleSystem(void *pThis, void *pSys);
 extern "C" float atan2f(float fY, float fX);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
-extern "C" void RemoveFromBGAnimList__15EntityBaseClassFv(void *pThis);
-extern "C" void ModifyLoadClass__15EntityBaseClassFQ215EntityBaseClass9LoadClass(void *pThis, int eLoad);
-extern "C" void WriteApparitionData__15EntityBaseClassFicUi(void *pThis, int nIndex, char cVal, unsigned int nFlag);
 extern char gEng[0x40000];
 extern char gGfxEng[0x200000];
-extern char mPlayerAPI__13EntityManager[0x10];
 extern unsigned int LockedChest_IdleSeq[4];
 extern unsigned int LockedChest_OpenSeq[4];
 extern unsigned int LockedChest_RiseSeq[4];
@@ -166,7 +151,6 @@ int WoodenChest::HaveKeys()
 int WoodenChest::OnHitEvent(EntityBaseClass *pEntity, int nEvent, unsigned int nA, unsigned int nB)
 {
     char *pBase;
-    char *pPhys;
     char *pTarget;
     void *pApp;
 
@@ -399,8 +383,8 @@ void WoodenChest::Execute()
                 MathAPI::GetGroundPos((float (*)[4])sp90);
                 pSrc = (char *)this->m_unk3C;
                 pPos = (pSrc != 0) ? (float *)(pSrc + 0x80) : (float *)((char *)this + 0x190);
-                if (FastMath_Fabs__Ff(pPos[1] - sp90[1]) < 0.5f) {
-                    if (FastMath_Fabs__Ff(pPos[1] - this->m_unk214) < 0.5f) {
+                if (FastMath_Fabs(pPos[1] - sp90[1]) < 0.5f) {
+                    if (FastMath_Fabs(pPos[1] - this->m_unk214) < 0.5f) {
                         WCX_F32(pPhys, 0) = 0.0f;
                         delete pPhys;
                         bClear = 1;
@@ -439,12 +423,12 @@ void WoodenChest::Execute()
                 float spC0[4];
                 sceVu0SubVector(spC0, pA1, pA2);
                 float *pDir = (float *)((char *)WCX_PTR(this, 0x3C) + 0x40);
-                if (FastMath_Fabs__Ff(spC0[1]) < 1.5f && sceVu0InnerProduct(spC0, spC0) < 16.0f && FastMath_Fabs__Ff(sceVu0InnerProduct(pDir, spC0)) < 2.0f) {
+                if (FastMath_Fabs(spC0[1]) < 1.5f && sceVu0InnerProduct(spC0, spC0) < 16.0f && FastMath_Fabs(sceVu0InnerProduct(pDir, spC0)) < 2.0f) {
                     char *pPlA = (char *)WCX_PTR(pPl, 0x3C);
                     float *pPlQ = (pPlA != 0) ? (float *)(pPlA + 0x90) : (float *)(pPl + 0x1A0);
                     char *pMy = (char *)WCX_PTR(this, 0x3C);
                     float *pMyQ = (pMy != 0) ? (float *)(pMy + 0x90) : (float *)((char *)this + 0x1A0);
-                    float f20 = FastMath_Fabs__Ff(Round180__Ff(pMyQ[1] - pPlQ[1]));
+                    float f20 = FastMath_Fabs(Round180(pMyQ[1] - pPlQ[1]));
                     if (sceVu0InnerProduct((float *)((char *)pDir + 0x20), spC0) < 0.0f && !(f20 <= 90.0f) && (f20 < 270.0f)) {
                         ((Player *)pPl)->SetPling((Player::PlingType)3, this, 0U);
                         return;
@@ -461,11 +445,11 @@ void WoodenChest::Execute()
                 float *pA1 = (pPlPos != 0) ? (float *)(pPlPos + 0x80) : (float *)(pPl2 + 0x190);
                 float spD0[4];
                 sceVu0SubVector(spD0, pA1, pA2);
-                if (FastMath_Fabs__Ff(spD0[1]) < 1.5f && sceVu0InnerProduct(spD0, spD0) < 16.0f) {
+                if (FastMath_Fabs(spD0[1]) < 1.5f && sceVu0InnerProduct(spD0, spD0) < 16.0f) {
                     float fAng = 57.295776f * atan2f(spD0[0], spD0[2]);
                     char *pPlA = (char *)WCX_PTR(pPl2, 0x3C);
                     float *pPlQ = (pPlA != 0) ? (float *)(pPlA + 0x90) : (float *)(pPl2 + 0x1A0);
-                    if (FastMath_Fabs__Ff(Round180__Ff(fAng - pPlQ[1])) < 45.0f) {
+                    if (FastMath_Fabs(Round180(fAng - pPlQ[1])) < 45.0f) {
                         ((Player *)pPl2)->SetPling((Player::PlingType)1, this, 0U);
                         return;
                     }
@@ -724,7 +708,7 @@ void WoodenChest::Execute()
             char *pPlA = *(char **)(pPl + 0x3C);
             float *pPlPos = (pPlA != 0) ? (float *)(pPlA + 0x80) : (float *)(pPl + 0x190);
             Physics *pPh = this->m_unk38;
-            WCX_F32(pPh, 0x11C) = Round180__Ff(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f((void *)this, (void *)pPlPos, 0));
+            WCX_F32(pPh, 0x11C) = Round180(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f((void *)this, (void *)pPlPos, 0));
             PlaySequence(Mimic_Damaged_Seq);
             PlaySound(0x55U);
         }
