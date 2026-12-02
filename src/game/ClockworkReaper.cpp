@@ -3,6 +3,7 @@
 #include "Debug.h"
 #include "EffectAPI.h"
 #include "EntityManager.h"
+#include "MathAPI.h"
 #include "Physics.h"
 #include "PMat4.h"
 #include "PMNode.h"
@@ -80,7 +81,8 @@ static unsigned int *SequenceTable[32] = {
     ClockworkReaper_VeteranDodgeSeq,
 };
 
-class MathAPI {
+// The player object, as EntityManager::mPlayerAPI points to it (the owner header types that pointer as void *).
+class PlayerShell {
 public:
     char _pad000[0x3C];
     char *m_unk3C;
@@ -95,7 +97,7 @@ public:
 };
 
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(MathAPI *, float (*)[4]);
-extern MathAPI *mPlayerAPI__13EntityManager;
+extern PlayerShell *mPlayerAPI__13EntityManager;
 
 extern "C" int SequenceViewer__15EntityBaseClassFPPUii(void *, unsigned int **, int);
 extern unsigned int ClockworkReaper_JoltOnGround[];
@@ -304,7 +306,7 @@ int ClockworkReaper::GetRenderPassIndex() {
 
 // FUNCTION: 0x001BF960 PlayerInAttackRadius__15ClockworkReaperFv
 int ClockworkReaper::PlayerInAttackRadius() {
-    MathAPI *player = mPlayerAPI__13EntityManager;
+    PlayerShell *player = mPlayerAPI__13EntityManager;
     char *target;
     float dist;
     if (player->m_unk3C != 0) {
@@ -330,7 +332,7 @@ int ClockworkReaper::InBlockableState() {
 // DRAFT: 0x001BF9F0 CheckBlockAttack__15ClockworkReaperFv
 // note: 23 words differ; switch reg a0 vs original a1, and case 0/1 store takes `daddu a0,zero` before sb in original. Tried: per-exit early returns (83), grouped 0xF4 guard (87), split guard (51), per-case roll test (47), explicit if/else store (24), ternary return 0x1F:0x22 (23, current), local mode var (23).
 int ClockworkReaper::CheckBlockAttack() {
-    MathAPI *pPlayer = mPlayerAPI__13EntityManager;
+    PlayerShell *pPlayer = mPlayerAPI__13EntityManager;
     if (pPlayer == 0) {
         CdsAssert("ClockworkReaper.cpp", 0xD25, "pPlayer");
     }
@@ -381,7 +383,7 @@ int ClockworkReaper::CheckBlockAttack() {
 // note: 39 words; mode-chain blocks inline, original places 4316/C316 out of line with beq (tried switch with default first, outer if + switch, pExt local, case order 0x07/0x0E/default (40), earlier if-chain, else-if, 0x10 wrap, 0xE/0x7 inversions).
 void ClockworkReaper::FaceHit() {
     float dir[4];
-    MathAPI *api = *(MathAPI **)((char *)mpEntMgr + 0x505C);
+    PlayerShell *api = *(PlayerShell **)((char *)mpEntMgr + 0x505C);
     GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(api, dir);
     char *src;
     if (api->m_unk3C != 0) {
@@ -391,7 +393,7 @@ void ClockworkReaper::FaceHit() {
     }
     float f0;
     float f1 = *(float *)(src + 4);
-    int mode = (*(MathAPI **)((char *)mpEntMgr + 0x505C))->m_unk154;
+    int mode = (*(PlayerShell **)((char *)mpEntMgr + 0x505C))->m_unk154;
     if (mode != 0x82000010) {
         switch (mode) {
         default:
@@ -446,7 +448,7 @@ int ClockworkReaper::Stalled(float arg0) {
     m_unk2A0 = *(u_long128 *)src;
     char *ent = *(char **)((char *)m_unk38 + 0xE4);
     if (ent != 0 && (*(int *)(ent + 0xC) & 0x10)) {
-        MathAPI *player = mPlayerAPI__13EntityManager;
+        PlayerShell *player = mPlayerAPI__13EntityManager;
         char *dst;
         if (player->m_unk3C != 0) {
             dst = (char *)player->m_unk3C + 0x80;
