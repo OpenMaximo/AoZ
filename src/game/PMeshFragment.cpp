@@ -2,33 +2,23 @@
 #include "types.h"
 #include "Debug.h"
 #include "PMeshFragment.h"
+#include "PShader.h"
+#include "PCDFile.h"
+#include "PPakFile.h"
+#include "PArray.h"
+#include "PDisplayList.h"
 
-// TODO(header): foreign declarations
-class PPakFile;
-class PArray;
-
-class PCDFile {
-public:
-    int Read(void *pBuf, unsigned int nSize);
-};
-
-class PDisplayList {
-public:
-    void DrawVertices(void *pvData, int iSize);
-};
+// TODO(header): PShader has no destructor and its constructor is called on raw storage inside m_unkC, so __ct__/__dt__ stay; array new/delete helpers likewise.
+extern "C" void *__ct__7PShaderFv(void *pThis);
+extern "C" void __dt__7PShaderFv(void *pThis, short nFlag);
+extern "C" void __dla__FPv(void *pMem);
+extern "C" void *__nwa__FUi(unsigned int nSize);
+extern "C" void __dl__FPv(void *pMem);
+// libc
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 
 // gGfxEng is a PGfxEngine object; the display list pointer is its m_unk154C80 member at offset 0x154C80.
 extern char gGfxEng[1504384];
-
-extern "C" int Load__7PShaderFP8PPakFileP6PArrayb(void *pThis, PPakFile *pPakFile, PArray *pTextures, bool bFlag);
-extern "C" void Render__7PShaderFibPb(void *pThis, int nArg, bool bFlag, bool *pbOut);
-extern "C" void Destroy__7PShaderFv(void *pThis);
-extern "C" void *__ct__7PShaderFv(void *pThis);
-extern "C" void __dt__7PShaderFv(void *pThis, short nFlag);
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern "C" void *__nwa__FUi(unsigned int nSize);
-extern "C" void __dla__FPv(void *pMem);
-extern "C" void __dl__FPv(void *pMem);
 
 // FUNCTION: 0x0018FEA0 Load__13PMeshFragmentFP8PPakFileP6PArray16ePsx2FileVersionb
 int PMeshFragment::Load(PPakFile *pPakFile, PArray *pTextures, ePsx2FileVersion eVersion, bool bFlag) {
@@ -53,7 +43,7 @@ int PMeshFragment::Load(PPakFile *pPakFile, PArray *pTextures, ePsx2FileVersion 
         CdsAssert("PMeshFragment.cpp", 0x68, "poTextureHandles");
     }
     Destroy();
-    if (Load__7PShaderFP8PPakFileP6PArrayb(m_unkC, pPakFile, pTextures, bFlag) == 0) {
+    if (((PShader *)m_unkC)->Load(pPakFile, pTextures, bFlag) == 0) {
         return 0;
     }
     if (((PCDFile *)pPakFile)->Read(&header, 0x3C) != 0x3C) {
@@ -91,13 +81,13 @@ void PMeshFragment::Render(bool bFlag, int nArg, bool *pbOut) {
     if (m_unk0 == 0) {
         CdsAssert("PMeshFragment.cpp", 0x57, "mpvVertexData");
     }
-    Render__7PShaderFibPb(m_unkC, nArg, bFlag, pbOut);
+    ((PShader *)m_unkC)->Render(nArg, bFlag, pbOut);
     ((PDisplayList *)*(void **)(gGfxEng + 0x154C80))->DrawVertices(m_unk0, m_unk4);
 }
 
 // FUNCTION: 0x001900D0 Destroy__13PMeshFragmentFv
 void PMeshFragment::Destroy() {
-    Destroy__7PShaderFv(m_unkC);
+    ((PShader *)m_unkC)->Destroy();
     if (m_unk0 != 0) {
         __dla__FPv(m_unk0);
         m_unk0 = 0;
