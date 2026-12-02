@@ -5,7 +5,11 @@
 #include "EntityBaseClass.h"
 #include "MathAPI.h"
 
-// TODO(header): foreign declarations
+// TODO(header): foreign declarations still local to this file: TimerAPI, EffectAPI, EntityManager, PMNodeView,
+// ZinShell and the Physics/Shadow/PMNode/EffectAPI/EntityManager externs, the animation sequence and mesh data symbols,
+// and the libc/sce helpers. EntityBaseClass.h still lacks named members for 0x0E9 (position-block-valid flag) and
+// 0x18C (float copied to the 0x1C4/0x1D4 fields); both are read through a raw (char *)this offset below. Raw
+// offsets into other entities (the player's 0x1CC/0x23D2/0x154, m_unk3C + 0x34..0x90, Physics + 0xE4..0x11C) also remain.
 extern char ClockworkStalker_DashShortSeq[60];
 extern char ClockworkStalker_DashShortLoopSeq[60];
 extern char ClockworkStalker_DashBackSeq[60];
