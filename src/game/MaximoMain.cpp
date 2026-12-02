@@ -1,5 +1,6 @@
 // FLAGS: -str readonly
 #include "MaximoMain.h"
+#include "MathAPI.h"
 #include "Debug.h"
 #include "PSlideShow.h"
 #include "PResourceManager.h"
@@ -84,7 +85,6 @@ extern "C" int LoadGame__10MemoryCardFv(void *);
 extern "C" int Render__9InterfaceFi(void *, int);
 extern "C" void SetInputMode__3PadFQ23Pad10eInputModePQ23Pad9InputDatai(void *, int, void *, int);
 extern int miAbilityCount__15EntityBaseClass;
-extern int miRandom__7MathAPI;
 extern unsigned char MODE_PAL;
 extern unsigned char DemoTable[24];
 extern unsigned char DemoTableP[24];
@@ -1157,7 +1157,7 @@ void MaximoMain::InitPlayDemo(int arg0) {
         m_unk19B54 = 0;
     }
     SetInputMode__3PadFQ23Pad10eInputModePQ23Pad9InputDatai(gPad, arg0, (void *)entry[2], 0);
-    miRandom__7MathAPI = 0;
+    MathAPI::miRandom = 0;
     miAbilityCount__15EntityBaseClass = 0;
     ResetGameData__10MemoryCardFv(gMC);
 }

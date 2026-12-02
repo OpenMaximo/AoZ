@@ -1,5 +1,6 @@
 // FLAGS: -str readonly
 #include "Player.h"
+#include "MathAPI.h"
 #include "PParticleManager.h"
 #include "EntityBaseClass.h"
 #include "Camera.h"
@@ -49,7 +50,6 @@ extern "C" void RemoveText__11FontManagerFP8FontNode(void *pFont, void *pNode);
 extern float GRIM_TIME;
 extern float SULFUR_TIME;
 extern char gGfxEng[1504384];
-extern int miRandom__7MathAPI;
 extern "C" int rand();
 extern "C" void SetAbilityAction__6PlayerFP9PSkeletonii(void *pSkeleton, int nIndex, int nRemain);
 extern float MIN_TOP;
@@ -401,12 +401,6 @@ extern float GRIM_AIR_POS;
 extern int TAP_COUNT;
 extern int TAP_TIMER;
 extern float AttachedTimer[5];
-class MathAPI {
-public:
-    static int RandomIntRange(int arg0, int arg1);
-    static void GetForwardVector(EntityBaseClass *arg0, float (&arg1)[4]);
-    static void VectorRotateY(float (*arg0)[4], float arg1);
-};
 struct AttachableJoint {
     int m_unk00;
     int m_unk04;
@@ -6841,7 +6835,7 @@ extern "C" void *__dt__6PlayerFv(void *pThis, short nFlag) {
             __dt__6ShadowFv(self->m_unk23C8, 1);
             self->m_unk23C8 = 0;
         }
-        miRandom__7MathAPI = (int)(0.5f + (12345.0f + (41976.0f * ((float)rand() / 2.1474836e9f))));
+        MathAPI::miRandom = (int)(0.5f + (12345.0f + (41976.0f * ((float)rand() / 2.1474836e9f))));
         __dt__15PGrimReaperCapeFv((char *)self + 0x390, -1);
         __dt__15EntityBaseClassFv(self, 0);
         if (nFlag > 0) {
