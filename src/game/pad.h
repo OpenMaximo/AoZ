@@ -27,7 +27,7 @@ public:
 
     Pad();
     char _pad000[0x100];
-    int m_unk100;                   // 0x100 scePad2 socket handle, -1 when none
+    int miSocket;                   // 0x100 scePad2 socket handle, -1 when none
     int m_unk104;                   // 0x104 cleared with the socket
     unsigned short m_unk108;        // 0x108 gate: when set, the low button bits merge in
     unsigned short m_unk10A;        // 0x10A pushed-state button word
@@ -36,7 +36,7 @@ public:
     unsigned short m_unk110;        // 0x110 base word for the push read
     char _pad112[0x118 - 0x112];
     unsigned short m_unk118[16];    // 0x118 button remap table, one halfword per button
-    char _pad138[0x140 - 0x138];
+    char mProfile[0x140 - 0x138];
     unsigned char m_unk140[8];      // 0x140 vibration parameter block
     int m_unk148;                   // 0x148 vibration parameter size
     char _pad14C[0x16C - 0x14C];

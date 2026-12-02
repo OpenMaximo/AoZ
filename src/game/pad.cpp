@@ -113,7 +113,7 @@ void Pad::EnableVibrate(bool enable) {
         if (m_unk16E != 0) {
             if (m_unk148 != 0) {
                 m_unk16E = 0;
-                sceVibSetActParam(m_unk100, 1, m_unk140, m_unk148, &m_unk16C);
+                sceVibSetActParam(miSocket, 1, m_unk140, m_unk148, &m_unk16C);
             }
         }
     }
@@ -126,7 +126,7 @@ void Pad::PauseVibrate(bool pause) {
         return;
     }
     p = pause ? VibrateTable : &m_unk16C;
-    sceVibSetActParam(m_unk100, 1, m_unk140, m_unk148, p);
+    sceVibSetActParam(miSocket, 1, m_unk140, m_unk148, p);
 }
 
 // FUNCTION: 0x0012CF60 SetVibrate__3PadFQ23Pad7VibTypeUc
@@ -151,7 +151,7 @@ void Pad::SetVibrate(VibType type, unsigned char value) {
         m_unk16D = ((signed char)p[1] < 0) ? 1 : 0;
         break;
     }
-    sceVibSetActParam(m_unk100, 1, m_unk140, m_unk148, &m_unk16C);
+    sceVibSetActParam(miSocket, 1, m_unk140, m_unk148, &m_unk16C);
 }
 
 // FUNCTION: 0x0012D0A0 RemapButton__3PadFUs
@@ -197,7 +197,7 @@ void Pad::UpdatePad() {
 
     pad[1] = 0x8080;
     pad[2] = 0x8080;
-    st = scePad2GetState(m_unk100);
+    st = scePad2GetState(miSocket);
     m_unk184 = st;
     if (st != 1) {
         if (st == 0 || st == 3) {
@@ -210,14 +210,14 @@ void Pad::UpdatePad() {
     if (m_unk104 == 0) {
         m_unk16E = 0;
         m_unk148 = 0;
-        n = scePad2GetButtonProfile(m_unk100, _pad138);
+        n = scePad2GetButtonProfile(miSocket, mProfile);
         if (n <= 0) {
             goto input;
         }
         if (n >= 9) {
             CdsAssert("pad.cpp", 0x7C, "iProfileSize <= sizeof(mProfile)");
         }
-        prof = *(unsigned int *)_pad138;
+        prof = *(unsigned int *)mProfile;
         if (prof == 0xFFFFFFFF) {
             m_unk104 = 3;
         } else if (prof == 0xFFFF9) {
@@ -238,7 +238,7 @@ void Pad::UpdatePad() {
             }
             prof >>= 1;
         }
-        n = sceVibGetProfile(m_unk100, m_unk140, 0x20);
+        n = sceVibGetProfile(miSocket, m_unk140, 0x20);
         if ((unsigned int)n >= 5) {
             CdsAssert("pad.cpp", 0x9D, "iSize <= sizeof(mVibProfile)");
         }
@@ -246,7 +246,7 @@ void Pad::UpdatePad() {
         *(int *)&m_unk140[4] = ActTable[idx * 2];
         m_unk148 = ActTable[idx * 2 + 1];
     }
-    r = scePad2Read(m_unk100, pad);
+    r = scePad2Read(miSocket, pad);
     if (r <= 0) {
         printf("Pad2Read error\n");
     } else {
@@ -263,7 +263,7 @@ void Pad::UpdatePad() {
         if (m_unk16E == 0) {
             m_unk16C = 0;
             m_unk16D = 0;
-            sceVibSetActParam(m_unk100, 1, m_unk140, m_unk148, &m_unk16C);
+            sceVibSetActParam(miSocket, 1, m_unk140, m_unk148, &m_unk16C);
         } else if (m_unk16E < 10) {
             if (m_unk140[0] & 2) {
                 ((unsigned char *)this + 0x16A)[m_unk140[0] & 3] -= 5;
@@ -324,8 +324,8 @@ void Pad::InitPad(int arg) {
     params[0] = 2;
     params[1] = arg;
     params[2] = 0;
-    m_unk100 = scePad2CreateSocket(params, this);
-    if (m_unk100 < 0) {
+    miSocket = scePad2CreateSocket(params, this);
+    if (miSocket < 0) {
         CdsAssert("pad.cpp", 0x2C, "miSocket >= 0");
     }
     m_unk104 = 0;
@@ -339,9 +339,9 @@ void Pad::InitPad(int arg) {
 
 // FUNCTION: 0x0012D690 DeletePad__3PadFv
 void Pad::DeletePad() {
-    if (m_unk100 >= 0) {
-        scePad2DeleteSocket(m_unk100);
-        m_unk100 = -1;
+    if (miSocket >= 0) {
+        scePad2DeleteSocket(miSocket);
+        miSocket = -1;
         m_unk104 = 0;
         m_unk170 = 0;
     }
@@ -349,7 +349,7 @@ void Pad::DeletePad() {
 
 // FUNCTION: 0x0012D6E0 __ct__3PadFv
 Pad::Pad() {
-    m_unk100 = -1;
+    miSocket = -1;
 }
 
 // FUNCTION: 0x0012D6F0 __dt__3PadFv
