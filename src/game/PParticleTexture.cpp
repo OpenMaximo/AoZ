@@ -165,7 +165,8 @@ void PParticleTexture::Update(float fStep) {
     }
 }
 
-// FUNCTION: 0x001F0060 Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb
+// DRAFT: 0x001F0060 Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb
+// note: 7 words differ under rbit (5000.0f built in v0 not v1, sw/mtc1 order near 0x1D4). Matched only by file size under the old per-run Wine prefix (ad60830); rbit's fixed prefix ignores size (scanned +0..+1600).
 int PParticleTexture::Init(int nIndex, PParticleSystem *pSystemA, PParticleSystem *pSystemB, bool bFlag) {
     if (nIndex == 0 || (pSystemA == 0 && pSystemB == 0)) {
         return 0;
@@ -232,10 +233,3 @@ PParticleTexture::PParticleTexture() {
     Reset();
 }
 
-// Translation-unit size: mwccps2 3.0.3 breaks register-allocation ties by heap
-// layout, which follows the source buffer's byte size, so a unit's comment volume
-// can decide a match. Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb
-// matches only while this file is 10893-11085 bytes long (the original source's
-// comments are unknown); keep edits to this file inside that window or rescan with
-// tools/sizescan.py.
-//--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
