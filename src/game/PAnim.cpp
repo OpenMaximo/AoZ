@@ -136,7 +136,7 @@ int PAnim::Load(PPakFile *pFile, tagMeshNodeAnimationHeader *pHeader)
 {
     int i;
     int tag;
-    if (pHeader->m_unk4 > 5) {
+    if (pHeader->uNumChannels > 5) {
         CdsAssert("PAnim.cpp", 0x38, "pHeader->uNumChannels <= CHANNEL_MAX");
     }
     m_unk8 = (unsigned int)pHeader->m_unk0 - 1;
@@ -144,9 +144,9 @@ int PAnim::Load(PPakFile *pFile, tagMeshNodeAnimationHeader *pHeader)
         m_unk8 = 0;
     }
     m_unk4 = pHeader->m_unk8;
-    if (pHeader->m_unk4 != 0) {
+    if (pHeader->uNumChannels != 0) {
         m_unkB = 1;
-        for (i = 0; i < pHeader->m_unk4; i++) {
+        for (i = 0; i < pHeader->uNumChannels; i++) {
             PChannel *pChannel = LoadChannel(pFile);
             if (pChannel == 0) {
                 Cleanup();

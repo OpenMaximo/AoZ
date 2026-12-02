@@ -10,7 +10,7 @@ class PChannel;
 struct tagMeshNodeAnimationHeader {
     unsigned short m_unk0;           // 0x00
     char _pad02[2];
-    unsigned int m_unk4;             // 0x04, channel count (at most 5)
+    unsigned int uNumChannels;      // 0x04, channel count (at most 5)
     int m_unk8;                      // 0x08
     char _pad0C[4];
 };
