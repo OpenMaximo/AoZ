@@ -1,13 +1,13 @@
 // FLAGS: -str readonly
 #include "types.h"
 #include "BlowingLeavesTrigger.h"
+#include "PParticleManager.h"
 
 // TODO(header): foreign declarations
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
-extern "C" int IsValid__16PParticleManagerFP15PParticleSystem(void *pMgr, void *pSystem);
-extern char gGfxEng[1504384];
-extern char *mPlayerAPI__13EntityManager;
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
+extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]); // MathAPI::Distance is declared non-static in MathAPI.h (original has no `this`)
+extern char gGfxEng[1504384]; // data symbol, no owning header
+extern char *mPlayerAPI__13EntityManager; // static member not declared in EntityManager.h (batch 01)
 
 // FUNCTION: 0x00208AC0 __dt__20BlowingLeavesTriggerFv
 BlowingLeavesTrigger::~BlowingLeavesTrigger() {
@@ -58,7 +58,7 @@ void BlowingLeavesTrigger::Execute() {
     }
     case 1: {
         char *pSys = 0;
-        if (IsValid__16PParticleManagerFP15PParticleSystem(gGfxEng + 0x154F00, *(char **)(gGfxEng + 0x156FFC))) {
+        if (((PParticleManager *)(gGfxEng + 0x154F00))->IsValid(*(PParticleSystem **)(gGfxEng + 0x156FFC))) {
             pSys = *(char **)(gGfxEng + 0x156FFC);
         }
         if (pSys != 0) {
