@@ -10,7 +10,7 @@ public:
     MemoryManager();
     ~MemoryManager();
     void DisplayDebug();
-    void DeletePoolContents(int nPool);
+    void DeletePoolContents(int iPID);
     void DeAllocateAligned(void *pMem);
     void Delete(void *pMem);
     void *AllocateAligned(int nSize, unsigned int nAlign);

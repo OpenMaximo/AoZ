@@ -27,11 +27,11 @@ void MemoryManager::DisplayDebug() {
 }
 
 // FUNCTION: 0x0012AAF0 DeletePoolContents__13MemoryManagerFi
-void MemoryManager::DeletePoolContents(int nPool) {
-    if ((unsigned int)nPool >= 3) {
+void MemoryManager::DeletePoolContents(int iPID) {
+    if ((unsigned int)iPID >= 3) {
         CdsAssert("MemoryManager.cpp", 0xC7, "(unsigned int)iPID < MAX_MEMORY_POOL");
     }
-    m_aoPool[nPool].DeletePoolContents();
+    m_aoPool[iPID].DeletePoolContents();
 }
 
 // FUNCTION: 0x0012AB60 Delete__13MemoryManagerFPv
