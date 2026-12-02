@@ -333,7 +333,7 @@ public:
     signed char m_unk23D1;  // 0x23D1 cleared by InitAttachableJoints
     signed char m_unk23D2;  // 0x23D2 set to 1 by ShieldThrowMove
     char _pad23D3[1];
-    int m_unk23D4;          // 0x23D4 set to 5 by InitAttachableJoints
+    int m_iNumFreeJoints;   // 0x23D4 set to 5 by InitAttachableJoints
     void FinishCutScene(PMeshNode *arg0, PMat4 *arg1, int arg2);
     void GrimAirAttackMove();
     void SlashMove();

@@ -367,7 +367,7 @@ public:
 };
 class FreeJoint {
 public:
-    int m_unk00;
+    int pJoint;
     unsigned char m_unk04;
     unsigned char _pad05[3];
 };
@@ -621,12 +621,12 @@ int Player::NeedSuperMeter() {
 // note: 30 words differ. Ours hoists lui a0 into the bgez delay slot of the assert (original has nop), which shifts the assert block and every later branch. The tail is fixed by `if (!fTimer)`. Tried the if/else and !(...) assert forms (30, no gain), direct store, local fTimer, fZero, reversed compare.
 void Player::DetachJoint(int arg0) {
     if (m_pFreeJoints[arg0].m_unk04 == 0) {
-        m_pFreeJoints[arg0].m_unk00 = 0;
+        m_pFreeJoints[arg0].pJoint = 0;
         m_pFreeJoints[arg0].m_unk04 = 1;
-        m_unk23D4 += 1;
-        ((m_unk23D4 >= 0) ? (void)0 : CdsAssert("Player.cpp", 0x2260, "m_iNumFreeJoints >= 0"));
-        m_unk23D1 = (unsigned int)m_unk23D4 < 4U;
-        float fTimer = AttachedTimer[5 - m_unk23D4];
+        m_iNumFreeJoints += 1;
+        ((m_iNumFreeJoints >= 0) ? (void)0 : CdsAssert("Player.cpp", 0x2260, "m_iNumFreeJoints >= 0"));
+        m_unk23D1 = (unsigned int)m_iNumFreeJoints < 4U;
+        float fTimer = AttachedTimer[5 - m_iNumFreeJoints];
         m_unk2FC = fTimer;
         if (!fTimer) {
             *(float *)&m_unk2F8 = 0.0f;
@@ -636,7 +636,7 @@ void Player::DetachJoint(int arg0) {
 
 // FUNCTION: 0x00159150 FreeJoint__6PlayerFi
 void Player::FreeJoint(int arg0) {
-    int idx = m_unk23D4 + arg0;
+    int idx = m_iNumFreeJoints + arg0;
     m_unk23D1 = (unsigned int)idx < 4U;
     if ((unsigned int)idx > 5U) {
         idx = 5;
@@ -649,12 +649,12 @@ void Player::FreeJoint(int arg0) {
     int freed = 0;
     int r = MathAPI::RandomIntRange(1, 4);
     int i = r;
-    while (m_unk23D4 != 5) {
+    while (m_iNumFreeJoints != 5) {
         if (m_pFreeJoints[i].m_unk04 == 0) {
-            m_pFreeJoints[i].m_unk00 = 0;
+            m_pFreeJoints[i].pJoint = 0;
             freed += 1;
             m_pFreeJoints[i].m_unk04 = 1;
-            m_unk23D4 += 1;
+            m_iNumFreeJoints += 1;
             if (freed == arg0) {
                 return;
             }
@@ -670,16 +670,16 @@ void Player::FreeJoint(int arg0) {
 }
 
 // FUNCTION: 0x00159260 GetAttachableJointOffsets__6PlayerFiPA4_f
-void Player::GetAttachableJointOffsets(int arg0, float (*arg1)[4]) {
+void Player::GetAttachableJointOffsets(int index, float (*arg1)[4]) {
     float fVec[4];
     unsigned int uVal;
-    if (m_pFreeJoints[arg0].m_unk00 == 0) {
+    if (m_pFreeJoints[index].pJoint == 0) {
         CdsAssert("Player.cpp", 0x2221, "m_pFreeJoints[index].pJoint");
     }
-    fVec[0] = m_AttachableJoints[arg0].m_unk08;
-    fVec[1] = m_AttachableJoints[arg0].m_unk0C;
-    fVec[2] = m_AttachableJoints[arg0].m_unk10;
-    uVal = (unsigned char)m_pFreeJoints[arg0]._pad05[0];
+    fVec[0] = m_AttachableJoints[index].m_unk08;
+    fVec[1] = m_AttachableJoints[index].m_unk0C;
+    fVec[2] = m_AttachableJoints[index].m_unk10;
+    uVal = (unsigned char)m_pFreeJoints[index]._pad05[0];
     fVec[3] = (float)uVal;
     *(u_long128 *)arg1 = *(u_long128 *)fVec;
 }
@@ -698,7 +698,7 @@ void Player::GetAttachableJoint(int *arg0) {
     limit = MathAPI::RandomIntRange(1, 4);
     idx = limit;
     for (;;) {
-        if (wrapped || m_unk23D4 == 0) {
+        if (wrapped || m_iNumFreeJoints == 0) {
             m_unk23D0 = 1;
             *arg0 = -1;
             return;
@@ -721,18 +721,18 @@ void Player::GetAttachableJoint(int *arg0) {
                     *pFlag = 0;
                 }
             }
-            pJ->m_unk00 = (int)((PMNode *)m_unk3C)->Find(a1);
+            pJ->pJoint = (int)((PMNode *)m_unk3C)->Find(a1);
             pJ->m_unk04 = 0;
-            if (pJ->m_unk00 == 0) {
+            if (pJ->pJoint == 0) {
                 CdsAssert("Player.cpp", 0x2200, "m_pFreeJoints[i].pJoint");
             }
-            m_unk23D4 -= 1;
-            if (m_unk23D4 < 0) {
+            m_iNumFreeJoints -= 1;
+            if (m_iNumFreeJoints < 0) {
                 CdsAssert("Player.cpp", 0x2204, "m_iNumFreeJoints >= 0");
             }
-            m_unk23D1 = (unsigned int)m_unk23D4 < 4U;
-            m_unk2FC = AttachedTimer[5 - m_unk23D4];
-            if (m_unk23D4 == 4) {
+            m_unk23D1 = (unsigned int)m_iNumFreeJoints < 4U;
+            m_unk2FC = AttachedTimer[5 - m_iNumFreeJoints];
+            if (m_iNumFreeJoints == 4) {
                 m_unk2F8 = 0x3F800000;
             }
             *arg0 = idx;
@@ -750,7 +750,7 @@ void Player::GetAttachableJoint(int *arg0) {
 
 // FUNCTION: 0x001595D0 GetAttachableJoint__6PlayerFi
 int Player::GetAttachableJoint(int arg0) {
-    return m_pFreeJoints[arg0].m_unk00;
+    return m_pFreeJoints[arg0].pJoint;
 }
 
 // DRAFT: 0x001595F0 RefreshAttachableJoints__6PlayerFv
@@ -769,35 +769,35 @@ loop:
             } else {
                 uID = m_AttachableJoints[i].m_unk04;
             }
-            m_pFreeJoints[i].m_unk00 = (int)((PMNode *)m_unk3C)->Find(uID);
-            if (m_pFreeJoints[i].m_unk00 == 0) {
+            m_pFreeJoints[i].pJoint = (int)((PMNode *)m_unk3C)->Find(uID);
+            if (m_pFreeJoints[i].pJoint == 0) {
                 m_pFreeJoints[i].m_unk04 = 1;
-                m_unk23D4 += 1;
+                m_iNumFreeJoints += 1;
             }
         }
     }
     i++;
 test:
     if (i < 5) goto loop;
-    m_unk2FC = AttachedTimer[5 - m_unk23D4];
+    m_unk2FC = AttachedTimer[5 - m_iNumFreeJoints];
 }
 
 // FUNCTION: 0x00159720 InitAttachableJoints__6PlayerFv
 void Player::InitAttachableJoints() {
     m_unk23D0 = 0;
-    m_unk23D4 = 5;
+    m_iNumFreeJoints = 5;
     m_unk23D1 = 0;
     m_unk2F8 = 0;
-    m_pFreeJoints[0].m_unk00 = 0;
+    m_pFreeJoints[0].pJoint = 0;
     m_pFreeJoints[0].m_unk04 = 1;
-    m_pFreeJoints[1].m_unk00 = 0;
+    m_pFreeJoints[1].pJoint = 0;
     m_pFreeJoints[1].m_unk04 = 1;
-    m_pFreeJoints[2].m_unk00 = 0;
+    m_pFreeJoints[2].pJoint = 0;
     m_pFreeJoints[2].m_unk04 = 1;
-    m_pFreeJoints[3].m_unk00 = 0;
+    m_pFreeJoints[3].pJoint = 0;
     m_pFreeJoints[3].m_unk04 = 1;
     m_pFreeJoints[4].m_unk04 = 1;
-    m_pFreeJoints[4].m_unk00 = 0;
+    m_pFreeJoints[4].pJoint = 0;
 }
 
 // FUNCTION: 0x00159790 AnimationViewer__6PlayerFi
