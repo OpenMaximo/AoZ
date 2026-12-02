@@ -6,6 +6,7 @@
 #include "PLightManager.h"
 #include "PArray.h"
 #include "PAnim.h"
+#include "PPakFile.h"
 #include "PAnimFrame.h"
 #include "PChannel.h"
 
@@ -104,11 +105,6 @@ extern PSound gSound;
 // TODO(header): mst_NextPMNodeRef__6PMNode is a static PMNode counter; a 4-byte int keeps it gp-relative as the original does.
 extern "C" int mst_NextPMNodeRef__6PMNode;
 class PPakFile;
-// TODO(header): PCDFile is a foreign class; only Read is needed here.
-class PCDFile {
-public:
-    int Read(void *pBuf, unsigned int size);
-};
 
 class AnimData;
 #include "PArray.h"
@@ -758,7 +754,7 @@ int PMNode::LoadFxTriggers(PPakFile *pFile) {
     unsigned int idx;
     char *apTrigger;
     DestroyFxTriggers(false, false, false);
-    if (((PCDFile *)pFile)->Read(&nCount, 4) != 4) {
+    if (pFile->Read(&nCount, 4) != 4) {
         return 0;
     }
     idx = 0;
@@ -767,7 +763,7 @@ int PMNode::LoadFxTriggers(PPakFile *pFile) {
         if (apTrigger == 0) {
             CdsAssert("PMNode.cpp", 0x732, "apTrigger");
         }
-        if (((PCDFile *)pFile)->Read(apTrigger, 0x28) != 0x28) {
+        if (pFile->Read(apTrigger, 0x28) != 0x28) {
             return 0;
         }
         *(int *)(apTrigger + 0x20) = 0;
@@ -1692,7 +1688,7 @@ void PMNode::ScaleSet(float a, float b, float c, float d) {
 // FUNCTION: 0x00194C50 LoadMesh__6PMNodeFP8PPakFileP6PArray16ePsx2FileVersion
 int PMNode::LoadMesh(PPakFile *pFile, PArray *pArr, ePsx2FileVersion eVersion) {
     unsigned int hdr[4];
-    if (((PCDFile *)pFile)->Read(hdr, 0x10) != 0x10) {
+    if (pFile->Read(hdr, 0x10) != 0x10) {
         return 0;
     }
     if (hdr[0] != 0) {
@@ -1731,11 +1727,11 @@ int PMNode::LoadBone(PPakFile *poFile, PArray *poTextureHandles, ePsx2FileVersio
     ((poTextureHandles) ? (void)0 : CdsAssert("PMNode.cpp", 0x1F6, "poTextureHandles"));
 
     if ((int)eVersion >= 0x20000) {
-        if (((PCDFile *)poFile)->Read(hdrB, 0x44) != 0x44) { return 0; }
+        if (poFile->Read(hdrB, 0x44) != 0x44) { return 0; }
         m_unk08 = *(int *)(hdrB + 0x00);
         m_unkD0 = *(int *)(hdrB + 0x34);
     } else {
-        if (((PCDFile *)poFile)->Read(hdrA, 0x60) != 0x60) { return 0; }
+        if (poFile->Read(hdrA, 0x60) != 0x60) { return 0; }
         m_unk08 = *(int *)(hdrA + 0x00);
         m_unkD0 = *(int *)(hdrA + 0x50);
         memcpy(hdrB + 4, hdrA + 0x20, 0x10);
@@ -1749,7 +1745,7 @@ int PMNode::LoadBone(PPakFile *poFile, PArray *poTextureHandles, ePsx2FileVersio
         if (!LoadFxTriggers(poFile)) { return 0; }
     }
 
-    if (((PCDFile *)poFile)->Read(meshHdr, 0x10) != 0x10) { return 0; }
+    if (poFile->Read(meshHdr, 0x10) != 0x10) { return 0; }
     memcpy(m_unk80, hdrB + 4, 0x10);
 
     if (meshHdr[0] != 0) {
@@ -1766,7 +1762,7 @@ int PMNode::LoadBone(PPakFile *poFile, PArray *poTextureHandles, ePsx2FileVersio
     }
 
     tag = 0;
-    if (((PCDFile *)poFile)->Read(&tag, 4) != 4) { return 0; }
+    if (poFile->Read(&tag, 4) != 4) { return 0; }
     if (tag == 9) { return 1; }
     while (tag == 8) {
         if ((apChildBone = (PMNode *)__nw__FUi(0x100)) != 0) {
@@ -1784,7 +1780,7 @@ int PMNode::LoadBone(PPakFile *poFile, PArray *poTextureHandles, ePsx2FileVersio
         ((PArray *)&m_unk14)->Add(apChildBone);
         if (!apChildBone->LoadBone(poFile, poTextureHandles, eVersion)) { return 0; }
         tag = 0;
-        if (((PCDFile *)poFile)->Read(&tag, 4) != 4) { return 0; }
+        if (poFile->Read(&tag, 4) != 4) { return 0; }
         if (tag == 9) { return 1; }
     }
     return 0;
@@ -2066,7 +2062,7 @@ int PMNode::LoadAnim(PPakFile *pFile) {
     PAnimHeader aHeader;
     PAnimFrame *pObj;
     DestroyAnim();
-    if (((PCDFile *)pFile)->Read(&aHeader, 0x10) != 0x10) {
+    if (pFile->Read(&aHeader, 0x10) != 0x10) {
         return 0;
     }
     if (aHeader.uNumChannels > 5) {
