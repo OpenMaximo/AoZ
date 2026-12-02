@@ -3,6 +3,7 @@
 #include "Debug.h"
 #include "EffectAPI.h"
 #include "EntityManager.h"
+#include "Physics.h"
 #include "PMNode.h"
 #include "PSkeleton.h"
 #include "Shadow.h"
@@ -132,23 +133,6 @@ extern unsigned int ClockworkReaper_InitVeteranSeq[4];
 extern unsigned int ClockworkReaper_InitEliteSeq[4];
 
 // TODO(header): foreign declarations for Execute
-class Physics {
-public:
-    u_long128 m_unk0;
-    char _pad010[0xCC - 0x10];
-    char *m_unkCC;
-    char _pad0D0[0xEC - 0xD0];
-    int m_unkEC;
-    char _pad0F0[0x108 - 0xF0];
-    int m_unk108;
-    float m_unk10C;
-    float m_unk110;
-    char _pad114[0x118 - 0x114];
-    int m_unk118;
-    char _pad11C[0x120 - 0x11C];
-    Physics();
-};
-extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(Physics *, unsigned int, float (*)[4]);
 extern "C" void GetGroundPos__7PhysicsFv(float *);
 extern "C" int GetGroundPos__7MathAPIFPA4_f(float *);
 extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *, float *);
@@ -1184,7 +1168,7 @@ void ClockworkReaper::Execute() {
                     CdsAssert("ClockworkReaper.cpp", 0x22A, "mpPhysics");
                 }
             }
-            SetPhysicsType__7PhysicsFUiPA4_f(m_unk38, 0x12U, 0);
+            m_unk38->SetPhysicsType(0x12U, 0);
             m_unk103 = 0x40;
             if (m_unk1E0 != 0) {
                 SetState(0xA);
@@ -1213,7 +1197,7 @@ void ClockworkReaper::Execute() {
                 }
             }
         } else if (m_unk2FC != 0 && m_unk2FD == 0) {
-            char *pCC = m_unk38->m_unkCC;
+            char *pCC = (char *)m_unk38->m_unkCC;
             if (pCC != 0 && ((((PMNode *)pCC)->m_unk3F & 7)) == 0) {
                 m_unk2FD = 1;
             }
@@ -1557,7 +1541,7 @@ void ClockworkReaper::Execute() {
         break;
     case 0x14:
         if (*((unsigned char *)this + 0xE9) != 0) {
-            m_unk38->m_unk10C = 0.2f;
+            *(float *)&m_unk38->m_unk10C = 0.2f;
             GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(this, vFwd2);
             sceVu0Normalize(vFwd2, vFwd2);
             sceVu0ScaleVector(vFwd2, vFwd2, m_unk1F8f);
@@ -1580,7 +1564,7 @@ void ClockworkReaper::Execute() {
         if (*((unsigned char *)this + 0xE9) != 0) {
             float fCos = cosf(0.017453292f * m_unk238);
             float fSin = sinf(0.017453292f * m_unk238);
-            m_unk38->m_unk10C = 0.2f;
+            *(float *)&m_unk38->m_unk10C = 0.2f;
             vRot[0] = m_vDefaultSpawnVelocity[0] * fSin + m_vDefaultSpawnVelocity[2] * fCos;
             vRot[2] = m_vDefaultSpawnVelocity[0] * fCos - m_vDefaultSpawnVelocity[2] * fSin;
             vRot[1] = m_vDefaultSpawnVelocity[1];
