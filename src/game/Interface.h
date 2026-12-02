@@ -25,7 +25,7 @@ public:
     unsigned char m_unkF;       // 0x00F set to 1 by UpdateStatus
     void *m_unk10;              // 0x010 PMNode::Find(0x303B74C6) result
     void *m_unk14[3];           // 0x014 cover element pointers
-    PParticleSystem *m_unk20;   // 0x020
+    PParticleSystem *mpFx;      // 0x020
 };
 
 class HudSuper {
@@ -88,11 +88,11 @@ public:
     char _pad000[0x4];
     PMNode *m_unk4;             // 0x004 node whose frustum test and frame rate are set
     int m_unk8;                 // 0x008 float bits, 0x40000000 is 2.0f
-    short m_unkC;               // 0x00C HUD value looked up from the player table
+    short miValue;              // 0x00C HUD value looked up from the player table
     unsigned char m_unkE;       // 0x00E index into the player table
     unsigned char m_unkF;       // 0x00F state, 0..3
     PMNode *m_unk10[10];        // 0x010 ring of 10 nodes indexed by digit, built by ComboNumber
-    void *m_unk38;              // 0x038
+    void *mpNumberBase;         // 0x038
     void **m_unk3C;             // 0x03C
     void **m_unk40;             // 0x040
     void *m_unk44;             // 0x044 polymorphic element, slot 5 called by UpdateStatus
@@ -128,7 +128,7 @@ public:
     int m_unk34;                // 0x034
     int m_unk38[0x1E];          // 0x038 indexed by m_unkC, values index HintTable
     int m_unkB0;                // 0x0B0 count of set bits written into m_unk38
-    PMNode *m_unkB4;            // 0x0B4 node found by InitNode
+    PMNode *mpBG;               // 0x0B4 node found by InitNode
 };
 
 class GameHud {
@@ -145,7 +145,7 @@ public:
     void *m_unk0;               // 0x000 vtable pointer (__vt__7GameHud)
     void *m_unk4;               // 0x004
     float m_unk8;               // 0x008 set to 2.0f or 80.0f by UpdateStatus
-    short m_unkC;               // 0x00C
+    short miValue;              // 0x00C
     unsigned char m_unkE;       // 0x00E
     unsigned char m_unkF;       // 0x00F
 };
@@ -203,7 +203,7 @@ public:
     int m_unk1B8;               // 0x1B8
     int m_unk1BC;               // 0x1BC
     int m_unk1C0;               // 0x1C0
-    void *m_unk1C4;             // 0x1C4 pointer to a list object (PArray at 0x14) walked by HudHint::EnableBG
+    void *mpInterface;          // 0x1C4 pointer to a list object (PArray at 0x14) walked by HudHint::EnableBG
     void *m_unk1C8;             // 0x1C8 polymorphic element cleared by Load; deleted via virtual slot 8 (a1=1)
     void *m_unk1CC;             // 0x1CC embedded object; its vtable slot 4 (offset 0x18) is called with &m_unk1CC
     char _pad1D0[0xC];

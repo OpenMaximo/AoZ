@@ -266,7 +266,7 @@ public:
     void *m_unk1C;              // 0x01C element with a PArray at 0x14 (index 0x18, storage 0x1C)
     char _pad020[0x14];
     PMNode *m_unk34;            // 0x034
-    PMNode *m_unk38;            // 0x038 mpCursor node
+    PMNode *mpCursor;           // 0x038 mpCursor node
     int m_unk3C;                // 0x03C
     int m_unk40;                // 0x040 icon index, used by SwapCheck
 };
@@ -453,7 +453,7 @@ void HudGrim::Update(int arg0) {
                 m_unkC = cur + 1;
                 if (m_unkC == 10) {
                     for (int i = 0; i < 10; i++) {
-                        ((PGrimBarAura *)m_unk20)->EnableParticle(i, true);
+                        ((PGrimBarAura *)mpFx)->EnableParticle(i, true);
                     }
                 }
                 bEnable = (m_unkC < 10) ? (*(signed char *)((char *)GameHud::mpPlayerData + 0x59) == 4) : true;
@@ -467,7 +467,7 @@ void HudGrim::Update(int arg0) {
             void **storage = *(void ***)(list + 8);
             PMNode *elem = ((unsigned int)idx < (unsigned int)count) ? (PMNode *)storage[idx] : 0;
             *(int *)((char *)elem + 0xC) = dir;
-            ((PGrimBarAura *)m_unk20)->EnableParticle(idx, bEnable);
+            ((PGrimBarAura *)mpFx)->EnableParticle(idx, bEnable);
             if (m_unkC == 0) {
                 *(int *)((char *)m_unk4 + 0xC) = 0;
             }
@@ -554,40 +554,40 @@ void HudGrim::Reset() {
         *(int *)((char *)ring + 0xC) = flag;
     }
     *(int *)((char *)m_unk4 + 0xC) = 1;
-    if (m_unk20 != 0 && ((PParticleManager *)((int)gGfxEng + 0x154F00))->IsValid(m_unk20) == 0) {
-        m_unk20 = 0;
+    if (mpFx != 0 && ((PParticleManager *)((int)gGfxEng + 0x154F00))->IsValid(mpFx) == 0) {
+        mpFx = 0;
     }
-    if (m_unk20 == 0) {
-        m_unk20 = new PGrimBarAura;
+    if (mpFx == 0) {
+        mpFx = new PGrimBarAura;
     }
-    ((m_unk20 != 0) ? (void)0 : CdsAssert("Interface.cpp", 0xA94, "mpFx"));
+    ((mpFx != 0) ? (void)0 : CdsAssert("Interface.cpp", 0xA94, "mpFx"));
     *(u_long128 *)aSpawn = *(u_long128 *)GrimFxSpawn;
-    ((PGrimBarAura *)m_unk20)->Create(40, 1.5f, 0.5f, 120.0f, aSpawn);
+    ((PGrimBarAura *)mpFx)->Create(40, 1.5f, 0.5f, 120.0f, aSpawn);
     aPos[2] = 10.0f;
     aPos[3] = 1.0f;
     for (int i = 0; i < 40; i++) {
         aPos[0] = GrimFxPos[i * 2];
         aPos[1] = GrimFxPos[i * 2 + 1];
-        ((PGrimBarAura *)m_unk20)->SetParticlePos(i, aPos);
+        ((PGrimBarAura *)mpFx)->SetParticlePos(i, aPos);
     }
-    ((PParticleManager *)(gGfxEng + 0x154F00))->Add(m_unk20);
+    ((PParticleManager *)(gGfxEng + 0x154F00))->Add(mpFx);
     s1 = flag ? m_unkC : -1;
     for (int i = 0; i < 40; i++) {
         void *elem = (i < arr->m_unk0) ? arr->m_unk8[i] : 0;
         if (elem != 0) {
             *(int *)((char *)elem + 0xC) = (i < m_unkC) ? 1 : 0;
         }
-        ((PGrimBarAura *)m_unk20)->EnableParticle(i, i < s1);
+        ((PGrimBarAura *)mpFx)->EnableParticle(i, i < s1);
     }
     UpdateCover();
 }
 
 // FUNCTION: 0x140180 Delete__7HudGrimFv
 void HudGrim::Delete() {
-    PParticleSystem *temp_a1 = m_unk20;
+    PParticleSystem *temp_a1 = mpFx;
     if (temp_a1 != 0) {
         ((PParticleManager *)(gGfxEng + 0x154F00))->Remove(temp_a1);
-        m_unk20 = 0;
+        mpFx = 0;
     }
 }
 
@@ -603,7 +603,7 @@ void HudGrim::Init(PMeshNode *meshNode, HudData *hud) {
     for (int i = 0, off = 0; i < 3; i++, off += 4) {
         *(void **)((char *)this + off + 0x14) = ((PMNode *)meshNode)->Find(*(unsigned int *)((char *)GrimCover + off));
     }
-    m_unk20 = 0;
+    mpFx = 0;
 }
 
 // FUNCTION: 0x140270 Update__8HudSuperFi
@@ -1182,7 +1182,7 @@ void HudCombo::Update(int arg0) {
 // DRAFT: 0x00141960 UpdateStatus__8HudComboFb
 // note: 54 words differ; original hoists the state constant 2 to entry, loads the mpPlayerData pointer and adds 4 before the index, and compares 2,1,3,0; ours folds +4 into lh offset. Tried: case orders 2,3,1,0 (69) and 2,1,3,0 (64); short-indexed global load (56); case blocks in source order 1,3,2,0 (64); if-chain testing 1,3,2,0 (61); +4 folded after index (54, asm identical). Entry constant in the original is 1 in a2, not 2.
 void HudCombo::UpdateStatus(bool flag) {
-    m_unkC = *(short *)((char *)GameHud::mpPlayerData + 4 + (m_unkE * 4));
+    miValue = *(short *)((char *)GameHud::mpPlayerData + 4 + (m_unkE * 4));
     switch (m_unkF) {
     case 0:
         m_unkF = 1;
@@ -1221,7 +1221,7 @@ void HudCombo::ComboFinish() {
     if (temp_a1 != 0) {
         *(int *)((char *)temp_a1 + 0x2C) = 0x3F800000;
     }
-    void *temp_a0 = m_unk38;
+    void *temp_a0 = mpNumberBase;
     if (temp_a0 != 0) {
         *(int *)((char *)temp_a0 + 0x2C) = 0x3F800000;
     }
@@ -1231,23 +1231,23 @@ void HudCombo::ComboFinish() {
 // note: 9 words (was 11): local char *pd for mpPlayerData before the do-loop helped; still a nop/lw order at the loop head and a1/a3 swapped in the last loop. Tried: hoisted value, for/do/while forms, reversed compare, int[2] indexing, decl orders, pd earlier (52), arr in loop (33), el decl placement (9).
 void HudCombo::ComboNumber() {
     if (m_unk3C != 0) {
-        ((PArray *)((char *)m_unk38 + 0x14))->Remove(m_unk3C);
+        ((PArray *)((char *)mpNumberBase + 0x14))->Remove(m_unk3C);
         delete ((PMNode *)m_unk3C);
         m_unk3C = 0;
     }
     if (m_unk40 != 0) {
-        ((PArray *)((char *)m_unk38 + 0x14))->Remove(m_unk40);
+        ((PArray *)((char *)mpNumberBase + 0x14))->Remove(m_unk40);
         delete ((PMNode *)m_unk40);
         m_unk40 = 0;
     }
-    ((PVirtObj *)m_unk38)->Slot05(0);
+    ((PVirtObj *)mpNumberBase)->Slot05(0);
     float vec[4];
     vec[0] = m_unk50;
     vec[1] = m_unk54;
     vec[2] = 0.0f;
     vec[3] = 1.0f;
-    ((m_unkC < 100) ? (void)0 : CdsAssert("Interface.cpp", 0x7B1, "miValue < 100"));
-    int v = m_unkC;
+    ((miValue < 100) ? (void)0 : CdsAssert("Interface.cpp", 0x7B1, "miValue < 100"));
+    int v = miValue;
     for (int i = 0; i < 2; i++) {
         int digit = v % 10;
         if (digit != 0 || i == 0) {
@@ -1270,13 +1270,13 @@ void HudCombo::ComboNumber() {
             *(u_long128 *)((char *)pNew + 0x80) = *(u_long128 *)vec;
             *(unsigned char *)((char *)pNew + 0x3E) |= 8;
             vec[0] -= fWidth;
-            ((PArray *)((char *)m_unk38 + 0x14))->Add(pNew);
+            ((PArray *)((char *)mpNumberBase + 0x14))->Add(pNew);
             *(PMNode **)((char *)this + 0x3C + i * 4) = pNew;
         }
         v = v / 10;
     }
     *(int *)((char *)m_unk48 + 0x2C) = 0x3E99999A;
-    *(int *)((char *)m_unk38 + 0x2C) = 0x3E99999A;
+    *(int *)((char *)mpNumberBase + 0x2C) = 0x3E99999A;
     PMNode *el;
     int count = 0;
     char *pd = (char *)GameHud::mpPlayerData;
@@ -1310,7 +1310,7 @@ void HudCombo::Reset() {
 void HudCombo::Delete() {
     m_unk4 = 0;
     m_unk48 = 0;
-    m_unk38 = 0;
+    mpNumberBase = 0;
 }
 
 // DRAFT: 0x141DF0 InitCombo__8HudComboFP9PMeshNodeP7HudDataP6PMNode
@@ -1326,18 +1326,18 @@ void HudCombo::InitCombo(PMeshNode *arg0, HudData *arg1, PMNode *arg2) {
     ((PMNode *)m_unk48)->SetAllFrustrumTest((eBoxIntersect)0);
     *(int *)((char *)m_unk48 + 0xC) = 1;
     m_unk4C = Find__6PMNodeFUi((PMNode *)arg0, 0x2BE31146U);
-    PMNode *temp_v0 = Find__6PMNodeFUi((PMNode *)arg0, 0x4F83EE74U);
-    if (temp_v0 == 0) {
+    PMNode *pNumber = Find__6PMNodeFUi((PMNode *)arg0, 0x4F83EE74U);
+    if (pNumber == 0) {
         CdsAssert("Interface.cpp", 0x781, "pNumber");
     }
     for (int i = 0; i < 10; i++) {
-        ((void **)((char *)this + 0x10))[i] = Find__6PMNodeFUi(temp_v0, ComboNumber_1169[i]);
+        ((void **)((char *)this + 0x10))[i] = Find__6PMNodeFUi(pNumber, ComboNumber_1169[i]);
     }
     void *temp_v1 = ((void **)((char *)this + 0x10))[0];
     m_unk50 = *(float *)((char *)temp_v1 + 0x80);
     m_unk54 = *(float *)((char *)temp_v1 + 0x84);
-    ((PArray *)((char *)Find__6PMNodeFUi(m_unk4, 0xF796F8CBU) + 0x14))->Remove(temp_v0);
-    ((PArray *)((char *)arg2 + 0x14))->Add(temp_v0);
+    ((PArray *)((char *)Find__6PMNodeFUi(m_unk4, 0xF796F8CBU) + 0x14))->Remove(pNumber);
+    ((PArray *)((char *)arg2 + 0x14))->Add(pNumber);
     void *node = __nw__FUi(0x100);
     if (node != 0) {
         *(unsigned char **)node = __vt__9PResource;
@@ -1348,12 +1348,12 @@ void HudCombo::InitCombo(PMeshNode *arg0, HudData *arg1, PMNode *arg2) {
         __ct__6PArrayFv((char *)node + 0xD8);
         InitMembers__6PMNodeFv((PMNode *)node);
     }
-    m_unk38 = node;
-    if (m_unk38 == 0) {
+    mpNumberBase = node;
+    if (mpNumberBase == 0) {
         CdsAssert("Interface.cpp", 0x78B, "mpNumberBase");
     }
-    CopyMNode__6PMNodeFR6PMNodeb((PMNode *)m_unk38, temp_v0, false);
-    ((PArray *)((char *)m_unk4 + 0x14))->Add(m_unk38);
+    CopyMNode__6PMNodeFR6PMNodeb((PMNode *)mpNumberBase, pNumber, false);
+    ((PArray *)((char *)m_unk4 + 0x14))->Add(mpNumberBase);
 }
 
 // DRAFT: 0x142010 Update__7GameHudFi
@@ -1363,7 +1363,7 @@ void GameHud::Update(int arg0) {
     case 1:
         if (((*(signed char *)((char *)m_unk4 + 0x3F)) & 7) & 4) {
             int table = *(int *)((char *)GameHud::mpPlayerData + 4 + (m_unkE * 4));
-            int d = table - m_unkC;
+            int d = table - miValue;
             if (d != 0) {
                 int snd = -1;
                 short step;
@@ -1373,14 +1373,14 @@ void GameHud::Update(int arg0) {
                     step = 1;
                 }
                 if (d > 0) {
-                    m_unkC += step;
+                    miValue += step;
                     if (m_unkE == 9) {
                         snd = 0xC;
                     } else if (m_unkE == 3 && d >= 2) {
                         snd = 0xD3;
                     }
                 } else {
-                    m_unkC -= step;
+                    miValue -= step;
                     if (m_unkE == 3) {
                         snd = 0x39;
                     }
@@ -1426,10 +1426,10 @@ void GameHud::SetNumber() {
     float *pPos = (float *)(pRoot + 0xB0);
     vec[0] += pPos[0];
     vec[1] += pPos[1];
-    if (m_unkC >= 0x2710) {
+    if (miValue >= 0x2710) {
         CdsAssert("Interface.cpp", 0x717, "miValue < 10000");
     }
-    int cur = m_unkC;
+    int cur = miValue;
     bool first = false;
     int div = 1000;
     do {
@@ -1518,8 +1518,8 @@ void GameHud::Reset() {
     if (idx >= 0) {
         char *base = (char *)GameHud::mpPlayerData;
         int off = (idx & 0xFF) << 2;
-        m_unkC = *(short *)(base + 4 + off);
-        if (m_unkC == 0) {
+        miValue = *(short *)(base + 4 + off);
+        if (miValue == 0) {
             *(int *)((char *)m_unk4 + 0xC) = 0;
             m_unkF = 0;
             return;
@@ -1538,7 +1538,7 @@ void HudInventory::DisplayInfo(int arg0) {
     pFont->RemoveText((unsigned short)8);
     int lt = arg0 < 0x18;
     if (arg0 < 0) {
-        *(int *)((char *)m_unk38 + 0xC) = 0;
+        *(int *)((char *)mpCursor + 0xC) = 0;
         return;
     }
     if (!lt) {
@@ -1658,11 +1658,11 @@ void HudInventory::InfoScreen() {
     case 0:
         m_unk3C = 1;
         bDirty = true;
-        m_unk38->m_unkC = 1;
+        mpCursor->m_unkC = 1;
         break;
     case 1:
         if (nPress & 0x1001) {
-            m_unk38->m_unkC = 0;
+            mpCursor->m_unkC = 0;
             DisplayInfo(-1);
             ((PVirtObjBool *)this)->Slot05(true);
             ((FontManager *)((char *)&gInterface + 0x80))->RemoveText((unsigned short)0x15);
@@ -1722,14 +1722,14 @@ void HudInventory::InfoScreen() {
     }
 
     if (bDirty) {
-        m_unk38->m_unk80 = *(float *)(CursorPos + m_unk40 * 8);
-        m_unk38->m_unk84 = *(float *)(CursorPos + m_unk40 * 8 + 4);
-        m_unk38->m_unk3E |= 8;
+        mpCursor->m_unk80 = *(float *)(CursorPos + m_unk40 * 8);
+        mpCursor->m_unk84 = *(float *)(CursorPos + m_unk40 * 8 + 4);
+        mpCursor->m_unk3E |= 8;
         m_unk11 = 0x10;
         DisplayInfo(m_unk40);
         gSound.PlaySoundUbiquitous(0x3D);
     }
-    m_unk38->Slot04(0.0f, 1.0f, 0, 0, false);
+    mpCursor->Slot04(0.0f, 1.0f, 0, 0, false);
 }
 
 // DRAFT: 0x00142DD0 Update__12HudInventoryFi
@@ -2020,11 +2020,11 @@ void HudInventory::Init(PMeshNode *arg0, HudData *arg1) {
         float *pBox = (float *)(BoxSize + *(signed char *)((char *)&gInterface + 0x93) * 0xC);
         m_unk34->ScaleSet(pBox[0], 1.0f, 1.0f, 1.0f);
     }
-    m_unk38 = ((PMNode *)arg0)->Find(0x2C87C156);
-    if (m_unk38 == 0) {
+    mpCursor = ((PMNode *)arg0)->Find(0x2C87C156);
+    if (mpCursor == 0) {
         CdsAssert("Interface.cpp", 0x4DB, "mpCursor");
     }
-    m_unk38->m_unkC = 0;
+    mpCursor->m_unkC = 0;
 }
 
 // FUNCTION: 0x143770 __ct__12HudInventoryFv
@@ -2069,7 +2069,7 @@ int HudHint::HintScreen() {
         if (gInterface.m_unk425 == 0) {
             m_unk0 = 2;
         }
-        m_unkB4->Slot04(0.0f, 1.0f, 0, 0, false);
+        mpBG->Slot04(0.0f, 1.0f, 0, 0, false);
         return 0;
     case 2:
         s0 = gPad.ReadPush() & 0xFFFF;
@@ -2106,7 +2106,7 @@ int HudHint::HintScreen() {
             }
             WriteHint();
         }
-        m_unkB4->Slot04(0.0f, 1.0f, 0, 0, false);
+        mpBG->Slot04(0.0f, 1.0f, 0, 0, false);
         return 0;
     case 3:
         if (gInterface.m_unk425 == 0) {
@@ -2119,7 +2119,7 @@ int HudHint::HintScreen() {
             fm->RemoveText((unsigned short)0x14);
             EnableAllText__11FontManagerFb(fm, true);
         }
-        m_unkB4->Slot04(0.0f, 1.0f, 0, 0, false);
+        mpBG->Slot04(0.0f, 1.0f, 0, 0, false);
         return 0;
     case 4:
         if (gInterface.m_unk425 == 0) {
@@ -2144,7 +2144,7 @@ void HudHint::EnableBG(bool arg0) {
     int nIndex;
 
     fValue = arg0 ? 1.0f : 0.0f;
-    pBase = gInterface.m_unk1C4;
+    pBase = gInterface.mpInterface;
     pWalk = (PArray *)((char *)pBase + 0x14);
     pWalk->m_unk4 = 0;
     pNode = (pWalk->m_unk0 != 0) ? (PMNode *)pWalk->m_unk8[0] : 0;
@@ -2166,7 +2166,7 @@ itest:
                 }
                 break;
             case 0xFBD2D937:
-                { void *pB = m_unkB4; *(int *)((char *)pB + 0xC) = arg0 ? 0 : 1; }
+                { void *pB = mpBG; *(int *)((char *)pB + 0xC) = arg0 ? 0 : 1; }
                 break;
             default:
                 *(float *)((char *)pNode + 0x2C) = fValue;
@@ -2276,11 +2276,11 @@ void HudHint::Init(unsigned int arg0) {
 
 // FUNCTION: 0x1441F0 InitNode__7HudHintFP9PMeshNode
 void HudHint::InitNode(PMeshNode *node) {
-    m_unkB4 = ((PMNode *)node)->Find(0xFBD2D937U);
-    if (m_unkB4 == 0) {
+    mpBG = ((PMNode *)node)->Find(0xFBD2D937U);
+    if (mpBG == 0) {
         CdsAssert("Interface.cpp", 0x3A0, "mpBG");
     }
-    m_unkB4->m_unkC = 0;
+    mpBG->m_unkC = 0;
     float *pBox = (float *)(BoxSize + *(signed char *)((char *)&gInterface + 0x93) * 0xC);
     PMNode *pNode = ((PMNode *)node)->Find(0x4FEFC567U);
     if (pNode != 0) {
@@ -2341,48 +2341,48 @@ void Interface::InitHud() {
     int i;
     char *table;
 
-    ((m_unk1C4 != 0) ? (void)0 : CdsAssert("Interface.cpp", 0x35B, "mpInterface"));
+    ((mpInterface != 0) ? (void)0 : CdsAssert("Interface.cpp", 0x35B, "mpInterface"));
     ((GameHud::mpPlayerData != 0) ? (void)0 : CdsAssert("Interface.cpp", 0x35C, "GameHud::mpPlayerData"));
-    if (((PMNode *)m_unk1C4)->m_unk8 != 0xCF9EDC06) {
-        pNode = (((PMNode *)m_unk1C4)->m_unk14 < 2) ? 0 : ((PMNode *)m_unk1C4)->m_unk1C[1];
+    if (((PMNode *)mpInterface)->m_unk8 != 0xCF9EDC06) {
+        pNode = (((PMNode *)mpInterface)->m_unk14 < 2) ? 0 : ((PMNode *)mpInterface)->m_unk1C[1];
         pNew = pNode->Find(0xCF9EDC06);
         if (pNew) {
             ((PArray *)((char *)pNode + 0x14))->Remove(pNew);
         }
-        delete ((PMNode *)m_unk1C4);
-        m_unk1C4 = pNew;
-        ((PMNode *)m_unk1C4)->SetAllFrustrumTest((eBoxIntersect)1);
-        m_unk1C8 = ((PMNode *)m_unk1C4)->Find(0xE7811976);
+        delete ((PMNode *)mpInterface);
+        mpInterface = pNew;
+        ((PMNode *)mpInterface)->SetAllFrustrumTest((eBoxIntersect)1);
+        m_unk1C8 = ((PMNode *)mpInterface)->Find(0xE7811976);
         if (m_unk1C8) {
             for (i = 0; i < 10; i++) {
                 mpNumbers__7GameHud[i] = ((PMNode *)m_unk1C8)->Find(Numbers[i]);
             }
-            ((PArray *)((char *)m_unk1C4 + 0x14))->Remove(m_unk1C8);
+            ((PArray *)((char *)mpInterface + 0x14))->Remove(m_unk1C8);
         }
         table = (char *)HudTable;
-        ((HudInit *)((char *)this + 0x1CC))->Slot2(m_unk1C4, table);
+        ((HudInit *)((char *)this + 0x1CC))->Slot2(mpInterface, table);
         table += 8;
-        ((HudInit *)((char *)this + 0x1DC))->Slot2(m_unk1C4, table);
+        ((HudInit *)((char *)this + 0x1DC))->Slot2(mpInterface, table);
         table += 8;
-        ((HudInit *)((char *)this + 0x1EC))->Slot2(m_unk1C4, table);
+        ((HudInit *)((char *)this + 0x1EC))->Slot2(mpInterface, table);
         table += 8;
-        ((HudInit *)((char *)this + 0x1FC))->Slot2(m_unk1C4, table);
+        ((HudInit *)((char *)this + 0x1FC))->Slot2(mpInterface, table);
         table += 8;
-        ((HudInit *)((char *)this + 0x20C))->Slot2(m_unk1C4, table);
+        ((HudInit *)((char *)this + 0x20C))->Slot2(mpInterface, table);
         table += 8;
-        ((HudInit *)((char *)this + 0x21C))->Slot2(m_unk1C4, table);
+        ((HudInit *)((char *)this + 0x21C))->Slot2(mpInterface, table);
         table += 8;
-        ((HudInit *)((char *)this + 0x22C))->Slot2(m_unk1C4, table);
+        ((HudInit *)((char *)this + 0x22C))->Slot2(mpInterface, table);
         table += 8;
-        ((HudInit *)((char *)this + 0x250))->Slot2(m_unk1C4, table);
+        ((HudInit *)((char *)this + 0x250))->Slot2(mpInterface, table);
         table += 8;
-        ((HudInit *)((char *)this + 0x270))->Slot2(m_unk1C4, table);
+        ((HudInit *)((char *)this + 0x270))->Slot2(mpInterface, table);
         table += 8;
-        ((HudCombo *)((char *)this + 0x290))->InitCombo((PMeshNode *)m_unk1C4, (HudData *)table, (PMNode *)m_unk1C8);
+        ((HudCombo *)((char *)this + 0x290))->InitCombo((PMeshNode *)mpInterface, (HudData *)table, (PMNode *)m_unk1C8);
         table += 8;
-        ((HudInit *)((char *)this + 0x2E8))->Slot2(m_unk1C4, table);
-        ((HudHint *)((char *)this + 0x32C))->InitNode((PMeshNode *)m_unk1C4);
-        ((PMNode *)m_unk1C4)->Slot04(0.0f, 0.0f, 0, 0, false);
+        ((HudInit *)((char *)this + 0x2E8))->Slot2(mpInterface, table);
+        ((HudHint *)((char *)this + 0x32C))->InitNode((PMeshNode *)mpInterface);
+        ((PMNode *)mpInterface)->Slot04(0.0f, 0.0f, 0, 0, false);
     }
     ResetGameHud();
 }
@@ -2593,10 +2593,10 @@ void Interface::DeleteMeshLayer() {
 
 // FUNCTION: 0x00144E20 Destroy__9InterfaceFv
 void Interface::Destroy() {
-    if (m_unk1C4 != 0) {
-        ((PMNode *)m_unk1C4)->ProcessFxTriggers(-1.0f, 0, true, false);
-        delete (PMNode *)m_unk1C4;
-        m_unk1C4 = 0;
+    if (mpInterface != 0) {
+        ((PMNode *)mpInterface)->ProcessFxTriggers(-1.0f, 0, true, false);
+        delete (PMNode *)mpInterface;
+        mpInterface = 0;
         ((PVirtObj *)((char *)this + 0x22C))->Slot01();
         ((PVirtObj *)((char *)this + 0x290))->Slot01();
         ((PTextureManager *)((char *)gGfxEng + 0x154C90))->UnloadDynamicTextures((eTextureGroup)0x6A);
@@ -2615,16 +2615,16 @@ void Interface::Destroy() {
 }
 
 // FUNCTION: 0x00144F10 Load__9InterfaceFPCc
-PMNode *Interface::Load(const char *arg0) {
+PMNode *Interface::Load(const char *pName) {
     m_unk1C0 |= 4;
     *(short *)((char *)this + 0x414) = 0;
     *(short *)((char *)this + 0x416) = 0;
-    if (strcasecmp(arg0, mName) == 0) {
-        return (PMNode *)m_unk1C4;
+    if (strcasecmp(pName, mName) == 0) {
+        return (PMNode *)mpInterface;
     }
-    if (m_unk1C4 != 0) {
-        delete (PDeletable *)m_unk1C4;
-        m_unk1C4 = 0;
+    if (mpInterface != 0) {
+        delete (PDeletable *)mpInterface;
+        mpInterface = 0;
         ((PVirtObj *)((char *)this + 0x2E8))->Slot01();
         ((PVirtObj *)((char *)this + 0x22C))->Slot01();
         ((PVirtObj *)((char *)this + 0x290))->Slot01();
@@ -2634,22 +2634,22 @@ PMNode *Interface::Load(const char *arg0) {
         delete (PDeletable *)m_unk1C8;
         m_unk1C8 = 0;
     }
-    if (strlen(arg0) >= 0x20U) {
+    if (strlen(pName) >= 0x20U) {
         CdsAssert("Interface.cpp", 0x1AD, "strlen(pName) < sizeof(mName)");
     }
-    strcpy(mName, arg0);
+    strcpy(mName, pName);
     SoundGainEEControl();
-    m_unk1C4 = Load__6PWorldFPCcb13eTextureGroup(gEng, arg0, false, (eTextureGroup)0x6A);
-    if (m_unk1C4 == 0) {
-        printf("%s Load Error\n", arg0);
+    mpInterface = Load__6PWorldFPCcb13eTextureGroup(gEng, pName, false, (eTextureGroup)0x6A);
+    if (mpInterface == 0) {
+        printf("%s Load Error\n", pName);
         CdsAssert("Interface.cpp", 0x1B4, "0");
     }
-    RemoveNullAnimation__6PMNodeFv((PMNode *)m_unk1C4);
-    ((PMNode *)m_unk1C4)->SetAllFrustrumTest((eBoxIntersect)1);
+    RemoveNullAnimation__6PMNodeFv((PMNode *)mpInterface);
+    ((PMNode *)mpInterface)->SetAllFrustrumTest((eBoxIntersect)1);
     scePcStart(0x8008003E, 0, 0);
     scePcStop();
     *(float *)(gEng + 0x1E8) = 1.0f;
-    return (PMNode *)m_unk1C4;
+    return (PMNode *)mpInterface;
 }
 
 // FUNCTION: 0x001450D0 ProcessScreenFade__9InterfaceFv
@@ -2698,12 +2698,12 @@ void Interface::DisplayFadeRectangle() {
 }
 
 // FUNCTION: 0x1452A0 FadeScreen__9InterfaceFffbQ29Interface10eFadeColor
-void Interface::FadeScreen(float arg0, float arg1, bool arg2, eFadeColor arg3) {
+void Interface::FadeScreen(float arg0, float arg1, bool arg2, eFadeColor eColor) {
     float var_f20 = arg1;
-    if ((int)arg3 >= 2) {
+    if ((int)eColor >= 2) {
         CdsAssert("Interface.cpp", 0x14E, "eColor < FADE_COLOR_MAX");
     }
-    m_unk426 = (signed char)arg3;
+    m_unk426 = (signed char)eColor;
     m_unk424 = arg2;
     float zero = 0.0f;
     if (!(var_f20 == zero)) {
@@ -2793,9 +2793,9 @@ int Interface::Render(int arg0) {
         if (m_unk1C0 & 0x10) {
             ((HudHint *)((char *)this + 0x32C))->HintScreen();
         }
-        flag = (m_unk1C4 != 0) && ((m_unk1C0 & 6) != 0) && (diff <= 0);
+        flag = (mpInterface != 0) && ((m_unk1C0 & 6) != 0) && (diff <= 0);
         if (flag) {
-            ret += ((PIntRenderNode *)m_unk1C4)->Render(0, 0x80, 0);
+            ret += ((PIntRenderNode *)mpInterface)->Render(0, 0x80, 0);
         }
         if (m_unk1C0 & 8) {
             m_unk408 = 0;
@@ -3037,7 +3037,7 @@ extern "C" Interface *__ct__9InterfaceFv(Interface *volatile pThis)
     }
     __ct__12HudInventoryFv((char *)pThis + 0x2E8);
     __ct__6PArrayFv((char *)pThis + 0x404);
-    pThis->m_unk1C4 = 0;
+    pThis->mpInterface = 0;
     pThis->m_unk1C8 = 0;
     *(int *)((char *)pThis + 0x428) = 0;
     pThis->m_unk1B8 = 0;
