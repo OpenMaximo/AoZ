@@ -1,9 +1,10 @@
 // FLAGS: -str readonly
 #include "PMat4.h"
 #include "Debug.h"
+#include "FastMath.h"
 extern "C" void sceVu0ApplyMatrix(float *pDst, float (*pMat)[4], float *pSrc);
 
-// TODO(header): foreign declarations
+// SDK/libc and data symbol declarations (no owning header)
 extern "C" void sceVu0UnitMatrix(float *pMatrix);
 extern "C" void sceVu0InversMatrix(float (*)[4], float (*)[4]);
 extern "C" void sceVu0MulMatrix(float (*)[4], float (*)[4], float (*)[4]);
@@ -12,10 +13,6 @@ extern "C" void sceVu0CopyMatrix(float (*)[4], float (*)[4]);
 extern int SCREEN_WIDTH;
 extern int SCREEN_HEIGHT;
 extern "C" float tanf(float x);
-float Round180(float arg0);
-void FastMath_MatRotateZ(float (*arg0)[4], float (*arg1)[4], float arg2);
-void FastMath_MatRotateY(float (*arg0)[4], float (*arg1)[4], float arg2);
-void FastMath_MatRotateX(float (*arg0)[4], float (*arg1)[4], float arg2);
 
 // FUNCTION: 0x00130690 MakeProjectionMatrix__5PMat4FPA4_fffiiii
 void PMat4::MakeProjectionMatrix(float (*arg0)[4], float arg1, float arg2, int arg3, int arg4, int arg5, int arg6) {

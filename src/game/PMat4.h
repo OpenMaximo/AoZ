@@ -3,6 +3,8 @@
 
 #include "types.h"
 
+float Round180(float arg0);
+
 class PMat4 {
 public:
     void MakeViewMatrix(float *pEye, float *pAt, float *pUp);

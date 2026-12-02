@@ -8,6 +8,9 @@ struct tagVuMatrixBox;
 float FastMath_Fabs(float f);
 float FastMath_Sin180(float fAngle);
 void FastMath_RotateMatrix(float (*pOut)[4][4], float (*pIn)[4][4], float (*pAxis)[4], float (*pMat)[4][4]);
+void FastMath_MatRotateX(float (*pOut)[4], float (*pIn)[4], float fAngle);
+void FastMath_MatRotateY(float (*pOut)[4], float (*pIn)[4], float fAngle);
+void FastMath_MatRotateZ(float (*pOut)[4], float (*pIn)[4], float fAngle);
 void InversMatrix(float (*pOut)[4][4], float (*pIn)[4][4]);
 void FastMath_PointInMatrixBox(tagVuMatrixBox *pBoxTable, int nBoxes, float *pPoint, int *piResultTable);
 
