@@ -60,9 +60,6 @@ extern "C" int sceGsGetIMR(void);
 extern "C" int sceGsPutIMR(int nVal);
 
 extern "C" volatile unsigned int *gDnCHCR[10];
-struct b {
-    int m_unk0;
-};
 
 // FUNCTION: 0x0017D440 DmaWaitForCompletion__Fib
 void DmaWaitForCompletion(int nChannel, bool bFlag) {
@@ -88,7 +85,7 @@ void DmaWaitForCompletion(int nChannel, bool bFlag) {
 }
 
 // FUNCTION: 0x0017D5D0 DmaVu0Microcode__FP1b
-void DmaVu0Microcode(b *pCode) {
+void DmaVu0Microcode(u_long128 *pCode, bool bFlag) {
     GsDmaTag tag[2];
     tag[0].m_unk0 = ((unsigned long long)(unsigned int)pCode << 32) | 0x50000000ULL;
     tag[0].m_unk8 = 0;
