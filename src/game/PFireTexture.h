@@ -27,7 +27,7 @@ public:
     char m_unk10[0x560];           // 0x10 embedded PParticleTexture
     float m_unk570[4][4];          // 0x570 matrix set to identity by the constructor
     float m_unk5B0[4][4];          // 0x5B0 matrix set to identity by the constructor
-    PFireTextureHandle *m_unk5F0;  // 0x5F0
+    PFireTextureHandle *mpFireFx;  // 0x5F0
 };
 
 #endif

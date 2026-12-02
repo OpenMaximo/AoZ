@@ -30,9 +30,9 @@ public:
 // FUNCTION: 0x001EF270 Reset__12PFireTextureFv
 void PFireTexture::Reset()
 {
-    if (m_unk5F0 != 0) {
-        delete m_unk5F0;
-        m_unk5F0 = 0;
+    if (mpFireFx != 0) {
+        delete mpFireFx;
+        mpFireFx = 0;
     }
     m_unk0 = 0;
     Reset__16PParticleTextureFv(m_unk10);
@@ -41,7 +41,7 @@ void PFireTexture::Reset()
 // FUNCTION: 0x001EF2D0 Update__12PFireTextureFv
 void PFireTexture::Update()
 {
-    if (!m_unk0 || !m_unk5F0) {
+    if (!m_unk0 || !mpFireFx) {
         return;
     }
     Update__16PParticleTextureFf(m_unk10, 1.0f);
@@ -78,12 +78,12 @@ int PFireTexture::Init(int nIndex)
     m_unk0 = nIndex;
     if (m_unk0 != 0) {
         PParticleManager *pMgr = (PParticleManager *)(gGfxEng + 0x154F00);
-        m_unk5F0 = (PFireTextureHandle *)pMgr->Create(0x83000144U, 0.0f, -4.0f, 0.0f, 0, false);
-        if (m_unk5F0 == 0) {
+        mpFireFx = (PFireTextureHandle *)pMgr->Create(0x83000144U, 0.0f, -4.0f, 0.0f, 0, false);
+        if (mpFireFx == 0) {
             CdsAssert("PFireTexture.cpp", 0x1F, "mpFireFx");
         }
-        ((PParticleSystemVirtuals *)m_unk5F0)->Start();
-        ((PParticleTexture *)m_unk10)->Init(m_unk0, (PParticleSystem *)m_unk5F0, 0, false);
+        ((PParticleSystemVirtuals *)mpFireFx)->Start();
+        ((PParticleTexture *)m_unk10)->Init(m_unk0, (PParticleSystem *)mpFireFx, 0, false);
     }
     return 1;
 }
@@ -103,6 +103,6 @@ extern "C" PFireTexture *__ct__12PFireTextureFv(PFireTexture *volatile pThis)
     sceVu0UnitMatrix(pThis->m_unk570);
     sceVu0UnitMatrix(pThis->m_unk5B0);
     pThis->m_unk0 = 0;
-    pThis->m_unk5F0 = 0;
+    pThis->mpFireFx = 0;
     return pThis;
 }
