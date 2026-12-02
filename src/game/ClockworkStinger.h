@@ -2,12 +2,15 @@
 #define CLOCKWORKSTINGER_H
 
 #include "types.h"
+#include "EntityBaseClass.h"
 
 class PMNode;
-class EntityBaseClass;
 
-class ClockworkStinger {
+// EntityBaseClass occupies 0x000..0x18F; ClockworkStinger adds its fields from 0x190 on.
+class ClockworkStinger : public EntityBaseClass {
 public:
+    ClockworkStinger();
+    virtual ~ClockworkStinger();
     void SetRiseAndAttack(float (*arg0)[4], float arg1, float arg2);
     void SetSpawnedFromEntity(float *arg0, float *arg1, int arg2);
     void SetDefaultVars();
@@ -30,34 +33,6 @@ public:
     int GetWokenVarPos();
     void SetInnocentInstanceID(unsigned int);
 
-    char _pad000[4];
-    unsigned int m_unk4;            // 0x004 timer argument for CreateTimer
-    char _pad008[0x20 - 0x08];
-    int m_unk20;                    // 0x020 state
-    char _pad024[0x38 - 0x24];
-    void *m_unk38;                  // 0x038 sequence owner, GetSequenceState chain
-    PMNode *m_unk3C;                // 0x03C animation node
-    char _pad040[0xD4 - 0x40];
-    void *m_unkD4;                  // 0x0D4 Shadow pointer (type approximated)
-    char _padD8[0xE9 - 0xD8];
-    unsigned char m_unkE9;          // 0x0E9 read in the Execute prologue
-    char _padEA[0xF4 - 0xEA];
-    int m_unkF4;                    // 0x0F4 flag tested in OnHitEvent
-    char _padF8[0x103 - 0xF8];
-    unsigned char m_unk103;         // 0x103 ctor default 0x10
-    int m_unk104;                   // 0x104 ctor default 2.0f
-    int m_unk108;                   // 0x108 ctor default 1.5f
-    int m_unk10C;
-    char _pad110[0x140 - 0x110];
-    unsigned int *m_unk140;         // 0x140 current sequence
-    char _pad144[0x15C - 0x144];
-    short m_unk15C;
-    short m_unk15E;
-    unsigned char m_unk160;
-    char _pad161[0x166 - 0x161];
-    unsigned char m_unk166;         // 0x166 ctor default 1
-    char _pad167[0x18C - 0x167];
-    float m_unk18C;
     u_long128 m_unk190;
     float m_unk1A0[4];
 
