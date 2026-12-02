@@ -3,17 +3,16 @@
 #include "PWaterTexture.h"
 #include "PDisplayList.h"
 #include "PArray.h"
+#include "Debug.h"
+#include "FastMath.h"
+#include "PTextureManager.h"
+#include "GsUtils.h"
 
 // TODO(header): foreign declarations
-extern "C" void __dl__FPv(void *pMem);
+extern "C" void __dl__FPv(void *pMem); // why: delete pThis inside the dtor itself changes bytes
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-float FastMath_IntCos180(int nAngle);
-float FastMath_IntSin180(int nAngle);
-void CdsAssert(char *pFile, int nLine, char *pExpr);
 extern char gGfxEng[1504384];
-extern "C" void *GetTexEnv__15PTextureManagerFi(void *pThis, int nHandle);
-extern "C" unsigned int GsGetTexByteAddr__FP23tagGsTextureEnvironment(void *pEnv);
 
 // DRAFT: 0x001EE330 InitWobbleStrip__13PWaterTextureFP14tagWobbleStripcssssfbff
 // note: DIFF 69; prologue, CdsAssert and string addressing match; loop setup register assignment differs (dsll32/dsra32 sign extension and sll 4 ordering); -str readonly needed.
@@ -84,20 +83,20 @@ void PWaterTexture::InitWobblePacket(tagGsWobbleCopy *pPacket, tagGsWobbleCopySt
     if (nIdx == 0) {
         nIdx = hSourceTexture;
     }
-    apSourceTexEnv = (char *)GetTexEnv__15PTextureManagerFi(gGfxEng + 0x154C90, nIdx);
+    apSourceTexEnv = (char *)((PTextureManager *)(gGfxEng + 0x154C90))->GetTexEnv(nIdx);
     nIdx = *(int *)(gGfxEng + 0x16D408);
     if (nIdx == 0) {
         nIdx = hTargetTexture;
     }
-    apTargetTexEnv = (char *)GetTexEnv__15PTextureManagerFi(gGfxEng + 0x154C90, nIdx);
+    apTargetTexEnv = (char *)((PTextureManager *)(gGfxEng + 0x154C90))->GetTexEnv(nIdx);
     if (apSourceTexEnv == 0) {
         CdsAssert("PWaterTexture.cpp", 0x15A, "apSourceTexEnv");
     }
     if (apTargetTexEnv == 0) {
         CdsAssert("PWaterTexture.cpp", 0x15B, "apTargetTexEnv");
     }
-    GsGetTexByteAddr__FP23tagGsTextureEnvironment(apSourceTexEnv);
-    nAddr = (int)GsGetTexByteAddr__FP23tagGsTextureEnvironment(apTargetTexEnv);
+    GsGetTexByteAddr((tagGsTextureEnvironment *)apSourceTexEnv);
+    nAddr = (int)GsGetTexByteAddr((tagGsTextureEnvironment *)apTargetTexEnv);
     nBlk = nAddr / 0x2000;
     nW0 = 1 << (int)((WB_U64(apTargetTexEnv, 0x30) << 0x1E) >> 0x3C);
     nH0 = 1 << (int)(((unsigned long long)((long long)(signed char)apTargetTexEnv[0x33] << 0x3A)) >> 0x3C);
