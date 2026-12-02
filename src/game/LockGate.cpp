@@ -73,7 +73,7 @@ void LockGate::Execute() {
         break;
     }
     case 1:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence((unsigned int *)GATE_WORD(4));
             WriteApparitionData(1, -3, 0);
         } else if (m_unk1B8 == 0) {
@@ -116,7 +116,7 @@ void LockGate::Execute() {
         }
         break;
     case 2:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             unsigned int *pSeq = (unsigned int *)GATE_WORD(8);
             if (pSeq != 0) {
                 PlaySequence(pSeq);
