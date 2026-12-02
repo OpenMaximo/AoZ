@@ -2,21 +2,17 @@
 #define RAINTRIGGER_H
 
 #include "types.h"
+#include "EntityBaseClass.h"
 
-// RainTrigger derives from EntityBaseClass at offset 0; the base is not declared here,
-// so members are named by their offset from the object start.
-class RainTrigger {
+// EntityBaseClass occupies 0x000..0x18F; RainTrigger adds its fields from 0x190 on.
+class RainTrigger : public EntityBaseClass {
 public:
+    RainTrigger();
+    virtual ~RainTrigger();
     void Execute();
     const char *GetClassName();
     void SetEditableVars(char *);
 
-    void *m_unk0;               // 0x000 vtable pointer (inherited from EntityBaseClass)
-    char _pad004[0x20 - 0x04];
-    int m_unk20;                // 0x020 state selector: -2 idle, -1 reset, 0 watch, 1 apply rain
-    char _pad024[0x3C - 0x24];
-    char *m_unk3C;              // 0x03C pointer whose +0x80 is the self-side Distance operand
-    char _pad040[0x190 - 0x40];
     float m_unk190[4];          // 0x190 position (self-side Distance operand)
     char _pad1A0[0x1B0 - 0x1A0];
     float m_unk1B0;             // 0x1B0 rain density
