@@ -18,6 +18,7 @@
 #include "PSound.h"
 #include "Camera.h"
 #include "EffectAPI.h"
+#include "PWorld.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -87,11 +88,6 @@ extern "C" void *__nw__FUi(unsigned int nSize);
 extern "C" void *__ct__14OverlayManagerFUi(void *pThis, unsigned int nFlag);
 extern "C" void InitLoadSystem__15EntityBaseClassFv();
 extern unsigned char gInterface[2656];
-
-class PWorld {
-public:
-    void UpdateAnimate(PMNode *pNode);
-};
 
 extern "C" void sceVu0ApplyMatrix(float *, float (*)[4], float *);
 static int BoxSphereCheck(float (*pBox)[4][4], float (*pSphere)[2][4], float fRadius);
