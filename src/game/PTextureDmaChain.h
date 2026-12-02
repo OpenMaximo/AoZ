@@ -18,11 +18,11 @@ public:
     char _pad000[0x40];
     char m_unk40[0x7000];       // 0x040 entry buffer, indexed through the table at 0x7088
     char _pad7040[0x7080 - 0x7040];
-    unsigned int m_unk7080;     // 0x7080 entries used
+    unsigned int miNumEntries;  // 0x7080 entries used
     int m_unk7084;              // 0x7084 running entry count
     int m_unk7088[0x80];        // 0x7088 index table of entry slots
     int m_unk7288;              // 0x7288 next batch index
-    int m_unk728C;              // 0x728C batch count
+    int miNumBatches;           // 0x728C batch count
     u_long128 m_unk7290;        // 0x7290 128-bit field, 0x8000 after construction
 };
 
