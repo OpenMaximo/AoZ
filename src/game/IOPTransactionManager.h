@@ -8,6 +8,8 @@
 // Size 0xC8 (gIOPTransactionManager, 200 bytes).
 class IOPTransactionManager {
 public:
+    IOPTransactionManager();
+    ~IOPTransactionManager();
     int InitMembers();
     int FrameMaintenacePartA();
     int FrameMaintenacePartB();
@@ -20,5 +22,7 @@ public:
     char m_unkA8[0x10];
     char m_unkB8[0x10];
 };
+
+extern IOPTransactionManager gIOPTransactionManager;
 
 #endif

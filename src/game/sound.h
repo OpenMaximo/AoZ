@@ -1,6 +1,14 @@
 #ifndef SOUND_H
 #define SOUND_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void SOUND_TranAcks(int nId, void *pBuf);
+void SOUND_TranCancels(int nId, void *pBuf);
+void SOUND_TranAdd(int a0, int a1, int a2, int a3, int a4, int a5);
+
 int SOUND_MakeStreamTransactionID(void);
 int SOUND_MakeSoundStreamRef(void);
 void SOUND_Set_EE_Control(int arg0);
@@ -37,5 +45,13 @@ void SOUND_FadeOutAllMusic(short arg0);
 void SOUND_AllChannelReverbOff(short arg0);
 void SOUND_CloseStreamBuffer(short arg0);
 void SOUND_SetLanguage(short arg0);
+
+void SOUND_TranAcks(int nId, void *pBuf);
+void SOUND_TranCancels(int nId, void *pBuf);
+void SOUND_TranAdd(int a0, int a1, int a2, int a3, int a4, int a5);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -3,12 +3,12 @@
 #include "types.h"
 #include "Debug.h"
 #include "IOPTransactionManager.h"
+#include "sound.h"
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("IOPTransactionManager.cpp", line, #cond))
 
 // TODO(header): foreign declarations
-extern "C" void __ct__8IOP_TranFv(IOP_Tran *pThis);
-extern "C" void __dl__FPv(void *pBlock);
+// Data symbol with no owning file, and libc/SDK functions with no game owner.
 struct SndRecentTran {
     int m_unk0;
     int m_unk4[3];
@@ -16,11 +16,8 @@ struct SndRecentTran {
     int m_unk14;
 };
 extern SndRecentTran gSndRecentTransaction_IOPImageArray[2];
-extern "C" void SOUND_TranAcks(int nId, void *pBuf);
-extern "C" void SOUND_TranCancels(int nId, void *pBuf);
 extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern "C" void SOUND_TranAdd(int a0, int a1, int a2, int a3, int a4, int a5);
 
 // FUNCTION: 0x001DA610 FrameMaintenacePartB__21IOPTransactionManagerFv
 int IOPTransactionManager::FrameMaintenacePartB() {
@@ -98,22 +95,9 @@ int IOPTransactionManager::InitMembers() {
 }
 
 // FUNCTION: 0x001DA910 __dt__21IOPTransactionManagerFv
-extern "C" IOPTransactionManager *__dt__21IOPTransactionManagerFv(IOPTransactionManager *pThis, short nFlag) {
-    if (pThis != 0) {
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
-    }
-    return pThis;
-}
+IOPTransactionManager::~IOPTransactionManager() {}
 
 // FUNCTION: 0x001DA960 __ct__21IOPTransactionManagerFv
-extern "C" IOPTransactionManager *__ct__21IOPTransactionManagerFv(IOPTransactionManager *pThis) {
-    IOP_Tran *p = pThis->m_unk8;
-    do {
-        __ct__8IOP_TranFv(p);
-        p += 1;
-    } while (p < (IOP_Tran *)((char *)pThis + 0xA8));
-    pThis->InitMembers();
-    return pThis;
+IOPTransactionManager::IOPTransactionManager() {
+    InitMembers();
 }
