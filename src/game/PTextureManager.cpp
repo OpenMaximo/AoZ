@@ -5,6 +5,7 @@
 #include "PPakFile.h"
 #include "PTextureDmaChain.h"
 #include "MemoryManager.h"
+#include "PArray.h"
 
 // TODO(header): foreign declarations
 extern "C" void FlushCache(int nMode);
@@ -21,7 +22,6 @@ extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void memset(void *, int, unsigned int);
 extern "C" void __ct__6PArrayFv(void *pThis);
 extern "C" void Allocate__6PArrayFUi(void *pThis, unsigned int nSize);
-extern "C" void Add__6PArrayFPv(void *pThis, void *pItem);
 extern MemoryManager MemMgr;
 void GsSetTexBaseAddr(tagGsTextureEnvironment *pEnv, unsigned int nBase);
 void GsSetClutBaseAddr(tagGsTextureEnvironment *pEnv, unsigned int nBase);
@@ -37,15 +37,6 @@ unsigned int GsGetBufferWidth(unsigned int nWidth, unsigned int nDepth);
 void GsSetTexClamp(tagGsTextureEnvironment *pEnv, bool bFlag);
 extern short gi32BitExtraVramTable[0x20][5][2];
 extern short gi16BitExtraVramTable[0x20][5][2];
-
-// PArray is defined by another worker. This stub holds the members that AddTexture touches.
-class PArray {
-public:
-    int m_nCount;               // 0x00 element count
-    int m_unk4;                 // 0x04
-    PTexture **m_apItems;       // 0x08 element storage
-    unsigned int m_nCapacity;   // 0x0C
-};
 
 // GS image transfer parameter block: a GIF tag followed by the A+D register pairs.
 struct tagGsImageXferInfo {
@@ -85,13 +76,13 @@ PTexture *PTextureManager::GetTexture(bool bFlag, PTexture::eTextureType eType, 
         if (!((unsigned int)iIndex < (unsigned int)m_nDynCount)) {
             CdsAssert("PTextureManager.cpp", 0x75B, "iIndex < moDynamicImageTextures.GetCount()");
         }
-        pTex = ((unsigned int)iIndex < (unsigned int)m_nDynCount) ? m_apDyn[iIndex] : 0;
+        pTex = ((unsigned int)iIndex < (unsigned int)m_nDynCount) ? (PTexture *)m_apDyn[iIndex] : 0;
         break;
     case 2:
         if (!((unsigned int)iIndex < (unsigned int)m_nRenderedCount)) {
             CdsAssert("PTextureManager.cpp", 0x760, "iIndex < moRenderedTextures.GetCount()");
         }
-        pTex = ((unsigned int)iIndex < (unsigned int)m_nRenderedCount) ? m_apRendered[iIndex] : 0;
+        pTex = ((unsigned int)iIndex < (unsigned int)m_nRenderedCount) ? (PTexture *)m_apRendered[iIndex] : 0;
         break;
     case 3:
         CdsAssert("PTextureManager.cpp", 0x766, "0");
@@ -261,18 +252,18 @@ int PTextureManager::AddTexture(PTexture *poTexture, PArray *poTextureArray) {
     if (poTextureArray == 0) {
         CdsAssert("PTextureManager.cpp", 0x661, "poTextureArray");
     }
-    nCount = poTextureArray->m_nCount;
+    nCount = poTextureArray->m_unk0;
     i = 0;
     if ((int)i < nCount) {
         nOff = 0;
         do {
             pEntry = 0;
             if (i < (unsigned int)nCount) {
-                pEntry = *(PTexture **)((char *)poTextureArray->m_apItems + nOff);
+                pEntry = *(PTexture **)((char *)poTextureArray->m_unk8 + nOff);
             }
             if (pEntry == 0) {
-                if (i < poTextureArray->m_nCapacity) {
-                    poTextureArray->m_apItems[i] = poTexture;
+                if (i < poTextureArray->m_unkC) {
+                    poTextureArray->m_unk8[i] = poTexture;
                 }
                 return EncodeTextureHandle(0, (PTexture::eTextureType)poTexture->m_unkA4, i);
             }
@@ -280,11 +271,11 @@ int PTextureManager::AddTexture(PTexture *poTexture, PArray *poTextureArray) {
             nOff += 4;
         } while ((int)i < nCount);
     }
-    if (poTextureArray->m_nCapacity < (unsigned int)nCount) {
+    if (poTextureArray->m_unkC < (unsigned int)nCount) {
         CdsAssert("PTextureManager.cpp", 0x66F, "poTextureArray->GetCount() <= poTextureArray->GetSize()");
     }
-    Add__6PArrayFPv(poTextureArray, poTexture);
-    return EncodeTextureHandle(0, (PTexture::eTextureType)poTexture->m_unkA4, poTextureArray->m_nCount - 1);
+    poTextureArray->Add(poTexture);
+    return EncodeTextureHandle(0, (PTexture::eTextureType)poTexture->m_unkA4, poTextureArray->m_unk0 - 1);
 }
 
 // FUNCTION: 0x00189D30 AllocDynamicVramForTexture__15PTextureManagerFP19tagPs2TexDataHeaderiRiRiRbb
@@ -539,7 +530,7 @@ void PTextureManager::DestroyRenderedTexture(int nHandle) {
     if (!bFlag && nIndex >= 0 && eType == 2) {
         PTexture *p = 0;
         if ((unsigned int)nIndex < (unsigned int)m_nRenderedCount) {
-            p = m_apRendered[nIndex];
+            p = (PTexture *)m_apRendered[nIndex];
         }
         if (p != 0) {
             delete p;
@@ -583,7 +574,7 @@ void PTextureManager::UnloadDynamicTexture(int nHandle) {
     if (!bFlag && nIndex >= 0 && eType == 1) {
         PTexture *p = 0;
         if ((unsigned int)nIndex < (unsigned int)m_nDynCount) {
-            p = m_apDyn[nIndex];
+            p = (PTexture *)m_apDyn[nIndex];
         }
         if (p != 0) {
             delete p;
@@ -697,10 +688,10 @@ int PTextureManager::LoadDynamicTextures(PPakFile *pMemFile, eTextureGroup eGrou
             apoTexture->m_unk34 = pvTexImagePacket;
             apoTexture->m_unkA0 = (int)eGroup;
             apoTexture->m_unkA4 = 1;
-            Add__6PArrayFPv(pTextureHandles, (void *)AddTexture(apoTexture, (PArray *)&m_nDynCount));
+            pTextureHandles->Add((void *)AddTexture(apoTexture, (PArray *)&m_nDynCount));
         }
     }
-    CDS_ASSERT_MSG(0x45D, pTextureHandles->m_nCount == aFileHeader.iNumTextures, "pTextureHandles->GetCount() == aFileHeader.iNumTextures");
+    CDS_ASSERT_MSG(0x45D, pTextureHandles->m_unk0 == aFileHeader.iNumTextures, "pTextureHandles->GetCount() == aFileHeader.iNumTextures");
     return 1;
 }
 
@@ -731,12 +722,10 @@ int PTextureManager::LoadStaticTextures(PPakFile *pMemFile, eTextureGroup eGroup
     int i;
     void *pItem;
 
-    __ct__6PArrayFv(&aList);
     CDS_ASSERT_MSG(0x3AE, pMemFile, "pMemFile");
     CDS_ASSERT_MSG(0x3AF, pTextureHandles, "pTextureHandles");
     UnloadStaticTextures();
     if (Read__7PCDFileFPvUi((void *)pMemFile, &aFileHeader, 0x20) != 0x20) {
-        __dt__6PArrayFv(&aList, -1);
         return 0;
     }
     if (aFileHeader.iMagic == 0x13246879 && aFileHeader.iNumTextures > 0 && !(m_unk8 < aFileHeader.unkC)) {
@@ -749,8 +738,8 @@ int PTextureManager::LoadStaticTextures(PPakFile *pMemFile, eTextureGroup eGroup
         }
         mpStaticTexEnvTable = new unsigned char[(aFileHeader.iNumTextures * 3) << 5];
         CDS_ASSERT_MSG(0x3CE, mpStaticTexEnvTable, "mpStaticTexEnvTable");
-        if (pTextureHandles->m_apItems != 0) {
-            pTextureHandles->m_nCount = 0;
+        if (pTextureHandles->m_unk8 != 0) {
+            pTextureHandles->m_unk0 = 0;
             pTextureHandles->m_unk4 = 0;
         }
         nEnv = 0;
@@ -760,16 +749,15 @@ int PTextureManager::LoadStaticTextures(PPakFile *pMemFile, eTextureGroup eGroup
             if (!LoadTexture(pMemFile, &aTexHeader, &pvClut, &pvImage)) {
                 UnloadStaticTextures();
                 MemMgr.DeAllocateAligned(apDmaChain);
-                __dt__6PArrayFv(&aList, -1);
                 return 0;
             }
             GsInitTexEnv((tagGsTextureEnvironment *)((char *)mpStaticTexEnvTable + nEnv), aTexHeader.unk0, aTexHeader.unk1, aTexHeader.type, false, (eGsContext)0);
             nRet = PrepareStaticTextureForDma((u_long128 *)apDmaChain + nQw, &aTexHeader, pvClut, pvImage, (tagGsTextureEnvironment *)((char *)mpStaticTexEnvTable + nEnv));
             nQw += nRet;
-            Add__6PArrayFPv(pTextureHandles, (void *)EncodeTextureHandle(true, (PTexture::eTextureType)1, nTex));
-            CDS_ASSERT_MSG(0x3EA, pTextureHandles->m_nCount == nTex + 1, "pTextureHandles->GetCount() == iCount + 1");
-            Add__6PArrayFPv(&aList, pvClut);
-            Add__6PArrayFPv(&aList, pvImage);
+            pTextureHandles->Add((void *)EncodeTextureHandle(true, (PTexture::eTextureType)1, nTex));
+            CDS_ASSERT_MSG(0x3EA, pTextureHandles->m_unk0 == nTex + 1, "pTextureHandles->GetCount() == iCount + 1");
+            aList.Add(pvClut);
+            aList.Add(pvImage);
             nEnv += 0x60;
         }
         {
@@ -782,20 +770,19 @@ int PTextureManager::LoadStaticTextures(PPakFile *pMemFile, eTextureGroup eGroup
         }
         KickDmaChain(apDmaChain, true);
         MemMgr.DeAllocateAligned(apDmaChain);
-        for (i = 0; i < aList.m_nCount; i++) {
-            pItem = aList.m_apItems[i];
+        for (i = 0; i < aList.m_unk0; i++) {
+            pItem = aList.m_unk8[i];
             if (pItem != 0) {
                 delete[] (unsigned char *)pItem;
             }
         }
-        if (aList.m_apItems != 0) {
-            aList.m_nCount = 0;
+        if (aList.m_unk8 != 0) {
+            aList.m_unk0 = 0;
             aList.m_unk4 = 0;
         }
     }
-    CDS_ASSERT_MSG(0x40F, pTextureHandles->m_nCount == aFileHeader.iNumTextures, "pTextureHandles->GetCount() == aFileHeader.iNumTextures");
+    CDS_ASSERT_MSG(0x40F, pTextureHandles->m_unk0 == aFileHeader.iNumTextures, "pTextureHandles->GetCount() == aFileHeader.iNumTextures");
     m_unk1D8 = (int)eGroup;
-    __dt__6PArrayFv(&aList, -1);
     return 1;
 }
 
