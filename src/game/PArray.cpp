@@ -3,13 +3,9 @@
 #include "PArray.h"
 #include "Debug.h"
 
-// TODO(header): foreign declarations
-extern "C" void *__nwa__FUi(unsigned int nSize);
-extern "C" void __dla__FPv(void *pMem);
-
 // FUNCTION: 0x0012EBB0 RemoveAt__6PArrayFi
-void PArray::RemoveAt(int nIndex) {
-    unsigned int nSlot = nIndex;
+void PArray::RemoveAt(int iPos) {
+    unsigned int nSlot = iPos;
     if (nSlot >= m_unk0) {
         CdsAssert("PArray.cpp", 0xCD, "(unsigned int)iPos < muNumArray");
     }
@@ -81,7 +77,7 @@ void PArray::InsertBefore(void *pItem) {
     void **pFree;
     if (m_unk0 >= m_unkC) {
         m_unkC = m_unkC + 4;
-        void **pNew = (void **)__nwa__FUi(m_unkC * 4);
+        void **pNew = new void *[m_unkC];
         if (pNew == 0) {
             CdsAssert("PArray.cpp", 0x8F, "pNew");
         }
@@ -99,7 +95,7 @@ void PArray::InsertBefore(void *pItem) {
     }
     pDst[m_unk4] = pItem;
     if (pFree != 0) {
-        __dla__FPv(pFree);
+        delete[] pFree;
     }
     m_unk0++;
 }
@@ -111,7 +107,7 @@ void PArray::Add(void *pItem) {
         unsigned int nCap = m_unkC;
         m_unkC = nCap + 4;
         void **pOld = m_unk8;
-        void **pNew = (void **)__nwa__FUi(m_unkC * 4);
+        void **pNew = new void *[m_unkC];
         if (pNew == 0) {
             CdsAssert("PArray.cpp", 0x4A, "pNew");
         }
@@ -128,7 +124,7 @@ void PArray::Add(void *pItem) {
                     dst++;
                 } while (n != 0);
             }
-            __dla__FPv(pFree);
+            delete[] pFree;
         }
     }
     m_unk8[m_unk0] = pItem;
@@ -136,16 +132,16 @@ void PArray::Add(void *pItem) {
 }
 
 // FUNCTION: 0x0012EFE0 Allocate__6PArrayFUi
-void PArray::Allocate(unsigned int nSize) {
-    if (nSize != 0) {
-        nSize = (nSize + 3) & ~3u;
-        void **pNew = (void **)__nwa__FUi(nSize * 4);
+void PArray::Allocate(unsigned int iSize) {
+    if (iSize != 0) {
+        iSize = (iSize + 3) & ~3u;
+        void **pNew = new void *[iSize];
         if (pNew == 0) {
             CdsAssert("PArray.cpp", 0x2A, "pNew");
         }
         if (m_unk8 != 0) {
             if (m_unk0 != 0) {
-                if (nSize < m_unk0) {
+                if (iSize < m_unk0) {
                     CdsAssert("PArray.cpp", 0x2D, "iSize >= muNumArray");
                 }
                 unsigned int n = m_unk0;
@@ -160,10 +156,10 @@ void PArray::Allocate(unsigned int nSize) {
                     } while (n != 0);
                 }
             }
-            __dla__FPv(m_unk8);
+            delete[] m_unk8;
         }
         m_unk8 = pNew;
-        m_unkC = nSize;
+        m_unkC = iSize;
         m_unk4 = 0;
     }
 }
@@ -171,7 +167,7 @@ void PArray::Allocate(unsigned int nSize) {
 // FUNCTION: 0x0012F0D0 __dt__6PArrayFv
 PArray::~PArray() {
     if (m_unk8 != 0) {
-        __dla__FPv(m_unk8);
+        delete[] m_unk8;
         m_unk8 = 0;
     }
     m_unk0 = 0;
