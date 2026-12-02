@@ -64,31 +64,31 @@ int ESubTimer::GenerateStringWSuffix(char *pOut, unsigned int nArg) {
 }
 
 // DRAFT: 0x00169640 GenerateString__9ESubTimerFPcUiUi
-// note: DIFF 113 under 011126 (110 under 3.0.3); beqz skip length, assert delay slot, float compare shape (c.le.s vs c.lt.s), nArg2==1 float scheduling, tail scheduling. Tried: nMask per-branch, fScaled condition reversed, aAcc[0x70] frame 0x100.
+// note: DIFF 113 under 011126 (110 under 3.0.3); beqz skip length, assert delay slot, float compare shape (c.le.s vs c.lt.s), nArg2==1 float scheduling, tail scheduling. Tried: uDurationStyle per-branch, fScaled condition reversed, aAcc[0x70] frame 0x100.
 void ESubTimer::GenerateString(char *pOut, unsigned int nArg, unsigned int nArg2) {
     char aTmp[0x20];
     char aAcc[0x70];
     int nTime = 0;
-    unsigned int nMask = nArg;
+    unsigned int uDurationStyle = nArg;
     int nCount = 0;
     aAcc[0] = 0;
     if (nArg != 0) {
         do {
-            unsigned int nPrev = nMask;
-            if (nMask & 1) {
+            unsigned int uDurationStylePre = uDurationStyle;
+            if (uDurationStyle & 1) {
                 nTime = m_unk004;
-                nMask &= -2;
-            } else if (nMask & 2) {
+                uDurationStyle &= -2;
+            } else if (uDurationStyle & 2) {
                 nTime = m_unk00C;
-                nMask &= -3;
-            } else if (nMask & 4) {
+                uDurationStyle &= -3;
+            } else if (uDurationStyle & 4) {
                 nTime = m_unk010;
-                nMask &= -5;
-            } else if (nMask & 8) {
+                uDurationStyle &= -5;
+            } else if (uDurationStyle & 8) {
                 nTime = m_unk014;
-                nMask &= -9;
+                uDurationStyle &= -9;
             }
-            ((nPrev != nMask) ? (void)0 : CdsAssert("Timing.cpp", 0x356, "uDurationStylePre != uDurationStyle"));
+            ((uDurationStylePre != uDurationStyle) ? (void)0 : CdsAssert("Timing.cpp", 0x356, "uDurationStylePre != uDurationStyle"));
             if (nCount > 0) {
                 strcat(aAcc, ", ");
             }
@@ -118,7 +118,7 @@ void ESubTimer::GenerateString(char *pOut, unsigned int nArg, unsigned int nArg2
             }
             strcat(aAcc, aTmp);
             nCount += 1;
-        } while (nMask != 0);
+        } while (uDurationStyle != 0);
     }
     strcat(pOut, aAcc);
 }
