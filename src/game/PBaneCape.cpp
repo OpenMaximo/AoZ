@@ -2,10 +2,12 @@
 #include "PBaneCape.h"
 #include "PAnim.h"
 #include "PMNode.h"
+#include "FastMath.h"
 
 // TODO(header): foreign declarations
+// PDynamicSplinePatch::~PDynamicSplinePatch is defined in PDynamicSplinePatch.cpp as an extern "C" function, so a declared destructor would clash
 extern "C" void *__dt__19PDynamicSplinePatchFv(PDynamicSplinePatch *pThis, short nFlag);
-float FastMath_Sin180(float fAngle);
+// file-local data of the original unit and SDK symbols have no owning header
 extern float gfBanePosBlendValues[18];
 extern float gfBaneRotBlendValues[18];
 extern int giBaneLagControlMatrixIndices[18];
