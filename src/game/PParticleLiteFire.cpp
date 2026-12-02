@@ -3,17 +3,17 @@
 #include "PParticleLiteFire.h"
 #include "PMat4.h"
 #include "PRandom.h"
+#include "GsUtils.h"
+#include "PDisplayList.h"
 
-// TODO(header): foreign declarations
-extern "C" void *__ct__15PParticleSystemFv(void *);
+// TODO(header): the destructor is a hand-written extern "C" function over a stored __vt__ pointer (PParticleSystem declares no virtuals), so its __dt__/__dl__ calls and the vtable stay.
 extern "C" void *__dt__15PParticleSystemFv(void *, short);
 extern "C" void __dl__FPv(void *);
-extern "C" void __dla__FPv(void *);
+// libc, SDK and data with no owning file
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" int rand(void);
 extern "C" float sqrtf(float);
-extern "C" void *__nwa__FUi(unsigned int);
 struct tagParticleLiteFireParams {
     char _pad00[0x50];
     unsigned int m_unk50;
@@ -24,9 +24,6 @@ extern char gGfxEng[1504384];
 extern "C" void sceVu0SubVector(float *pDst, float *pSrc0, float *pSrc1);
 extern "C" void sceVu0AddVector(float *pDst, float *pSrc0, float *pSrc1);
 extern "C" void sceVu0ScaleVector(float *pDst, float *pSrc, float fScale);
-extern "C" void Vu0_SinCos(void);
-extern "C" void *AllocParticles__12PDisplayListFii(void *pThis, int nCount, int nSize);
-extern "C" void DmaScratchPadToMainMem__FPvPvsbb(void *pSpad, void *pMain, short nSize, bool bFlagA, bool bFlagB);
 
 // Advances the LCG seed and returns the sampled value scaled to [0, 1).
 static inline float NextRandom(int *pSeed) {
@@ -95,7 +92,7 @@ void PParticleLiteFire::AnimateRotatableParticles(float fDt) {
             bMax[k] = -1000000.0f;
         }
     }
-    pOut = AllocParticles__12PDisplayListFii(gGfxEng + 0x154C80, m_unk04, 3);
+    pOut = ((PDisplayList *)(gGfxEng + 0x154C80))->AllocParticles(m_unk04, 3);
     if (pOut == 0) {
         CdsAssert("PParticleLiteFire.cpp", 0x26C, "apVuParticles");
     }
@@ -187,7 +184,7 @@ void PParticleLiteFire::AnimateRotatableParticles(float fDt) {
         i++;
     }
     if (((int)pOut & 0x70000000) == 0x70000000) {
-        DmaScratchPadToMainMem__FPvPvsbb(pOut, m_unk08, (short)(m_unk04 * 0x30), false, false);
+        DmaScratchPadToMainMem(pOut, m_unk08, (short)(m_unk04 * 0x30), false, false);
     }
 }
 
@@ -318,7 +315,7 @@ void PParticleLiteFire::Animate(float fDt) {
     spC0[1] = m_unk124;
     spC0[2] = m_unk128;
     spC0[3] = 0.75f * m_unk14C;
-    pOut = AllocParticles__12PDisplayListFii(gGfxEng + 0x154C80, m_unk04, 2);
+    pOut = ((PDisplayList *)(gGfxEng + 0x154C80))->AllocParticles(m_unk04, 2);
     if (pOut == 0) {
         CdsAssert("PParticleLiteFire.cpp", 0xD3, "apVuParticles");
     }
@@ -409,7 +406,7 @@ void PParticleLiteFire::Animate(float fDt) {
         i++;
     }
     if (((int)pOut & 0x70000000) == 0x70000000) {
-        DmaScratchPadToMainMem__FPvPvsbb(pOut, m_unk08, (short)(m_unk04 * 2), false, false);
+        DmaScratchPadToMainMem(pOut, m_unk08, (short)(m_unk04 * 2), false, false);
     }
 }
 
@@ -418,7 +415,7 @@ int PParticleLiteFire::Create(tagParticleLiteFireParams *pParams, float fX, floa
     if (PParticleSystem::Create(pParams->m_unk50, false) == 0) {
         return 0;
     }
-    m_unk180 = (float *)__nwa__FUi(pParams->m_unk50 * 4);
+    m_unk180 = (float *)new char[pParams->m_unk50 * 4];
     if (m_unk180 == 0) {
         return 0;
     }
@@ -440,7 +437,7 @@ int PParticleLiteFire::Create(tagParticleLiteFireParams *pParams, float fX, floa
         m_unk150 = 0.2f;
     }
     if (m_unk154 != 0) {
-        m_unk160 = __nwa__FUi(pParams->m_unk50 * 0x10);
+        m_unk160 = new char[pParams->m_unk50 * 0x10];
         if (m_unk160 == 0) {
             return 0;
         }
@@ -469,11 +466,11 @@ int PParticleLiteFire::Create(tagParticleLiteFireParams *pParams, float fX, floa
 PParticleLiteFire::~PParticleLiteFire() {
     *(unsigned char **)this = __vt__17PParticleLiteFire;
     if (m_unk180) {
-        __dla__FPv(m_unk180);
+        delete[] (char *)m_unk180;
         m_unk180 = 0;
     }
     if (m_unk160) {
-        __dla__FPv(m_unk160);
+        delete[] (char *)m_unk160;
         m_unk160 = 0;
     }
 }
