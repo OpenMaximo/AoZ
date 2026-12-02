@@ -2,8 +2,7 @@
 #define CLOCKWORKFLYER_H
 
 #include "types.h"
-
-class EntityBaseClass;
+#include "EntityBaseClass.h"
 
 struct ClockworkFlyerPad190 {
     char b[0x10];
@@ -11,7 +10,8 @@ struct ClockworkFlyerPad190 {
     operator char *() { return b; }
 };
 
-class ClockworkFlyer {
+// EntityBaseClass occupies 0x000..0x18F; ClockworkFlyer adds its fields from 0x190 on.
+class ClockworkFlyer : public EntityBaseClass {
 public:
     void OnAttackEvent(EntityBaseClass *, int);
     void OnSleepEvent();
@@ -25,6 +25,7 @@ public:
     void OnStopAttack();
     int GetHealth();
     ClockworkFlyer();
+    virtual ~ClockworkFlyer();
     void SetSpawnedFromEntity(float *pPos, float *pAlt, int nType);
     int GetNextPosition(float (&rOut)[4]);
     int InCameraView();
@@ -46,32 +47,6 @@ public:
     bool IsArenaApparition();
     void SetInnocentInstanceID(unsigned int);
 
-    char _pad000[0x4];                  // 0x000 vtable
-    unsigned int m_unk4;                // 0x004 owner id passed to CreateTimer
-    char _pad008[0x20 - 0x8];
-    int m_unk20;                        // 0x020 state selector switched on by Execute
-    char _pad024[0x38 - 0x24];
-    float *m_unk38;                     // 0x038 16-byte output pointer
-    char *m_unk3C;                     // 0x03C target entity pointer; +0x80 used when non-null
-    char _pad040[0xD4 - 0x40];
-    void *m_unkD4;                      // 0x0D4 shadow object, created by Execute
-    char _padD8[0xE9 - 0xD8];
-    unsigned char m_unkE9;              // 0x0E9 nonzero: first-entry sequence and sound pass
-    char _padEA[0xF4 - 0xEA];
-    int m_unkF4;                        // 0x0F4 nonzero selects the damage-absorb path in OnHitEvent
-    char _pad0F8[0x103 - 0xF8];
-    unsigned char m_unk103;             // 0x103
-    int m_unk104;                       // 0x104 float bits 3.0f (Execute case -1/9)
-    int m_unk108;                       // 0x108 float bits 3.5f (Execute case -1/9)
-    int m_unk10C;                       // 0x10C flag word, bits set by Execute case -1/9
-    char _pad110[0x140 - 0x110];
-    void *m_unk140;                     // 0x140 sequence pointer, cases 13/23, 14/24, 17/27
-    char _pad144[0x15C - 0x144];
-    short m_unk15C;                     // 0x15C
-    short m_unk15E;                     // 0x15E
-    int m_unk160;                       // 0x160 countdown; zero lets the state change
-    char _pad164[0x18C - 0x164];
-    int m_unk18C;                       // 0x18C
     ClockworkFlyerPad190 _pad190;       // 0x190 16-byte block, address taken
     float m_unk1A0;                     // 0x1A0 position read by FlyerPitchChange
     char _pad1A4[0x1B0 - 0x1A4];
