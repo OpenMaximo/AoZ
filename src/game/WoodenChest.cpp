@@ -15,12 +15,11 @@
 #include "PMat4.h"
 
 // TODO(header): foreign declarations
-// Left mangled: MathAPI Distance/GetAngleYToPoint/RandomIntRange are non-static in MathAPI.h (shared, not editable here) and PParticleManager.h lacks Create; gEng/gGfxEng are data symbols.
+// Left mangled: MathAPI GetAngleYToPoint/RandomIntRange (not in this pass) and PParticleManager.h lacks Create; gEng/gGfxEng are data symbols.
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" int printf(const char *pFmt, ...);
 extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pThis, void *pEnt, float (*pVec)[4]);
 extern "C" int RandomIntRange__7MathAPIFii(void *pThis, int nMin, int nMax);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern "C" void *Create__16PParticleManagerFUifffP6PMNodeb(void *pThis, unsigned int nId, float fX, float fY, float fZ, void *pNode, bool bA);
 extern "C" int IsValid__16PParticleManagerFP15PParticleSystem(void *pThis, void *pSys);
 extern "C" float atan2f(float fY, float fX);
@@ -635,7 +634,7 @@ void WoodenChest::Execute()
         char *pPl = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
         char *pPlA = *(char **)(pPl + 0x3C);
         float *pPlPos = (pPlA != 0) ? (float *)(pPlA + 0x80) : (float *)(pPl + 0x190);
-        if (!(Distance__7MathAPIFPA4_fPA4_f((float (*)[4])((char *)this + 0x200), (float (*)[4])pPlPos) <= this->m_unk1D4)) {
+        if (!(MathAPI::Distance((float (*)[4])((char *)this + 0x200), (float (*)[4])pPlPos) <= this->m_unk1D4)) {
             SetState(0xA);
         }
         if (WCX_S32(this, 0x160) == 0) {
@@ -658,13 +657,13 @@ void WoodenChest::Execute()
             0.04f);
         char *pA = this->m_unk3C;
         float *pTgt = (pA != 0) ? (float *)(pA + 0x80) : (float *)((char *)this + 0x190);
-        if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])((char *)this + 0x200), (float (*)[4])pTgt) < 2.0f) {
+        if (MathAPI::Distance((float (*)[4])((char *)this + 0x200), (float (*)[4])pTgt) < 2.0f) {
             SetState(8);
         }
         char *pPl = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
         char *pPlA = *(char **)(pPl + 0x3C);
         float *pPlPos = (pPlA != 0) ? (float *)(pPlA + 0x80) : (float *)(pPl + 0x190);
-        if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])((char *)this + 0x200), (float (*)[4])pPlPos) < this->m_unk1D4) {
+        if (MathAPI::Distance((float (*)[4])((char *)this + 0x200), (float (*)[4])pPlPos) < this->m_unk1D4) {
             SetState(7);
         }
         if (WCX_S32(this, 0x160) == 0) {
@@ -681,7 +680,7 @@ void WoodenChest::Execute()
         char *pPl = *(char **)((char *)EntityBaseClass::mpEntMgr + 0x505C);
         char *pPlA = *(char **)(pPl + 0x3C);
         float *pPlPos = (pPlA != 0) ? (float *)(pPlA + 0x80) : (float *)(pPl + 0x190);
-        if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])((char *)this + 0x200), (float (*)[4])pPlPos) < this->m_unk1D4) {
+        if (MathAPI::Distance((float (*)[4])((char *)this + 0x200), (float (*)[4])pPlPos) < this->m_unk1D4) {
             SetState(7);
         }
         PlaySoundOnFrame(0x339U, 0x23U);
