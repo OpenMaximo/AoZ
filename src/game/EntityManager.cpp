@@ -12,6 +12,7 @@
 #include "Pickup.h"
 #include "EntityAttackManager.h"
 #include "TriggerSystem.h"
+#include "PResourceManager.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -156,14 +157,10 @@ class Player;
 void CdsAssert(char *pFile, int nLine, char *pExpr);
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("EntityManager.cpp", line, #cond))
 extern "C" int printf(const char *fmt, ...);
+// why: PResourceManager.h keeps these private, so LoadResource calls them by mangled name (int, as the old stand-in declared).
+extern "C" int LoadGlobalResource__16PResourceManagerFPCcb(void *pThis, const char *pName, bool bFlag);
+extern "C" int LoadLocalResource__16PResourceManagerFPCcb(void *pThis, const char *pName, bool bFlag);
 extern "C" int sprintf(char *pBuf, const char *fmt, ...);
-
-class PResourceManager {
-public:
-    ~PResourceManager();
-    int LoadGlobalResource(const char *pName, bool bFlag);
-    int LoadLocalResource(const char *pName, bool bFlag);
-};
 
 
 float FastMath_Fabs(float f);
@@ -1689,14 +1686,14 @@ void EntityManager::LoadResource(char *arg0, bool arg1) {
     char buf[0x100];
 
     if (arg1) {
-        if (((PResourceManager *)((char *)this + 0x50C4))->LoadGlobalResource(arg0, false) == 0) {
+        if (LoadGlobalResource__16PResourceManagerFPCcb((char *)this + 0x50C4, arg0, false) == 0) {
             sprintf(buf, "Error loading resource file ( %s )", arg0);
             CdsAssert("EntityManager.cpp", 0x221, buf);
         }
         ((Pickup *)((char *)this + 0x50C4))->AdjustPickupBox();
         return;
     }
-    if (((PResourceManager *)((char *)this + 0x50C4))->LoadLocalResource(arg0, true) == 0) {
+    if (LoadLocalResource__16PResourceManagerFPCcb((char *)this + 0x50C4, arg0, true) == 0) {
         sprintf(buf, "Error loading resource file ( %s )", arg0);
         CdsAssert("EntityManager.cpp", 0x228, buf);
     }
