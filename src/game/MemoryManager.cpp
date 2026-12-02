@@ -3,12 +3,8 @@
 #include "MemoryManager.h"
 #include "Debug.h"
 
-// TODO(header): foreign declarations
-extern "C" void DisplayDebugPs2__10MemoryPoolFi(void *pThis, int nArg);
-extern "C" void __dl__FPv(void *pMem);
-extern "C" void DeAllocate__10MemoryPoolFPvi(void *pPool, void *pMem, int nPool);
+// libc and data symbols have no owning header
 extern "C" int sprintf(char *pDst, const char *pFmt, ...);
-extern "C" void Add__10PHashTableFPvPv(void *pThis, void *pKey, void *pValue);
 extern "C" void *malloc(unsigned int nSize);
 extern "C" int printf(const char *pFmt, ...);
 extern int HeapTbl[2];
@@ -20,9 +16,9 @@ MemoryManager::~MemoryManager() {
 // FUNCTION: 0x0012AAA0 DisplayDebug__13MemoryManagerFv
 void MemoryManager::DisplayDebug() {
     if (m_unk1C) {
-        DisplayDebugPs2__10MemoryPoolFi(&m_aoPool[0], 0);
-        DisplayDebugPs2__10MemoryPoolFi(&m_aoPool[1], 1);
-        DisplayDebugPs2__10MemoryPoolFi(&m_aoPool[2], 2);
+        m_aoPool[0].DisplayDebugPs2(0);
+        m_aoPool[1].DisplayDebugPs2(1);
+        m_aoPool[2].DisplayDebugPs2(2);
     }
 }
 
@@ -47,7 +43,7 @@ void MemoryManager::Delete(void *pMem) {
     do {
         m_aoPool[nPool].GetStartEnd(pStart, pEnd);
         if ((unsigned int)pMem >= (unsigned int)pStart && (unsigned int)pMem <= (unsigned int)pEnd) {
-            DeAllocate__10MemoryPoolFPvi(&m_aoPool[nPool], pMem, nPool);
+            m_aoPool[nPool].DeAllocate(pMem, nPool);
             return;
         }
         nPool += 1;
@@ -74,7 +70,7 @@ void *MemoryManager::AllocateAligned(int nSize, unsigned int nAlign) {
     }
     void *pRef;
     void *pMem = m_aoPool[m_unk18].AllocateAligned(nSize, m_unk18, nAlign, pRef);
-    Add__10PHashTableFPvPv(&m_oAlignedTable, pMem, pRef);
+    m_oAlignedTable.Add(pMem, pRef);
     return pMem;
 }
 
