@@ -11,6 +11,7 @@
 #include "CEifFile.h"
 #include "Pickup.h"
 #include "EntityAttackManager.h"
+#include "TriggerSystem.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -93,13 +94,6 @@ extern "C" int Create__10PHashTableFUi(void *pThis, unsigned int nSize);
 extern "C" void *__nw__FUi(unsigned int nSize);
 extern "C" void *__ct__14OverlayManagerFUi(void *pThis, unsigned int nFlag);
 extern "C" void InitLoadSystem__15EntityBaseClassFv();
-struct TriggerNode {
-    char _pad00[4];
-    unsigned short m_unk04;     // 0x04 flag index, bound by m_iEditedInstances
-    short m_unk06;              // 0x06 cutscene key, negative when unused
-    char _pad08;
-    signed char m_unk09;        // 0x09 active flag
-};
 extern unsigned char gInterface[2656];
 
 class PWorld {
@@ -158,15 +152,6 @@ public:
 };
 
 class Player;
-class TriggerSystem {
-public:
-    int TriggerCheck(float (*pArr)[4], PMeshNode *pNode, Player *pPlayer);
-    void ResetTrigger(PMeshNode *pNode);
-    char _pad0[4];
-    unsigned short m_unk4;
-    char _pad6[3];
-    signed char m_unk9;
-};
 
 void CdsAssert(char *pFile, int nLine, char *pExpr);
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("EntityManager.cpp", line, #cond))
@@ -940,7 +925,7 @@ void EntityManager::RestoreHolyGround() {
         }
         if (pTrig != 0) {
             do {
-                if (pTrig->m_unk9 != 0 && *(signed char *)((char *)this + pTrig->m_unk4 + 0x59A0) >= 0) {
+                if (pTrig->m_unk9 != 0 && *(signed char *)((char *)this + (unsigned short)pTrig->m_unk4 + 0x59A0) >= 0) {
                     pTrig->ResetTrigger(pNode);
                 }
                 unsigned int idx = m_unk5B64 + 1;
@@ -974,7 +959,7 @@ void EntityManager::RestoreHolyGround() {
 // note: DIFF 102; missing loop-tail nop near 0x548 not forced by any source form. Tried do-while, while (n--), for with dst++ first, unsigned counter (all 102).
 void EntityManager::SetHolyGround(float (*arg0)[4], float arg1, bool arg2) {
     int i;
-    TriggerNode *pTrigger;
+    TriggerSystem *pTrigger;
     PMNode *pNode;
     int key;
     int flag;
@@ -996,24 +981,24 @@ void EntityManager::SetHolyGround(float (*arg0)[4], float arg1, bool arg2) {
     m_unk5B20 = ((signed char *)m_unk505C)[0x1F0];
     m_unk5B21 = ((signed char *)m_unk505C)[0x1F4];
     m_unk5B64 = 0;
-    pTrigger = m_unk5B60 ? (TriggerNode *)m_unk5B68[0] : 0;
+    pTrigger = m_unk5B60 ? (TriggerSystem *)m_unk5B68[0] : 0;
     while (pTrigger != 0) {
-        if (pTrigger->m_unk09 != 0) {
-            key = pTrigger->m_unk06;
+        if (pTrigger->m_unk9 != 0) {
+            key = pTrigger->m_unk6;
             flag = 0;
             if (key >= 0 && (gEng[key * 0x2140 + 0x235D] & 0x4)) {
                 Unload__15PCutScenePlayerFb(gEng + key * 0x2140 + 0x220, false);
                 flag = 1;
-            } else if (pTrigger->m_unk04 < m_iEditedInstances && m_unk53A1[pTrigger->m_unk04 * 4] < -1) {
+            } else if ((unsigned short)pTrigger->m_unk4 < m_iEditedInstances && m_unk53A1[(unsigned short)pTrigger->m_unk4 * 4] < -1) {
                 flag = 1;
             }
             if (flag) {
                 ((PArray *)&m_unk5B60)->RemoveCurrent();
-                __dl__FPv(pTrigger);
+                delete pTrigger;
             }
         }
         m_unk5B64++;
-        pTrigger = (m_unk5B64 < m_unk5B60) ? (TriggerNode *)m_unk5B68[m_unk5B64] : 0;
+        pTrigger = (m_unk5B64 < m_unk5B60) ? (TriggerSystem *)m_unk5B68[m_unk5B64] : 0;
     }
     m_unk5B74 = 0;
     pNode = m_unk5B70 ? (PMNode *)m_unk5B78[0] : 0;
