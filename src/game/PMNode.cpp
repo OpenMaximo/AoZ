@@ -1542,7 +1542,7 @@ PMNode *PMNode::FindAnimNode(unsigned int uID) {
 
 
 // DRAFT: 0x00194650 EnableOneRenderPassOnly__6PMNodeFi
-// note: 3 words (0x44, 0x4C, 0x54): the four flags are cleared through a bool* loop over &m_unkD4; the original materializes the constant 1 in a0 before adding nPass, ours adds first and uses a1. A real bool m_abPass[4] header member gives 36. Tried: ab[nPass] = 1, *(ab + nPass), ab += nPass, bool local, i outside the for, (&m_unkD4)[i] in the loop (3-4), indexed stores without the loop (4-36). Also (w-mn2): bool *p = ab + nPass; *p = true; ab[nPass] = (nPass < 4); four unrolled stores (all 3).
+// note: 3 words (0x44, 0x4C, 0x54): the four flags are cleared through a bool* loop over &m_unkD4; the original materializes the constant 1 in a0 before adding nPass, ours adds first and uses a1. A real bool m_abPass[4] header member gives 36. Tried: ab[nPass] = 1, *(ab + nPass), ab += nPass, bool local, i outside the for, (&m_unkD4)[i] in the loop (3-4), indexed stores without the loop (4-36). Also (w-mn2): bool *p = ab + nPass; *p = true; ab[nPass] = (nPass < 4); four unrolled stores (all 3). Also (all 3 unless noted): bool*p = ab+nPass hoisted before the loop, const bool/int local holding 1, ab[nPass] = ~0, (unsigned)nPass index, int k = nPass, char*/unsigned char* ab, bool(*)[4] cast, ab = 0 after the store; chained = false assignment (47), do-while (49), reverse loop (49), pointer-end loop (53), four plain stores + *(&m_unkD4+nPass) (36).
 void PMNode::EnableOneRenderPassOnly(int nPass) {
     if (nPass >= 4) {
         CdsAssert("PMNode.cpp", 0x446, "iPassIndex < MAX_PASSES_PER_SHADER");
