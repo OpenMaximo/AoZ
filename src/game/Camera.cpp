@@ -4,12 +4,16 @@
 #include "PMat4.h"
 #include "MathAPI.h"
 #include "pad.h"
+#include "CameraFollow.h"
+#include "CameraCutscene.h"
+#include "CameraDebug.h"
+#include "PWorld.h"
 
 // TODO(header): foreign declarations
+// FastMath_Fabs, __mi__5PVec3: FastMath.h/PMat4.h lack them (not editable); the three __dt__ calls have no null test, so delete would change bytes.
 extern "C" float FastMath_Fabs__Ff(float fValue);
 extern Pad gPad;
 extern "C" float atan2f(float y, float x);
-extern "C" float Round180__Ff(float fAngle);
 extern "C" float sceVu0InnerProduct(float *a, float *b);
 extern "C" void __mi__5PVec3FR5PVec3(float *ret, float *lhs, float *rhs);
 extern "C" void sceVu0CopyVector(float *dst, float *src);
@@ -18,10 +22,6 @@ extern "C" int printf(const char *fmt, ...);
 extern "C" void *__dt__12CameraFollowFv(void *pThis, short nFlag);
 extern "C" void *__dt__16CameraCutManagerFv(void *pThis, short nFlag);
 extern "C" void *__dt__11CameraDebugFv(void *pThis, short nFlag);
-extern "C" void *__ct__12CameraFollowFP6Camera(void *pThis, Camera *pCamera);
-extern "C" void *__ct__16CameraCutManagerFP6Camera(void *pThis, Camera *pCamera);
-extern "C" void *__ct__11CameraDebugFP6Camera(void *pThis, Camera *pCamera);
-extern "C" void InitFrustrum__6PWorldFP5PMat4PA4_f(void *pWorld, PMat4 *pMat, float (*pVec)[4]);
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern unsigned char gEng[0x1A000];
 extern float GAME_FPS;
@@ -32,8 +32,6 @@ extern "C" void sceVu0SubVector(float *dst, float *a, float *b);
 extern "C" void sceVu0AddVector(float *dst, float *a, float *b);
 extern "C" void sceVu0Normalize(float *dst, float *src);
 extern "C" void sceVu0ScaleVector(float *dst, float *src, float s);
-extern "C" void GetGroundPos__7PhysicsFv(float *pPos, void *pPhysics);
-extern "C" void SetSourceAndTarget__12CameraFollowF5PVec35PVec3(void *pThis, PVec3 a, PVec3 b);
 
 // Layout of the object at Camera::m_unk2B4 as UpdateFromCamBox reads it.
 struct CamBoxState {
@@ -73,9 +71,6 @@ public:
 
 extern Debug gDebug;
 
-#include "CameraFollow.h"
-#include "CameraCutscene.h"
-#include "CameraDebug.h"
 
 // DRAFT: 0x00177F80 ClosestPointOnLine__6CameraF8CVector38CVector38CVector3
 // note: DIFF 153; frame 0x254 vs 0x270 and extra stack temporaries; the original copies each argument into locals before use and returns through the hidden pointer. Tried v1 (155), v2 (153, kept), v3 (156), v4 (164).
@@ -368,7 +363,7 @@ int Camera::UpdateFromCamBox() {
             m_unk2B8 = 0;
             sp150 = *(PVec3 *)m_unk00;
             sp160 = *(PVec3 *)m_unk10;
-            SetSourceAndTarget__12CameraFollowF5PVec35PVec3(m_unkBC, sp150, sp160);
+            ((CameraFollow *)m_unkBC)->SetSourceAndTarget(sp150, sp160);
         }
         break;
     case 3:
@@ -449,7 +444,7 @@ int Camera::UpdateFromCamBox() {
         if (m_unkBC != 0) {
             sp170 = *(PVec3 *)m_unk00;
             sp180 = *(PVec3 *)m_unk10;
-            SetSourceAndTarget__12CameraFollowF5PVec35PVec3(m_unkBC, sp170, sp180);
+            ((CameraFollow *)m_unkBC)->SetSourceAndTarget(sp170, sp180);
         }
     }
     return ret;
@@ -777,11 +772,11 @@ void Camera::CreateViewMatrix(PMat4 &arg0, PVec3 arg1, PVec3 arg2) {
     __mi__5PVec3FR5PVec3(tmp, arg2.m_v, arg1.m_v);
     *(u_long128 *)d = *(u_long128 *)tmp;
     m_unk20[0] = 57.295776f * atan2f(-d[1], sqrtf(d[2] * d[2] + d[0] * d[0]));
-    m_unk20[0] = Round180__Ff(m_unk20[0] + 180.0f);
+    m_unk20[0] = Round180(m_unk20[0] + 180.0f);
     m_unk20[1] = 57.295776f * atan2f(d[0], -d[2]);
-    m_unk20[1] = Round180__Ff(m_unk20[1]);
+    m_unk20[1] = Round180(m_unk20[1]);
     m_unk20[2] = *(float *)&m_unkD0;
-    m_unk20[2] = Round180__Ff(m_unk20[2]);
+    m_unk20[2] = Round180(m_unk20[2]);
     sceVu0UnitMatrix(arg0.m_unk00[0]);
     arg0.RotateY(m_unk20[1]);
     arg0.RotateX(m_unk20[0]);
@@ -801,7 +796,7 @@ void Camera::CreateViewMatrix(PMat4 &arg0, PVec3 arg1, PVec3 arg2) {
     arg0.m_unk00[3][0] = -sceVu0InnerProduct(col0, arg1.m_v);
     arg0.m_unk00[3][1] = -sceVu0InnerProduct(col1, arg1.m_v);
     arg0.m_unk00[3][2] = -sceVu0InnerProduct(col2, arg1.m_v);
-    m_unk20[1] = Round180__Ff(57.295776f * atan2f(-arg0.m_unk00[0][2], -arg0.m_unk00[2][2]));
+    m_unk20[1] = Round180(57.295776f * atan2f(-arg0.m_unk00[0][2], -arg0.m_unk00[2][2]));
 }
 
 // FUNCTION: 0x0017A530 Update__6CameraFv
@@ -855,7 +850,7 @@ void Camera::Update() {
         ((CameraDebug *)m_unkC4)->Update(true);
         break;
     }
-    InitFrustrum__6PWorldFP5PMat4PA4_f((void *)gEng, (PMat4 *)m_unk30, (float (*)[4])this);
+    ((PWorld *)gEng)->InitFrustrum((PMat4 *)m_unk30, (float (*)[4])this);
     gDebug.StopTimer(4);
 }
 
