@@ -13,16 +13,16 @@
 #include "PResourceManager.h"
 #include "PArray.h"
 #include "PAnimFrame.h"
+#include "PGrimReaperCape.h"
+#include "PShadowVolume.h"
+#include "CameraAPI.h"
+#include "PMat4.h"
 
 // TODO(header): foreign declarations
 extern "C" void EnableFx__6PMNodeFbb(void *pNode, int a, int b);
-extern "C" int LoadAnim__15EntityBaseClassFUib(void *pThis, unsigned int nId, bool bFlag);
-extern "C" void SetAnimData__15EntityBaseClassFP8AnimData(void *pThis, void *pAnim);
 extern "C" void SetData__16MotionBlurEffectFPv(void *pFx, void *pData);
-extern "C" void SetAnimation__15PGrimReaperCapeFUi(void *pCape, unsigned int nAnim);
 extern unsigned char HammerActions[];
 extern unsigned char gMaximoMotionBlurTable[];
-extern "C" void Add__6PArrayFPv(void *pArray, void *pItem);
 extern "C" void BuildDispList__9PSkeletonFv(void *pSkeleton);
 extern "C" void EnableOneRenderPassOnly__6PMNodeFi(void *pNode, int nPass);
 extern unsigned char gEng[0x1A000];
@@ -42,10 +42,6 @@ extern "C" void EnableFullScreenFx__10PGfxEngineFb(void *pThis, bool bEnable);
 extern unsigned char __vt__6Player[124];
 extern unsigned char gMC[0x3FC0];
 extern "C" void ComboFinish__8HudComboFv(void *pCombo);
-extern "C" int Find__6PArrayFPv(void *pArray, void *pItem);
-extern "C" int IsTreasureOK__9InterfaceFv(void *pInterface);
-extern "C" void FlashTexture__15EntityBaseClassFUii(void *pEnt, unsigned int nTex, int nMode);
-extern "C" void UpdateSulphurFx__15EntityBaseClassFf(void *pEnt, float fDt);
 extern "C" void SetHeadCamera__6PlayerFb(void *pPlayer, bool bOn);
 extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *pPhysics, unsigned int nType, float *pMat);
 extern "C" void *DisplayString__11FontManagerFiiib(void *pFont, int nStr, int nX, int nY, bool bFlag);
@@ -55,12 +51,8 @@ extern float SULFUR_TIME;
 extern char gGfxEng[1504384];
 extern int miRandom__7MathAPI;
 extern "C" int rand();
-extern "C" int LoadMesh__15EntityBaseClassFUibb(void *pThis, unsigned int uId, bool bA, bool bB);
 extern "C" void SetAbilityAction__6PlayerFP9PSkeletonii(void *pSkeleton, int nIndex, int nRemain);
 extern float MIN_TOP;
-extern "C" void PlaySoundApparition__6PSoundFUiUi(void *pThis, unsigned int nSound, unsigned int nFlags);
-extern "C" void Add__16PParticleManagerFP15PParticleSystem(void *pThis, void *pSystem);
-extern "C" int GetFxTexture__16PParticleManagerFUi(void *pThis, unsigned int hFx);
 extern "C" int printf(const char *pFmt, ...);
 class HitEntity {
 public:
@@ -99,15 +91,10 @@ public:
     char _pad1B0[0x2C0 - 0x1B0];
     float m_unk2C0;
 };
-extern "C" void CreateHitMarkFx__15EntityBaseClassFPA4_fQ215EntityBaseClass14eHitObjectTypeQ215EntityBaseClass14eHitWeaponTypeb(void *pThis, float (*pPos)[4], int nObj, int nWeapon, bool bFlag);
 extern "C" void EndGrab__19ClockworkSoulsuckerFv(void *pThis);
 extern "C" void SetDrainHit__19ClockworkSoulsuckerFUi(void *pThis, unsigned int nHit);
-extern "C" void FaceHitDirection__15EntityBaseClassFP15EntityBaseClass(void *pThis, void *pOther);
-extern "C" void SpawnPickups__15EntityBaseClassFiiPA4_fb(void *pThis, int nType, int nCount, float (*pPos)[4], bool bFlag);
-extern "C" void CreateFireDamageFx__15EntityBaseClassFf(void *pThis, float fTime);
 extern float DAMAGE_JUMP;
 extern "C" void CheckSwordBGAnim__13EntityManagerFP6PMNode(void *pMgr, PMNode *pNode);
-extern "C" void CreateOneShot__16PParticleManagerFUifff(void *pMgr, unsigned int nId, float fX, float fY, float fZ);
 extern "C" void UpdateAnimate__6PWorldFP6PMNode(void *pWorld, PMNode *pNode);
 extern unsigned int LandSound[8];
 extern float CWSS_X;
@@ -150,7 +137,6 @@ struct SwordEntry {
     float fC;
 };
 extern SwordEntry SwordTbl[4];
-extern "C" void SetShadowCaster__13PShadowVolumeFP6PMNode(void *pVol, void *pNode);
 class VirtualSlot58Object {
 public:
     virtual void Slot08();
@@ -191,7 +177,6 @@ extern float GRIM_AIRATTACKY;
 extern float GRIM_JUMPG;
 extern int HEAD_BUTT_COUNT;
 extern void *mCameraAPI__13EntityManager;
-extern "C" void ShakeScreenUsingTable__9CameraAPIFiUi(void *pThis, int nA, unsigned int nB);
 extern Interface gInterface;
 extern signed char AbilityTable[];
 extern unsigned short HSpin360Attack;
@@ -431,7 +416,6 @@ struct AttachableJoint {
 };
 extern AttachableJoint m_AttachableJoints[5];
 extern "C" void *GetPtrToApparition__13EntityManagerFUi(void *, unsigned int);
-extern "C" void EnableSleep__15EntityBaseClassFbb(void *pThis, bool bA, bool bB);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
 extern "C" float FastMath_Fabs__Ff(float fValue);
@@ -446,12 +430,9 @@ extern "C" float cosf(float x);
 extern "C" float atan2f(float fY, float fX);
 extern "C" float Round180__Ff(float fAngle);
 extern "C" int GameVarSub__6PlayerFUii(void *pThis, unsigned int nId, int nValue);
-extern "C" short IsNoDamage__5DebugFv(void *pThis);
 extern "C" void InitShield__6ShieldFP15EntityBaseClassfPA4_fPA4_fUiPbi(void *pThis, void *pOwner, float fArg1, float (*pArg2)[4], float (*pArg3)[4], unsigned int nArg4, bool *pArg5, int nArg6);
 extern "C" float FastMath_Sin180__Ff(float fAngle);
 extern "C" float FastMath_Cos180__Ff(float fAngle);
-extern "C" void *GetLevelFile__10MaximoMainFi(void *pThis, int nIdx);
-extern "C" void ReleaseControlOfCamera__9CameraAPIFP15EntityBaseClassb(void *pThis, void *pEntity, bool bFlag);
 extern "C" int __ptmf_test(void *pVec);
 extern "C" void __ptmf_scall(void *pThis);
 class VirtualSlot18Call {
@@ -763,7 +744,7 @@ int Player::AnimationViewer(int arg0) {
         nOffset += 0x4C;
     } while (nIndex < 5);
     char *pIdBase = mMaximoData__6Player + 8;
-    if (LoadMesh__15EntityBaseClassFUibb(this, *(unsigned int *)(pIdBase + nIndex * 0x4C), false, true)) {
+    if (((EntityBaseClass *)this)->LoadMesh(*(unsigned int *)(pIdBase + nIndex * 0x4C), false, true)) {
         PMNode *pNode = (PMNode *)m_unk3C;
         bool bBuilt = false;
         PMNode *pEntry = pNode->Find(0xB5714B5AU);
@@ -2233,16 +2214,16 @@ void Player::GuardMove() {
                             CdsAssert("Player.cpp", 0x192F, "apFx");
                         }
                         p->Create(true);
-                        Add__16PParticleManagerFP15PParticleSystem(gGfxEng + 0x154F00, p);
+                        ((PParticleManager *)(gGfxEng + 0x154F00))->Add((PParticleSystem *)p);
                         ((PMNode *)temp->m_unk4)->AttachFx((unsigned int)p, 0.0f, 0.0f, -1.0f, -1.0f, true);
                         PMidasShieldRings *q = new PMidasShieldRings;
                         if (q == 0) {
                             CdsAssert("Player.cpp", 0x1935, "apFx");
                         }
                         q->Create(false);
-                        q->m_unk10 = GetFxTexture__16PParticleManagerFUi(gGfxEng + 0x154F00, 0x8400000D);
+                        q->m_unk10 = ((PParticleManager *)(gGfxEng + 0x154F00))->GetFxTexture(0x8400000D);
                         q->m_unk30 = 0x48;
-                        Add__16PParticleManagerFP15PParticleSystem(gGfxEng + 0x154F00, q);
+                        ((PParticleManager *)(gGfxEng + 0x154F00))->Add((PParticleSystem *)q);
                         ((PMNode *)temp->m_unk4)->AttachFx((unsigned int)q, 0.0f, 0.0f, -1.0f, -1.0f, true);
                     }
                 }
@@ -2515,7 +2496,7 @@ block15:
     if (MultipleAttack(MTapAttack) != 0) {
         ((EntityBaseClass *)this)->PlaySound(m_unk1FC == 0 ? 0x24U : 0xB0U);
         if (m_unk27C == 8) {
-            ShakeScreenUsingTable__9CameraAPIFiUi((void *)&mCameraAPI__13EntityManager, 0, 0U);
+            ((CameraAPI *)((void *)&mCameraAPI__13EntityManager))->ShakeScreenUsingTable(0, 0U);
         }
     }
 }
@@ -3810,7 +3791,7 @@ int Player::SetAction(int arg0) {
     }
     *(signed char *)((char *)this + 0xE8) &= ~8;
     *(int *)((char *)this + 0x304) = 0;
-    nAnim = LoadAnim__15EntityBaseClassFUib(this, *(unsigned int *)pAct, 1) & 0xFF;
+    nAnim = ((EntityBaseClass *)this)->LoadAnim(*(unsigned int *)pAct, 1) & 0xFF;
     if (nAnim != 0) {
         *(unsigned int *)((char *)this + 0x264) = nFlags;
         *(signed char *)((char *)this + 0x103) = !(nFlags & 0x100) ? 0x20 : 0xFD;
@@ -3892,7 +3873,7 @@ int Player::SetAction(int arg0) {
         }
         tmp.f = fScale;
         *(float *)((char *)this + 0x24C) = fScale;
-        SetAnimData__15EntityBaseClassFP8AnimData(this, (void *)&tmp);
+        ((EntityBaseClass *)this)->SetAnimData((AnimData *)&tmp);
         *(int *)((char *)this + 0x250) = 0;
         *(int *)((char *)this + 0x27C) = 0;
         *(float *)(*(char **)((char *)this + 0x38) + 0x11C) = Round180__Ff(*(float *)((char *)this + 0x1C4));
@@ -3926,7 +3907,7 @@ int Player::SetAction(int arg0) {
             }
         }
         if (*(unsigned char *)((char *)this + 0x229) == 4) {
-            SetAnimation__15PGrimReaperCapeFUi((char *)this + 0x390, *(unsigned int *)pAct);
+            ((PGrimReaperCape *)((char *)this + 0x390))->SetAnimation((eGrimCapeTable)*(unsigned int *)pAct);
         }
     }
     return nAnim;
@@ -4083,12 +4064,12 @@ void Player::SetSword() {
                 if ((int)m_unk1FC >= 2) {
                     void *sub = *(void **)((char *)p23C8 + 0xC);
                     if (sub != 0) {
-                        SetShadowCaster__13PShadowVolumeFP6PMNode(sub, (void *)m_unk284);
+                        ((PShadowVolume *)sub)->SetShadowCaster((PMNode *)m_unk284);
                     }
                 } else {
                     void *sub = *(void **)((char *)p23CC + 0xC);
                     if (sub != 0) {
-                        SetShadowCaster__13PShadowVolumeFP6PMNode(sub, (void *)m_unk284);
+                        ((PShadowVolume *)sub)->SetShadowCaster((PMNode *)m_unk284);
                     }
                 }
             }
@@ -4142,10 +4123,6 @@ void Player::ResetEye(bool arg0) {
 
 // TODO(header): foreign declarations (SetMaximo)
 extern "C" void *__ct__10PAnimFrameFs(void *pThis, short nId);
-extern "C" void RestoreAnim__10PAnimFrameFP10PAnimFrame(void *pDst, void *pSrc);
-extern "C" void *Create__16PParticleManagerFUifffP6PMNodeb(void *pThis, unsigned int nId, float fX, float fY, float fZ, void *pNode, bool bFlag);
-extern "C" int IsValid__16PParticleManagerFP15PParticleSystem(void *pThis, void *pSys);
-extern "C" void Enable__15PGrimReaperCapeFbP6PMNode(void *pCape, bool bOn, void *pNode);
 extern "C" unsigned int CreateMotionBlurEffect__9EffectAPIFP6PMNodeUii(void *pThis, void *pNode, unsigned int nId, int nCount);
 class VDel {
 public:
@@ -4197,7 +4174,7 @@ void Player::SetMaximo(char arg0, bool arg1) {
             nMesh = 0x81000424;
         }
     }
-    LoadMesh__15EntityBaseClassFUibb(this, nMesh, true, true);
+    ((EntityBaseClass *)this)->LoadMesh(nMesh, true, true);
     *(unsigned char *)m_unkD4 = nShadow;
     void *pSub = *(void **)((char *)m_unkD4 + 0xC);
     if (pSub != 0) {
@@ -4245,7 +4222,7 @@ void Player::SetMaximo(char arg0, bool arg1) {
     m_unk298[1] = pSkel->Find(0xE263A967U);
     m_unk298[2] = pSkel->Find(0xFFF6BAB0U);
     BuildDispList__9PSkeletonFv(pSkel);
-    Add__6PArrayFPv((char *)pSkel + 0x150, (void *)m_unk284);
+    ((PArray *)((char *)pSkel + 0x150))->Add((void *)m_unk284);
     char *pInit = *(char **)(pData + 5);
     if (bFresh) {
         int nAct = 0;
@@ -4260,7 +4237,7 @@ void Player::SetMaximo(char arg0, bool arg1) {
                 EnableFullScreenFx__10PGfxEngineFb(gGfxEng, true);
                 PMNode *pCape = ((PMNode *)m_unk3C)->Find(0x9980D6C3U);
                 if (pCape != 0) {
-                    Enable__15PGrimReaperCapeFbP6PMNode((char *)this + 0x390, true, pCape);
+                    ((PGrimReaperCape *)((char *)this + 0x390))->Enable(true, (PMNode *)pCape);
                     *(void **)((char *)this + 0x2370) = mpResMgr__15EntityBaseClass->GetResource(0x84000010U, false);
                 }
             } else {
@@ -4273,9 +4250,9 @@ void Player::SetMaximo(char arg0, bool arg1) {
                 if (!bSkip) {
                     float *pv = (float *)&vPos;
                     pv[1] = pv[1] + 2.5f;
-                    pFx = Create__16PParticleManagerFUifffP6PMNodeb(gGfxEng + 0x154F00, 0x8300034BU, pv[0], pv[1], pv[2], 0, true);
+                    pFx = ((PParticleManager *)(gGfxEng + 0x154F00))->Create(0x8300034BU, pv[0], pv[1], pv[2], 0, true);
                 }
-                Enable__15PGrimReaperCapeFbP6PMNode((char *)this + 0x390, false, 0);
+                ((PGrimReaperCape *)((char *)this + 0x390))->Enable(false, 0);
                 float *pPhys = (float *)m_unk38;
                 if (!(pPhys[0xF8 / 4] <= 0.0f)) {
                     nAct = 5;
@@ -4285,10 +4262,10 @@ void Player::SetMaximo(char arg0, bool arg1) {
                 }
             }
             if (!bSkip) {
-                if (pFx != 0 && IsValid__16PParticleManagerFP15PParticleSystem(gGfxEng + 0x154F00, pFx)) {
+                if (pFx != 0 && ((PParticleManager *)(gGfxEng + 0x154F00))->IsValid((PParticleSystem *)pFx)) {
                     ((PSysVirt *)pFx)->Slot20();
                 }
-                if (pFx != 0 && IsValid__16PParticleManagerFP15PParticleSystem(gGfxEng + 0x154F00, pFx)) {
+                if (pFx != 0 && ((PParticleManager *)(gGfxEng + 0x154F00))->IsValid((PParticleSystem *)pFx)) {
                     ((PSysVirt *)pFx)->Slot1C(0);
                 }
             }
@@ -4303,7 +4280,7 @@ void Player::SetMaximo(char arg0, bool arg1) {
         char *pPh = (char *)m_unk38;
         *(float *)(pPh + 0x90) = *(float *)(pInit + 0x10);
         *(float *)(pPh + 0x98) = *(float *)(pInit + 0x18);
-        LoadAnim__15EntityBaseClassFUib(this, **(unsigned int **)&m_unk254, true);
+        ((EntityBaseClass *)this)->LoadAnim(**(unsigned int **)&m_unk254, true);
         pSkel->m_unk14.m_unk4 = 0;
         char *pNode;
         if (pSkel->m_unk14.m_unk0 != 0) {
@@ -4314,7 +4291,7 @@ void Player::SetMaximo(char arg0, bool arg1) {
         pNode[0x3D] = *((unsigned char *)m_unk254 + 7);
         *(float *)(pNode + 0x34) = *(float *)(spC0 + 0x2C);
         *(float *)(pNode + 0x38) = *(float *)(spC0 + 0x2C);
-        RestoreAnim__10PAnimFrameFP10PAnimFrame(pSkel->m_unk24, spC0);
+        ((PAnimFrame *)pSkel->m_unk24)->RestoreAnim((PAnimFrame *)spC0);
         unsigned int nEff = *(unsigned int *)((char *)this + 0x2AC);
         if (nEff != 0) {
             void *pE = mEffectAPI__13EntityManager.EffectValid(nEff);
@@ -4439,7 +4416,7 @@ void Player::UpdateDisplayList() {
             EnableOneRenderPassOnly__6PMNodeFi(m_unk3C, m_unk218);
         }
         BuildDispList__9PSkeletonFv(m_unk3C);
-        Add__6PArrayFPv((char *)m_unk3C + 0x150, (void *)m_unk284);
+        ((PArray *)((char *)m_unk3C + 0x150))->Add((void *)m_unk284);
         *(int *)(sword + 0xD4) = swordD4;
         *(int *)(shield + 0xD4) = shieldD4;
         *(void **)((char *)m_unk284 + 0x10) = swordTex;
@@ -4467,7 +4444,6 @@ void Player::UpdateDisplayList() {
 }
 
 // TODO(header): foreign declarations
-extern "C" void FreezeCheck__15EntityBaseClassFP15EntityBaseClassi(void *pThis, void *pOther, int nType);
 
 // FUNCTION: 0x001610E0 OnAttackEvent__6PlayerFP15EntityBaseClassi
 void Player::OnAttackEvent(EntityBaseClass *arg0, int arg1) {
@@ -4478,14 +4454,14 @@ void Player::OnAttackEvent(EntityBaseClass *arg0, int arg1) {
     bool bFx;
 
     m_unk336 = 0;
-    FreezeCheck__15EntityBaseClassFP15EntityBaseClassi(this, arg0, arg1);
+    ((EntityBaseClass *)this)->FreezeCheck((EntityBaseClass *)arg0, arg1);
     bFx = false;
     if (*(int *)(pEnt + 0x10) == 3) {
         nBase = (int)m_unk15C >> 3;
         switch (arg1) {
         case 1:
             if (m_unk15E & 0x80) {
-                CreateFireDamageFx__15EntityBaseClassFf(arg0, 120.0f);
+                ((EntityBaseClass *)arg0)->CreateFireDamageFx(120.0f);
             }
         case 2:
             GameVarAdd(0x12, 1, 0);
@@ -4556,7 +4532,7 @@ void Player::OnAttackEvent(EntityBaseClass *arg0, int arg1) {
         nHit = 5;
         break;
     }
-    CreateHitMarkFx__15EntityBaseClassFPA4_fQ215EntityBaseClass14eHitObjectTypeQ215EntityBaseClass14eHitWeaponTypeb(this, 0, nHit, EffectTypes[(m_unk15E >> 6) & 7], bHeavy);
+    ((EntityBaseClass *)this)->CreateHitMarkFx(0, (EntityBaseClass::eHitObjectType)nHit, (EntityBaseClass::eHitWeaponType)EffectTypes[(m_unk15E >> 6) & 7], bHeavy);
     if (bFx) {
         float sp80[4];
         sp80[0] = 0.0f;
@@ -4664,7 +4640,7 @@ extern "C" int OnHitEvent__6PlayerFP15EntityBaseClassiUiUi(Player *pThis, HitEnt
                 ((unsigned char *)pThis->m_unk3C)[0x3E] |= 8;
                 ((EntityBaseClass *)pThis)->PlaySound(nSnd);
                 pThis->SetAction(0x28);
-                CreateHitMarkFx__15EntityBaseClassFPA4_fQ215EntityBaseClass14eHitObjectTypeQ215EntityBaseClass14eHitWeaponTypeb(pThis, 0, 1, 4, true);
+                ((EntityBaseClass *)pThis)->CreateHitMarkFx(0, (EntityBaseClass::eHitObjectType)1, (EntityBaseClass::eHitWeaponType)4, true);
                 return 3;
             }
         }
@@ -4740,7 +4716,7 @@ extern "C" int OnHitEvent__6PlayerFP15EntityBaseClassiUiUi(Player *pThis, HitEnt
         ((unsigned char *)pThis->m_unk3C)[0x3E] |= 8;
     fire:
         if (nType & 0x80) {
-            CreateFireDamageFx__15EntityBaseClassFf(pThis, 120.0f);
+            ((EntityBaseClass *)pThis)->CreateFireDamageFx(120.0f);
         } else {
             nSnd = 0x2DA;
             if (pThis->m_unk229 == 2) {
@@ -4754,7 +4730,7 @@ extern "C" int OnHitEvent__6PlayerFP15EntityBaseClassiUiUi(Player *pThis, HitEnt
             pThis->m_unk330 = 0;
         }
     case 0x100C:
-        CreateHitMarkFx__15EntityBaseClassFPA4_fQ215EntityBaseClass14eHitObjectTypeQ215EntityBaseClass14eHitWeaponTypeb(pThis, 0, 1, 0, false);
+        ((EntityBaseClass *)pThis)->CreateHitMarkFx(0, (EntityBaseClass::eHitObjectType)1, (EntityBaseClass::eHitWeaponType)0, false);
         mEffectAPI__13EntityManager.CreateOneshot(0x81000055, 0x82000093, (float (*)[4])mHitPos__15EntityBaseClass, 0, 0, 0.5f, false, 0, false);
         return nRet;
     case 0x1005:
@@ -4783,7 +4759,7 @@ extern "C" int OnHitEvent__6PlayerFP15EntityBaseClassiUiUi(Player *pThis, HitEnt
             n = pThis->m_unk1E0;
         }
         if (n != 0) {
-            SpawnPickups__15EntityBaseClassFiiPA4_fb(pThis, 0, n, 0, false);
+            ((EntityBaseClass *)pThis)->SpawnPickups(0, n, 0, false);
         }
         pThis->GameVarSub(3, n);
         pThis->m_unk1C4 = fAng;
@@ -4802,7 +4778,7 @@ extern "C" int OnHitEvent__6PlayerFP15EntityBaseClassiUiUi(Player *pThis, HitEnt
         }
         SetDrainHit__19ClockworkSoulsuckerFUi(pAttacker, n);
         pThis->m_unk10C &= 0xFDFFFFFF;
-        FaceHitDirection__15EntityBaseClassFP15EntityBaseClass(pThis, pAttacker);
+        ((EntityBaseClass *)pThis)->FaceHitDirection((EntityBaseClass *)pAttacker);
         pSrc = pThis->m_unk3C != 0 ? pThis->m_unk3C + 0x24 : (float *)&pThis->m_unk1A0;
         pThis->m_unk1C4 = pSrc[1];
         pThis->AdjustPositionOfAttacker((EntityBaseClass *)pThis, (EntityBaseClass *)pAttacker, CWSS_Z, CWSS_Y, CWSS_X);
@@ -4824,8 +4800,8 @@ extern "C" int OnHitEvent__6PlayerFP15EntityBaseClassiUiUi(Player *pThis, HitEnt
             n = 0;
         }
         pThis->GameVarSub(4, n);
-        SpawnPickups__15EntityBaseClassFiiPA4_fb(pThis, 0x26, n, 0, false);
-        FaceHitDirection__15EntityBaseClassFP15EntityBaseClass(pThis, pAttacker);
+        ((EntityBaseClass *)pThis)->SpawnPickups(0x26, n, 0, false);
+        ((EntityBaseClass *)pThis)->FaceHitDirection((EntityBaseClass *)pAttacker);
         pSrc = pThis->m_unk3C != 0 ? pThis->m_unk3C + 0x24 : (float *)&pThis->m_unk1A0;
         pThis->m_unk1C4 = pSrc[1];
         gPad.SetVibrate((Pad::VibType)5, 0x1E);
@@ -5100,7 +5076,7 @@ void Player::AnimCheck() {
                             nDmg = 0x32;
                         } else {
                             ((EntityBaseClass *)this)->PlaySound(0x28E);
-                            CreateOneShot__16PParticleManagerFUifff(gGfxEng + 0x154F00, 0x83000371, *(float *)((char *)pNode + 0x80), 2.5f + *(float *)((char *)pNode + 0x84), *(float *)((char *)pNode + 0x88));
+                            ((PParticleManager *)(gGfxEng + 0x154F00))->CreateOneShot(0x83000371, *(float *)((char *)pNode + 0x80), 2.5f + *(float *)((char *)pNode + 0x84), *(float *)((char *)pNode + 0x88));
                             goto fall;
                         }
                     } else {
@@ -5392,7 +5368,6 @@ public:
 };
 extern "C" void InversMatrix__FPA4_A4_fPA4_A4_f(float (*)[4][4], float (*)[4][4]);
 extern "C" void sceVu0InversMatrix(float *, void *);
-extern "C" void RotateY__5PMat4Ff(float *, float);
 // DRAFT: 0x001630A0 LedgeCheck__6PlayerFP11SurfaceInfo
 // note: 295 words differ; fMin/fMax land in f21/f20 swapped, loop induction regs differ, 0x20 bytes larger; tried decl reorders and nOff spelling
 int Player::LedgeCheck(SurfaceInfo *pSurf) {
@@ -5500,7 +5475,7 @@ int Player::LedgeCheck(SurfaceInfo *pSurf) {
     }
     float fAng = Round180__Ff(57.295776f * atan2f(spF0[0], spF0[2]));
     sceVu0UnitMatrix((float (*)[4])sp120);
-    RotateY__5PMat4Ff(sp120, -fAng);
+    ((PMat4 *)sp120)->RotateY(-fAng);
     float fLo = 10000.0f;
     float fHi = -fLo;
     for (int n = 0; n < 3; n++) {
@@ -5892,7 +5867,7 @@ void Player::Execute() {
         m_unk335 = 0;
         m_unk336 = 0;
         m_unk300 = 0x42700000;
-        switch (*(unsigned int *)((char *)GetLevelFile__10MaximoMainFi(gEng, -1) + 0x7C) & 0x3C00) {
+        switch (*(unsigned int *)((char *)((MaximoMain *)gEng)->GetLevelFile(-1) + 0x7C) & 0x3C00) {
         case 0x1000:
             m_unk2F4 = 0x25B;
             FootSound[0] = 0x4E24;
@@ -5938,7 +5913,7 @@ block_19:
             if (*(int *)((char *)&gInterface + 0x98) == 0) {
                 *(int *)((char *)&gInterface + 0x94) = 1;
                 m_unk335 &= ~1;
-                ReleaseControlOfCamera__9CameraAPIFP15EntityBaseClassb(mCameraAPI__13EntityManager, 0, true);
+                ((CameraAPI *)mCameraAPI__13EntityManager)->ReleaseControlOfCamera(0, true);
                 gSound.SetMainMusicSpecialVolume(PSound::MUSIC_SPECIAL_VOLS_NONE);
             } else {
                 *((unsigned char *)&gInterface + 0x91) = 1;
@@ -6038,7 +6013,7 @@ void Player::PlingCheck() {
                     float *pV = (float *)(pE != 0 ? pE + 0x90 : s0 + 0x1A0);
                     m_unk1C4 = Round180__Ff(180.0f + pV[1]);
                     SetAction(0x2E);
-                    EnableSleep__15EntityBaseClassFbb(s0, false, false);
+                    ((EntityBaseClass *)s0)->EnableSleep(false, false);
                 }
                 break;
             case 5:
@@ -6138,7 +6113,7 @@ void Player::SetPling(PlingType arg0, EntityBaseClass *arg1, unsigned int arg2) 
                     m_unk334 = 0;
                 }
                 m_unk334 = 1;
-                PlaySoundApparition__6PSoundFUiUi(&gSound, nSnd, 0x80000000);
+                ((PSound *)(&gSound))->PlaySoundApparition(nSnd, 0x80000000);
                 m_unk32C = mEffectAPI__13EntityManager.CreatePling((EntityBaseClass *)this, 4.5f, arg2, nTag, false);
                 nArg = nSnd;
                 if (nArg != 0) {
@@ -6273,9 +6248,9 @@ void Player::TimerUpdate() {
                             return;
                         }
                         *(float *)&m_unk308 = SULFUR_TIME;
-                        FlashTexture__15EntityBaseClassFUii(this, 0x84000008U, 10);
+                        ((EntityBaseClass *)this)->FlashTexture(0x84000008U, 10);
                         if ((*(int *)((char *)m_unk38 + 0xE8) & 0x100001) == 0x100000) {
-                            UpdateSulphurFx__15EntityBaseClassFf(this, *(float *)((char *)m_unk38 + 0xC4));
+                            ((EntityBaseClass *)this)->UpdateSulphurFx(*(float *)((char *)m_unk38 + 0xC4));
                         }
                     }
                 }
@@ -6288,7 +6263,7 @@ void Player::TimerUpdate() {
                         SetAction(0x16);
                         return;
                     }
-                    FlashTexture__15EntityBaseClassFUii(this, 0x84000008U, 10);
+                    ((EntityBaseClass *)this)->FlashTexture(0x84000008U, 10);
                 }
             }
             if (*(float *)&m_unk318) {
@@ -6309,10 +6284,10 @@ void Player::TimerUpdate() {
                 }
                 if (*((unsigned char *)&gPad + 0x16F) == 0) {
                     FontNode *pText = m_unk31C;
-                    if (pText != 0 && Find__6PArrayFPv(pFont, pText) < 0) {
+                    if (pText != 0 && ((PArray *)pFont)->Find((void *)pText) < 0) {
                         m_unk31C = 0;
                     }
-                    if (m_unk31C == 0 && IsTreasureOK__9InterfaceFv((char *)&gInterface + 0x1710) != 0) {
+                    if (m_unk31C == 0 && ((Interface *)((char *)&gInterface + 0x1710))->IsTreasureOK() != 0) {
                         m_unk31C = (FontNode *)DisplayString__11FontManagerFiiib(pFont, 0x9D, 0, 0, false);
                     }
                     FontNode *pCur = m_unk31C;
@@ -6769,7 +6744,7 @@ int Player::GameVarSub(unsigned int arg0, int arg1) {
             nAdd += nAdd >> 1;
         }
         GameVarAdd(0xE, nAdd, 0);
-        if (IsNoDamage__5DebugFv(&gDebug)) {
+        if (((Debug *)(&gDebug))->IsNoDamage()) {
             return 1;
         }
         if ((m_unk1DC - 1) * 200 >= nRem) {
