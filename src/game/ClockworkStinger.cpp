@@ -2,6 +2,8 @@
 #include "Debug.h"
 #include "ClockworkStinger.h"
 #include "PMNode.h"
+#include "EntityManager.h"
+#include "TimerAPI.h"
 
 // TODO(header): foreign declarations
 extern char ClockworkStinger_HitSpinSeq[];
@@ -10,13 +12,6 @@ extern char ClockworkStinger_StruggleUpSeq[];
 extern char ClockworkStinger_HitLaunchSeq[];
 extern char ClockworkStinger_HitJuggleSeq[];
 extern char ClockworkStinger_HitJuggleFinalSeq[];
-class TimerAPI {
-public:
-    char _pad000[40];
-    void KillTimer(unsigned int);
-    int CreateTimer(unsigned int, unsigned int, bool);
-};
-extern TimerAPI mTimerAPI__13EntityManager;
 extern "C" void DestroyDamageFx__15EntityBaseClassFUi(void *, unsigned int);
 extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
 extern "C" void __dl__FPv(void *pMem);
@@ -307,7 +302,7 @@ void ClockworkStinger::SetEditableVars(char *arg0) {
 // FUNCTION: 0x001E6DE0 OnStopAttack__16ClockworkStingerFv
 void ClockworkStinger::OnStopAttack() {
     if ((m_unk1B0 == 0) && (m_unk20 != 4)) {
-        m_unk258 = mTimerAPI__13EntityManager.CreateTimer(m_unk4, 2, false);
+        m_unk258 = EntityManager::mTimerAPI.CreateTimer(m_unk4, 2, false);
         SetState__15EntityBaseClassFi(this, 4);
     }
 }
