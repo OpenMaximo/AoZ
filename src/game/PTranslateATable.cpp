@@ -1,9 +1,7 @@
 #include "types.h"
 #include "PTranslateATable.h"
 #include "MathAPI.h"
-
-// TODO(header): foreign declarations
-void CdsAssert(char *file, int line, char *expr);
+#include "Debug.h"
 
 // DRAFT: 0x001F1B10 FindASubTableRandomItem__16PTranslateATableFPUiUiPFUi_iPCUi
 // note: 72 words differ; branch sense at the count test and the callback loop's register use (item in s4, found in s0) differ. Tried: local order, if/else and || early return (72), nested callback test (72, reverted).
