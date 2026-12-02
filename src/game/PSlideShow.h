@@ -49,8 +49,8 @@ public:
     char _pad000[0x4];
     int m_unk04;                                // 0x004
     int m_nNextImage;                           // 0x008
-    void *m_unkC;                               // 0x00C
-    void *m_unk10;                              // 0x010
+    void *mpImage1Tiles;                        // 0x00C
+    void *mpImage2Tiles;                        // 0x010
     int m_unk14;                                // 0x014
     int m_unk18;                                // 0x018
     int m_unk1C;                                // 0x01C

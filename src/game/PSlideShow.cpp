@@ -30,7 +30,7 @@ void PSlideShow::AnimateFadingTiles(float fTime)
     for (nRow = 0; nRow < m_unk14; nRow++) {
         for (int nCol = 0; nCol < m_unk18; nCol++) {
             int nIdx = nCol + nRow * m_unk18;
-            tagTile *pTile = (tagTile *)((char *)m_unkC + nIdx * 0x30);
+            tagTile *pTile = (tagTile *)((char *)mpImage1Tiles + nIdx * 0x30);
             tagGsPoly *pPoly = (tagGsPoly *)(pPolyBase + nIdx * 0x90);
             m_unk38 = m_unk38 * 0x343FD + 0x269EC3;
             float fY = pTile->m_fUnk2C;
@@ -75,7 +75,7 @@ void PSlideShow::AnimateVanishingTiles(float fTime)
     for (int nRow = 0; nRow < m_unk14; nRow++) {
         for (int nCol = 0; nCol < m_unk18; nCol++) {
             int nIdx = nCol + nRow * m_unk18;
-            tagTile *pTile = (tagTile *)((char *)m_unkC + nIdx * 0x30);
+            tagTile *pTile = (tagTile *)((char *)mpImage1Tiles + nIdx * 0x30);
             tagGsPoly *pPoly = (tagGsPoly *)(pPolyBase + nIdx * 0x90);
             float fDraw1 = ParticleRand01(m_unk38);
             float fDraw2 = ParticleRand01(m_unk38);
@@ -153,7 +153,7 @@ void PSlideShow::AnimateFallingTiles(float fTime)
     for (int nRow = 0; nRow < m_unk14; nRow++) {
         for (int nCol = 0; nCol < m_unk18; nCol++) {
             int nIdx = nCol + nRow * m_unk18;
-            tagTile *pTile = (tagTile *)((char *)m_unkC + nIdx * 0x30);
+            tagTile *pTile = (tagTile *)((char *)mpImage1Tiles + nIdx * 0x30);
             tagGsPoly *pPoly = (tagGsPoly *)(pPolyBase + nIdx * 0x90);
             m_unk38 = m_unk38 * 0x343FD + 0x269EC3;
             int r1 = m_unk38;
@@ -233,7 +233,7 @@ void PSlideShow::ResetTiles()
     for (int nRow = 0; nRow < m_unk14; nRow++) {
         for (int nCol = 0; nCol < m_unk18; nCol++) {
             int nIdx = nCol + nRow * m_unk18;
-            tagTile *pTile = (tagTile *)((char *)m_unkC + nIdx * 0x30);
+            tagTile *pTile = (tagTile *)((char *)mpImage1Tiles + nIdx * 0x30);
             tagGsPoly *pPoly = (tagGsPoly *)(pPolyBase + nIdx * 0x90);
             pTile->m_fUnk2C = 128.0f;
             pTile->m_fX = 16.0f + (2048.0f - (float)(m_unk1C / 2)) + 32.0f * (float)nCol;
@@ -533,18 +533,18 @@ int PSlideShow::Create(int nWidth, int nHeight)
     m_unk18 = nCols;
     m_unk1C = nWidth;
     m_unk20 = nHeight;
-    m_unkC = new unsigned char[m_unk14 * m_unk18 * 0x30];
-    if (m_unkC == 0) {
+    mpImage1Tiles = new unsigned char[m_unk14 * m_unk18 * 0x30];
+    if (mpImage1Tiles == 0) {
         CdsAssert("PSlideShow.cpp", 0x4E, "mpImage1Tiles");
     }
-    InitTiles((tagTile *)m_unkC);
-    m_unk10 = new unsigned char[m_unk14 * m_unk18 * 0x30];
-    if (m_unk10 == 0) {
+    InitTiles((tagTile *)mpImage1Tiles);
+    mpImage2Tiles = new unsigned char[m_unk14 * m_unk18 * 0x30];
+    if (mpImage2Tiles == 0) {
         CdsAssert("PSlideShow.cpp", 0x52, "mpImage2Tiles");
     }
-    InitTiles((tagTile *)m_unk10);
-    m_unk24 = CreateImagePacket(m_unk2C, (tagTile *)m_unkC);
-    m_unk28 = CreateImagePacket(m_unk2C, (tagTile *)m_unk10);
+    InitTiles((tagTile *)mpImage2Tiles);
+    m_unk24 = CreateImagePacket(m_unk2C, (tagTile *)mpImage1Tiles);
+    m_unk28 = CreateImagePacket(m_unk2C, (tagTile *)mpImage2Tiles);
     m_unk3C = (int)(0.5f + (12345.0f + (41976.0f * ((float)rand() / 2.1474836e9f))));
     m_unk34 = 0;
     return 1;
@@ -553,13 +553,13 @@ int PSlideShow::Create(int nWidth, int nHeight)
 // FUNCTION: 0x00216410 __dt__10PSlideShowFv
 PSlideShow::~PSlideShow()
 {
-    if (m_unkC != 0) {
-        delete[] (unsigned char *)m_unkC;
-        m_unkC = 0;
+    if (mpImage1Tiles != 0) {
+        delete[] (unsigned char *)mpImage1Tiles;
+        mpImage1Tiles = 0;
     }
-    if (m_unk10 != 0) {
-        delete[] (unsigned char *)m_unk10;
-        m_unk10 = 0;
+    if (mpImage2Tiles != 0) {
+        delete[] (unsigned char *)mpImage2Tiles;
+        mpImage2Tiles = 0;
     }
     if (m_unk24 != 0) {
         delete[] (unsigned char *)m_unk24;
@@ -576,8 +576,8 @@ PSlideShow::PSlideShow()
 {
     m_unk04 = 0;
     m_nNextImage = 0;
-    m_unkC = 0;
-    m_unk10 = 0;
+    mpImage1Tiles = 0;
+    mpImage2Tiles = 0;
     m_unk14 = 0;
     m_unk18 = 0;
     m_unk1C = 0;
