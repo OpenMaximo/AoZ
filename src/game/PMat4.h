@@ -4,6 +4,7 @@
 #include "types.h"
 
 float Round180(float arg0);
+void ShellSort(bool (*pCmp)(void *, void *), void **pArray, int nCount);
 
 class PMat4 {
 public:

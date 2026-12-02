@@ -1,26 +1,17 @@
 // FLAGS: -str readonly
 #include "PLightManager.h"
 #include "Debug.h"
+#include "PLight.h"
+#include "PGfxEngine.h"
+#include "PCDFile.h"
+#include "PMat4.h"
 
-// TODO(header): foreign declarations
-extern "C" void __dt__6PLightFv(void *pThis, short nFlag);
-extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" void *__ct__6PLightFv(void *pThis);
+// SDK/libc and data symbol declarations (no owning header)
 extern "C" void sceVu0ApplyMatrix(float *dst, float *mat, float *src);
 extern "C" void sceVu0SubVector(float *dst, float *a, float *b);
 extern "C" void sceVu0Normalize(float *dst, float *src);
 extern char gGfxEng[1504384];
-extern "C" void SetDirLight__10PGfxEngineFiPfPf(void *pThis, int nIndex, float *pPos, float *pDir);
-extern "C" void SetDirLightColor__10PGfxEngineFifff(void *pThis, int nIndex, float fR, float fG, float fB);
-extern "C" void SetAmbientLight__10PGfxEngineFPf(void *pThis, float *pColor);
-extern "C" void ModulateAllLights__10PGfxEngineFPf(void *pThis, float *pVec);
-extern "C" void UpdateLights__10PGfxEngineFv(void *pThis);
-extern "C" void GetLightingInfo__10PGfxEngineFP5PMat4P5PMat4PA4_f(void *pThis, void *pA, void *pB, float (*pC)[4]);
-extern "C" int Read__7PCDFileFPvUi(void *pThis, void *pBuf, unsigned int nSize);
 extern "C" void memcpy(void *dst, const void *src, unsigned int n);
-extern "C" int Load__6PLightFP8PPakFile(void *pThis, PPakFile *pFile);
-extern "C" float GetBrightness__6PLightFPf(void *pThis, float *pOut);
-extern "C" void ShellSort__FPFPvPv_bPPvi(bool (*pCompare)(void *, void *), void **ppItems, int nCount);
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("PLightManager.cpp", line, #cond))
 
@@ -62,7 +53,7 @@ int PLightManager::FindBrightestLightsOfType(float *pOut, bool bA, bool bB, eLig
             if (pNode != 0) {
                 do {
                     if (*((unsigned char *)pNode + 0x48) != 0 && *(int *)((char *)pNode + 0x44) == nType) {
-                        float fB = GetBrightness__6PLightFPf(pNode, pOut);
+                        float fB = ((PLight *)pNode)->GetBrightness(pOut);
                         if (i >= 32) break;
                         if (fB != 0.0f) {
                             aLights[i++] = (PLight *)pNode;
@@ -81,13 +72,13 @@ int PLightManager::FindBrightestLightsOfType(float *pOut, bool bA, bool bB, eLig
                 if (*((unsigned char *)pLight + 0x48) != 0 && *(int *)((char *)pLight + 0x44) == nType) {
                     if (i >= 32) break;
                     aLights[i++] = (PLight *)pLight;
-                    GetBrightness__6PLightFPf(pLight, pOut);
+                    ((PLight *)pLight)->GetBrightness(pOut);
                 }
             }
         }
     }
     if (nCount < i) {
-        ShellSort__FPFPvPv_bPPvi(LightCompareBrightness, (void **)aLights, i);
+        ShellSort(LightCompareBrightness, (void **)aLights, i);
     }
     if (nCount > 0) {
         for (j = 0; j < nCount; j++) {
@@ -127,10 +118,7 @@ void PLightManager::DestroyLight(unsigned int nID) {
 
 // FUNCTION: 0x0018ED20 CreateDirectionLight__13PLightManagerFPfPf
 PLight *PLightManager::CreateDirectionLight(float *pPos, float *pDir) {
-    PLight *pLight = (PLight *)__nw__FUi(0x70U);
-    if (pLight != 0) {
-        pLight = (PLight *)__ct__6PLightFv(pLight);
-    }
+    PLight *pLight = new PLight;
     if (pLight == 0) {
         return 0;
     }
@@ -154,7 +142,7 @@ void PLightManager::DestroyAllStaticLights() {
     m_unk0.m_unk4 = 0;
     void *pLight = (m_unk0.m_unk0 != 0) ? m_unk0.m_unk8[0] : 0;
     while (pLight != 0) {
-        __dt__6PLightFv(pLight, 1);
+        delete (PLight *)pLight;
         int nIndex = m_unk0.m_unk4 + 1;
         m_unk0.m_unk4 = nIndex;
         pLight = ((unsigned int)nIndex < m_unk0.m_unk0) ? m_unk0.m_unk8[m_unk0.m_unk4] : 0;
@@ -170,7 +158,7 @@ void PLightManager::DestroyAllDynamicLights() {
     m_unk10.m_unkC = m_unk10.m_unk4;
     void *pLight = (m_unk10.m_unk4 != 0) ? (void *)((PLightNode *)m_unk10.m_unk4)->m_unk0 : 0;
     while (pLight != 0) {
-        __dt__6PLightFv(pLight, 1);
+        delete (PLight *)pLight;
         if (m_unk10.m_unkC == 0) {
             m_unk10.m_unkC = m_unk10.m_unk4;
             pLight = (m_unk10.m_unk4 != 0) ? (void *)((PLightNode *)m_unk10.m_unk4)->m_unk0 : 0;
@@ -190,59 +178,59 @@ void PLightManager::DestroyAllDynamicLights() {
 // FUNCTION: 0x0018EF60 RemoveDynamicLight__13PLightManagerFP6PLight
 void PLightManager::RemoveDynamicLight(PLight *pLight) {
     if (FindLightNodeIn((PLightNode *)m_unk10.m_unk4, (unsigned int)pLight) != 0) {
-        __dt__6PLightFv(pLight, 1);
+        delete (PLight *)pLight;
         m_unk10.Remove(pLight);
     }
 }
 
 // DRAFT: 0x0018EFE0 ComputeLights__13PLightManagerFPfbbbP21tagComputedLightCachePA4_ff
-// note: 115 words differ; frame 0x100 matches (aLights[8]), but i/pLight swap s1/s2 in the first loop (orig i=s2, pLight=s1), and the branch offsets after it shift. Tried: aLights[4] (117), hoisted aDir/aMod (117), counter hoist (115), pLight hoist (115).
+// note: 115 words differ; frame 0x100 matches (apLight[8]), but i/pLight swap s1/s2 in the first loop (orig i=s2, pLight=s1), and the branch offsets after it shift. Tried: apLight[4] (117), hoisted aDir/aMod (117), counter hoist (115), pLight hoist (115).
 void PLightManager::ComputeLights(float *pOut, bool bA, bool bB, bool bC, tagComputedLightCache *pCache, float (*pMatrix)[4], float fScale) {
-    PLight *aLights[8];
+    PLight *apLight[8];
     float aDir[4];
     float aMod[4];
-    int nCount = FindBrightestLightsOfType(pOut, bA, bB, (eLightType)3, 2, aLights);
+    int nCount = FindBrightestLightsOfType(pOut, bA, bB, (eLightType)3, 2, apLight);
     for (int i = 0; i < nCount; i++) {
-        PLight *pLight = aLights[i];
+        PLight *pLight = apLight[i];
         if (pLight == 0) {
             CdsAssert("PLightManager.cpp", 0x90, "apLight");
         }
-        SetDirLight__10PGfxEngineFiPfPf(gGfxEng, i, (float *)((char *)pLight + 0x20), (float *)((char *)pLight + 0x30));
+        ((PGfxEngine *)gGfxEng)->SetDirLight(i, (float *)((char *)pLight + 0x20), (float *)((char *)pLight + 0x30));
     }
     if (nCount < 4) {
         for (int i = nCount; i < 4; i++) {
-            SetDirLightColor__10PGfxEngineFifff(gGfxEng, i, 0.0f, 0.0f, 0.0f);
+            ((PGfxEngine *)gGfxEng)->SetDirLightColor(i, 0.0f, 0.0f, 0.0f);
         }
     }
     int nRest = 4 - nCount;
     if (nRest != 0) {
-        int nFound = FindBrightestLightsOfType(pOut, bA, bB, (eLightType)2, nRest, aLights);
+        int nFound = FindBrightestLightsOfType(pOut, bA, bB, (eLightType)2, nRest, apLight);
         if (nFound > 0) {
             for (int i = 0; i < nFound; i++) {
-                PLight *pLight = aLights[i];
+                PLight *pLight = apLight[i];
                 if (pLight == 0) {
                     CdsAssert("PLightManager.cpp", 0xA7, "apLight");
                 }
                 sceVu0SubVector(aDir, pOut, (float *)pLight);
                 sceVu0Normalize(aDir, aDir);
-                SetDirLight__10PGfxEngineFiPfPf(gGfxEng, nCount + i, aDir, (float *)((char *)pLight + 0x60));
+                ((PGfxEngine *)gGfxEng)->SetDirLight(nCount + i, aDir, (float *)((char *)pLight + 0x60));
             }
         }
     }
     if (bC) {
         float *pAmb = (pMatrix != 0) ? (float *)pMatrix : (float *)((char *)this + 0x20);
-        SetAmbientLight__10PGfxEngineFPf(gGfxEng, pAmb);
+        ((PGfxEngine *)gGfxEng)->SetAmbientLight(pAmb);
     }
     if (fScale < 1.0f) {
         aMod[0] = fScale;
         aMod[1] = fScale;
         aMod[2] = fScale;
         aMod[3] = 0.0f;
-        ModulateAllLights__10PGfxEngineFPf(gGfxEng, aMod);
+        ((PGfxEngine *)gGfxEng)->ModulateAllLights(aMod);
     }
-    UpdateLights__10PGfxEngineFv(gGfxEng);
+    ((PGfxEngine *)gGfxEng)->UpdateLights();
     if (pCache != 0) {
-        GetLightingInfo__10PGfxEngineFP5PMat4P5PMat4PA4_f(gGfxEng, pCache, (char *)pCache + 0x40, (float (*)[4])((char *)pCache + 0x80));
+        ((PGfxEngine *)gGfxEng)->GetLightingInfo((PMat4 *)pCache, (PMat4 *)((char *)pCache + 0x40), (float (*)[4])((char *)pCache + 0x80));
     }
 }
 
@@ -264,12 +252,12 @@ struct PLightFileHeader {
 };
 
 // FUNCTION: 0x0018F350 Load__13PLightManagerFP8PPakFile
-bool PLightManager::Load(PPakFile *pFile) {
+bool PLightManager::Load(PPakFile *poFile) {
     PLightFileHeader aHeader;
-    if (pFile == 0) {
+    if (poFile == 0) {
         CdsAssert("PLightManager.cpp", 0x39, "poFile");
     }
-    if (Read__7PCDFileFPvUi(pFile, &aHeader, 0x20) != 0x20) {
+    if (((PCDFile *)poFile)->Read(&aHeader, 0x20) != 0x20) {
         return false;
     }
     memcpy(&m_unk20, aHeader.aBlock, 0x10);
@@ -283,15 +271,12 @@ bool PLightManager::Load(PPakFile *pFile) {
         CdsAssert("PLightManager.cpp", 0x4C, "aHeader.uNumLights < MAX_STATIC_LIGHTS");
     }
     for (unsigned int i = 0; i < aHeader.uNumLights; i++) {
-        PLight *pLight = (PLight *)__nw__FUi(0x70);
-        if (pLight != 0) {
-            pLight = (PLight *)__ct__6PLightFv(pLight);
-        }
+        PLight *pLight = new PLight;
         if (pLight == 0) {
             return false;
         }
-        if (!Load__6PLightFP8PPakFile(pLight, pFile)) {
-            __dt__6PLightFv(pLight, 1);
+        if (!pLight->Load(poFile)) {
+            delete (PLight *)pLight;
             return false;
         }
         m_unk0.Add(pLight);

@@ -21,7 +21,7 @@ public:
     void DestroyLight(unsigned int nID);
     PLightManager();
     ~PLightManager();
-    bool Load(PPakFile *pFile);
+    bool Load(PPakFile *poFile);
     int FindBrightestLightsOfType(float *pOut, bool bA, bool bB, eLightType nType, int nCount, PLight **ppLights);
     void *GetLightObject(unsigned int nId);
     void SetLightColor(unsigned int nId, float *pColor);
