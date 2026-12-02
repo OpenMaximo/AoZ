@@ -2,6 +2,7 @@
 #include "Projectile.h"
 #include "Debug.h"
 #include "types.h"
+#include "EntityBaseClass.h"
 
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("Projectile.cpp", line, #cond))
 // The original names some tested members differently from the header; the message is given explicitly.
@@ -116,9 +117,9 @@ void Projectile::Delete() {
     PMNode *pNode = m_unk3C;
     if (pNode != 0) {
         ProcessFxTriggers__6PMNodeFfP5PMat4bb(pNode, -1.0f, 0, true, false);
-        LoadMesh__15EntityBaseClassFUibb(this, 0, false, true);
+        ((EntityBaseClass *)this)->LoadMesh(0, false, true);
     }
-    SetState__15EntityBaseClassFi(this, -2);
+    ((EntityBaseClass *)this)->SetState(-2);
 }
 
 // FUNCTION: 0x00166C80 DoDamage__10ProjectileFb
@@ -138,7 +139,7 @@ void Projectile::DoDamage(bool bFlag) {
 // DRAFT: 0x00166CD0 OnAttackEvent__10ProjectileFP15EntityBaseClassi
 // note: 121 words differ; prologue through 0x27 matches, the guard beqz target is 5 words short (original block is larger, nKind==6 body placed at block end). Tried: hoisting nObjType=3 (126), nKind==3 tested first (127), this+0x1B0 cached address (134).
 void Projectile::OnAttackEvent(EntityBaseClass *pArg, int nArg) {
-    FreezeCheck__15EntityBaseClassFP15EntityBaseClassi(this, pArg, nArg);
+    ((EntityBaseClass *)this)->FreezeCheck(pArg, nArg);
     if (*(unsigned char *)&m_unk1B8 != 0) {
         int nObjType;
         int nKind = *(int *)((char *)pArg + 0x10);
@@ -171,7 +172,7 @@ void Projectile::OnAttackEvent(EntityBaseClass *pArg, int nArg) {
         }
     }
     if (*(int *)((char *)this + 0x20) != 1) {
-        SetState__15EntityBaseClassFi(this, 1);
+        ((EntityBaseClass *)this)->SetState(1);
     }
     if (m_unk1B0 == 0x1C) {
         if (*(unsigned char *)((char *)pArg + 0x10C) == 1) {
@@ -182,7 +183,7 @@ void Projectile::OnAttackEvent(EntityBaseClass *pArg, int nArg) {
         }
     }
     if (m_unk1B0 == 4) {
-        PlaySound__15EntityBaseClassFUi(this, 0x165);
+        ((EntityBaseClass *)this)->PlaySound(0x165);
     }
     if (nArg < 3) {
         void *pApp = ApparitionIsValid__15EntityBaseClassFUi(*(unsigned int *)((char *)this + 0x1EC));
@@ -191,7 +192,7 @@ void Projectile::OnAttackEvent(EntityBaseClass *pArg, int nArg) {
         }
     }
     if (m_unk1B0 == 6) {
-        PlaySound__15EntityBaseClassFUi(this, 0x1CE);
+        ((EntityBaseClass *)this)->PlaySound(0x1CE);
     }
 }
 
@@ -218,7 +219,7 @@ void Projectile::InitIceDoom(int nIndex, float (*pOut)[4], float (*pIn)[4]) {
 void Projectile::Execute() {
     switch (m_unk20) {
     case -1:
-        SetState__15EntityBaseClassFi(this, (m_unk1B0 < 9) ? 0 : 2);
+        ((EntityBaseClass *)this)->SetState((m_unk1B0 < 9) ? 0 : 2);
         return;
     case -2:
         if (m_unk1F4 != 0) {
@@ -235,17 +236,17 @@ void Projectile::Execute() {
         if (!(m_unkE8 & *(unsigned int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058))) {
             m_unk1B4 = m_unk1B4 - *(float *)((char *)gEng + 0x1E8);
             if (m_unk1B4 <= 0.0f) {
-                SetState__15EntityBaseClassFi(this, -2);
+                ((EntityBaseClass *)this)->SetState(-2);
             } else if (m_unk1B0 != 8 &&
                        (*(int *)((char *)m_unk38 + 0xE4) != 0 ||
                         (*(int *)((char *)m_unk38 + 0x108) & 1))) {
-                SetState__15EntityBaseClassFi(this, 1);
+                ((EntityBaseClass *)this)->SetState(1);
             }
         }
         break;
     case 2:
         if ((*(unsigned char *)((char *)m_unk3C + 0x3F) & 7) == 0) {
-            SetState__15EntityBaseClassFi(this, -2);
+            ((EntityBaseClass *)this)->SetState(-2);
             return;
         }
         break;
@@ -264,7 +265,7 @@ void Projectile::Execute() {
             }
         }
         if ((*(unsigned char *)((char *)m_unk3C + 0x3F) & 7) == 0) {
-            SetState__15EntityBaseClassFi(this, -2);
+            ((EntityBaseClass *)this)->SetState(-2);
             return;
         }
         break;
@@ -326,9 +327,9 @@ void Projectile::InitProjectile(ProjectileType nType, float (*pA)[4], float (*pB
     *(u_long128 *)&m_unk1D0 = *(u_long128 *)pA;
     *(u_long128 *)&m_unk190 = *(u_long128 *)pA;
     *(u_long128 *)&m_unk1A0 = *(u_long128 *)pB;
-    LoadMesh__15EntityBaseClassFUibb(this, pRec->m_unk0, false, true);
+    ((EntityBaseClass *)this)->LoadMesh(pRec->m_unk0, false, true);
     if (pRec->m_unk4 != 0) {
-        LoadAnim__15EntityBaseClassFUib(this, pRec->m_unk4, true);
+        ((EntityBaseClass *)this)->LoadAnim(pRec->m_unk4, true);
     }
     *(short *)(Anim + 8) = (pRec->m_unk10 == 0.0f) ? 1 : 0;
     *(float *)(Anim + 0xC) = pRec->m_unk1C;
@@ -375,13 +376,13 @@ void Projectile::InitProjectile(ProjectileType nType, float (*pA)[4], float (*pB
     }
 
     if (pRec->m_unk8 != 0) {
-        PlaySound__15EntityBaseClassFUi(this, pRec->m_unk8);
+        ((EntityBaseClass *)this)->PlaySound(pRec->m_unk8);
     }
     if (pRec->m_unkC != 0) {
-        PlaySound__15EntityBaseClassFUi(this, pRec->m_unkC);
+        ((EntityBaseClass *)this)->PlaySound(pRec->m_unkC);
     }
     if (pRec->m_unk20 != 0) {
-        SetState__15EntityBaseClassFi(this, pRec->m_unk20);
+        ((EntityBaseClass *)this)->SetState(pRec->m_unk20);
     }
 }
 
@@ -389,7 +390,7 @@ void Projectile::InitProjectile(ProjectileType nType, float (*pA)[4], float (*pB
 Projectile::Projectile() {
     __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(this, 5, 1);
     m_unk0 = __vt__10Projectile;
-    EnableSleep__15EntityBaseClassFbb(this, false, false);
+    ((EntityBaseClass *)this)->EnableSleep(false, false);
     m_unk1BC = 0;
     m_unk1F4 = 0;
 }
