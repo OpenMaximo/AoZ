@@ -19,6 +19,7 @@ void FastMath_MatRotateX(float (*pOut)[4], float (*pIn)[4], float fAngle);
 void FastMath_MatRotateY(float (*pOut)[4], float (*pIn)[4], float fAngle);
 void FastMath_MatRotateZ(float (*pOut)[4], float (*pIn)[4], float fAngle);
 void InversMatrix(float (*pOut)[4][4], float (*pIn)[4][4]);
+bool FastMath_PointInSingleMatrixBox(float *pPoint, tagVuMatrixBox *pBox);
 void FastMath_PointInMatrixBox(tagVuMatrixBox *pBoxTable, int nBoxes, float *pPoint, int *piResultTable);
 
 #endif

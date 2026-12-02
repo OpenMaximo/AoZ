@@ -14,6 +14,7 @@ class Shadow;
 class PResourceManager;
 class EntityManager;
 class PFrustrum;
+class BGCollision;
 
 class EntityBaseClass {
 public:
@@ -89,6 +90,7 @@ public:
     static void InitStatic(PResourceManager *arg0, EntityManager *arg1, PFrustrum *arg2);
     static EntityManager *mpEntMgr;     // 0x002C42D0, set by InitStatic
     static bool mbGlobalSleep;          // 0x002C3FD0
+    static BGCollision mBGCollision;
     void RestoreOnWake();
     int WantsToWake();
     void FadeMesh(short arg0, short arg1, unsigned int arg2);

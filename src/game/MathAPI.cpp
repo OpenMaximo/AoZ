@@ -2,6 +2,9 @@
 #include "MathAPI.h"
 #include "Debug.h"
 #include "BGCollision.h"
+#include "EntityBaseClass.h"
+#include "FastMath.h"
+#include "PMat4.h"
 
 // TODO(header): foreign declarations
 extern "C" void memcpy(void *, const void *, unsigned int);
@@ -14,23 +17,14 @@ extern "C" float acosf(float x);
 extern "C" float atan2f(float y, float x);
 extern "C" long long fptodp(float x);
 extern "C" int _dpfgt(long long a, long long b);
-float FastMath_Fabs(float f);
 struct tagVuMatrixBox;
 struct tagFLOAT3D;
-class PMat4 {
-public:
-    void RotateX(float angle);
-    void RotateY(float angle);
-    void RotateZ(float angle);
-    void InverseByRT(float *arg0, float *arg1);
-};
 extern "C" void sceVu0UnitMatrix(PMat4 *m);
-extern BGCollision mBGCollision__15EntityBaseClass;
+// Called with (dst, src); PMat4::Inverse() takes no arguments.
 extern "C" void Inverse__5PMat4Fv(float *dst, float *src);
 extern "C" void sceVu0ApplyMatrix(tagBOX *dst, float *m, float *src);
+// FastMath.h declares FastMath_ComputeMatrixLite with different parameter types.
 extern "C" void FastMath_ComputeMatrixLite(float (*)[4], float (*)[4], float (*)[4], float (*)[4], int);
-bool FastMath_PointInSingleMatrixBox(float *arg0, tagVuMatrixBox *arg1);
-void FastMath_PointInMatrixBox(tagVuMatrixBox *arg0, int arg1, float *arg2, int *arg3);
 
 struct tagSPHERE {
     char _pad00[0xC];
@@ -223,7 +217,7 @@ float MathAPI::GetAngleBetweenVectors(float *arg0, float *arg1) {
 
 // FUNCTION: 0x00157BB0 GetGroundPos__7MathAPIFPA4_f
 int MathAPI::GetGroundPos(float (*pPos)[4]) {
-    return mBGCollision__15EntityBaseClass.GetGroundPos(pPos);
+    return EntityBaseClass::mBGCollision.GetGroundPos(pPos);
 }
 
 // FUNCTION: 0x157BC0 GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f
