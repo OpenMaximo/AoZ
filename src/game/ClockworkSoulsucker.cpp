@@ -9,9 +9,6 @@
 #include "Shadow.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
-// EntityBaseClass pads 0xE9 (no typed member to name it)
-#define SS_E9 (*((unsigned char *)this + 0xE9))
-
 // TODO(header): foreign declarations -- left: libc/SDK; sequence tables and data (no owner header); Round180/FastMath_Fabs/GetAllActiveApparitionsInRadius/Projectile InitProjectile/mTempArray lack matching declarations; EntitySlotView/PMNodeVirtualView stand in for virtual slots EntityBaseClass.h and PMNode.h lack
 // EffectNode is opaque in EffectAPI.h; only its PMNode at +4 is read here
 class EffectObj {
@@ -942,7 +939,7 @@ void ClockworkSoulsucker::Execute() {
         }
         switch (m_unk20) {
         case -1:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 m_unk200 = m_unk1C8;
                 m_unk204 = m_unk1CC;
                 m_unk208 = m_unk1D0;
@@ -980,8 +977,8 @@ void ClockworkSoulsucker::Execute() {
                 m_unk15C = 0x32;
                 m_unk15E = 0;
                 if (m_unk1D8 != 0) {
-                    m_unk1C4 = *(float *)((char *)this + 0x18C);
-                    m_unk1D4 = *(float *)((char *)this + 0x18C);
+                    m_unk1C4 = m_unk18C;
+                    m_unk1D4 = m_unk18C;
                 }
                 if ((m_unk1E0 != 2) && (m_unk1E0 != 7)) {
                     char *pTarget = (char *)GetTarget();
@@ -1043,7 +1040,7 @@ void ClockworkSoulsucker::Execute() {
             }
             return;
         case 0:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 switch (m_unk1E0) {
                 case 1:
                 case 3: {
@@ -1137,7 +1134,7 @@ block_116:
         case 1: {
             float sp80[4];
             char *pVel;
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 *(int *)((char *)m_unk38 + 0x10C) = 0x3E4CCCCD;
                 MathAPI::GetForwardVector((EntityBaseClass *)this, sp80);
                 sceVu0Normalize(sp80, sp80);
@@ -1162,7 +1159,7 @@ block_116:
             float fCos;
             float fSin;
             char *pVel;
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 fCos = cosf(0.017453292f * m_unk228);
                 fSin = sinf(0.017453292f * m_unk228);
                 *(int *)((char *)m_unk38 + 0x10C) = 0x3E4CCCCD;
@@ -1184,7 +1181,7 @@ block_116:
             goto block_533;
         }
         case 3:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_AssembleSeq);
             }
             FaceTarget(0.06f);
@@ -1197,7 +1194,7 @@ block_116:
             void *pTgt;
             int nSub;
             void *pDistThis;
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 pPhys = (char *)m_unkD4;
                 if (pPhys != 0) {
                     *(int *)pPhys = 1;
@@ -1237,7 +1234,7 @@ block_116:
             void *pTgt;
             int nSub;
             void *pDistThis;
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 pPhys = (char *)m_unkD4;
                 if (pPhys != 0) {
                     *(int *)pPhys = 1;
@@ -1273,7 +1270,7 @@ block_116:
             goto block_533;
         }
         case 28:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_Small_TauntSeq);
             }
             PlaySoundOnFrame(0x1D7, 0xD);
@@ -1283,7 +1280,7 @@ block_116:
             goto block_533;
         case 5: {
             unsigned int *pSeq;
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 if (MathAPI::RandomIntRange(0, 1) == 0) {
                     pSeq = (unsigned int *)ClockworkSoulsucker_TauntSeq;
                 } else {
@@ -1322,7 +1319,7 @@ block_116:
                 pTgtPos = (void *)(nSub + 0x80);
             }
             fDist = MathAPI::Distance((float (*)[4])pTgtPos, pSelfPos);
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_WalkForwSeq);
                 PlaySound(0x1D8);
             }
@@ -1413,7 +1410,7 @@ block_239:
                 pTgtPos = (void *)(nSub + 0x80);
             }
             fDist = MathAPI::Distance((float (*)[4])pTgtPos, pSelfPos);
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 RemoveFromAttackSystem();
                 PlaySequence((unsigned int *)ClockworkSoulsucker_Small_WalkForwSeq);
                 PlaySound(0x1D8);
@@ -1510,7 +1507,7 @@ block_284:
             float (*pSelfPos)[4];
             double dDist;
 
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 RemoveFromAttackSystem();
                 PlaySequence((unsigned int *)ClockworkSoulsucker_Small_WalkForwSeq);
                 PlaySound(0x1D8);
@@ -1527,7 +1524,7 @@ block_284:
             goto block_533;
         }
         case 19:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_Small_WalkForwOnceSeq);
             }
             if (m_unk160 == 0) {
@@ -1539,7 +1536,7 @@ block_284:
             float (*pSelfPos)[4];
             float fTime;
 
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_Small_DashForwSeq);
                 m_unk268 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 1U, 0);
                 pSelfPos = (float (*)[4])m_unk190;
@@ -1573,7 +1570,7 @@ block_320:
             goto block_533;
         }
         case 21:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_Small_DashBackSeq);
                 m_unk264 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 4U, 0);
             }
@@ -1582,7 +1579,7 @@ block_320:
             }
             goto block_533;
         case 22:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_Small_DodgeSeq);
                 FaceTarget(1.0f);
                 m_unk264 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 4U, 0);
@@ -1593,7 +1590,7 @@ block_320:
             }
             goto block_533;
         case 8:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 m_unk254 = 0;
                 PlaySequence((unsigned int *)ClockworkSoulsucker_DoubleChopSeq);
                 m_unk2A4 = EntityManager::mEffectAPI.CreateOneshot(0x010003A9U, 0x02000662U, 0, 0, (class EntityBaseClass *)this, 0.5f, 0, 0, 0);
@@ -1615,7 +1612,7 @@ block_320:
         case 29: {
             float var_f20;
             float temp_f12;
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 m_unk2B8 = 0;
                 PlaySequence((unsigned int *)ClockworkSoulsucker_GrowSeq);
                 ((PMNode *)m_unk3C)->ScaleSet(0.5f, 0.5f, 0.5f, 1.0f);
@@ -1653,7 +1650,7 @@ block_320:
             goto block_533;
         }
         case 9:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_DrillSeq);
                 PlaySound(0x1DAU);
             }
@@ -1668,7 +1665,7 @@ block_320:
             }
             goto block_533;
         case 6:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_SuckSoulSeq);
                 m_unk2C9 = 1;
                 PlaySound(0x1E0U);
@@ -1740,7 +1737,7 @@ block_320:
             goto block_533;
         }
         case 11:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 DeleteEffects();
                 ReleaseSemaphoreIfOwned();
                 PlaySequence((unsigned int *)ClockworkSoulsucker_BlockSeq);
@@ -1750,7 +1747,7 @@ block_320:
             }
             goto block_533;
         case 12:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_HitSeq);
             }
             if (m_unk160 == 0) {
@@ -1762,7 +1759,7 @@ block_320:
             }
             goto block_533;
         case 13: {
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 *(int *)&m_unkDC = 0;
                 if (m_unk38 != 0) {
                     m_unk38->SetVelocity(0.0f, 0.0f);
@@ -1815,7 +1812,7 @@ block_320:
             goto block_533;
         }
         case 14: {
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 m_unk10C &= 0xF8FFFFFF;
                 {
                     Physics *pPhys = (Physics *)m_unkD4;
@@ -1836,7 +1833,7 @@ block_320:
             goto block_533;
         }
         case 15: {
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_Small_DeathSeq);
                 WriteApparitionData(1, -3, 0U);
                 WriteApparitionData(0, 1, 0U);
@@ -1847,7 +1844,7 @@ block_320:
             goto block_533;
         }
         case 18:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_Small_SuckSoulSeq);
                 m_unk2C9 = 1;
                 PlaySound(0x1E0U);
@@ -1878,7 +1875,7 @@ block_320:
             goto block_533;
         case 23: {
             float *pVec;
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_GrabAttemptSeq);
                 pVec = m_unk3C ? (float *)((char *)m_unk3C + 0x80) : (float *)m_unk190;
                 m_unk2C0 = pVec[1];
@@ -1896,7 +1893,7 @@ block_320:
             goto block_533;
         }
         case 24: {
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_GrabHitSeq);
                 ((PMNode *)m_unk3C)->ScaleSet(0.5f, 0.5f, 0.5f, 1.0f);
                 ScaleSpikes(0.0f);
@@ -1931,7 +1928,7 @@ block_320:
             goto block_533;
         }
         case 25:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence((unsigned int *)ClockworkSoulsucker_GrabMissSeq);
             }
             PlaySoundOnFrame(0x1DE, 9);
@@ -1941,7 +1938,7 @@ block_320:
             }
             goto block_533;
         case 30:
-            if (SS_E9 != 0) {
+            if (m_unkE9 != 0) {
                 int rnd = MathAPI::RandomIntRange(0, 1);
                 unsigned int *pSeq;
                 switch (m_unk250 & ~0x5C0) {
