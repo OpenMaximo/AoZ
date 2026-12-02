@@ -76,6 +76,51 @@ static int fst_WaitUpdateArray;
 static unsigned int fst_uEECallCntReturned;
 static unsigned char fst_bGetStatusRequested;
 
+// FUNCTION: 0x001AD7E0 SOUND_SimulateCDError
+void SOUND_SimulateCDError(unsigned int arg0) {
+    IOPCommandData[1] = (unsigned short)arg0;
+    IOPCommandData[0] = (unsigned short)(arg0 >> 16);
+    SetIOPCommand(0x46, 2);
+}
+
+// FUNCTION: 0x001AD800 SOUND_MjlnCall
+void SOUND_MjlnCall(unsigned int arg0, unsigned int arg1, unsigned int arg2) {
+    IOPCommandData[3] = arg1;
+    IOPCommandData[5] = arg2;
+    IOPCommandData[4] = arg2 >> 16;
+    IOPCommandData[0] = arg0 >> 16;
+    IOPCommandData[1] = arg0 & 0xFFFF;
+    IOPCommandData[2] = (arg1 >> 16) & 0xFFFF;
+    SetIOPCommand(0x4C, 6);
+}
+
+// FUNCTION: 0x001AD850 SOUND_LogWindowInfo
+void SOUND_LogWindowInfo(unsigned int arg0, unsigned int arg1, unsigned int arg2) {
+    IOPCommandData[3] = arg1;
+    IOPCommandData[5] = arg2;
+    IOPCommandData[4] = arg2 >> 16;
+    IOPCommandData[0] = arg0 >> 16;
+    IOPCommandData[1] = arg0 & 0xFFFF;
+    IOPCommandData[2] = (arg1 >> 16) & 0xFFFF;
+    SetIOPCommand(0x40, 6);
+}
+
+// FUNCTION: 0x001AD8A0 SOUND_SetPauseCategories
+void SOUND_SetPauseCategories(unsigned int arg0) {
+    IOPCommandData[1] = (unsigned short)arg0;
+    IOPCommandData[0] = (unsigned short)(arg0 >> 16);
+    SetIOPCommand(0x36, 2);
+}
+
+// FUNCTION: 0x001AD8C0 SOUND_SetEETransferNotifyAdrs
+void SOUND_SetEETransferNotifyAdrs(unsigned int arg0, unsigned int arg1) {
+    IOPCommandData[3] = arg1;
+    IOPCommandData[0] = arg0 >> 16;
+    IOPCommandData[1] = arg0 & 0xFFFF;
+    IOPCommandData[2] = (arg1 >> 16) & 0xFFFF;
+    SetIOPCommand(0x35, 4);
+}
+
 // FUNCTION: 0x001ADA80 SOUND_MakeStreamTransactionID
 int SOUND_MakeStreamTransactionID(void) {
     static int st_nextStreamTransactionID;
