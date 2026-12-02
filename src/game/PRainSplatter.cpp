@@ -2,35 +2,30 @@
 #include "Debug.h"
 #define PRAINSPLATTER_DEFINE_CTOR
 #include "PRainSplatter.h"
+#include "PMat4.h"
+#include "PMNode.h"
+#include "PGfxEngine.h"
+#include "PDisplayList.h"
 
 // TODO(header): foreign declarations
-class PMat4;
-struct tagVuParticle;
-extern "C" void *__nwa__FUi(unsigned int nSize);
-extern "C" void __dla__FPv(void *pBlock);
-extern "C" void memset(void *pDst, int nVal, unsigned int nSize);
-extern "C" void sceVu0CopyVector(float *pDst, float *pSrc);
-extern char gGfxEng[1504384];
-extern float gUnitMatrix[16];
-extern "C" void SetMaterial__10PGfxEngineFiPfbUlUl(void *pThis, int nTexture, float *pColor, bool bFlag, unsigned long nArg4, unsigned long nArg5);
-extern "C" void SetWorldMatrix__10PGfxEngineFP5PMat4(void *pThis, PMat4 *pMat);
-extern "C" void BeginParticles__10PGfxEngineF13eBoxIntersect(void *pThis, int eBox);
-extern "C" void DrawParticles__10PGfxEngineFP13tagVuParticleiffb(void *pThis, tagVuParticle *pParticles, int nCount, float fA, float fB, bool bFlag);
-extern "C" void EndParticles__10PGfxEngineFv(void *pThis);
-extern "C" void *AllocParticles__12PDisplayListFii(void *pThis, int nCount, int nFlag);
-extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
+extern "C" void memset(void *pDst, int nVal, unsigned int nSize); // libc/SDK, no game owner
+extern "C" void sceVu0CopyVector(float *pDst, float *pSrc); // libc/SDK, no game owner
+extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB); // libc/SDK, no game owner
+extern "C" void EndParticles__10PGfxEngineFv(void *pThis); // PGfxEngine::EndParticles is declared only under PGFXENGINE_EMBED_DISPLAYLIST
+extern PGfxEngine gGfxEng; // data symbol, tus.tsv maps code only
+extern float gUnitMatrix[16]; // data symbol, tus.tsv maps code only
 
 // DRAFT: 0x001D00B0 Render__13PRainSplatterFv
 // note: 4 words; DrawParticles float constants: original materialises 1.0f (f13) before 0.5f (f12); literal {1,1,1,1} fixed. Tried locals in both orders (also declared at function top), direct literals, vec[0] as arg, const locals, scaled and summed constants, PGfxEngine member calls, file-scope static const floats, folded 1.0f*0.5f/2.0f*0.5f, shared `one` local for vec and arg (worse, 37) (all 4).
 void PRainSplatter::Render() {
     float vec[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    SetMaterial__10PGfxEngineFiPfbUlUl(gGfxEng, m_unk30, vec, 1, 0x48, 0x50000);
-    SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng, (PMat4 *)gUnitMatrix);
-    BeginParticles__10PGfxEngineF13eBoxIntersect(gGfxEng, 2);
+    gGfxEng.SetMaterial(m_unk30, vec, 1, 0x48, 0x50000);
+    gGfxEng.SetWorldMatrix((PMat4 *)gUnitMatrix);
+    gGfxEng.BeginParticles((eBoxIntersect)2);
     float fA = 0.5f;
     float fB = 1.0f;
-    DrawParticles__10PGfxEngineFP13tagVuParticleiffb(gGfxEng, (tagVuParticle *)m_unk00, m_unk04, fA, fB, 0);
-    EndParticles__10PGfxEngineFv(gGfxEng);
+    gGfxEng.DrawParticles((tagVuParticle *)m_unk00, m_unk04, fA, fB, 0);
+    EndParticles__10PGfxEngineFv(&gGfxEng);
 }
 
 // DRAFT: 0x001D0160 Animate__13PRainSplatterFf
@@ -38,7 +33,7 @@ void PRainSplatter::Render() {
 void PRainSplatter::Animate(float fDelta) {
     float vec[4];
     sceVu0SubVector(vec, m_unk20, m_unk10);
-    void *pOut = AllocParticles__12PDisplayListFii(*(void **)(gGfxEng + 0x154C80), m_unk04, 2);
+    void *pOut = gGfxEng.m_unk154C80->AllocParticles(m_unk04, 2);
     if (pOut == 0) {
         CdsAssert("PRainSplatter.cpp", 0x49, "apVuParticles");
     }
@@ -98,7 +93,7 @@ void PRainSplatter::Splatter(float *pPos) {
 // FUNCTION: 0x001D03D0 Create__13PRainSplatterFiPf
 int PRainSplatter::Create(int nCount, float *pPos) {
     m_unk04 = nCount;
-    mpParticlePosAge = __nwa__FUi(nCount * 0x10);
+    mpParticlePosAge = new char[nCount * 0x10];
     if (mpParticlePosAge == 0) {
         CdsAssert("PRainSplatter.cpp", 0x20, "mpParticlePosAge");
     }
@@ -113,7 +108,7 @@ int PRainSplatter::Create(int nCount, float *pPos) {
 // FUNCTION: 0x001D0470 __dt__13PRainSplatterFv
 PRainSplatter::~PRainSplatter() {
     if (mpParticlePosAge != 0) {
-        __dla__FPv(mpParticlePosAge);
+        delete[] (char *)mpParticlePosAge;
         mpParticlePosAge = 0;
     }
 }
