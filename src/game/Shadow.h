@@ -22,7 +22,7 @@ public:
     char _pad1[3];
     void *m_unk4;           // 0x04 mesh from PMNode::GetFirstMesh, cleared by dtor
     float m_unk8;           // 0x08 float value from the float ctor
-    PShadowVolume *m_unkC;  // 0x0C shadow volume registered with PShadowBuffer
+    PShadowVolume *mpShadowVolume; // 0x0C shadow volume registered with PShadowBuffer
 };
 
 #endif
