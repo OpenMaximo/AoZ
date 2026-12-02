@@ -21,7 +21,6 @@ extern "C" char *strcpy(char *pDst, const char *pSrc);
 extern "C" char *strcat(char *pDst, const char *pSrc);
 extern "C" unsigned int strlen(const char *pStr);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
-extern "C" CEifFile *__ct__8CEifFileFv(void *pThis);
 extern int mbHard__15EntityBaseClass;
 extern int TypeSizeTable[17];
 
@@ -351,7 +350,6 @@ public:
 extern "C" void EnableParticleFx__9EffectAPIFb(EffectAPI *pApi, bool arg0);
 extern "C" void Reset__9EffectAPIFv(EffectAPI *pApi);
 extern "C" void __dt__6PArrayFv(void *pThis, short destroyFlag);
-extern "C" void __dt__8CEifFileFv(void *pThis, short destroyFlag);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" void Animate__9EffectAPIFf(EffectAPI *pApi, float arg0);
 extern "C" int Render__9EffectAPIFP13PLightManager(EffectAPI *pApi, PLightManager *arg0);
