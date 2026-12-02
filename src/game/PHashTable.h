@@ -20,7 +20,7 @@ public:
     bool Add(void *pKey, void *pValue);
     void *Remove(void *pKey);
     void RemoveAll();
-    bool Create(unsigned int nBuckets);
+    bool Create(unsigned int uTheSize);
     void Destroy();
 
     unsigned int m_unk0;    // 0x00 bucket count

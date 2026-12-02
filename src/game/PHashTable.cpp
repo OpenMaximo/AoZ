@@ -121,10 +121,9 @@ void PHashTable::Destroy() {
     muNumNodes = 0;
 }
 
-// DRAFT: 0x001304A0 Create__10PHashTableFUi
-// note: 50 words differ; frame 0x40 with three saved regs vs original 0x30 with two (nBuckets*4 CSE'd into s0); memset/alloc size spelling does not change it
-bool PHashTable::Create(unsigned int nBuckets) {
-    if (nBuckets == 0) {
+// FUNCTION: 0x001304A0 Create__10PHashTableFUi
+bool PHashTable::Create(unsigned int uTheSize) {
+    if (uTheSize == 0) {
         CdsAssert("PHashTable.cpp", 0x1F, "uTheSize");
     }
     if (mpNodeArray != 0) {
@@ -133,17 +132,17 @@ bool PHashTable::Create(unsigned int nBuckets) {
     if (mpNodeArray != 0) {
         return false;
     }
-    mpNodeArray = (PHashNode **)new char[nBuckets * 4];
+    mpNodeArray = new PHashNode *[uTheSize];
     if (mpNodeArray == 0) {
         CdsAssert("PHashTable.cpp", 0x2B, "mpNodeArray");
     }
-    if (mpNodeArray != 0) {
-        memset(mpNodeArray, 0, nBuckets * 4);
-        m_unk0 = nBuckets;
-        muNumNodes = 0;
-        return true;
+    if (mpNodeArray == 0) {
+        return false;
     }
-    return false;
+    memset(mpNodeArray, 0, uTheSize * 4);
+    m_unk0 = uTheSize;
+    muNumNodes = 0;
+    return true;
 }
 
 // FUNCTION: 0x00130570 __dt__10PHashTableFv
