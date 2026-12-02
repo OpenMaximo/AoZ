@@ -38,7 +38,7 @@ public:
     void CreateBranch(tagElectricityBranch *pBranch);
     void SetupGlowParticles(tagElectricityBranch *pBranch);
 
-    void *m_unkE0;              // 0x0E0 particle buffer (0x40-byte elements), freed by the destructor
+    void *mpBranches;           // 0x0E0 particle buffer (0x40-byte elements), freed by the destructor
     char _pad0E4[0xC];          // 0x0E4
     float m_unkF0[4];           // 0x0F0 source vector copied by SetPosition
     float m_unk100[4];          // 0x100 direction vector, normalised by SetPosition

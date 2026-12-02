@@ -127,7 +127,7 @@ void PParticleElectricity::Render() {
     SetMaterial__10PGfxEngineFiPfbUlUl(gGfxEng, 0, &m_unkC0, true, m_unk30, 0x50000);
     BeginFxLines__10PGfxEngineFv(gGfxEng);
     for (int i = 0, off = 0; i < m_unk130; i++, off += 0x40) {
-        char *pElem = (char *)m_unkE0 + off;
+        char *pElem = (char *)mpBranches + off;
         DrawFxLines__10PGfxEngineFP11tagVuFxLineiffb(gGfxEng, *(tagVuFxLine **)pElem, *(int *)(pElem + 0x34), 128.0f, 128.0f, true);
     }
     EndFxLines__10PGfxEngineFv(gGfxEng);
@@ -135,7 +135,7 @@ void PParticleElectricity::Render() {
     SetWorldMatrix__10PGfxEngineFP5PMat4(gGfxEng, (PMat4 *)&m_unk40);
     BeginParticles__10PGfxEngineF13eBoxIntersect(gGfxEng, m_unkA4);
     for (int i = 0, off = 0; i < m_unk130; i++, off += 0x40) {
-        char *pElem = (char *)m_unkE0 + off;
+        char *pElem = (char *)mpBranches + off;
         DrawParticles__10PGfxEngineFP13tagVuParticleiffb(gGfxEng, *(tagVuParticle **)(pElem + 4), *(int *)(pElem + 0x34), m_unkB8, m_unkBC, false);
     }
     EndParticles__10PGfxEngineFv(gGfxEng);
@@ -179,21 +179,21 @@ void PParticleElectricity::Animate(float fA) {
             }
         }
         m_unkD0 = m_unk184;
-        sceVu0CopyVector(&((tagElectricityBranch *)m_unkE0)->m_unk10, m_unkF0);
-        sceVu0CopyVector(&((tagElectricityBranch *)m_unkE0)->m_unk20, m_unk100);
-        ((tagElectricityBranch *)m_unkE0)->m_unk30 = m_unk124;
-        ((tagElectricityBranch *)m_unkE0)->m_unk34 = m_unk120;
-        CreateBranch((tagElectricityBranch *)m_unkE0);
+        sceVu0CopyVector(&((tagElectricityBranch *)mpBranches)->m_unk10, m_unkF0);
+        sceVu0CopyVector(&((tagElectricityBranch *)mpBranches)->m_unk20, m_unk100);
+        ((tagElectricityBranch *)mpBranches)->m_unk30 = m_unk124;
+        ((tagElectricityBranch *)mpBranches)->m_unk34 = m_unk120;
+        CreateBranch((tagElectricityBranch *)mpBranches);
 
         int nBranch = 1;
         int nByte = 0x40;
         while (nBranch < m_unk130) {
-            char *pBase = (char *)m_unkE0;
-            float fCount = (float)(((tagElectricityBranch *)m_unkE0)->m_unk34 - 1);
+            char *pBase = (char *)mpBranches;
+            float fCount = (float)(((tagElectricityBranch *)mpBranches)->m_unk34 - 1);
             m_unkD0 = m_unkD0 * 0x343FD + 0x269EC3;
             int nIdx = (int)(1.0f + (fCount - 1.0f) * (0.000030517578f * (float)((m_unkD0 >> 16) & 0x7FFF))) << 5;
             tagElectricityBranch *pElem = (tagElectricityBranch *)(pBase + nByte);
-            char *pSrc = (char *)((tagElectricityBranch *)m_unkE0)->m_unk00;
+            char *pSrc = (char *)((tagElectricityBranch *)mpBranches)->m_unk00;
             pElem->m_unk10 = *(float *)(pSrc + nIdx);
             pElem->m_unk14 = *(float *)(pSrc + nIdx + 4);
             pElem->m_unk18 = *(float *)(pSrc + nIdx + 8);
@@ -236,11 +236,11 @@ int PParticleElectricity::Create(tagParticleElectricityParams *pParams, float fA
     m_unkC4 = m_unk114 / 255.0f;
     m_unkC8 = m_unk118 / 255.0f;
     m_unkCC = m_unk11C / 128.0f;
-    m_unkE0 = __nwa__FUi(m_unk130 << 6);
-    if (m_unkE0 == 0) {
+    mpBranches = __nwa__FUi(m_unk130 << 6);
+    if (mpBranches == 0) {
         CdsAssert("PParticleElectricity.cpp", 0x2F, "mpBranches");
     }
-    memset(m_unkE0, 0, m_unk130 << 6);
+    memset(mpBranches, 0, m_unk130 << 6);
     m_unk18C = 2;
     m_unkA0 = 1.0f;
 
@@ -280,9 +280,9 @@ extern "C" void *__dt__20PParticleElectricityFv(void *pThis, short nFlag) {
     if (pThis != 0) {
         PParticleElectricity *pSelf = (PParticleElectricity *)pThis;
         *(void **)pThis = __vt__20PParticleElectricity;
-        if (pSelf->m_unkE0 != 0) {
-            __dla__FPv(pSelf->m_unkE0);
-            pSelf->m_unkE0 = 0;
+        if (pSelf->mpBranches != 0) {
+            __dla__FPv(pSelf->mpBranches);
+            pSelf->mpBranches = 0;
         }
         __dt__15PParticleSystemFv(pThis, 0);
         if (nFlag > 0) {
