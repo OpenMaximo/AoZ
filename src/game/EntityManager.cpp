@@ -3,16 +3,12 @@
 #include "MathAPI.h"
 
 #include "PArray.h"
+#include "PHashTable.h"
 
 // TODO(header): foreign declarations
-class PHashTable {
-public:
-    ~PHashTable();
-    int Lookup(void *pKey, void *&pValue);
-    void Add(void *pKey, void *pValue);
-    void *Remove(void *pKey);
-    void RemoveAll();
-};
+// why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
+// GetPtrToInstance/GetPtrToApparition 9 words each and CallOnTimerEvent 24, so they call it as int.
+extern "C" int Lookup__10PHashTableFPvRPv(void *pThis, void *pKey, void *&pValue);
 
 extern "C" void ShellSort__FPFPvPv_bPPvi(bool (*pCompare)(void *, void *), void **ppItems, int nCount);
 int CompareDistToCam(void *pA, void *pB);
@@ -1605,7 +1601,7 @@ int EntityBaseClass::GetWokenVarPos() {
 // FUNCTION: 0x00148960 GetPtrToInstance__13EntityManagerFUi
 void *EntityManager::GetPtrToInstance(unsigned int arg0) {
     void *pValue;
-    if (((PHashTable *)m_unk5094)->Lookup((void *)arg0, pValue) != 0) {
+    if (Lookup__10PHashTableFPvRPv(m_unk5094, (void *)arg0, pValue) != 0) {
         return pValue;
     }
     return 0;
@@ -1614,7 +1610,7 @@ void *EntityManager::GetPtrToInstance(unsigned int arg0) {
 // FUNCTION: 0x001489A0 GetPtrToApparition__13EntityManagerFUi
 void *EntityManager::GetPtrToApparition(unsigned int arg0) {
     void *pValue;
-    if (((PHashTable *)m_unk5088)->Lookup((void *)arg0, pValue) != 0) {
+    if (Lookup__10PHashTableFPvRPv(m_unk5088, (void *)arg0, pValue) != 0) {
         return pValue;
     }
     return 0;
@@ -1816,7 +1812,7 @@ float EntityManager::GetItemCounter(ItemCounterType theType) {
 // FUNCTION: 0x001491C0 CallOnTimerEvent__13EntityManagerFUiUi
 void EntityManager::CallOnTimerEvent(unsigned int arg0, unsigned int arg1) {
     void *pValue;
-    if (((PHashTable *)m_unk5088)->Lookup((void *)arg0, pValue) != 0) {
+    if (Lookup__10PHashTableFPvRPv(m_unk5088, (void *)arg0, pValue) != 0) {
         ((PVirtObj *)pValue)->Slot09(arg1);
     } else {
         CDS_ASSERT(0x184, !"Invalid Apparition Accessed");
