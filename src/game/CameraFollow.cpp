@@ -1,6 +1,7 @@
 #include "CameraFollow.h"
 #include "Debug.h"
 #include "PFrustrum.h"
+#include "MathAPI.h"
 
 // TODO(header): foreign declarations
 extern "C" void sceVu0CopyVector(float *dst, float *src);
@@ -79,10 +80,6 @@ public:
     int FindIntersect(PVec3 &arg0, PVec3 &arg1, unsigned int arg2, float (*arg3)[4]);
     int CameraBGIntersect(PVec3 &arg0, PVec3 arg1, float arg2, unsigned int arg3, float &arg4, float (*arg5)[4]);
 };
-
-class MathAPI;
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(MathAPI *, float (*)[4]);
-extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(MathAPI *, float (*)[4]);
 
 class Camera {
 public:
@@ -367,7 +364,7 @@ void CameraFollow::UpdateBossCam() {
     f20 = 0.0f;
     mode1 = *(int *)((char *)gEng + 0x19A78);
     if (mode1 == 3) {
-        float d = DistanceXZ__7MathAPIFPA4_fPA4_f((MathAPI *)m_unk6330, (float (*)[4])m_unk180);
+        float d = MathAPI::DistanceXZ((float (*)[4])m_unk6330, (float (*)[4])m_unk180);
         if (d < 20.0f) {
             f20 = -5.0f * (1.0f - d / 20.0f);
         }
@@ -523,7 +520,7 @@ void CameraFollow::ProcessRightAnalogue() {
             m_unk1F0 = 0;
             return;
         }
-        if (DistanceXZ__7MathAPIFPA4_fPA4_f((MathAPI *)m_unk20, (float (*)[4])m_unk40) < 0.5f) {
+        if (MathAPI::DistanceXZ((float (*)[4])m_unk20, (float (*)[4])m_unk40) < 0.5f) {
             m_unk1F0 = 0;
             return;
         }
@@ -865,9 +862,9 @@ int CameraFollow::MoveCameraToNewViewpoint() {
 // FUNCTION: 0x00175AC0 ResetFromCamBox__12CameraFollowFv
 void CameraFollow::ResetFromCamBox() {
     Init(true);
-    m_unk17C = Distance__7MathAPIFPA4_fPA4_f((MathAPI *)m_unk20, (float (*)[4])m_unk40);
+    m_unk17C = MathAPI::Distance((float (*)[4])m_unk20, (float (*)[4])m_unk40);
     m_unk6398 = 0.085f;
-    m_unk140 = DistanceXZ__7MathAPIFPA4_fPA4_f((MathAPI *)m_unk20, (float (*)[4])m_unk40);
+    m_unk140 = MathAPI::DistanceXZ((float (*)[4])m_unk20, (float (*)[4])m_unk40);
 }
 
 // DRAFT: 0x00175B20 IdleFreezeCheck__12CameraFollowFv
@@ -976,7 +973,7 @@ void CameraFollow::KeepUpWithPlayer() {
         m_unk20[1] += sp90[1] * ((0.05f * f4) * m_unk16C);
         m_unk20[2] += sp90[2] * ((0.15f * f4) * m_unk16C);
     }
-    d = Distance__7MathAPIFPA4_fPA4_f((MathAPI *)m_unk20, (float (*)[4])m_unk40);
+    d = MathAPI::Distance((float (*)[4])m_unk20, (float (*)[4])m_unk40);
     if (d > m_unk17C) {
         sceVu0SubVector(m_unk10, m_unk20, m_unk40);
         sceVu0Normalize(m_unk10, m_unk10);
@@ -1081,7 +1078,7 @@ int CameraFollow::UpdateCameraPos() {
                     m_unk62F4 += 1;
                     if (m_unk62F4 >= 6) {
                         m_unk62F4 = 0;
-                        var_v0 = (Distance__7MathAPIFPA4_fPA4_f((MathAPI *)m_unk6300, (float (*)[4])m_unk20) < 0.2f) ? 1 : 0;
+                        var_v0 = (MathAPI::Distance((float (*)[4])m_unk6300, (float (*)[4])m_unk20) < 0.2f) ? 1 : 0;
                         m_unk62F8 = var_v0;
                     }
                     sceVu0SubVector(m_unk10, m_unk10, m_unk30);
@@ -1126,7 +1123,7 @@ int CameraFollow::UpdateCameraPos() {
                     sceVu0CopyVector(sp20.m_v, spC0.m_v);
                     __pl__5PVec3FR5PVec3(spD0.m_v, m_unk20, m_unk10);
                     sceVu0CopyVector(m_unk20, spD0.m_v);
-                    var_f0 = DistanceXZ__7MathAPIFPA4_fPA4_f((MathAPI *)m_unk20, (float (*)[4])m_unk40);
+                    var_f0 = MathAPI::DistanceXZ((float (*)[4])m_unk20, (float (*)[4])m_unk40);
                 } else {
                     sceVu0SubVector(m_unk10, sp20.m_v, m_unk30);
                     sceVu0AddVector(m_unk20, m_unk30, m_unk10);
@@ -1145,7 +1142,7 @@ block_36:
                 m_unk140 = var_f0;
             }
 block_37:
-            if (!(DistanceXZ__7MathAPIFPA4_fPA4_f((MathAPI *)m_unk40, (float (*)[4])m_unk20) <= 0.5f)) {
+            if (!(MathAPI::DistanceXZ((float (*)[4])m_unk40, (float (*)[4])m_unk20) <= 0.5f)) {
                 sceVu0SubVector(m_unk10, m_unk40, m_unk20);
                 sceVu0Normalize(m_unk10, m_unk10);
                 if ((m_unk10[0] != m_unk6378) || (m_unk10[1] != m_unk637C) || (m_unk10[2] != m_unk6380)) {
@@ -1478,7 +1475,7 @@ void CameraFollow::CreatePathFromPlayersRoute() {
     float best = 9999.0f;
     int bestIdx = 0;
     for (int i = 9; i >= 0; i--) {
-        float d = DistanceXZ__7MathAPIFPA4_fPA4_f((MathAPI *)m_unk20, &m_unk61A0[i]);
+        float d = MathAPI::DistanceXZ((float (*)[4])m_unk20, &m_unk61A0[i]);
         if (d < best) {
             best = d;
             bestIdx = i;
