@@ -1073,7 +1073,7 @@ void Tinker::Execute() {
         }
         break;
     case 0:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             int nMode = m_unk1B4;
             if (nMode != 2 && nMode != 0) {
                 if (nMode != 1) {
@@ -1093,7 +1093,7 @@ void Tinker::Execute() {
         SetState(1);
         return;
     case 1:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unkE8 = 3;
             if (m_unk1B4 != 2 && m_unk1B4 != 0 && m_unk1B4 != 1) {
                 CdsAssert("Tinker.cpp", 0x3A5, "Invalid Tinker AI mode");
@@ -1133,7 +1133,7 @@ void Tinker::Execute() {
         }
         break;
     case 21:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk2A0 = 0;
             m_unk2A4 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 3, 0);
         }
@@ -1182,7 +1182,7 @@ void Tinker::Execute() {
                 SetState(0xB);
             }
         } else {
-            if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence(GetAnimSequence(m_unk20));
             }
             if ((m_unk3C[0x3F] & 4) && m_unk294 == 0) {
@@ -1200,7 +1200,7 @@ void Tinker::Execute() {
         FacePlayer(0.04f);
         return;
     case 18:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             void *pSeq = GetAnimSequence(m_unk20);
             if ((int)pSeq != m_unk140) {
                 PlaySequence((unsigned int *)pSeq);
@@ -1232,7 +1232,7 @@ void Tinker::Execute() {
         }
         break;
     case 7:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             int nLoadClass = 3;
             unsigned int nFlags = 0;
             if (m_unk1B4 == 1 && m_unk1B0 == 0) {
@@ -1286,7 +1286,7 @@ void Tinker::Execute() {
         }
         break;
     case 8: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk2E8 = 0;
             PlaySequence(GetAnimSequence(m_unk20));
             m_unk27C = 0;
@@ -1350,7 +1350,7 @@ void Tinker::Execute() {
         break;
     }
     case 9:
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence(GetAnimSequence(m_unk20));
             m_unk2A0 = 0;
             m_unk2A4 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 0xF, 1);
@@ -1361,7 +1361,7 @@ void Tinker::Execute() {
         }
         break;
     case 12: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence(GetAnimSequence(m_unk20));
             EntityBaseClass *pPlayer = (EntityBaseClass *)mPlayerAPI__13EntityManager;
             float (*pBox)[4] = (pPlayer->m_unk3C != 0) ? (float (*)[4])(pPlayer->m_unk3C + 0x80) : (float (*)[4])((char *)pPlayer + 0x190);
@@ -1375,7 +1375,7 @@ void Tinker::Execute() {
         break;
     }
     case 15: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence(GetAnimSequence(m_unk20));
             if (!(GetClosestWaypoint(m_unk260, 1) & 0xFF)) {
                 EntityBaseClass *pPlayer = (EntityBaseClass *)mPlayerAPI__13EntityManager;
@@ -1425,7 +1425,7 @@ void Tinker::Execute() {
     }
     case 10:
     case 11: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             void *pSeq = GetAnimSequence(m_unk20);
             if (m_unk140 != (int)pSeq) {
                 PlaySequence((unsigned int *)pSeq);
@@ -1459,7 +1459,7 @@ void Tinker::Execute() {
     }
     case 6:
     case 16: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk2F4 = 0;
             m_unk278 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 2, 0);
             PlaySequence(GetAnimSequence(m_unk20));
@@ -1478,7 +1478,7 @@ void Tinker::Execute() {
         break;
     }
     case 20: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence(GetAnimSequence(m_unk20));
             if (!(ActivatedEnemiesDead() & 0xFF)) {
                 unsigned int nDialog = m_unk214;
@@ -1495,7 +1495,7 @@ void Tinker::Execute() {
         break;
     }
     case 13: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             EnableSleep(false, false);
             PlaySequence(GetAnimSequence(m_unk20));
             unsigned int nDialog = m_unk20C;
@@ -1585,7 +1585,7 @@ void Tinker::Execute() {
         break;
     }
     case 14: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence(GetAnimSequence(m_unk20));
         }
         if (*(int *)((char *)EntityBaseClass::mpEntMgr + 0x5058) == 0) {
@@ -1595,7 +1595,7 @@ void Tinker::Execute() {
         break;
     }
     case 3: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             PlaySequence(GetAnimSequence(m_unk20));
         }
         if (m_unk160 == 0) {
@@ -1612,7 +1612,7 @@ void Tinker::Execute() {
         break;
     }
     case 4: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             EnableSleep(false, false);
             m_unk10C &= 0xF8FFFFFF;
             *(int *)((char *)m_unk38 + 0x118) = 0;
@@ -1635,7 +1635,7 @@ void Tinker::Execute() {
         break;
     }
     case 19: {
-        if (*(unsigned char *)((char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             EnableSleep(true, false);
             PlaySequence(GetAnimSequence(m_unk20));
         }
