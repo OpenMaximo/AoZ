@@ -2,7 +2,7 @@
 #include "ClockworkPuncher.h"
 #include "Debug.h"
 
-// TODO(header): foreign declarations
+// TODO(header): foreign declarations -- left: class is not derived from EntityBaseClass (members addressed by offset), so base calls stay mangled; SDK/libc and MathAPI externs have no game header
 extern "C" void memcpy(void *, const void *, unsigned int);
 extern "C" void sceVu0SubVector(float *, float *, float *);
 extern "C" void sceVu0Normalize(float *, float *);
