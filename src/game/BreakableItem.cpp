@@ -3,20 +3,18 @@
 #include "BreakableItem.h"
 
 #include "EffectAPI.h"
+#include "EntityManager.h"
+#include "CameraAPI.h"
 #include "PMNode.h"
 #include "pad.h"
 
-// TODO(header): foreign declarations -- left: class is a stand-in without the EntityBaseClass base; MathAPI::Distance is non-static in MathAPI.h; statics/data not declared in batch-01 headers; libc/SDK has no game owner
+// TODO(header): foreign declarations -- left: libc/SDK symbols; MathAPI::Distance/GetForwardVector are non-static in MathAPI.h but the original calls them without this; gPad and tables are data
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 extern "C" int printf(const char *pFmt, ...);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(EntityBaseClass *pOwner, float (*pOut)[4]);
 extern "C" void sceVu0SubVector(float *pOut, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
-extern "C" void ShakeScreen__9CameraAPIFfffUi(void *pCam, float fA, float fB, float fC, unsigned int nD);
-extern char *mPlayerAPI__13EntityManager;
-extern char *mpEntMgr__15EntityBaseClass;
-extern int mCameraAPI__13EntityManager;
 extern Pad gPad;
 
 struct BreakableItemEntry {
@@ -34,7 +32,6 @@ struct BreakableItemEntry {
 
 extern BreakableItemEntry BreakableItemTable[8];
 extern unsigned int Crystalwall_SwordBreak1Seq[11];
-extern EffectAPI mEffectAPI__13EntityManager;
 
 // FUNCTION: 0x001D74D0 __dt__13BreakableItemFv
 BreakableItem::~BreakableItem() {
@@ -59,7 +56,7 @@ int BreakableItem::OnHitEvent(EntityBaseClass *pArg, int nHit, unsigned int nFla
         if (nHit != 0) {
             switch (m_unk1B0) {
             case 0:
-                mEffectAPI__13EntityManager.CreateOneshot(0x01000143, 0x02000296, 0, 0, this, 1.0f, false, 0, false);
+                EntityManager::mEffectAPI.CreateOneshot(0x01000143, 0x02000296, 0, 0, this, 1.0f, false, 0, false);
                 goto block_11;
             case 5:
                 if (!(nFlagsA & 0x40)) {
@@ -183,7 +180,7 @@ void BreakableItem::Execute() {
                 SetState(1);
                 return;
             }
-            pMgr = mPlayerAPI__13EntityManager;
+            pMgr = (char *)EntityManager::mPlayerAPI;
             pEntNode = *(char **)(pMgr + 0x3C);
             pPos = (pEntNode != 0) ? pEntNode + 0x80 : pMgr + 0x190;
             pEnt = m_unk3C;
@@ -196,7 +193,7 @@ void BreakableItem::Execute() {
                 PlaySequence(pEntry->m_unk0);
                 WriteApparitionData(2, 1, 0);
                 gPad.SetVibrate((Pad::VibType)1, 10);
-                ShakeScreen__9CameraAPIFfffUi(&mCameraAPI__13EntityManager, 0.0f, 1.0f, 3.0f, 0);
+                ((CameraAPI *)&EntityManager::mCameraAPI)->ShakeScreen(0.0f, 1.0f, 3.0f, 0);
                 SetState(1);
                 return;
             }
@@ -254,8 +251,7 @@ void BreakableItem::Execute() {
                 } else {
                     pPos = (char *)this + 0x190;
                 }
-                pMgr = mpEntMgr__15EntityBaseClass;
-                pEnt = *(char **)(pMgr + 0x505C);
+                pEnt = (char *)EntityBaseClass::mpEntMgr->m_unk505C;
                 pEntNode = *(char **)(pEnt + 0x3C);
                 if (pEntNode != 0) {
                     pEntPos = pEntNode + 0x80;
