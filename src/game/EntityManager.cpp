@@ -13,6 +13,7 @@
 #include "EntityAttackManager.h"
 #include "TriggerSystem.h"
 #include "PResourceManager.h"
+#include "Debug.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -154,7 +155,6 @@ public:
 
 class Player;
 
-void CdsAssert(char *pFile, int nLine, char *pExpr);
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("EntityManager.cpp", line, #cond))
 extern "C" int printf(const char *fmt, ...);
 // why: PResourceManager.h keeps these private, so LoadResource calls them by mangled name (int, as the old stand-in declared).
@@ -172,15 +172,6 @@ extern "C" float sqrtf(float x);
 
 extern unsigned char gMC[0x1000];
 
-class Debug {
-public:
-    void StartTimer(unsigned int nId);
-    void StopTimer(unsigned int nId);
-    void StartDebugTimer();
-    void StopDebugTimer(void *arg0);
-    char _pad000[0x10];         // placeholder size, keeps gDebug out of small data
-};
-extern Debug gDebug;
 // Leading virtuals of EntityBaseClass's vtable (slot 0x2C is virtual #9); a call
 // through this view loads the slot into $t9 as the original's virtual calls do.
 class EntityBaseVirtuals {
