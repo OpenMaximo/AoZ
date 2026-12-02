@@ -131,7 +131,7 @@ public:
     char _pad6AC[0x9B0 - 0x6AC];
     unsigned char m_unk9B0;     // 0x9B0
     char _pad9B1[0x9B4 - 0x9B1];
-    PMovingFog *m_unk9B4;       // 0x9B4
+    PMovingFog *mpMovingFog; // 0x9B4
     char _pad9B8[0x9C0 - 0x9B8];
     char m_unk9C0[0x500];       // 0x9C0 memset target in Init
     int m_unkEC0;               // 0xEC0
@@ -145,9 +145,9 @@ public:
     char m_unk1790[0x10];       // 0x1790 PParticleRipples object, Init(6, 0, 0)
     int m_unk17A0;              // 0x17A0 GetFxTexture(0x8400000D) result
     char _pad17A4[0x2050 - 0x17A4];
-    void *m_unk2050;            // 0x2050
+    void *mpDistortionShockwaveMesh; // 0x2050
     unsigned int m_unk2054;     // 0x2054
-    void *m_unk2058;            // 0x2058
+    void *mpHilightShockwaveMesh; // 0x2058
     unsigned int m_unk205C;     // 0x205C
     unsigned int m_unk2060;     // 0x2060
     unsigned int m_unk2064;     // 0x2064

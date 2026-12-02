@@ -452,7 +452,7 @@ void PParticleManager::RenderShockwaveRings() {
         fCol[2] = 1.1f;
         fCol[3] = 1.0f;
         SetMaterial__10PGfxEngineFPfbUlUl(gGfxEng, fCol, true, 0x44, 0x50000);
-        BeginFxInstances__10PGfxEngineFPvib(gGfxEng, m_unk2050, m_unk2054, true);
+        BeginFxInstances__10PGfxEngineFPvib(gGfxEng, mpDistortionShockwaveMesh, m_unk2054, true);
         DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)(gGfxEng + 0x154C80), (void *)0x70001000, nCount, true);
         fCol[0] = 1.0f;
         fCol[1] = 1.0f;
@@ -460,19 +460,19 @@ void PParticleManager::RenderShockwaveRings() {
         fCol[3] = 0.8f;
         int nTex = GetFxTexture(0x8400000DU);
         SetMaterial__10PGfxEngineFiPfbUlUl(gGfxEng, nTex, fCol, true, 0x48, 0x50000);
-        BeginFxInstances__10PGfxEngineFPvib(gGfxEng, m_unk2058, m_unk205C, false);
+        BeginFxInstances__10PGfxEngineFPvib(gGfxEng, mpHilightShockwaveMesh, m_unk205C, false);
         DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)(gGfxEng + 0x154C80), (void *)0x70001000, nCount, true);
     }
 }
 
 // FUNCTION: 0x001B7EC0 InitShockwaveRings__16PParticleManagerFv
 void PParticleManager::InitShockwaveRings() {
-    m_unk2050 = (void *)InitRingMeshPacket(*(int *)&m_unk2054, 0xC, false, 0.3f, 0.5f, 0, 0xFF);
-    if (m_unk2050 == 0) {
+    mpDistortionShockwaveMesh = (void *)InitRingMeshPacket(*(int *)&m_unk2054, 0xC, false, 0.3f, 0.5f, 0, 0xFF);
+    if (mpDistortionShockwaveMesh == 0) {
         CdsAssert("PParticleManager.cpp", 0x5D9, "mpDistortionShockwaveMesh");
     }
-    m_unk2058 = (void *)InitRingMeshPacket(*(int *)&m_unk205C, 0xC, false, 0.3f, 0.5f, 0xFF, 0xFF);
-    if (m_unk2058 == 0) {
+    mpHilightShockwaveMesh = (void *)InitRingMeshPacket(*(int *)&m_unk205C, 0xC, false, 0.3f, 0.5f, 0xFF, 0xFF);
+    if (mpHilightShockwaveMesh == 0) {
         CdsAssert("PParticleManager.cpp", 0x5DF, "mpHilightShockwaveMesh");
     }
 }
@@ -761,9 +761,9 @@ void *PParticleManager::AllocAuraParticle() {
 
 // FUNCTION: 0x001B8AD0 DestroyMovingFog__16PParticleManagerFv
 void PParticleManager::DestroyMovingFog() {
-    if (m_unk9B4 != 0) {
-        delete m_unk9B4;
-        m_unk9B4 = 0;
+    if (mpMovingFog != 0) {
+        delete mpMovingFog;
+        mpMovingFog = 0;
     }
 }
 
@@ -772,15 +772,15 @@ void PParticleManager::CreateMovingFog(tagParticleMovingFogParams *pParams) {
     if (pParams == 0) {
         CdsAssert("PParticleManager.cpp", 0x47A, "pParams");
     }
-    if (m_unk9B4 != 0) {
-        delete m_unk9B4;
-        m_unk9B4 = 0;
+    if (mpMovingFog != 0) {
+        delete mpMovingFog;
+        mpMovingFog = 0;
     }
-    m_unk9B4 = (PMovingFog *)new PParticleMovingFog;
-    if (m_unk9B4 == 0) {
+    mpMovingFog = (PMovingFog *)new PParticleMovingFog;
+    if (mpMovingFog == 0) {
         CdsAssert("PParticleManager.cpp", 0x483, "mpMovingFog");
     }
-    ((PParticleMovingFog *)m_unk9B4)->Create(pParams);
+    ((PParticleMovingFog *)mpMovingFog)->Create(pParams);
 }
 
 // FUNCTION: 0x001B8BE0 CreateBlowingLeaves__16PParticleManagerFPfPfPfifb
@@ -1324,8 +1324,8 @@ int PParticleManager::Render(ePSLayer eLayer, bool bFlag) {
             m_unk24 = nIdx;
             pFog = (nIdx < m_unk20) ? m_unk28[m_unk24] : 0;
         }
-        if (m_unk9B4 != 0) {
-            Render__18PParticleMovingFogFv(m_unk9B4);
+        if (mpMovingFog != 0) {
+            Render__18PParticleMovingFogFv(mpMovingFog);
         }
     }
 
@@ -1442,9 +1442,9 @@ void PParticleManager::Update(float fDt, Camera *pCamera, PFrustrum *pFrustrum, 
             m_unk24 = nIdx;
             pFx = (nIdx < m_unk20) ? (PParticleRain *)m_unk28[m_unk24] : 0;
         }
-        if (m_unk9B4) {
-            Animate__18PParticleMovingFogFf((PParticleMovingFog *)m_unk9B4, fDt);
-            FrustrumTest__18PParticleMovingFogFP9PFrustrumPfff((PParticleMovingFog *)m_unk9B4, pFrustrum, m_unk680, *(float *)&m_unk6A0, *(float *)&m_unk6A4);
+        if (mpMovingFog) {
+            Animate__18PParticleMovingFogFf((PParticleMovingFog *)mpMovingFog, fDt);
+            FrustrumTest__18PParticleMovingFogFP9PFrustrumPfff((PParticleMovingFog *)mpMovingFog, pFrustrum, m_unk680, *(float *)&m_unk6A0, *(float *)&m_unk6A4);
         }
         ((PEweedFx *)m_unkED0)->Slot04(pFrustrum, m_unk680, *(float *)&m_unk6A0, *(float *)&m_unk6A4);
         ((PParticleSystem *)m_unkED0)->Slot01(fDt);
@@ -1638,9 +1638,9 @@ void PParticleManager::RemoveAllParticleSystems() {
         m_unk10 = 0;
         m_unk14 = 0;
     }
-    if (m_unk9B4 != 0) {
-        delete m_unk9B4;
-        m_unk9B4 = 0;
+    if (mpMovingFog != 0) {
+        delete mpMovingFog;
+        mpMovingFog = 0;
     }
     memset(m_unk9C0, 0, 0x500);
     m_unkEC0 = 0;
@@ -1737,14 +1737,14 @@ void PParticleManager::Shutdown() {
     UnloadGlobalResource__16PResourceManagerFv(m_unk40);
     m_unk2060 = 0;
     m_unk2064 = 0;
-    if (m_unk2050 != 0) {
-        __dla__FPv(m_unk2050);
-        m_unk2050 = 0;
+    if (mpDistortionShockwaveMesh != 0) {
+        __dla__FPv(mpDistortionShockwaveMesh);
+        mpDistortionShockwaveMesh = 0;
         m_unk2054 = 0;
     }
-    if (m_unk2058 != 0) {
-        __dla__FPv(m_unk2058);
-        m_unk2058 = 0;
+    if (mpHilightShockwaveMesh != 0) {
+        __dla__FPv(mpHilightShockwaveMesh);
+        mpHilightShockwaveMesh = 0;
         m_unk205C = 0;
     }
     DestroyGroundDustFx();
@@ -1832,7 +1832,7 @@ extern "C" PParticleManager *__ct__16PParticleManagerFv(PParticleManager *volati
     Allocate__6PArrayFUi((char *)pThis + 0x2068, 0x40);
     Allocate__6PArrayFUi((char *)pThis + 0x2078, 0x20);
     *(int *)((char *)pThis + 0x44) = 0;
-    pThis->m_unk9B4 = 0;
+    pThis->mpMovingFog = 0;
     pThis->m_pRain = 0;
     pThis->m_unk9B0 = 0;
     pThis->m_unkEC0 = 0;
