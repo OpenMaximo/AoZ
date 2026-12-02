@@ -11,7 +11,7 @@
 #include "PPakFile.h"
 
 // SDK, libc and data with no owning file
-extern "C" void sceVu0UnitMatrix(float *pMatrix);
+#include "libvu0.h"
 extern "C" void FlushCache(int mode);
 extern "C" void sceVu0AddVector(float *pDst, float *pA, float *pB);
 extern "C" void memcpy(void *pDst, const void *pSrc, unsigned int size);
