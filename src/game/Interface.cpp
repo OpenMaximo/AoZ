@@ -7,6 +7,7 @@
 #include "PAnimFrame.h"
 #include "PGrimBarAura.h"
 #include "PSound.h"
+#include "Font.h"
 
 // TODO(header): foreign declarations
 extern "C" void *__nw__FUi(unsigned int nSize);
@@ -275,17 +276,6 @@ extern unsigned char __vt__9HudHealth[];
 class HudHealth;
 extern "C" void __dl__FPv(void *pMem);
 
-class FontNode;
-
-class FontManager {
-public:
-    void Init();
-    void RemoveText(FontNode *pNode);
-    void RemoveText(unsigned short arg0);
-    int DisplayString(int arg0, int arg1, int arg2, bool arg3);
-    void RemoveAll(bool flag);
-    void RenderWarning(int arg0);
-};
 
 // MemMgr is 908 bytes; the field at offset 0x18 is saved and cleared around AddIcon.
 extern char MemMgr[908];
@@ -2111,7 +2101,7 @@ int HudHint::HintScreen() {
             FontManager *fm = (FontManager *)((char *)&gInterface + 0x80);
             fm->RemoveText((unsigned short)0);
             fm->RemoveText((unsigned short)0x14);
-            EnableAllText__11FontManagerFb(fm, true);
+            fm->EnableAllText(true);
         }
         mpBG->Slot04(0.0f, 1.0f, 0, 0, false);
         return 0;
@@ -2439,7 +2429,7 @@ int Interface::StaticDemo(const char *name, unsigned int a2, unsigned int sid, i
             if (sid != 0) {
                 soundRef = gSound.PlaySoundUbiquitous(sid);
             }
-            ResetWarning__11FontManagerFv((char *)this + 0x80);
+            ((FontManager *)((char *)this + 0x80))->ResetWarning();
             InitStaticDemo__10MaximoMainFv(gEng);
             state = 1;
         }
@@ -2747,7 +2737,7 @@ void Interface::DisplayLevelName(int arg0, int arg1) {
         m_unk1B8 = 0;
     }
     if (arg0 >= 0) {
-        m_unk1B8 = ((FontManager *)((char *)this + 0x80))->DisplayString(arg0 + 0x270, arg1, 0, false);
+        m_unk1B8 = (int)((FontManager *)((char *)this + 0x80))->DisplayString(arg0 + 0x270, arg1, 0, false);
         m_unk1BC = arg1;
     }
 }
