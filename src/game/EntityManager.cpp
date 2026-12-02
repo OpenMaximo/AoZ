@@ -73,7 +73,6 @@ extern "C" void __ct__16PResourceManagerFv(void *pThis);
 extern "C" void __ct__5PListFv(void *pThis);
 extern "C" int Create__10PHashTableFUi(void *pThis, unsigned int nSize);
 extern "C" void *__nw__FUi(unsigned int nSize);
-extern "C" void *__ct__14OverlayManagerFUi(void *pThis, unsigned int nFlag);
 extern "C" void InitLoadSystem__15EntityBaseClassFv();
 extern unsigned char gInterface[2656];
 
@@ -1965,11 +1964,7 @@ extern "C" EntityManager *__ct__13EntityManagerFv(EntityManager *volatile pThis)
     ((PArray *)((char *)pThis + 0x5B70))->Allocate(0x20);
     ((PArray *)((char *)pThis + 0x5B50))->Allocate(0x20);
     ((PArray *)((char *)pThis + 0x5F64))->Allocate(0x180);
-    void *pOverlay = __nw__FUi(0x28);
-    if (pOverlay != 0) {
-        pOverlay = __ct__14OverlayManagerFUi(pOverlay, 1);
-    }
-    pThis->m_unk50C0 = pOverlay;
+    pThis->m_unk50C0 = new OverlayManager(1);
     if (pThis->m_unk50C0 == 0) {
         CdsAssert("EntityManager.cpp", 0x48, "WorldOverlays");
     }
