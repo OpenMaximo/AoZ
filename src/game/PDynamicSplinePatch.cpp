@@ -3,20 +3,19 @@
 #include "Debug.h"
 #include "PDynamicSplinePatch.h"
 #include "PGfxEngine.h"
+#include "FastMath.h"
 
 // TODO(header): foreign declarations
+// why: FastMath.h (22 includers) lacks FastMath_VectorFabs and PMat4.h (29 includers) lacks QwordMemset; sce*/memset are SDK/libc and the Vu0_* labels are VU0 microcode entry points
 extern "C" void sceVu0InterVectorXYZ(float *, float *, float *, float);
 extern "C" void sceVu0CopyVector(float *dst, float *src);
 extern "C" void sceVu0UnitMatrix(float *pMatrix);
-extern "C" void __dl__FPv(void *pData);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" void QwordMemset__FP1Ui1(u_long128 *pDst, unsigned int nQwords, u_long128 nValue);
 extern "C" void Vu0_Compute_Spline_Tangents(void);
 extern "C" void Vu0_Compute_Spline_Patch_Color_ST(void);
 extern "C" void sceVu0SubVector(float *dst, float *a, float *b);
 extern "C" void Vu0_Compute_Spline_Patch_Pos(void);
-float FastMath_Sin180(float fAngle);
-float FastMath_Cos180(float fAngle);
 void FastMath_VectorFabs(float *pDst, float *pSrc);
 extern float gfAngleDiff[8];
 
@@ -445,7 +444,7 @@ extern "C" void *__dt__19PDynamicSplinePatchFv(PDynamicSplinePatch *pThis, short
         pThis->m_unk1F6C = 0;
         pThis->m_unk1FE0 = 0;
         if (nFlag > 0) {
-            __dl__FPv(pThis);
+            delete pThis;
         }
     }
     return pThis;
