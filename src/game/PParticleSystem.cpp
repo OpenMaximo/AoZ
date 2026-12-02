@@ -204,21 +204,21 @@ void PParticleSystem::Render() {
 }
 
 // FUNCTION: 0x001B50F0 Create__15PParticleSystemFUib
-int PParticleSystem::Create(unsigned int nNum, bool bAlloc) {
-    if (nNum == 0) {
+int PParticleSystem::Create(unsigned int uNumParticles, bool bAlloc) {
+    if (uNumParticles == 0) {
         CdsAssert("PParticleSystem.cpp", 0x45, "uNumParticles");
     }
     if (m_unk08 != 0) {
         CdsAssert("PParticleSystem.cpp", 0x46, "mpVuParticles == NULL");
     }
     if (bAlloc) {
-        m_unk08 = new char[nNum << 5];
+        m_unk08 = new char[uNumParticles << 5];
         if (m_unk08 == 0) {
             return 0;
         }
         m_unk1A = 1;
     }
-    m_unk04 = nNum;
+    m_unk04 = uNumParticles;
     m_unk15 = 0;
     m_unk18 = 0;
     m_unk14 = 1;
