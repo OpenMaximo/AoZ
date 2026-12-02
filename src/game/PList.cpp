@@ -4,10 +4,6 @@
 #include "Debug.h"
 #include "PList.h"
 
-// TODO(header): foreign declarations
-extern "C" void __dl__FPv(void *pMem);
-extern "C" void *__nw__FUi(unsigned int nSize);
-
 // FUNCTION: 0x00131990 RemoveAll__5PListFv
 void PList::RemoveAll() {
     PListNode *pNode = m_unk4;
@@ -15,7 +11,7 @@ void PList::RemoveAll() {
         do {
             PListNode *pDead = pNode;
             pNode = pNode->m_unk4;
-            __dl__FPv(pDead);
+            delete pDead;
         } while (pNode != 0);
     }
     m_unk0 = 0;
@@ -61,7 +57,7 @@ void PList::RemoveAt(void *pNode) {
     } else {
         m_unk8 = prev;
     }
-    __dl__FPv(node);
+    delete node;
     m_unk0 -= 1;
     if (m_unk0 < 0) {
         CdsAssert("PList.cpp", 0x9E, "(int)muNumNodes >= 0");
@@ -85,7 +81,7 @@ void PList::RemoveCurrent() {
     } else {
         m_unk8 = prev;
     }
-    __dl__FPv(m_unkC);
+    delete m_unkC;
     m_unkC = prev;
     m_unk0 -= 1;
 }
@@ -98,7 +94,7 @@ void PList::InsertBefore(void *pItem) {
     if (m_unkC == 0) {
         CdsAssert("PList.cpp", 0x5E, "mpCur");
     }
-    PListNode *pNode = (PListNode *)__nw__FUi(0xC);
+    PListNode *pNode = new PListNode;
     if (pNode == 0) {
         CdsAssert("PList.cpp", 0x61, "pNode");
     }
@@ -117,7 +113,7 @@ void PList::InsertBefore(void *pItem) {
 
 // FUNCTION: 0x00131C90 Add__5PListFPv
 int PList::Add(void *pItem) {
-    PListNode *pNode = (PListNode *)__nw__FUi(0xC);
+    PListNode *pNode = new PListNode;
     if (pNode == 0) {
         CdsAssert("PList.cpp", 0x33, "apNode");
     }
