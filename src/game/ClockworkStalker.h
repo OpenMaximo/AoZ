@@ -2,14 +2,13 @@
 #define CLOCKWORKSTALKER_H
 
 #include "types.h"
+#include "EntityBaseClass.h"
 
-class EntityBaseClass;
-
-// ClockworkStalker derives from EntityBaseClass; the base is not declared here,
-// so every member is named by its offset from the object start.
-class ClockworkStalker {
+// EntityBaseClass occupies 0x000..0x18F; ClockworkStalker adds its fields from 0x190 on.
+class ClockworkStalker : public EntityBaseClass {
 public:
     ClockworkStalker();
+    virtual ~ClockworkStalker();
     void PlaySoundOnFrame(unsigned int arg0, unsigned int arg1);
     void CircleAround(float *arg0, float arg1);
     void KillTimers();
@@ -39,33 +38,7 @@ public:
     void SetInnocentInstanceID(unsigned int);
     void OnAttackEvent(EntityBaseClass *, int);
 
-    char _pad000[4];
-    unsigned int m_unk4;            // 0x004 timer argument
-    char _pad008[0x20 - 0x08];
-    int m_unk20;                    // 0x020 state
-    char _pad024[0x38 - 0x24];
-    char *m_unk38;                  // 0x038 entity whose 0x11C float receives FaceHit's angle
-    char *m_unk3C;                  // 0x03C
-    char _pad040[0xD4 - 0x40];
-    void *m_unkD4;                  // 0x0D4 Shadow object, created by the attack-start state
-    char _pad0D8[0xE9 - 0xD8];
-    unsigned char m_unkE9;          // 0x0E9 nonzero while the position block is valid
-    char _padEA[0xF4 - 0xEA];
-    int m_unkF4;                    // 0x0F4 zero while no block is pending
-    char _pad0F8[0x103 - 0xF8];
-    unsigned char m_unk103;         // 0x103 set to 0x40 by the constructor
-    int m_unk104;                   // 0x104 float bits 3.0f
-    int m_unk108;                   // 0x108 float bits 2.0f
-    int m_unk10C;                   // 0x10C flag word, bits 24..26 rewritten by the attack-start state
-    char _pad110[0x140 - 0x110];
-    unsigned int *m_unk140;         // 0x140
-    char _pad144[0x163 - 0x144];
-    unsigned char m_unk163;         // 0x163
-    char _pad164[0x166 - 0x164];
-    unsigned char m_unk166;         // 0x166 set to 1 by the constructor
-    char _pad167[0x18C - 0x167];
-    int m_unk18C;                   // 0x18C copied to m_unk1C4 and m_unk1D4 when m_unk1D8 is set
-    char m_unk190;                 // 0x190 start of the embedded EntityBaseClass block
+    char m_unk190;                 // 0x190 start of the 0x190..0x19F vec4 block
     char _pad191[0x1A0 - 0x191];
     char m_unk1A0[0x10];            // 0x1A0 16-byte block, second copy target in SetSpawnedFromEntity
     char _pad1B0[0x1B4 - 0x1B0];
