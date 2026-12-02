@@ -13,7 +13,7 @@
 #include "PResourceManager.h"
 #include "TimerAPI.h"
 
-// TODO(header): foreign declarations -- left: ClockworkMaximoVirtuals/VirtualSlots (vtable views, ClockworkMaximo does not derive from EntityBaseClass), Shadow stand-in (Shadow.h lacks ctor and field 0x0C), non-static MathAPI decls in MathAPI.h, RequestAttack (header returns void, call uses the int), Round180 (PMat4.h lacks it), EntityBaseClass ctor/dtor (base subobject), data/SDK symbols
+// TODO(header): foreign declarations -- left: ClockworkMaximoVirtuals/VirtualSlots (vtable views, ClockworkMaximo does not derive from EntityBaseClass), Shadow stand-in (Shadow.h lacks ctor and field 0x0C), RequestAttack (header returns void, call uses the int), Round180 (PMat4.h lacks it), EntityBaseClass ctor/dtor (base subobject), data/SDK symbols
 // Leading virtuals of ClockworkMaximo's vtable (__vt__15ClockworkMaximo); a call
 // through this view loads the slot into $t9 as the original's virtual calls do.
 class PLightManager;
