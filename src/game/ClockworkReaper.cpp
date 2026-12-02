@@ -4,6 +4,7 @@
 #include "EffectAPI.h"
 #include "EntityManager.h"
 #include "Physics.h"
+#include "PMat4.h"
 #include "PMNode.h"
 #include "PSkeleton.h"
 #include "Shadow.h"
@@ -99,7 +100,6 @@ extern MathAPI *mPlayerAPI__13EntityManager;
 extern "C" int SequenceViewer__15EntityBaseClassFPPUii(void *, unsigned int **, int);
 extern unsigned int ClockworkReaper_JoltOnGround[];
 extern "C" void GetForwardVector__7MathAPIFP15EntityBaseClassRA4_f(void *, float *);
-extern "C" float Round180__Ff(float);
 extern "C" float FastMath_Fabs__Ff(float f);
 extern "C" int RequestAttack__15EntityBaseClassFP15EntityBaseClassUi(void *, void *, unsigned int);
 
@@ -420,7 +420,7 @@ void ClockworkReaper::FaceHit() {
             } else {
                 s2 = (char *)this + 0x1A0;
             }
-            *(float *)(pExt + 0x11C) = Round180__Ff(*(float *)(s2 + 4));
+            *(float *)(pExt + 0x11C) = Round180(*(float *)(s2 + 4));
         }
     }
 }
