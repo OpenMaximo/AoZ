@@ -3,7 +3,7 @@
 #include "SoundRoom.h"
 
 // TODO(header): foreign declarations
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
 
 // FUNCTION: 0x0020D850 __dt__9SoundRoomFv
 SoundRoom::~SoundRoom() {

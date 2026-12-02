@@ -1,14 +1,14 @@
 // FLAGS: -str readonly
 #include "types.h"
 #include "ZinShellCrater.h"
+#include "EntityManager.h"
+#include "MathAPI.h"
+#include "TimerAPI.h"
 
 // TODO(header): foreign declarations
-extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
+extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
 extern unsigned int ZinShellCrater_InitSeq[0xD];
 extern unsigned int ZinShellCrater_FadeSeq[0x5];
-extern char mTimerAPI__13EntityManager[0x28];
-extern "C" int CreateTimer__8TimerAPIFUiUib(void *pThis, unsigned int nId, unsigned int nTime, bool bPal);
-extern "C" void GetGroundPos__7MathAPIFPA4_f(float (*pPos)[4]); // static MathAPI::GetGroundPos
 
 // FUNCTION: 0x001C8910 __dt__14ZinShellCraterFv
 ZinShellCrater::~ZinShellCrater() {
@@ -42,12 +42,12 @@ void ZinShellCrater::Execute() {
         return;
     case 0:
         if (*((unsigned char *)this + 0xE9)) {
-            CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, 6, false);
+            EntityManager::mTimerAPI.CreateTimer(m_unk04, 6, false);
             void *pPos = (void *)m_unk190;
             if (m_unk3C != 0) {
                 pPos = m_unk3C + 0x80;
             }
-            GetGroundPos__7MathAPIFPA4_f((float (*)[4])pPos);
+            MathAPI::GetGroundPos((float (*)[4])pPos);
             PlaySequence(ZinShellCrater_InitSeq);
             return;
         }

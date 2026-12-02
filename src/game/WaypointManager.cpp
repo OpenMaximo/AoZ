@@ -3,9 +3,6 @@
 #include "Debug.h"
 #include "WaypointManager.h"
 
-// TODO(header): foreign declarations
-extern "C" void __dl__FPv(void *pMem);
-
 #define WAYPOINT_BUFFER_SIZE 0x5000
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("WaypointManager.cpp", line, #cond))
 
