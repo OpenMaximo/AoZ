@@ -17,7 +17,7 @@ void QwordCopy(u_long128 *, u_long128 *, unsigned int); // owner PMat4.h has 29 
 extern "C" void memcpy(void *, const void *, unsigned int); // libc
 extern "C" void *memset(void *, int, unsigned int); // libc
 extern "C" int rand(void); // libc
-extern "C" void sceVu0UnitMatrix(float (*pMatrix)[4]); // SDK
+#include "libvu0.h"
 extern "C" void sceVu0SubVector(float *dst, float *a, float *b); // SDK
 extern "C" void sceVu0MulMatrix(float (*dst)[4], float (*a)[4], float (*b)[4]); // SDK
 

@@ -18,7 +18,7 @@ extern "C" void sceVu0SubVector(float *, float *, float *);
 extern "C" void sceVu0ApplyMatrix(float *, float (*)[4], float *);
 extern "C" void sceVu0AddVector(float *, float *, float *);
 extern "C" float Round180__Ff(float fAngle);
-extern "C" void sceVu0UnitMatrix(float (*)[4]);
+#include "libvu0.h"
 extern "C" float atan2f(float y, float x);
 extern char StaticBox[0x20];
 extern float SandSpeed[8];

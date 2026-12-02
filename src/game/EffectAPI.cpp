@@ -127,7 +127,7 @@ extern "C" GhostEffect *__ct__11GhostEffectFP9PMeshNode(GhostEffect *pThis, PMes
 extern "C" OneshotEffect *__ct__13OneshotEffectFUiUiP5PMat4P15EntityBaseClassfib(OneshotEffect *pThis, unsigned int arg0, unsigned int arg1, PMat4 *arg2, EntityBaseClass *arg3, float arg4, int arg5, bool arg6);
 extern "C" OneshotEffect *__ct__13OneshotEffectFUiUiPA4_fPA4_fP15EntityBaseClassfbib(OneshotEffect *pThis, unsigned int arg0, unsigned int arg1, float (*arg2)[4], float (*arg3)[4], EntityBaseClass *arg4, float arg5, bool arg6, int arg7, bool arg8);
 extern "C" PlingEffect *__ct__11PlingEffectFP15EntityBaseClassPA4_fUiUib(PlingEffect *pThis, EntityBaseClass *arg0, float (*arg1)[4], unsigned int arg2, unsigned int arg3, bool arg4);
-extern "C" void sceVu0UnitMatrix(PMat4 *arg0);
+#include "libvu0.h"
 void vu1BeginMesh(eBoxIntersect arg0);
 float Round180(float arg0);
 void CdsAssert(char *pFile, int nLine, char *pExpr);

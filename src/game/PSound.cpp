@@ -139,7 +139,7 @@ extern unsigned char gInterface[2656];
 extern "C" int SOUND_MakeSoundStreamRef();
 extern "C" unsigned int SOUND_PlayDialogRelVol(unsigned int, unsigned int, unsigned int, short, unsigned int);
 extern "C" void SOUND_FadeMusicStream(unsigned int, unsigned int, int, unsigned int);
-extern "C" void sceVu0UnitMatrix(float *pMatrix);
+#include "libvu0.h"
 extern "C" int sprintf(char *pDst, const char *pFmt, ...);
 extern "C" int sceOpen(char *pName, int nFlags);
 extern "C" int sceClose(int nFd);

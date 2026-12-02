@@ -9,6 +9,7 @@
 
 // TODO(header): foreign declarations
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
+// why: libvu0.h's casting macro costs Execute 16 words (constant scheduling), so the local decl stays
 extern "C" void sceVu0UnitMatrix(float (*m)[4]); // SDK, no game owner
 extern "C" void sceVu0SubVector(float *v0, float *v1, float *v2); // SDK, no game owner
 extern "C" void sceVu0AddVector(float *v0, float *v1, float *v2); // SDK, no game owner

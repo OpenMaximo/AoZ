@@ -11,7 +11,7 @@
 
 // TODO(header): SDK/libc and data stay as declarations; CreatePerspectiveMatrix is an undecompiled function of this file; PMat4.h declares Mul with another signature and has too many includers to edit
 extern "C" void memcpy(void *, const void *, unsigned int);
-extern "C" void sceVu0UnitMatrix(float (*)[4]);
+#include "libvu0.h"
 extern "C" void sceVu0CopyVector(float *, float *);
 extern "C" void sceVu0ScaleVectorXYZ(float *, float *, float);
 extern "C" void sceVu0Normalize(float *, float *);

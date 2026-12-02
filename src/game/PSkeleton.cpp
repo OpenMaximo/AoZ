@@ -21,7 +21,7 @@ extern char gGfxEng[1504384]; // data symbol
 extern "C" float sceVu0InnerProduct(float *pA, float *pB); // SDK
 extern "C" float sqrtf(float fValue); // libc
 extern "C" void sceVu0ApplyMatrix(void *pDst, void *pMat, void *pSrc); // SDK
-extern "C" void sceVu0UnitMatrix(void *pMat); // SDK
+#include "libvu0.h"
 extern "C" void __dt__6PArrayFv(void *pThis, short nFlag); // PArray has no inline dtor shell here
 extern "C" void __dt__9PMeshNodeFv(void *pThis, short nFlag); // PMeshNode.h not usable here
 extern "C" void InitMembers__9PMeshNodeFv(void *pThis); // PMeshNode.h not usable here

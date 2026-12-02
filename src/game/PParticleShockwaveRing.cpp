@@ -9,7 +9,7 @@
 // why: an explicit ~PParticleSystem() call passes flag -1, the original passes 0
 extern "C" void *__dt__15PParticleSystemFv(void *, short);
 extern "C" void sceVu0InterVector(float *pDst, float *pA, float *pB, float fT);
-extern "C" void sceVu0UnitMatrix(void *pMat);
+#include "libvu0.h"
 extern "C" void sceVu0CopyVector(float *pDst, float *pSrc);
 extern "C" void sceVu0MulVector(float *pDst, float *pSrc, float *pT);
 extern "C" void *memcpy(void *, const void *, unsigned int);

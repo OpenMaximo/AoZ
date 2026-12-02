@@ -9,7 +9,7 @@
 // why: FastMath.h (22 includers) lacks FastMath_VectorFabs and PMat4.h (29 includers) lacks QwordMemset; sce*/memset are SDK/libc and the Vu0_* labels are VU0 microcode entry points
 extern "C" void sceVu0InterVectorXYZ(float *, float *, float *, float);
 extern "C" void sceVu0CopyVector(float *dst, float *src);
-extern "C" void sceVu0UnitMatrix(float *pMatrix);
+#include "libvu0.h"
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 extern "C" void QwordMemset__FP1Ui1(u_long128 *pDst, unsigned int nQwords, u_long128 nValue);
 extern "C" void Vu0_Compute_Spline_Tangents(void);

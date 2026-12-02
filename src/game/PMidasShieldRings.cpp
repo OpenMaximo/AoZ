@@ -21,7 +21,7 @@ extern "C" float FastMath_Cos180__Ff(float);
 extern "C" void *__nwa__FUi(unsigned int);
 extern "C" void QwordCopy__FP1P1Ui(u_long128 *, u_long128 *, unsigned int);
 extern "C" void *memset(void *, int, unsigned int);
-extern "C" void sceVu0UnitMatrix(void *);
+#include "libvu0.h"
 extern "C" void sceVu0CopyVector(float *, float *);
 extern "C" int rand(void);
 extern "C" void sceVu0SubVector(float *, float *, float *);

@@ -19,7 +19,7 @@ extern "C" long long fptodp(float x);
 extern "C" int _dpfgt(long long a, long long b);
 struct tagVuMatrixBox;
 struct tagFLOAT3D;
-extern "C" void sceVu0UnitMatrix(PMat4 *m);
+#include "libvu0.h"
 // Called with (dst, src); PMat4::Inverse() takes no arguments.
 extern "C" void Inverse__5PMat4Fv(float *dst, float *src);
 extern "C" void sceVu0ApplyMatrix(float *dst, float *m, float *src);

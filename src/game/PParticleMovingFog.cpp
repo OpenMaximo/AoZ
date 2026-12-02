@@ -9,7 +9,7 @@ extern "C" void __construct_array(void *pBlock, void (*pCtor)(void *), void (*pD
 extern "C" void __ct__5PMat4Fv(void *pThis);
 extern "C" void __dt__5PMat4Fv(void *pThis, short nFlag);
 // libc, SDK and data with no owning file
-extern "C" void sceVu0UnitMatrix(float (*pMatrix)[4]);
+#include "libvu0.h"
 extern "C" void sceVu0ScaleVectorXYZ(float *dst, float *src, float scale);
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);

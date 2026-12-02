@@ -29,7 +29,7 @@ extern "C" float cosf(float x);
 extern "C" float sinf(float x);
 extern "C" void sceVu0CopyVector(float *dst, float *src);
 extern float m_fYAngle__15EntityBaseClass;
-extern "C" void sceVu0UnitMatrix(void *pMatrix);
+#include "libvu0.h"
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 // Per-LoadClass table, 7 entries of 12 bytes (symbol ClassTable, 0x241270, 84 bytes).
 struct ClassTableEntry {

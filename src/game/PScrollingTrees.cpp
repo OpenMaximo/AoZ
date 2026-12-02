@@ -13,7 +13,7 @@ extern "C" void *memset(void *pDst, int nVal, unsigned int nSize);
 extern "C" void __dla__FPv(void *pMem);
 extern "C" void __dl__FPv(void *pMem);
 extern "C" void sceVu0CopyVector(float *pDst, float *pSrc);
-extern "C" void sceVu0UnitMatrix(void *pMat);
+#include "libvu0.h"
 extern char gGfxEng[1504384];
 extern float gUnitMatrix[16];
 extern "C" int rand(void);

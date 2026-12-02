@@ -49,7 +49,7 @@ extern "C" void CopyMNode__6PMNodeFR6PMNodeb(PMNode *pThis, PMNode *pSrc, bool b
 extern "C" void InitMembers__6PMNodeFv(PMNode *pThis);
 extern "C" void Add__6PArrayFPv(void *pArray, void *pItem);
 extern "C" void __ct__6PArrayFv(void *pArray);
-extern "C" void sceVu0UnitMatrix(float (*)[4]);
+#include "libvu0.h"
 extern "C" void BuildDispList__9PSkeletonFv(void *pSkeleton);
 extern "C" void *__nw__FUi(unsigned int nSize);
 extern "C" char __vt__9PResource[];

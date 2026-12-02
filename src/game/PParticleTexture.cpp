@@ -10,7 +10,7 @@
 
 // SDK/libc and data with no owning file
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
-extern "C" void sceVu0UnitMatrix(float *pMatrix);
+#include "libvu0.h"
 extern char gGfxEng[1504384];
 
 // Virtual numbers follow PParticleSystem's vtable: Start is slot 0x20, virtual number 6.
