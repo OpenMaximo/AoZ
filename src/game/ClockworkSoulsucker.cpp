@@ -2,7 +2,7 @@
 #include "ClockworkSoulsucker.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
-// TODO(header): foreign declarations
+// TODO(header): foreign declarations -- left: stand-in PMNode/Physics/EntitySlotView mirror real classes by vtable slot only; real headers (PMNode.h, EntityBaseClass.h, batch 01) lack matching virtuals; seq tables and libc/SDK have no owner
 class PMNode {
 public:
     int AddFxTrigger(struct tagParticleFxTrigger *, bool);
