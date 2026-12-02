@@ -1115,7 +1115,7 @@ void ClockworkReaper::Execute() {
 
     switch (m_unk20) {
     case -1:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Copy128(m_unk290, m_unk1C8);
             if (!(MathAPI::Distance((float (*)[4])PosOf(m_unk3C, &m_unk190), (float (*)[4])m_unk290) <= m_unk1D4)) {
                 printf("ERROR - Clockwork Reaper shutdown as initial position wasn't inside attack radius\n");
@@ -1142,8 +1142,8 @@ void ClockworkReaper::Execute() {
                 CdsAssert("ClockworkReaper.cpp", 0x20D, "mEVars.m_iType < 3");
             }
             if (m_unk1D8 != 0) {
-                m_unk1C4 = *(float *)((char *)this + 0x18C);
-                m_unk1D4 = *(float *)((char *)this + 0x18C);
+                m_unk1C4 = m_unk18C;
+                m_unk1D4 = m_unk18C;
             }
             if (m_unk1E0 != 2 && m_unk1E0 != 5 && m_unk1E0 != 7) {
                 m_unk21C = MathAPI::GetAngleYToPoint(this, (float (*)[4])PlayerPos());
@@ -1173,7 +1173,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk2E5 = 1;
             if (m_unk2FC == 0) {
                 EnableSleep(true, false);
@@ -1261,7 +1261,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x18:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Copy128(&m_unk2A0, PosOf(m_unk3C, &m_unk190));
             m_unk258 = 0;
             m_unk260 = MathAPI::RandomIntRange(1, 2);
@@ -1284,7 +1284,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x19:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Copy128(&m_unk2A0, PosOf(m_unk3C, &m_unk190));
             m_unk268 = 0;
             m_unk26C = 1;
@@ -1307,7 +1307,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x17:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Copy128(&m_unk2A0, PosOf(m_unk3C, &m_unk190));
             m_unk25C = 0;
             m_unk264 = MathAPI::RandomIntRange(2, 3);
@@ -1341,7 +1341,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x1A:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             float *pPos = PosOf(m_unk3C, &m_unk190);
             MathAPI::GetForwardVector(this, vFwd);
             sceVu0ScaleVector(vScaled, vFwd, 10.0f);
@@ -1371,7 +1371,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x27:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Copy128(m_unk2D0, PosOf(m_unk3C, &m_unk190));
             Play(this, ClockworkReaper_JumpLaunchSeq);
         }
@@ -1391,7 +1391,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x28:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Play(this, ClockworkReaper_JumpAirSeq);
         }
         GetGroundPos__7PhysicsFv(vGround);
@@ -1401,7 +1401,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x29:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Play(this, ClockworkReaper_JumpLandSeq);
         }
         if (m_unk160 == 0) {
@@ -1417,7 +1417,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x16:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             switch (m_iType) {
             case 0:
                 Play(this, ClockworkReaper_Taunt1Seq);
@@ -1439,7 +1439,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0xA:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             EnableSleep(false, false);
             if ((unsigned int)m_unk1E0 < 8U) {
                 switch (m_unk1E0) {
@@ -1520,7 +1520,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x2A:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             LoadCorrectMesh(false);
             Play(this, ClockworkReaper_OverheadAttackSeq);
             m_unk10C = m_unk10C & 0xF9FFFFFF;
@@ -1535,7 +1535,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x14:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             *(float *)&m_unk38->m_unk10C = 0.2f;
             MathAPI::GetForwardVector(this, vFwd2);
             sceVu0Normalize(vFwd2, vFwd2);
@@ -1556,7 +1556,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 7:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             float fCos = cosf(0.017453292f * m_unk238);
             float fSin = sinf(0.017453292f * m_unk238);
             *(float *)&m_unk38->m_unk10C = 0.2f;
@@ -1575,7 +1575,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 8:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             if (m_unk2FC == 0) {
                 EnableSleep(true, false);
             }
@@ -1591,7 +1591,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 3:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Play(this, ClockworkReaper_RunSeq);
         }
         FacePlayer(0.04f);
@@ -1609,7 +1609,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 4:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk10C |= 0x01000000;
             if (m_unk1FC == 0) {
                 m_unk38->m_unkEC = 0x80113F55;
@@ -1712,7 +1712,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x10:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             if (m_unk278 != 0) {
                 if (m_unk22C == 0x220) {
                     Play(this, ClockworkReaper_JuggleInAir3rdHitSeq);
@@ -1738,7 +1738,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0xD:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             unsigned int nTime = 4;
             m_unk38->m_unk118 = 0;
             m_unk240 = 0;
@@ -1780,7 +1780,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0xC:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk38->m_unkEC = 0x80113FD5;
             Play(this, ClockworkReaper_GetBackUpSeq);
             m_unk2F0 = EntityManager::mEffectAPI.CreateOneshot(0x81000080U, 0x820000FCU, 0, 0, 0, 0.5f, 0, 0, 0);
@@ -1791,7 +1791,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 5: {
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk2BC = MathAPI::RandomIntRange(0x78, 0xB4);
             EntityBaseClass *pTgt = (EntityBaseClass *)InstanceIsValid(m_unk304);
             if (pTgt != 0) {
@@ -1856,7 +1856,7 @@ void ClockworkReaper::Execute() {
         return;
     }
     case 6: {
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Play(this, ClockworkReaper_AttackSeq);
         }
         EntityBaseClass *pTarget = (EntityBaseClass *)InstanceIsValid(m_unk304);
@@ -1890,7 +1890,7 @@ void ClockworkReaper::Execute() {
         break;
     }
     case 9:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk2B7 = 0;
             RemoveFromAttackSystem();
             m_unk10C &= 0xF8FFFFFF;
@@ -1993,7 +1993,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x24:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             EnableSleep(false, false);
             m_unk10C &= 0xF8FFFFFF;
             ClearShadow((Shadow *)m_unkD4);
@@ -2005,7 +2005,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0xE:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             if (m_unk1FC == 0) {
                 WriteApparitionData(1, -3, 0U);
             }
@@ -2031,7 +2031,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x12:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             EnableSleep(false, false);
             Play(this, ClockworkReaper_DeadSeq);
             SetRenderPass(GetRenderPassIndex());
@@ -2044,7 +2044,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x1C:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Play(this, ClockworkReaper_AttackSeq);
             m_unk2EC = EntityManager::mEffectAPI.CreateOneshot(0x81000081U, 0x820000FDU, 0, 0, 0, 0.5f, 0, 0, 0);
         }
@@ -2056,7 +2056,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x1B:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Play(this, ClockworkReaper_OverheadAttackSeq);
             m_unk2EC = EntityManager::mEffectAPI.CreateOneshot(0x81000084U, 0x82000124U, 0, 0, 0, 0.5f, 0, 0, 0);
         }
@@ -2069,7 +2069,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x1F:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Play(this, ClockworkReaper_BlockSeq);
         }
         m_unk2C8 = (m_unk2C5 == 0) ? 0 : 0xA;
@@ -2082,7 +2082,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x20:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Play(this, ClockworkReaper_BlockReactSeq);
         }
         if (m_unk2C8 == 0) {
@@ -2114,7 +2114,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x1D:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk2B5 = 0;
             Play(this, ClockworkReaper_VeteranDoubleComboSeq);
             m_unk2EC = EntityManager::mEffectAPI.CreateOneshot(0x81000193U, 0x82000327U, 0, 0, 0, 0.5f, 0, 0, 0);
@@ -2135,7 +2135,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x1E:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Play(this, ClockworkReaper_VeteranDashSeq);
         }
         if (((PMNode *)m_unk3C)->GetFrameTime() < 30.0f) {
@@ -2148,7 +2148,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x21:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Play(this, ClockworkReaper_VeteranDodgeSeq);
         }
         PlaySoundOnFrame(0x66U, 6U);
@@ -2159,7 +2159,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x23:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Play(this, ClockworkReaper_EliteThrowSpearSeq);
             m_unk2B9 = 0;
         }
@@ -2196,7 +2196,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x22:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Play(this, ClockworkReaper_BlockSeq);
         }
         FacePlayer(0.04f);
@@ -2205,7 +2205,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x25:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             Play(this, ClockworkReaper_AttackSeq);
             m_unk2EC = EntityManager::mEffectAPI.CreateOneshot(0x81000081U, 0x820000FDU, 0, 0, 0, 0.5f, 0, 0, 0);
         }
@@ -2217,7 +2217,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case 0x26:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk2B5 = 0;
             Play(this, ClockworkReaper_VeteranDoubleComboSeq);
             m_unk2EC = EntityManager::mEffectAPI.CreateOneshot(0x81000193U, 0x82000327U, 0, 0, 0, 0.5f, 0, 0, 0);
@@ -2238,7 +2238,7 @@ void ClockworkReaper::Execute() {
         }
         break;
     case -2:
-        if (*((unsigned char *)this + 0xE9) != 0 && m_unk1FC != 0) {
+        if (m_unkE9 != 0 && m_unk1FC != 0) {
             ZinShell *pKey = (ZinShell *)mpEntMgr->Spawn(8U, false, 0);
             if (pKey == 0) {
                 CdsAssert("ClockworkReaper.cpp", 0x96F, "pKey");
