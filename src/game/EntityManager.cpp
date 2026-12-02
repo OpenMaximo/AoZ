@@ -14,8 +14,6 @@ public:
     void RemoveAll();
 };
 
-class MathAPI;
-extern MathAPI *mPlayerAPI__13EntityManager;
 extern "C" void ShellSort__FPFPvPv_bPPvi(bool (*pCompare)(void *, void *), void **ppItems, int nCount);
 int CompareDistToCam(void *pA, void *pB);
 extern "C" char *strcpy(char *pDst, const char *pSrc);
@@ -736,7 +734,7 @@ void EntityManager::WakeUpApparitions() {
                     for (unsigned int j = 0; j < m_unk5078; j++) {
                         EntityBaseClass *pOther = (j < m_unk5078) ? (EntityBaseClass *)m_unk5080[j] : 0;
                         if (pOther->m_unk10 == key && pOther->m_unk19 != 0) {
-                            Player *pPlayer = (Player *)mPlayerAPI__13EntityManager;
+                            Player *pPlayer = (Player *)EntityManager::mPlayerAPI;
                             float (*pPlayerPt)[4] = (pPlayer->m_unk3C != 0) ? (float (*)[4])(pPlayer->m_unk3C + 0x80) : &pPlayer->m_unk190;
                             float (*pWakePt)[4] = (pWake->m_unk3C != 0) ? (float (*)[4])(pWake->m_unk3C + 0x80) : &pWake->m_unk190;
                             float fWake = MathAPI::DistanceSquared(pWakePt, pPlayerPt);
@@ -1951,7 +1949,7 @@ void *EntityManager::Spawn(unsigned int arg0, bool arg1, int arg2) {
             CdsAssert("EntityManager.cpp", 0x118, "!mpPlayer");
         }
         m_unk505C = pEnt;
-        mPlayerAPI__13EntityManager = (MathAPI *)m_unk505C;
+        EntityManager::mPlayerAPI = (void *)m_unk505C;
     }
     if (m_unk5078 >= 0x180) {
         CdsAssert("EntityManager.cpp", 0x11D, "mActiveApparitions.GetCount() < MAX_ACTIVE_APPARITIONS");
@@ -1976,7 +1974,7 @@ void EntityManager::Reset(bool arg0) {
     ((PHashTable *)m_unk5094)->RemoveAll();
     *(int *)((char *)this + 0x5B4C) = 0;
     m_unk505C = 0;
-    mPlayerAPI__13EntityManager = 0;
+    EntityManager::mPlayerAPI = 0;
     m_unk507C = 0;
     void *pSleep = 0;
     if (m_unk5078 != 0) {
