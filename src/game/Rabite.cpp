@@ -33,7 +33,6 @@ extern float m_vRabiteOffsets[20][4];
 extern unsigned char gEng[0x19B90];
 extern unsigned char gPad[448];
 extern "C" void *GetAttachableJoint__6PlayerFi(void *pThis, int nJoint);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern "C" int printf(const char *pFormat, ...);
 extern "C" void SetVibrate__3PadFQ23Pad7VibTypeUc(void *pThis, int nType, unsigned char nCount);
 extern "C" int PlaySound__15EntityBaseClassFUi(void *pThis, unsigned int nSound);
@@ -55,7 +54,6 @@ extern unsigned int Rabite_BurrowDown[4];
 extern unsigned int Rabite_Mean_BurrowDown[4];
 extern "C" void RotateTo__15EntityBaseClassFff(void *pThis, float fAngle, float fRate);
 extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pThis, float (*pPoint)[4]);
-extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern "C" void LoadMesh__15EntityBaseClassFUibb(void *pThis, unsigned int nMesh, bool bA, bool bB);
 extern "C" void SpawnBonus__15EntityBaseClassFPfii(void *pThis, float *pPos, int nA, int nB);
 extern "C" void WriteApparitionData__15EntityBaseClassFicUi(void *pThis, int nA, char nB, unsigned int nC);
@@ -308,7 +306,7 @@ void Rabite::Execute() {
             if (m_unk3C != 0) {
                 pFrom = (float *)((char *)m_unk3C + 0x80);
             }
-            if (!(Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pFrom, (float (*)[4])m_unk1F0) <= m_unk1CC)) {
+            if (!(MathAPI::Distance((float (*)[4])pFrom, (float (*)[4])m_unk1F0) <= m_unk1CC)) {
                 printf("ERROR - Rabite shutdown as initial position wasn't inside attack radius\n");
                 SetState__15EntityBaseClassFi(this, -2);
                 return;
@@ -320,7 +318,7 @@ void Rabite::Execute() {
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
             }
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])&m_unk200, (float (*)[4])pPos) <= m_unk1BC) {
+            if (MathAPI::Distance((float (*)[4])&m_unk200, (float (*)[4])pPos) <= m_unk1BC) {
                 if (mpShadow == 0) {
                     mpShadow = new Shadow(Shadow::eShadowParticle, 0x87000006);
                     if (mpShadow == 0) {
@@ -375,7 +373,7 @@ void Rabite::Execute() {
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
             }
-            if (!(Distance__7MathAPIFPA4_fPA4_f((float (*)[4])m_unk1F0, (float (*)[4])pPos) <= m_unk1CC)) {
+            if (!(MathAPI::Distance((float (*)[4])m_unk1F0, (float (*)[4])pPos) <= m_unk1CC)) {
                 Player *pAttached = (Player *)EntityBaseClass::mpEntMgr->m_unk505C;
                 if (pAttached != 0) {
                     pAttached->DetachJoint(m_unk21C);
@@ -396,7 +394,7 @@ void Rabite::Execute() {
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
             }
-            fDist = Distance__7MathAPIFPA4_fPA4_f((float (*)[4])m_unk1F0, (float (*)[4])pPos);
+            fDist = MathAPI::Distance((float (*)[4])m_unk1F0, (float (*)[4])pPos);
         }
         if (m_unk218 != 0) {
             if (m_unkE9 != 0) {
@@ -409,7 +407,7 @@ void Rabite::Execute() {
                 if (m_unk3C != 0) {
                     pFrom = (float *)((char *)m_unk3C + 0x80);
                 }
-                if (!(Distance__7MathAPIFPA4_fPA4_f((float (*)[4])m_unk1F0, (float (*)[4])pFrom) <= m_unk1CC)) {
+                if (!(MathAPI::Distance((float (*)[4])m_unk1F0, (float (*)[4])pFrom) <= m_unk1CC)) {
                     SetState__15EntityBaseClassFi(this, 0xD);
                 } else {
                     SetState__15EntityBaseClassFi(this, 8);
@@ -426,7 +424,7 @@ void Rabite::Execute() {
                 if (m_unk3C != 0) {
                     pFrom = (float *)((char *)m_unk3C + 0x80);
                 }
-                if (!(Distance__7MathAPIFPA4_fPA4_f((float (*)[4])m_unk1F0, (float (*)[4])pFrom) <= m_unk1CC)) {
+                if (!(MathAPI::Distance((float (*)[4])m_unk1F0, (float (*)[4])pFrom) <= m_unk1CC)) {
                     SetState__15EntityBaseClassFi(this, 0xD);
                 }
             }
@@ -460,7 +458,7 @@ void Rabite::Execute() {
             if (m_unk3C != 0) {
                 pThisPos = (float *)((char *)m_unk3C + 0x80);
             }
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pThisPos, (float (*)[4])pPlayerPos) <= 3.0f) {
+            if (MathAPI::Distance((float (*)[4])pThisPos, (float (*)[4])pPlayerPos) <= 3.0f) {
                 SetState__15EntityBaseClassFi(this, 4);
                 return;
             }
@@ -470,7 +468,7 @@ void Rabite::Execute() {
             if (m_unk3C != 0) {
                 pThisPos = (float *)((char *)m_unk3C + 0x80);
             }
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])m_unk1F0, (float (*)[4])pThisPos) <= m_unk1CC) {
+            if (MathAPI::Distance((float (*)[4])m_unk1F0, (float (*)[4])pThisPos) <= m_unk1CC) {
                 SetState__15EntityBaseClassFi(this, 0);
             }
         }
@@ -479,7 +477,7 @@ void Rabite::Execute() {
             if (m_unk3C != 0) {
                 pThisPos = (float *)((char *)m_unk3C + 0x80);
             }
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pThisPos, (float (*)[4])m_unk1F0) < 3.0f) {
+            if (MathAPI::Distance((float (*)[4])pThisPos, (float (*)[4])m_unk1F0) < 3.0f) {
                 SetState__15EntityBaseClassFi(this, 0);
                 return;
             }
@@ -499,7 +497,7 @@ void Rabite::Execute() {
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPlayerPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
             }
-            if (!(Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPos, (float (*)[4])m_unk1F0) <= m_unk1CC)) {
+            if (!(MathAPI::Distance((float (*)[4])pPlayerPos, (float (*)[4])m_unk1F0) <= m_unk1CC)) {
                 SetState__15EntityBaseClassFi(this, 0);
             }
         }
@@ -513,7 +511,7 @@ void Rabite::Execute() {
             if (m_unk3C != 0) {
                 pThisPos = (float *)((char *)m_unk3C + 0x80);
             }
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pThisPos, (float (*)[4])pPlayerPos) <= 3.0f) {
+            if (MathAPI::Distance((float (*)[4])pThisPos, (float (*)[4])pPlayerPos) <= 3.0f) {
                 SetState__15EntityBaseClassFi(this, 4);
                 return;
             }
@@ -538,7 +536,7 @@ void Rabite::Execute() {
             if (m_unk3C != 0) {
                 pThisPos = (float *)((char *)m_unk3C + 0x80);
             }
-            if (DistanceXZ__7MathAPIFPA4_fPA4_f((float (*)[4])pThisPos, (float (*)[4])&m_unk200) <= 2.0f) {
+            if (MathAPI::DistanceXZ((float (*)[4])pThisPos, (float (*)[4])&m_unk200) <= 2.0f) {
                 SetupHopToPoint();
                 return;
             }
@@ -549,7 +547,7 @@ void Rabite::Execute() {
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPlayerPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
             }
-            if (DistanceXZ__7MathAPIFPA4_fPA4_f((float (*)[4])&m_unk200, (float (*)[4])pPlayerPos) < 10.0f) {
+            if (MathAPI::DistanceXZ((float (*)[4])&m_unk200, (float (*)[4])pPlayerPos) < 10.0f) {
                 SetupHopToPoint();
                 return;
             }
@@ -560,7 +558,7 @@ void Rabite::Execute() {
             if (*(void **)((char *)pPlayer + 0x3C) != 0) {
                 pPlayerPos = (float *)((char *)*(void **)((char *)pPlayer + 0x3C) + 0x80);
             }
-            if (!(DistanceXZ__7MathAPIFPA4_fPA4_f((float (*)[4])m_unk1F0, (float (*)[4])pPlayerPos) <= (1.1f * m_unk1CC))) {
+            if (!(MathAPI::DistanceXZ((float (*)[4])m_unk1F0, (float (*)[4])pPlayerPos) <= (1.1f * m_unk1CC))) {
                 SetState__15EntityBaseClassFi(this, 0);
                 return;
             }
@@ -620,7 +618,7 @@ void Rabite::Execute() {
             if (*(void **)((char *)EntityManager::mPlayerAPI + 0x3C) != 0) {
                 pPlayerPos = (float *)((char *)*(void **)((char *)EntityManager::mPlayerAPI + 0x3C) + 0x80);
             }
-            if (!(Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPos, (float (*)[4])m_unk1F0) <= m_unk1CC)) {
+            if (!(MathAPI::Distance((float (*)[4])pPlayerPos, (float (*)[4])m_unk1F0) <= m_unk1CC)) {
                 SetState__15EntityBaseClassFi(this, 0);
                 return;
             }
@@ -649,7 +647,7 @@ void Rabite::Execute() {
             if (*(void **)((char *)EntityManager::mPlayerAPI + 0x3C) != 0) {
                 pPlayerPos = (float *)((char *)*(void **)((char *)EntityManager::mPlayerAPI + 0x3C) + 0x80);
             }
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPos, (float (*)[4])m_unk1F0) < m_unk1CC) {
+            if (MathAPI::Distance((float (*)[4])pPlayerPos, (float (*)[4])m_unk1F0) < m_unk1CC) {
                 SetState__15EntityBaseClassFi(this, 9);
                 return;
             }
@@ -661,7 +659,7 @@ void Rabite::Execute() {
             if (*(void **)((char *)EntityManager::mPlayerAPI + 0x3C) != 0) {
                 pPlayerPos = (float *)((char *)*(void **)((char *)EntityManager::mPlayerAPI + 0x3C) + 0x80);
             }
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPlayerPos, (float (*)[4])m_unk1F0) < m_unk1CC) {
+            if (MathAPI::Distance((float (*)[4])pPlayerPos, (float (*)[4])m_unk1F0) < m_unk1CC) {
                 LoadCorrectMesh();
                 SetState__15EntityBaseClassFi(this, 9);
                 return;
