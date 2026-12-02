@@ -2,6 +2,8 @@
 #include "types.h"
 #include "Debug.h"
 #include "Tinker.h"
+#include "EntityManager.h"
+#include "TimerAPI.h"
 
 // TODO(header): foreign declarations
 class EntityBaseClass;
@@ -13,32 +15,25 @@ extern "C" float DistanceXZ__7MathAPIFPA4_fPA4_f(float (*)[4], float (*)[4]);
 struct TempApparitionArray { int m_count; int m_unk04; unsigned int *m_pData; char _pad0C[4]; };
 extern TempApparitionArray mTempArray__15EntityBaseClass;
 // The second argument is not set by the caller; the original leaves a1 untouched.
-extern "C" void *InstanceIsValid__15EntityBaseClassFUi(EntityBaseClass *pEntity);
 // The game's assert evaluates the condition at runtime, so assert(!"msg") keeps the literal-address test.
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("Tinker.cpp", line, #cond))
 extern EntityManager *mpEntMgr__15EntityBaseClass;
-extern "C" void *GetPtrToApparition__13EntityManagerFUi(EntityManager *pThis, unsigned int arg0);
 extern "C" int GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(EntityManager *pThis, int eLoadClass, PArray *pArray, float (*pBox)[4], float fRadius, int nFlags, bool bFlagA, bool bFlagB);
-extern "C" void WriteApparitionData__15EntityBaseClassFicUi(void *pThis, int nState, char cParam, unsigned int uParam);
 extern unsigned char gInterface[0xA60];
 extern unsigned char gEng[0x19B90];
 extern "C" void EnableSleep__15EntityBaseClassFbb(void *pThis, bool bFlagA, bool bFlagB);
 extern "C" void StartCutCamera__6CameraFUib(void *pThis, unsigned int arg0, bool bFlag);
 extern "C" void Kill__6PlayerFv(void *pThis);
 extern "C" void SetMaxValue__12HudBossMeterFsi(void *pThis, short nValue, int nFlag);
-extern "C" void __dt__6PArrayFv(void *pThis, short nFlag);
-extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
 extern "C" void __dl__FPv(void *pMem);
 extern unsigned char Tinker_AttackSeq[0x10];
 extern unsigned char Tinker_Attack2Seq[0x10];
-extern "C" void PlaySequence__15EntityBaseClassFPUi(void *pThis, void *pSeq);
 extern "C" void PlingInnocent__15EntityBaseClassFv(void *pThis);
 extern "C" void DisplayString__11FontManagerFiiib(void *pThis, int nId, int nA, int nB, bool bFlag);
 extern int InnocentDialogID[256];
 extern "C" int IsPauseDisabled__6PlayerFv(void *pThis);
 extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*arg0)[4], float (*arg1)[4]);
 extern char *mPlayerAPI__13EntityManager;
-extern "C" void SetupInnocentCamera__15EntityBaseClassFv(void *pThis);
 extern "C" void *GetPickupData__6PickupFi(int nIndex);
 extern "C" void GameVarAdd__6PlayerFUiii(void *pThis, unsigned int nVar, int nDelta, int nFlag);
 extern "C" void SetAbility__6PlayerFii(void *pThis, int nIndex, int nFlag);
@@ -94,12 +89,9 @@ extern unsigned char BGuard_TransitionToIdleSeq[0x10];
 extern "C" int RandomIntRange__7MathAPIFii(int nMin, int nMax);
 extern "C" float RandomFloatRange__7MathAPIFff(float fMin, float fMax);
 extern "C" float Round180__Ff(float);
-extern "C" void PlaySoundOnFrame__15EntityBaseClassFUiUi(void *pThis, unsigned int nSound, unsigned int nFrame);
-extern "C" void SetState__15EntityBaseClassFi(void *pThis, int nState);
 struct tagWaypointGroup { char _pad000[4]; unsigned int m_unk4; };
 extern "C" float *GetWaypoint__15WaypointManagerFP16tagWaypointGroupUiRUc(void *pThis, tagWaypointGroup *pGroup, unsigned int nIndex, unsigned char &rbFlag);
 extern "C" int ReadApparitionData__15EntityBaseClassFiUi(void *pThis, int nMode, unsigned int nId);
-extern "C" void __ct__6PArrayFv(void *pThis);
 extern "C" void Add__6PArrayFPv(void *pThis, void *pItem);
 extern "C" float GetRelAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(EntityBaseClass *pEntity, float (*pPos)[4]);
 extern "C" float FastMath_Fabs__Ff(float f);
@@ -109,13 +101,9 @@ extern "C" float GetAngleBetweenVectors__7MathAPIFPfPf(float *pA, float *pB);
 extern "C" float GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(void *pThis, float (*pPos)[4]);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" void sceVu0Normalize(float *pDst, float *pSrc);
-extern "C" void CheckVariable__15EntityBaseClassFii(EntityBaseClass *pThis, int nValue, int nIndex);
 extern int mbHard__15EntityBaseClass;
-extern "C" void FaceHitDirection__15EntityBaseClassFP15EntityBaseClass(void *pThis, EntityBaseClass *pOther);
 extern "C" void CreateHitMarkFx__15EntityBaseClassFPA4_fQ215EntityBaseClass14eHitObjectTypeQ215EntityBaseClass14eHitWeaponTypeb(void *pThis, float (*pBox)[4], int nObjType, int nWeaponType, bool bFlag);
 extern "C" void SetValue__12HudBossMeterFs(void *pThis, short nValue);
-extern "C" void PlaySound__15EntityBaseClassFUi(void *pThis, unsigned int nSound);
-extern "C" int CreateTimer__8TimerAPIFUiUib(void *pThis, unsigned int nId, int nTime, bool bFlag);
 extern "C" void *GetWaypointGroupInfo__15WaypointManagerFUi(void *pThis, unsigned int nIndex);
 extern "C" void *__nw__FUi(unsigned int nSize);
 extern "C" void *__ct__7PhysicsFv(void *pThis);
@@ -123,7 +111,6 @@ extern "C" void *__ct__6ShadowFQ26Shadow10ShadowTypeUi(void *pThis, int nType, u
 extern "C" void SetPhysicsType__7PhysicsFUiPA4_f(void *pThis, unsigned int nType, float (*pBox)[4]);
 extern "C" int sprintf(char *pBuf, const char *pFmt, ...);
 extern "C" int printf(const char *pFmt, ...);
-extern unsigned char mTimerAPI__13EntityManager[0x40];
 extern "C" float GetFrameTime__6PMNodeFv(void *pThis);
 
 // Stab frame thresholds for the Baron attack sequence; 0xFFFF marks the end of the list.
@@ -150,7 +137,6 @@ public:
     virtual int Slot17();
 };
 
-extern "C" void OnInnocentAttack__15EntityBaseClassFP15EntityBaseClassi(void *pThis, EntityBaseClass *pAttacker, int nDamage);
 
 // FUNCTION: 0x00208D60 __dt__6TinkerFv
 Tinker::~Tinker() {}
@@ -456,7 +442,7 @@ void Tinker::SetAsActivatedEnemyTarget() {
     for (i = 0, off = 0; i < 4; off += 4, i++) {
         EntityBaseClass *pEnt = *(EntityBaseClass **)((char *)this + off + 0x2AC);
         if (pEnt != 0) {
-            ApparitionVirtual *pObj = (ApparitionVirtual *)InstanceIsValid__15EntityBaseClassFUi(pEnt);
+            ApparitionVirtual *pObj = (ApparitionVirtual *)EntityBaseClass::InstanceIsValid((unsigned int)pEnt);
             if (pObj != 0) {
                 pObj->Slot12(*(int *)((char *)this + 0x0C));
             }
@@ -466,7 +452,7 @@ void Tinker::SetAsActivatedEnemyTarget() {
 
 // FUNCTION: 0x002094E0 SetAsEnemyTarget__6TinkerFUib
 void Tinker::SetAsEnemyTarget(unsigned int arg0, bool arg1) {
-    void *pObj = GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, arg0);
+    void *pObj = EntityBaseClass::mpEntMgr->GetPtrToApparition(arg0);
     if (pObj != 0) {
         int v = arg1 ? *(int *)((char *)this + 0x0C) : 0;
         ((ApparitionVirtual *)pObj)->Slot12(v);
@@ -717,7 +703,7 @@ void *Tinker::FindClosestEnemy(float (*pBox)[4], EntityBaseClass::LoadClass eLoa
     pSecond = 0;
     nHandle = (mTempArray__15EntityBaseClass.m_count != 0) ? mTempArray__15EntityBaseClass.m_pData[0] : 0;
     while (nHandle != 0) {
-        pApp = (EntityBaseClass *)GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, nHandle);
+        pApp = (EntityBaseClass *)EntityBaseClass::mpEntMgr->GetPtrToApparition(nHandle);
         if (pApp != 0 && pApp->m_unk163 != 6 && pApp->m_unk3C != 0) {
             pPos = (pApp->m_unk3C != 0) ? (float (*)[4])(pApp->m_unk3C + 0x80) : (float (*)[4])((char *)pApp + 0x190);
             fDist = DistanceXZ__7MathAPIFPA4_fPA4_f(pBox, pPos);
@@ -749,7 +735,7 @@ bool Tinker::TrappedEntityRemoved() {
     EntityBaseClass **pEnt = m_unk1F0;
     int i = 0;
     do {
-        if (*pEnt != 0 && InstanceIsValid__15EntityBaseClassFUi(*pEnt)) {
+        if (*pEnt != 0 && EntityBaseClass::InstanceIsValid((unsigned int)*pEnt)) {
             return false;
         }
         i++;
@@ -779,7 +765,7 @@ void Tinker::ActivateAttackingEnemies() {
     do {
         pEnt = *pSlot;
         if (pEnt != 0) {
-            pValid = (ApparitionVirtual *)InstanceIsValid__15EntityBaseClassFUi(pEnt);
+            pValid = (ApparitionVirtual *)EntityBaseClass::InstanceIsValid((unsigned int)pEnt);
             if (pValid != 0) {
                 if (pValid->Slot17() == 0) {
                     ((unsigned char *)pValid)[0x1A] = 1;
@@ -798,7 +784,7 @@ void Tinker::ActivateAttackingEnemies() {
 }
 
 // DRAFT: 0x00209FF0 ActivatedEnemiesDead__6TinkerFv
-// note: 16 differing lines; the m_unk2C0==0 path returns 0 (the 0x1C delay slot sets v0=0). Remaining diffs: the 0x1C/0x28 branch targets, the 0x2C daddu vs addiu return hoist, and the 0x94 beqz vs bnez. Tried folded && guards (22), split early returns (49), nested guard (42), and the tail `if (m_unk228 != 0 && InstanceIsValid(...) != 0) return 0; return 1;` (16, kept).
+// note: 16 differing lines; the m_unk2C0==0 path returns 0 (the 0x1C delay slot sets v0=0). Remaining diffs: the 0x1C/0x28 branch targets, the 0x2C daddu vs addiu return hoist, and the 0x94 beqz vs bnez. Tried folded && guards (22), split early returns (49), nested guard (42), and the tail `if (m_unk228 != 0 && InstanceIsValid((unsigned int)...) != 0) return 0; return 1;` (16, kept).
 int Tinker::ActivatedEnemiesDead() {
     if (m_unk2BC != 0 && m_unk2C0 != 0) {
         int i = 0;
@@ -807,7 +793,7 @@ int Tinker::ActivatedEnemiesDead() {
             EntityBaseClass **pSlot = (EntityBaseClass **)((char *)this + off + 0x2AC);
             EntityBaseClass *pEnt = *pSlot;
             if (pEnt != 0) {
-                ApparitionVirtual *pValid = (ApparitionVirtual *)InstanceIsValid__15EntityBaseClassFUi(pEnt);
+                ApparitionVirtual *pValid = (ApparitionVirtual *)EntityBaseClass::InstanceIsValid((unsigned int)pEnt);
                 if (pValid != 0 && pValid->Slot13() > 0) {
                     return 0;
                 }
@@ -816,7 +802,7 @@ int Tinker::ActivatedEnemiesDead() {
             i++;
             off += 4;
         } while (i < 4);
-        if (m_unk228 != 0 && InstanceIsValid__15EntityBaseClassFUi(m_unk228) != 0) {
+        if (m_unk228 != 0 && EntityBaseClass::InstanceIsValid((unsigned int)m_unk228) != 0) {
             return 0;
         }
         return 1;
@@ -1025,7 +1011,7 @@ void Tinker::Execute() {
             if (nSound != 0) {
                 PlaySound(nSound);
             }
-            m_unk284 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04,RandomIntRange__7MathAPIFii(4, 8), 0);
+            m_unk284 = EntityManager::mTimerAPI.CreateTimer(m_unk04,RandomIntRange__7MathAPIFii(4, 8), 0);
         }
     }
     switch (m_unk20) {
@@ -1067,7 +1053,7 @@ void Tinker::Execute() {
         {
             int nIdx = 0;
             do {
-                if (m_unk2AC[nIdx] != 0 && InstanceIsValid__15EntityBaseClassFUi(m_unk2AC[nIdx]) != 0) {
+                if (m_unk2AC[nIdx] != 0 && EntityBaseClass::InstanceIsValid((unsigned int)m_unk2AC[nIdx]) != 0) {
                     m_unk2BC++;
                 }
                 nIdx++;
@@ -1076,7 +1062,7 @@ void Tinker::Execute() {
         m_unk2C0 = (m_unk2BC != 0) ? 0 : 1;
         SetState(0);
         if (m_unk1B0 == 0 || m_unk1B0 == 1) {
-            m_unk28C = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, 2, 1);
+            m_unk28C = EntityManager::mTimerAPI.CreateTimer(m_unk04, 2, 1);
         }
         if (m_unk1BC >= 0) {
             m_unk2A8 = GetWaypointGroupInfo__15WaypointManagerFUi((char *)mpEntMgr__15EntityBaseClass + 0x30, (unsigned int)m_unk1BC);
@@ -1169,7 +1155,7 @@ void Tinker::Execute() {
     case 21:
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
             m_unk2A0 = 0;
-            m_unk2A4 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, 3, 0);
+            m_unk2A4 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 3, 0);
         }
         if (m_unk2A0 != 0) {
             SetState(5);
@@ -1187,7 +1173,7 @@ void Tinker::Execute() {
         if (TrappedEntityRemoved() != 0) {
             if (m_unk280 != 0) {
                 if (m_unk228 != 0) {
-                    EntityBaseClass *pValid = (EntityBaseClass *)InstanceIsValid__15EntityBaseClassFUi(m_unk228);
+                    EntityBaseClass *pValid = (EntityBaseClass *)EntityBaseClass::InstanceIsValid((unsigned int)m_unk228);
                     if (pValid != 0) {
                         if (((ApparitionVirtual *)pValid)->Slot17() == 0) {
                             pValid->m_unk1A = 1;
@@ -1228,7 +1214,7 @@ void Tinker::Execute() {
                     nSound = 0x4E63;
                 }
                 PlaySound(nSound);
-                m_unk294 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, RandomIntRange__7MathAPIFii(5, 0xF), 0);
+                m_unk294 = EntityManager::mTimerAPI.CreateTimer(m_unk04, RandomIntRange__7MathAPIFii(5, 0xF), 0);
             }
         }
         FacePlayer(0.04f);
@@ -1293,7 +1279,7 @@ void Tinker::Execute() {
             }
         }
         {
-            EntityBaseClass *pApp = (EntityBaseClass *)GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, m_unk2E4);
+            EntityBaseClass *pApp = (EntityBaseClass *)EntityBaseClass::mpEntMgr->GetPtrToApparition(m_unk2E4);
             if (pApp != 0) {
                 float (*pTarget)[4] = (pApp->m_unk3C != 0) ? (float (*)[4])(pApp->m_unk3C + 0x80) : (float (*)[4])((char *)pApp + 0x190);
                 m_unk298 = MoveTo(pTarget, 4.0f);
@@ -1344,11 +1330,11 @@ void Tinker::Execute() {
                 }
                 if (nSnd != 0) {
                     PlaySound(nSnd);
-                    m_unk294 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, RandomIntRange__7MathAPIFii(2, 7), 0);
+                    m_unk294 = EntityManager::mTimerAPI.CreateTimer(m_unk04, RandomIntRange__7MathAPIFii(2, 7), 0);
                 }
             }
         }
-        EntityBaseClass *pApp = (EntityBaseClass *)GetPtrToApparition__13EntityManagerFUi(mpEntMgr__15EntityBaseClass, m_unk2E4);
+        EntityBaseClass *pApp = (EntityBaseClass *)EntityBaseClass::mpEntMgr->GetPtrToApparition(m_unk2E4);
         if (pApp != 0) {
             float (*pAppBox)[4] = (pApp->m_unk3C != 0) ? (float (*)[4])(pApp->m_unk3C + 0x80) : (float (*)[4])((char *)pApp + 0x190);
             RotateTo(GetAngleYToPoint__7MathAPIFP15EntityBaseClassPA4_f(this, pAppBox), 0.04f);
@@ -1387,7 +1373,7 @@ void Tinker::Execute() {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
             PlaySequence(GetAnimSequence(m_unk20));
             m_unk2A0 = 0;
-            m_unk2A4 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, 0xF, 1);
+            m_unk2A4 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 0xF, 1);
         }
         if (m_unk2A0 != 0) {
             SetState(8);
@@ -1466,7 +1452,7 @@ void Tinker::Execute() {
             }
             float (*pBox)[4] = (m_unk3C != 0) ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190);
             m_unk2F4 = (FindClosestEnemy(pBox, (EntityBaseClass::LoadClass)3, 0) != 0);
-            m_unk278 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, 2, 0);
+            m_unk278 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 2, 0);
         }
         FacePlayer(0.04f);
         if (m_unk2F4 != 0 && *(int *)((char *)mpEntMgr__15EntityBaseClass + 0x5058) == 0) {
@@ -1480,7 +1466,7 @@ void Tinker::Execute() {
                 return;
             }
             m_unk2F4 = 0;
-            m_unk278 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, 2, 0);
+            m_unk278 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 2, 0);
             if (m_unk20 != 0xA) {
                 SetState(0xA);
             }
@@ -1495,7 +1481,7 @@ void Tinker::Execute() {
     case 16: {
         if (*(unsigned char *)((char *)this + 0xE9) != 0) {
             m_unk2F4 = 0;
-            m_unk278 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, 2, 0);
+            m_unk278 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 2, 0);
             PlaySequence(GetAnimSequence(m_unk20));
             EnableSleep(1, 0);
         }
@@ -1506,7 +1492,7 @@ void Tinker::Execute() {
                 SetState((m_unk1B4 != 0) ? 0x11 : 5);
             }
             m_unk2F4 = 0;
-            m_unk278 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, 2, 0);
+            m_unk278 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 2, 0);
             return;
         }
         break;
@@ -1553,7 +1539,7 @@ void Tinker::Execute() {
                     } else {
                         nTime = (int)(fFrames - 2.1474836e9f) | 0x80000000;
                     }
-                    m_unk2EC = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, nTime, true);
+                    m_unk2EC = EntityManager::mTimerAPI.CreateTimer(m_unk04, nTime, true);
                     *(unsigned char *)((char *)this + 0x17A) = 1;
                 }
             } else if (m_unk224 == 0) {
@@ -1562,7 +1548,7 @@ void Tinker::Execute() {
             if (nAward != 0) {
                 EntityBaseClass *pTarget = m_unk220;
                 if (pTarget != 0) {
-                    m_unk2F0 = (EntityBaseClass *)InstanceIsValid__15EntityBaseClassFUi(pTarget);
+                    m_unk2F0 = (EntityBaseClass *)EntityBaseClass::InstanceIsValid((unsigned int)pTarget);
                     if (m_unk2F0 != 0) {
                         m_unk2F0->m_unk1A = 1;
                         EnableSleep__15EntityBaseClassFbb(m_unk2F0, false, false);
@@ -1661,7 +1647,7 @@ void Tinker::Execute() {
         }
         if (m_unk160 == 0) {
             if ((m_unk1B0 == 0) || (m_unk1B0 == 1)) {
-                m_unk290 = CreateTimer__8TimerAPIFUiUib(mTimerAPI__13EntityManager, m_unk04, 1, false);
+                m_unk290 = EntityManager::mTimerAPI.CreateTimer(m_unk04, 1, false);
             }
             SetState(0x13);
             return;
