@@ -249,22 +249,22 @@ void *CameraCutManager::GetNextCutCamera(unsigned int nInstance, unsigned int nV
     unsigned int nMin;
     CutSceneCamera_Generic *pBest;
 
-    m_unk80 = 0;
+    m_pRootOfCutSceneList = 0;
     pBest = 0;
     nMin = 0x270F;
     if (m_unk70.m_unk0 != 0) {
-        for (m_unk80 = (CutCameraGroup *)m_unk70.GetFirst(); m_unk80 != 0; m_unk80 = (CutCameraGroup *)m_unk70.GetNext()) {
-            if (m_unk80->m_unk0 == m_unk8C) {
+        for (m_pRootOfCutSceneList = (CutCameraGroup *)m_unk70.GetFirst(); m_pRootOfCutSceneList != 0; m_pRootOfCutSceneList = (CutCameraGroup *)m_unk70.GetNext()) {
+            if (m_pRootOfCutSceneList->m_unk0 == m_unk8C) {
                 break;
             }
         }
     }
-    if (m_unk80 == 0) {
+    if (m_pRootOfCutSceneList == 0) {
         CdsAssert("CameraCutscene.cpp", 0x385, "m_pRootOfCutSceneList");
     }
-    while (m_unk80 != 0) {
-        if (m_unk80->m_unk0 == nInstance) {
-            for (CutSceneCamera_Generic *pCam = (CutSceneCamera_Generic *)m_unk80->m_unk4.GetFirst(); pCam != 0; pCam = (CutSceneCamera_Generic *)m_unk80->m_unk4.GetNext()) {
+    while (m_pRootOfCutSceneList != 0) {
+        if (m_pRootOfCutSceneList->m_unk0 == nInstance) {
+            for (CutSceneCamera_Generic *pCam = (CutSceneCamera_Generic *)m_pRootOfCutSceneList->m_unk4.GetFirst(); pCam != 0; pCam = (CutSceneCamera_Generic *)m_pRootOfCutSceneList->m_unk4.GetNext()) {
                 if (nValue < pCam->m_unk50 && pCam->m_unk50 - nValue < nMin) {
                     nMin = pCam->m_unk50 - nValue;
                     pBest = pCam;
@@ -750,13 +750,13 @@ void CameraCutManager::AddCutSceneCamera(void *pCam, unsigned int nArg) {
     CutCameraGroup *pNode;
 
     if (m_unk70.m_unk0 == 0) {
-        m_unk80 = new CutCameraGroup;
-        if (m_unk80 == 0) {
+        m_pRootOfCutSceneList = new CutCameraGroup;
+        if (m_pRootOfCutSceneList == 0) {
             CdsAssert("CameraCutscene.cpp", 0x48, "m_pRootOfCutSceneList");
         }
-        m_unk80->m_unk4.Add(pCam);
-        m_unk80->m_unk0 = nArg;
-        m_unk70.Add(m_unk80);
+        m_pRootOfCutSceneList->m_unk4.Add(pCam);
+        m_pRootOfCutSceneList->m_unk0 = nArg;
+        m_unk70.Add(m_pRootOfCutSceneList);
         return;
     }
     pNode = (CutCameraGroup *)m_unk70.GetFirst();
@@ -810,7 +810,7 @@ CameraCutManager::~CameraCutManager() {
 // FUNCTION: 0x0017C7A0 __ct__16CameraCutManagerFP6Camera
 CameraCutManager::CameraCutManager(Camera *arg0) {
     m_unk0 = arg0;
-    m_unk80 = 0;
+    m_pRootOfCutSceneList = 0;
     m_unk84 = 0;
     m_unk88 = 1;
     m_pCurrentCamera = 0;

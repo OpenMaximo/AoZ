@@ -55,7 +55,7 @@ public:
     float m_unk50[4];           // 0x050
     float m_unk60[4];           // 0x060
     PList m_unk70;              // 0x070 cut-camera groups (CutCameraGroup items)
-    CutCameraGroup *m_unk80;    // 0x080 group selected by GetNextCutCamera
+    CutCameraGroup *m_pRootOfCutSceneList; // 0x080 group selected by GetNextCutCamera
     unsigned char m_unk84;      // 0x084
     unsigned char m_unk85;      // 0x085
     char _pad086[2];
