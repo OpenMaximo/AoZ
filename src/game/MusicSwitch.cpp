@@ -5,13 +5,10 @@
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
 // TODO(header): foreign declarations
-extern "C" void __dl__FPv(void *pMem);
-extern char *mpEntMgr__15EntityBaseClass;
+// SDK symbols have no owning header
 extern "C" void sceVu0CopyVector(float *pDst, float *pSrc);
 extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
 extern "C" float sceVu0InnerProduct(float *pA, float *pB);
-extern "C" void MusicSwitchToPrimary__15EntityBaseClassFUi(void *pThis, unsigned int nArg0);
-extern "C" void MusicSwitchToSecondary__15EntityBaseClassFUiUiUiUi(void *pThis, unsigned int nArg0, unsigned int nArg1, unsigned int nArg2, unsigned int nArg3);
 
 // FUNCTION: 0x001C6E30 __dt__11MusicSwitchFv
 MusicSwitch::~MusicSwitch() {
@@ -37,7 +34,7 @@ void MusicSwitch::Execute() {
     float vDiff[4];
     float vRef[4];
     float vDst[4];
-    char *pPlayer = *(char **)(mpEntMgr__15EntityBaseClass + 0x505C);
+    char *pPlayer = *(char **)((char *)mpEntMgr + 0x505C);
     char *pSrc = *(char **)(pPlayer + 0x3C);
     if (pSrc != 0) {
         pSrc = pSrc + 0x80;
@@ -85,11 +82,11 @@ void MusicSwitch::Execute() {
         float d = sceVu0InnerProduct(vDiff, vDiff);
         if (d < m_unk1E0) {
             if (m_unk1C4 != 0) {
-                MusicSwitchToPrimary__15EntityBaseClassFUi(this, m_unk1B8);
+                MusicSwitchToPrimary(m_unk1B8);
             } else if (m_unk1C8 != 0) {
                 MusicChangePrimary(m_unk1C0, m_unk1B8);
             } else {
-                MusicSwitchToSecondary__15EntityBaseClassFUiUiUiUi(this, m_unk1C0, m_unk1B8, m_unk1BC, 0);
+                MusicSwitchToSecondary(m_unk1C0, m_unk1B8, m_unk1BC, 0);
             }
             if (m_unk1CC != 0) { SetState(-2); } else { SetState(2); }
         }
