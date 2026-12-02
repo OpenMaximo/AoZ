@@ -235,46 +235,34 @@ void MemoryPool::Remove(Block *block) {
 }
 
 // DRAFT: 0x0012BA30 MergeBlocks__10MemoryPoolFPQ210MemoryPool5Block
-// note: 32 words differ, all in s-register permutation: ours this/block/merged-next = s4/s3/s2, original = s3/s2/s4. Tried next-first, unmerged-first, next-per-block (best), renamed local.
+// note: 29 words differ, only s-register permutation: ours this/block/next = s4/s3/s2, original s3/s2/s4. MergeNext inline helper in header, unmerged bool set before Remove; tried decl orders, next-per-block, cmp swap, len local.
 void MemoryPool::MergeBlocks(Block *block) {
     Block *prev = block->m_unkC;
-    int unmerged = 1;
+    bool unmerged = true;
     if (prev != m_unk110) {
         if (prev + GetLength(prev) == block) {
+            unmerged = false;
             Remove(block);
-            unmerged = 0;
             AddToLength(prev, GetLength(block));
-            Block *next = prev->m_unk8;
-            if (next != m_unk110) {
-                if (prev + GetLength(prev) == next) {
-                    Remove(next);
-                    AddToLength(prev, GetLength(next));
-                }
-            }
+            MergeNext(prev);
         }
     }
     if (unmerged) {
-        Block *next = block->m_unk8;
-        if (next != m_unk110) {
-            if (block + GetLength(block) == next) {
-                Remove(next);
-                AddToLength(block, GetLength(next));
-            }
-        }
+        MergeNext(block);
     }
 }
 
-// DRAFT: 0x0012BB70 InsertSorted__10MemoryPoolFPQ210MemoryPool5Block
-// note: 48 words differ: original tests empty sentinel with xor/sltiu/beqz (value-materialized compare) and keeps first in a3, sentinel in v1; ours uses bne. Tried operand order (no change), sentinel local (50->49), link pointer &sentinel->m_unk8 (49->48), bool local for compare (no change).
+// FUNCTION: 0x0012BB70 InsertSorted__10MemoryPoolFPQ210MemoryPool5Block
 void MemoryPool::InsertSorted(Block *block) {
     block->m_unk0 = 0xA0A0A0A0;
     Block *sentinel = m_unk110;
     Block **link = &sentinel->m_unk8;
     Block *first = *link;
-    if (first == sentinel) {
+    int bEmpty = (first == sentinel);
+    if (bEmpty) {
         *link = block;
-        block->m_unk8 = sentinel;
-        block->m_unkC = sentinel;
+        block->m_unk8 = m_unk110;
+        block->m_unkC = m_unk110;
         return;
     }
     m_unk10C = first;

@@ -24,6 +24,7 @@ public:
     void DeletePoolContents();
     void Remove(Block *block);
     void MergeBlocks(Block *block);
+    inline void MergeNext(Block *b);
     void InsertSorted(Block *block);
     void *Init(char *buf, unsigned int size);
 
@@ -44,5 +45,15 @@ public:
     int m_unk118;        // 0x118
     unsigned char m_unk11C; // 0x11C
 };
+
+inline void MemoryPool::MergeNext(Block *b) {
+    Block *next = b->m_unk8;
+    if (next != m_unk110) {
+        if (b + GetLength(b) == next) {
+            Remove(next);
+            AddToLength(b, GetLength(next));
+        }
+    }
+}
 
 #endif
