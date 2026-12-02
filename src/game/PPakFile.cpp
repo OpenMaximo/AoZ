@@ -3,8 +3,6 @@
 #include "Debug.h"
 #include "PPakFile.h"
 
-// TODO(header): foreign declarations
-
 // The game's assert evaluates the condition at runtime, so assert(!"msg") keeps the literal-address test.
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("PPakFile.cpp", line, #cond))
 
