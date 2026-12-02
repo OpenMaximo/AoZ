@@ -4,6 +4,7 @@
 
 #include "PArray.h"
 #include "PHashTable.h"
+#include "PList.h"
 
 // TODO(header): foreign declarations
 // why: callers test Lookup's result without the bool `andi 0xFF`; PHashTable.h's bool Lookup costs
@@ -19,13 +20,6 @@ extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nSize);
 extern "C" CEifFile *__ct__8CEifFileFv(void *pThis);
 extern int mbHard__15EntityBaseClass;
 extern int TypeSizeTable[17];
-
-class PList {
-public:
-    ~PList();
-    void RemoveAll();
-    void Add(void *pItem);
-};
 
 // Sleep-list entry: first virtual (vtable slot 0 at offset 8) takes an int.
 class SleepEntity {
