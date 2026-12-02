@@ -6,6 +6,7 @@
 #include "CameraAPI.h"
 #include "Debug.h"
 #include "ZinShell.h"
+#include "MathAPI.h"
 #include "PArray.h"
 #include "PMat4.h"
 #include "TriggerSystem.h"
@@ -19,7 +20,6 @@ extern "C" void sceVu0Normalize(float *, float *);
 extern "C" void sceVu0ScaleVector(float *, float *, float);
 extern "C" float atan2f(float, float);
 extern "C" float sqrtf(float);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*)[4], float (*)[4]); // non-static MathAPI member called without this
 extern "C" void GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(void *, int, PArray *, float (*)[4], float, int, bool, bool); // EntityManager.h has >20 includers, not declared there
 extern unsigned int ZinShell_InitShellSeq[]; // data symbols below (tus.tsv maps code only)
 extern unsigned int ZinShell_ShellExplodeSeq[13];
@@ -84,7 +84,7 @@ void ZinShell::Execute() {
         char *pPlayer = (char *)EntityManager::mPlayerAPI;
         char *pPlayerSrc = ((EntityBaseClass *)pPlayer)->m_unk3C;
         float *pTarget = (pPlayerSrc != 0) ? (float *)(pPlayerSrc + 0x80) : (float *)(pPlayer + 0x190);
-        if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])m_unk200, (float (*)[4])pTarget) <= m_unk1CC) {
+        if (MathAPI::Distance((float (*)[4])m_unk200, (float (*)[4])pTarget) <= m_unk1CC) {
             SetState(0);
             return;
         }

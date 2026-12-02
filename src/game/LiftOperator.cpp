@@ -15,8 +15,6 @@ extern unsigned char gEng[]; // data symbol, no owning header
 // EntityBaseClass.h / EntityManager.h, which other workers have modified and many files include.
 extern PArray mTempArray__15EntityBaseClass;
 extern "C" void GetAllActiveApparitionsInRadius__13EntityManagerFQ215EntityBaseClass9LoadClassP6PArrayPA4_ffibb(void *pThis, int nLoadClass, PArray *pList, float (*pBox)[4], float fRadius, int nFilter, bool bA, bool bB);
-// MathAPI.h declares Distance non-static; the original passes both vectors as arguments (static).
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(void *pA, void *pB);
 
 int LiftOperator::miSpawnLevel;
 
@@ -237,7 +235,7 @@ void LiftOperator::Execute() {
             miSpawnLevel = 4;
             char *pT = *(char **)(pPlayer + 0x3C);
             char *pTarget = pT ? pT + 0x80 : pPlayer + 0x190;
-            if (Distance__7MathAPIFPA4_fPA4_f(m_unk210, pTarget) <= m_unk1F4) {
+            if (MathAPI::Distance((float (*)[4])m_unk210, (float (*)[4])pTarget) <= m_unk1F4) {
                 SetState(0);
             }
         } else {

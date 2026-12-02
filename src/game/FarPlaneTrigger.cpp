@@ -2,10 +2,9 @@
 #include "types.h"
 #include "FarPlaneTrigger.h"
 #include "EntityManager.h"
+#include "MathAPI.h"
 
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
-// TODO(header): MathAPI::Distance is non-static in MathAPI.h (Spitter.cpp calls it as a member); the original has no `this`
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 // gEng is a data symbol with no owning header
 extern float gEng[4][4];
 
@@ -35,7 +34,7 @@ void FarPlaneTrigger::Execute() {
             char *pPlayerPos = (pAlt != 0) ? (pAlt + 0x80) : ((char *)EntityManager::mPlayerAPI + 0x190);
             char *pSelf = m_unk3C;
             char *pSelfPos = (pSelf != 0) ? (pSelf + 0x80) : (char *)m_unk190;
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pSelfPos, (float (*)[4])pPlayerPos) <= m_unk1C0) {
+            if (MathAPI::Distance((float (*)[4])pSelfPos, (float (*)[4])pPlayerPos) <= m_unk1C0) {
                 SetState(1);
             }
         }
@@ -44,7 +43,7 @@ void FarPlaneTrigger::Execute() {
             char *pPlayerPos = (pAlt != 0) ? (pAlt + 0x80) : ((char *)EntityManager::mPlayerAPI + 0x190);
             char *pSelf = m_unk3C;
             char *pSelfPos = (pSelf != 0) ? (pSelf + 0x80) : (char *)m_unk190;
-            if (!(Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pSelfPos, (float (*)[4])pPlayerPos) <= m_unk1C0)) {
+            if (!(MathAPI::Distance((float (*)[4])pSelfPos, (float (*)[4])pPlayerPos) <= m_unk1C0)) {
                 m_unk1C4 = 0;
             }
         }

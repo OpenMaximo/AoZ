@@ -6,12 +6,11 @@
 #include "EntityManager.h"
 #include "PMNode.h"
 #include "Player.h"
+#include "MathAPI.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
 // TODO(header): foreign declarations
-// Math calls stay raw: MathAPI::Distance is declared non-static (the original has no `this`) and
-// PointInBoundBox takes tagBOX by value while the caller passes a float row.
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
+// PointInBoundBox stays raw: it takes tagBOX by value while the caller passes a float row.
 extern "C" int PointInBoundBox__7MathAPIFPA4_f6tagBOX(float (*pM)[4], void *pBox);
 extern char *mPlayerAPI__13EntityManager; // static member not declared in EntityManager.h
 extern "C" int printf(const char *fmt, ...); // libc/SDK, no game owner
@@ -54,7 +53,7 @@ int AnimSegmentTrigger::PlayerInsideTriggerVolume()
         pPlayer = mPlayerAPI__13EntityManager;
         pAlt = *(char **)(pPlayer + 0x3C);
         pOrigin = (pAlt != 0) ? (pAlt + 0x80) : (pPlayer + 0x190);
-        if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pOrigin, (float (*)[4])pTarget) < m_unk1B0) { r = 1; } else { r = 0; }
+        if (MathAPI::Distance((float (*)[4])pOrigin, (float (*)[4])pTarget) < m_unk1B0) { r = 1; } else { r = 0; }
         return r;
     }
     pPlayer = mPlayerAPI__13EntityManager;

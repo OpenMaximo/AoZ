@@ -7,8 +7,6 @@
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
 // TODO(header): foreign declarations
-// MathAPI::Distance is declared non-static, but the original calls it without a this pointer.
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern "C" void *memset(void *pDst, int nValue, unsigned int nSize);
 
 // Virtual slots of the apparition object, declared in slot order: virtual number N is
@@ -243,7 +241,7 @@ void EnemyGenerator::Execute() {
             if (pApp != 0) {
                 pPos = pApp + 0x80;
             }
-            float fDist = Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pPos, &m_unk190);
+            float fDist = MathAPI::Distance((float (*)[4])pPos, &m_unk190);
             if (fDist < m_unk1EC) {
                 SetState(1);
                 break;

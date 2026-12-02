@@ -2,10 +2,10 @@
 #include "types.h"
 #include "BlowingLeavesTrigger.h"
 #include "PParticleManager.h"
+#include "MathAPI.h"
 
 // TODO(header): foreign declarations
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes); // libc/SDK, no game owner
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]); // MathAPI::Distance is declared non-static in MathAPI.h (original has no `this`)
 extern char gGfxEng[1504384]; // data symbol, no owning header
 extern char *mPlayerAPI__13EntityManager; // static member not declared in EntityManager.h (batch 01)
 
@@ -43,14 +43,14 @@ void BlowingLeavesTrigger::Execute() {
             pPlayer = mPlayerAPI__13EntityManager;
             pAlt = *(char **)(pPlayer + 0x3C);
             pPos = pAlt ? (pAlt + 0x80) : (pPlayer + 0x190);
-            if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])v, (float (*)[4])pPos) <= m_unk1C4) {
+            if (MathAPI::Distance((float (*)[4])v, (float (*)[4])pPos) <= m_unk1C4) {
                 SetState(1);
             }
         }
         pPlayer = mPlayerAPI__13EntityManager;
         pAlt = *(char **)(pPlayer + 0x3C);
         pPos = pAlt ? (pAlt + 0x80) : (pPlayer + 0x190);
-        if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])v, (float (*)[4])pPos) <= m_unk1C4) {
+        if (MathAPI::Distance((float (*)[4])v, (float (*)[4])pPos) <= m_unk1C4) {
             return;
         }
         m_unk1C8 = 0;

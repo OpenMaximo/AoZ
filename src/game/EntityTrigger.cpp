@@ -3,14 +3,14 @@
 #include "EntityBaseClass.h"
 #include "EntityManager.h"
 #include "Camera.h"
+#include "MathAPI.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
 // TODO(header): foreign declarations
-// MathAPI::Distance is declared as a member but the call passes no this; data symbols and the explicit EntityBaseClass ctor/dtor calls have no owning header
+// data symbols and the explicit EntityBaseClass ctor/dtor calls have no owning header
 extern unsigned char __vt__13EntityTrigger[];
 extern "C" void *__dt__15EntityBaseClassFv(void *pThis, short nFlag);
 extern "C" void __ct__15EntityBaseClassFQ215EntityBaseClass9LoadClassUi(void *pThis, int nLoadClass, unsigned int nFlags);
-extern "C" float Distance__7MathAPIFPA4_fPA4_f(float (*pA)[4], float (*pB)[4]);
 extern char gEng[105360];
 extern unsigned char gInterface[0x1B28];
 
@@ -73,7 +73,7 @@ void EntityTrigger::Execute()
         if (*(char **)(pPlayer + 0x3C) != 0) {
             pAlt = *(char **)(pPlayer + 0x3C) + 0x80;
         }
-        if (Distance__7MathAPIFPA4_fPA4_f((float (*)[4])pAlt, (float (*)[4])pTarget) <= m_unk1B0) {
+        if (MathAPI::Distance((float (*)[4])pAlt, (float (*)[4])pTarget) <= m_unk1B0) {
             ((EntityBaseClass *)this)->SetState(0);
             return;
         }
