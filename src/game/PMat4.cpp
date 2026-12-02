@@ -1,4 +1,5 @@
 // FLAGS: -str readonly
+#define PMAT4_UNIT_CTOR
 #include "PMat4.h"
 #include "Debug.h"
 #include "FastMath.h"
@@ -13,6 +14,43 @@ extern "C" void sceVu0CopyMatrix(float (*)[4], float (*)[4]);
 extern int SCREEN_WIDTH;
 extern int SCREEN_HEIGHT;
 extern "C" float tanf(float x);
+
+extern "C" void sceVu0SubVector(float *pDst, float *pA, float *pB);
+extern "C" float sqrtf(float x);
+
+class PVec3 {
+public:
+    ~PVec3();
+    float GetLength();
+    PVec3 operator-(PVec3 &rOther);
+    float m_v[4];
+};
+
+PMat4 gUnitMatrix;
+
+// DRAFT: 0x001305F0 Round180__Ff
+// 22 words differ: original uses likely-branch loops with -180 negated in a delay slot; loop shape not reproduced.
+float Round180(float arg0) {
+    float fHalf = 180.0f;
+    float fFull = 360.0f;
+    for (;;) {
+        if (arg0 < fHalf) {
+            break;
+        }
+        arg0 -= fFull;
+    }
+    for (;;) {
+        if (arg0 >= -fHalf) {
+            break;
+        }
+        arg0 += fFull;
+    }
+    return arg0;
+}
+
+// FUNCTION: 0x00130640 __dt__5PVec3Fv
+PVec3::~PVec3() {
+}
 
 // FUNCTION: 0x00130690 MakeProjectionMatrix__5PMat4FPA4_fffiiii
 void PMat4::MakeProjectionMatrix(float (*arg0)[4], float arg1, float arg2, int arg3, int arg4, int arg5, int arg6) {
@@ -298,4 +336,17 @@ void PMat4::LoadCol(int nCol, float arg1, float arg2, float arg3, float arg4) {
     *(float *)((unsigned int)this + 4 + nOff) = arg2;
     *(float *)((unsigned int)this + 8 + nOff) = arg3;
     *(float *)((unsigned int)this + 12 + nOff) = arg4;
+}
+
+// FUNCTION: 0x00131480 GetLength__5PVec3Fv
+float PVec3::GetLength() {
+    return sqrtf(m_v[0] * m_v[0] + m_v[1] * m_v[1] + m_v[2] * m_v[2]);
+}
+
+// DRAFT: 0x001314B0 __mi__5PVec3FR5PVec3
+// 13 words differ: original sets v0=0 before the copy-out (return value) which this form omits.
+PVec3 PVec3::operator-(PVec3 &rOther) {
+    float tmp[4];
+    sceVu0SubVector(tmp, m_v, rOther.m_v);
+    return *(PVec3 *)tmp;
 }
