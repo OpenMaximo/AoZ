@@ -2,19 +2,16 @@
 #include "types.h"
 #include "Debug.h"
 #include "CamCylinder.h"
+#include "Camera.h"
 extern "C" void *memcpy(void *pDst, const void *pSrc, unsigned int nBytes);
 
 // TODO(header): foreign declarations
+// gEng is a data symbol with no owning file; PVec3 has no header (Camera.h only forward-declares it).
 extern unsigned char gEng[0x1A000];
 
 class PVec3 {
 public:
     float m_v[4];
-};
-
-class Camera {
-public:
-    void CamCollideCylinder(PVec3 arg0, float arg1, float arg2);
 };
 
 // The game's assert evaluates the condition at runtime, so the literal-address test is kept.
