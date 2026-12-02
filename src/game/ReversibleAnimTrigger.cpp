@@ -150,7 +150,7 @@ void ReversibleAnimTrigger::Execute() {
             m_unk10C |= 0x04000000;
             break;
         case 1:
-            *((unsigned char *)this + 0xEA) = 1;
+            m_unkEA = 1;
             /* fallthrough */
         case 3:
             m_unk10C |= 0x02000000;
@@ -169,7 +169,7 @@ void ReversibleAnimTrigger::Execute() {
         return;
     }
     case 0:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             EnableSleep(1, 0);
         }
         if ((signed char)(m_unk1D4->m_unk3F & 7) == 0) {
@@ -182,7 +182,7 @@ void ReversibleAnimTrigger::Execute() {
         return;
     case 1: {
         PMNode *pNode = (PMNode *)m_unk3C;
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             EnableSleep(0, 0);
             m_unk1E4 = 0;
             float fTime = pNode->GetFrameTime();
@@ -247,7 +247,7 @@ void ReversibleAnimTrigger::Execute() {
         }
         break;
     case 3:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             if (m_unk1C8 > 0) {
                 m_unk1E5 = 0;
                 m_unk1E0 = EntityManager::mTimerAPI.CreateTimer(m_unk04, (unsigned int)m_unk1C8, 0);
