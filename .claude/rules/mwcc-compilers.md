@@ -1,9 +1,5 @@
-# CodeWarrior: compiler versions, flags, pragmas and TU size
-
-- Game code compiles at `-O4,p` with C++ exceptions off (`tools/srcmeta.py`): float literals build inline (`lui`/`ori`/`mtc1`) from plain `0.05f`, and frameless `j` tail calls work. No FLAGS line is needed for either.
-- Some units used `mwcps2-3.0-011126` (IOPTransactionManager, PDynamicSplinePatch, PIOPFile ctors). It pads short loops (`slti; nop; bnez; nop` plus a nop after; `#pragma padloop` does not reproduce it) and folds no large offset into a global's `%hi/%lo`. `-3.0.1-020123` pads the same way.
-- Under 011126 `(char *)&g + N` builds its offset at run time, while a typed member folds: `extern PGfxEngine gGfxEng; gGfxEng.m_unk154C80->m_unkA3340`. A padded file takes that compiler once its global reads are typed (`src/game/Timing.cpp`, `MemoryManager::MemoryManager` with `MemoryPool() {}`).
-- A file's compiler covers every function in it: workers note `matches under 011126` in the DRAFT note and report the candidate; only the coordinator adds `// COMPILER:`. Switching Font, PSound, MemoryCard, Interface, EntityBaseClass, BGCollision or PAnim loses more matches than it gains.
-- An index loop recomputing `sll i,2` each pass, where ours keeps a byte offset in an extra saved register, needs `#pragma opt_strength_reduction off` after the header lines; `-opt` flags do nothing (`PCutScenePlayer.cpp`).
-- File-wide pragmas and compilers go through the coordinator, who scans every tag with `src/scratch/pragmascan.py "// COMPILER: NAME" FILE` first.
-- Last check on a pure register swap: allocation ties follow the source file's byte size. `tools/sizescan.py MAX STEP FILE...` scans trailing-comment sizes; keep a winning size with a comment at the file's end and rescan after later edits (`PParticleTexture::Init`). Most files gain nothing.
+# CodeWarrior: compiler versions
+- Game code is `-O4,p`, exceptions off: write float literals plainly; no FLAGS line needed.
+- `mwcps2-3.0-011126` pads short loops (`slti; nop; bnez; nop`) and builds `(char *)&g + N` at run time; typed members fold.
+- A file's `// COMPILER:` covers every function: scan all its tags with `src/scratch/pragmascan.py` before switching.
+- A per-pass `sll i,2` where ours keeps a byte offset needs `#pragma opt_strength_reduction off`.
