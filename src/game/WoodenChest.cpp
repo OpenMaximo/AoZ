@@ -40,7 +40,6 @@ extern "C" float sceVu0InnerProduct(float *pA, float *pB);
 extern "C" void RemoveFromBGAnimList__15EntityBaseClassFv(void *pThis);
 extern "C" void ModifyLoadClass__15EntityBaseClassFQ215EntityBaseClass9LoadClass(void *pThis, int eLoad);
 extern "C" void WriteApparitionData__15EntityBaseClassFicUi(void *pThis, int nIndex, char cVal, unsigned int nFlag);
-extern "C" void __dl__FPv(void *pThis);
 extern char gEng[0x40000];
 extern char gGfxEng[0x200000];
 extern char mPlayerAPI__13EntityManager[0x10];
@@ -148,17 +147,13 @@ int WoodenChest::HaveKeys()
     pBase = (m_unk3C != 0) ? m_unk3C + 0x90 : (char *)this + 0x1A0; \
     *(int *)pBase = 0; \
     *(int *)(pBase + 8) = 0; \
-    if (*(char **)((char *)this + 0x38) == 0) { \
-        pPhys = (char *)__nw__FUi(0x120); \
-        if (pPhys != 0) { \
-            pPhys = (char *)__ct__7PhysicsFv(pPhys); \
-        } \
-        *(char **)((char *)this + 0x38) = pPhys; \
-        if (*(char **)((char *)this + 0x38) == 0) { \
+    if (m_unk38 == 0) { \
+        m_unk38 = new Physics(); \
+        if (m_unk38 == 0) { \
             CdsAssert((char *)"WoodenChest.cpp", LINE, (char *)"mpPhysics"); \
         } \
     } \
-    SetPhysicsType__7PhysicsFUiPA4_f(*(void **)((char *)this + 0x38), 0x1A, 0); \
+    m_unk38->SetPhysicsType(0x1A, 0); \
     *(unsigned int *)(*(char **)((char *)this + 0x38) + 0x10C) = 0x3E4CCCCD; \
     *(unsigned char *)((char *)this + 0x103) = 0x20; \
     pApp = EntityBaseClass::mpEntMgr->GetPtrToApparition(m_unk210); \
@@ -261,16 +256,12 @@ void WoodenChest::Execute()
         WCX_U32(this, 0x10C) |= 0x02000000;
         if (this->m_unk1D8 != 0) {
             if (this->m_unk38 == 0) {
-                void *pPhys = __nw__FUi(0x120);
-                if (pPhys != 0) {
-                    pPhys = __ct__7PhysicsFv(pPhys);
-                }
-                this->m_unk38 = (Physics *)pPhys;
+                this->m_unk38 = new Physics();
                 if (this->m_unk38 == 0) {
                     CdsAssert("WoodenChest.cpp", 0x95, "mpPhysics");
                 }
             }
-            SetPhysicsType__7PhysicsFUiPA4_f(this->m_unk38, 0x40U, (float (*)[4])((char *)this + 0x190));
+            this->m_unk38->SetPhysicsType(0x40U, (float (*)[4])((char *)this + 0x190));
         }
         if (this->m_unk1DC != 0) {
             WCX_U8(this, 0x1F) = 1;
@@ -411,11 +402,11 @@ void WoodenChest::Execute()
                 if (FastMath_Fabs__Ff(pPos[1] - sp90[1]) < 0.5f) {
                     if (FastMath_Fabs__Ff(pPos[1] - this->m_unk214) < 0.5f) {
                         WCX_F32(pPhys, 0) = 0.0f;
-                        __dl__FPv(pPhys);
+                        delete pPhys;
                         bClear = 1;
                     }
                 } else {
-                    SetPhysicsType__7PhysicsFUiPA4_f(pPhys, *(unsigned short *)((char *)pPhys + 0x106) & ~0x800, 0);
+                    pPhys->SetPhysicsType(*(unsigned short *)((char *)pPhys + 0x106) & ~0x800, 0);
                 }
             } else if (pPhys != 0 && (WCX_U32(pPhys, 0x108) & 2)) {
                 if (this->m_unk1C8 == 1) {
@@ -426,10 +417,10 @@ void WoodenChest::Execute()
                 WCX_U8(this, 0x103) = 0xFF;
                 char *pCC = (char *)WCX_PTR(pPhys, 0xCC);
                 if (pCC != 0 && WCX_U32(pCC, 0x100) != 0) {
-                    SetPhysicsType__7PhysicsFUiPA4_f(pPhys, *(unsigned short *)((char *)pPhys + 0x106) | 0x800, 0);
+                    pPhys->SetPhysicsType(*(unsigned short *)((char *)pPhys + 0x106) | 0x800, 0);
                 } else {
                     WCX_F32(pPhys, 0) = 0.0f;
-                    __dl__FPv(pPhys);
+                    delete pPhys;
                     bClear = 1;
                 }
             }
@@ -599,16 +590,12 @@ void WoodenChest::Execute()
             }
             WCX_U32(this, 0x10C) |= 0x031B1902;
             if (this->m_unk38 == 0) {
-                void *pPhys = __nw__FUi(0x120U);
-                if (pPhys != 0) {
-                    pPhys = __ct__7PhysicsFv(pPhys);
-                }
-                this->m_unk38 = (Physics *)pPhys;
+                this->m_unk38 = new Physics();
                 if (this->m_unk38 == 0) {
                     CdsAssert("WoodenChest.cpp", 0x249, "mpPhysics");
                 }
             }
-            SetPhysicsType__7PhysicsFUiPA4_f(this->m_unk38, 0x12U, 0);
+            this->m_unk38->SetPhysicsType(0x12U, 0);
             WCX_U8(this, 0xEB) = 1;
             {
                 char *pSh = this->m_unkD4;
@@ -652,7 +639,7 @@ void WoodenChest::Execute()
         Physics *pPh = this->m_unk38;
         if (pPh != 0 && (WCX_U32(pPh, 0x108) & 0x400)) {
             if (pPh != 0) {
-                __dl__FPv(pPh);
+                delete pPh;
             }
             this->m_unk38 = 0;
             WCX_U32(this, 0x10C) &= 0xFDFFFFFF;
