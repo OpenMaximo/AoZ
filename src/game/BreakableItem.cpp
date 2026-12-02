@@ -197,7 +197,7 @@ void BreakableItem::Execute() {
                 return;
             }
         } else {
-            if (*((unsigned char *)this + 0xE9) != 0) {
+            if (m_unkE9 != 0) {
                 PlaySequence(pEntry->m_unk0);
                 SetState(1);
                 return;
@@ -211,7 +211,7 @@ void BreakableItem::Execute() {
         }
         break;
     case 2:
-        if (*((unsigned char *)this + 0xE9) != 0) {
+        if (m_unkE9 != 0) {
             m_unk163 = 6;
             EnableSleep(false, false);
             PlaySequence(pEntry->m_unkC);
@@ -240,7 +240,7 @@ void BreakableItem::Execute() {
             init = 1;
         }
         if (m_unk1C0 == 0) {
-            if (*((unsigned char *)this + 0xE9) != 0 && m_unk1C5 != 0) {
+            if (m_unkE9 != 0 && m_unk1C5 != 0) {
                 ((PMNode *)m_unk3C)->SetFrameTime(100.0f);
             }
             if (m_unk1C5 == 0) {
