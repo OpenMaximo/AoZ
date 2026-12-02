@@ -1445,8 +1445,7 @@ void MemoryCard::IssueCommand(const char *pCmd) {
     m_unk1F6 = 0;
 }
 
-// DRAFT: 0x00151D40 LoadGame__10MemoryCardFv
-// note: 20 words differ; switch with cases in reverse-test order; original tests 12,8,9,11 and keeps case bodies out of line, ours is 0xE8 bytes vs 0xDC; float args f12 loaded before f13. Tried if/else chain (29), named float locals (22), reversed case order (36), early return -1 tail (23).
+// FUNCTION: 0x00151D40 LoadGame__10MemoryCardFv
 int MemoryCard::LoadGame() {
     m_unk3F6C->Slot4(0, 0, 0, 0.0f, 1.0f);
     int nResult = ProcessCommand();
@@ -1461,18 +1460,15 @@ int MemoryCard::LoadGame() {
     case 8:
         m_unk1DC = 0;
         m_unk1E0 = 0x3C;
-        break;
     case 12:
+        if (--m_unk1E0 <= 0) {
+            DeleteScreen();
+            return 11;
+        }
         break;
-    default:
-        return -1;
-    }
-    m_unk1E0 = m_unk1E0 - 1;
-    if (m_unk1E0 <= 0) {
-        DeleteScreen();
-        return 11;
     }
     return -1;
+
 }
 
 // FUNCTION: 0x00151E20 InitLoadGame__10MemoryCardFv
@@ -1544,8 +1540,7 @@ void MemoryCard::InitSaveGame(Player::PlayerData *pData, int nVal, bool bFlag) {
     DisplayString__11FontManagerFPcffi9FontColor9FontAlign(pFont, *(char **)(pInfo + 0x90), 0.0f, 175.0f, *(signed char *)(pInfo + 0x9A), 4, 1);
 }
 
-// DRAFT: 0x001521B0 DisplaySlot__10MemoryCardFb
-// note: 8 words; only s4/s6 swapped (orig pData in s4, SlotPos ptr in s6). Tried decl order of locals, pSecond local, SlotPosition ptr local, pData hoist.
+// FUNCTION: 0x001521B0 DisplaySlot__10MemoryCardFb
 void MemoryCard::DisplaySlot(bool bFlag) {
     int nSel = m_unk214;
     if (nSel >= 0) {
@@ -1557,20 +1552,16 @@ void MemoryCard::DisplaySlot(bool bFlag) {
     unsigned char *pFont = gInterface + 0x80;
     int nI;
     int nUsed;
-    int nOff;
-    FontNode **pFirst;
     char *pText = *(char **)(pFont + 0x100) + 0x3FC;
-    for (nI = 0, nOff = 0; nI < 6; nI++) {
-        pFirst = &m_unk3F88[nI][0];
+    for (nI = 0; nI < 6; nI++) {
         if (m_unk3F88[nI][0] != 0) RemoveText__11FontManagerFP8FontNode(pFont, m_unk3F88[nI][0]);
         if (m_unk3F88[nI][1] != 0) RemoveText__11FontManagerFP8FontNode(pFont, m_unk3F88[nI][1]);
         if (bFlag) {
-            *pFirst = 0;
+            m_unk3F88[nI][0] = 0;
             m_unk3F88[nI][1] = 0;
             SetAnimLoopCount__6PMNodeFib(m_unk3F70[nI], 1, 0);
         } else {
-            char *pData = (char *)this + nOff;
-            nUsed = *(int *)(pData + 0x2338);
+            nUsed = *(int *)((char *)this + 0x2338 + nI * 0x4B4);
             char *pStr;
             if (nUsed != 0) {
                 pStr = (nI == nSel) ? *(char **)pText : *(char **)(pText + 0xC);
@@ -1578,11 +1569,11 @@ void MemoryCard::DisplaySlot(bool bFlag) {
                 pStr = *(char **)(pText + 0x18);
             }
             float fY = SlotPos[nI].fY;
-            *pFirst = DisplayString__11FontManagerFPcffi9FontColor9FontAlign(pFont, pStr, SlotPos[nI].fX, fY, 3, (m_unk210 == nI) ? 4 : 7, 0);
+            m_unk3F88[nI][0] = DisplayString__11FontManagerFPcffi9FontColor9FontAlign(pFont, pStr, SlotPos[nI].fX, fY, 3, (m_unk210 == nI) ? 4 : 7, 0);
             if (nUsed != 0) {
                 char buf[32];
                 char *pBase = *(char **)(pFont + 0x100) + 0x9C;
-                sprintf(buf, "%d%s %s", *(unsigned char *)(pData + 0x2335), "%", (*(signed char *)(pData + 0x2337) != 0) ? *(char **)(pBase + 0xC) : *(char **)pBase);
+                sprintf(buf, "%d%s %s", *(unsigned char *)((char *)this + 0x2335 + nI * 0x4B4), "%", (*(signed char *)((char *)this + 0x2337 + nI * 0x4B4) != 0) ? *(char **)(pBase + 0xC) : *(char **)pBase);
                 m_unk3F88[nI][1] = DisplayString__11FontManagerFPcffi9FontColor9FontAlign(pFont, buf, SlotPos[nI].fX, fY - 25.0f, 3, (m_unk210 == nI) ? 4 : 7, 0);
             } else if (m_unk3F88[nI][1] != 0) {
                 m_unk3F88[nI][1] = 0;
@@ -1593,7 +1584,6 @@ void MemoryCard::DisplaySlot(bool bFlag) {
                 SetAnimLoopCount__6PMNodeFib(m_unk3F70[nI], 1, 0);
             }
         }
-        nOff += 0x4B4;
     }
 }
 
