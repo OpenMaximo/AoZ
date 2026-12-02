@@ -2,6 +2,13 @@
 #include "Player.h"
 #include "PParticleManager.h"
 #include "EntityBaseClass.h"
+#include "Camera.h"
+#include "Shadow.h"
+#include "Interface.h"
+#include "PSound.h"
+#include "MaximoMain.h"
+#include "Projectile.h"
+#include "Shield.h"
 #include "Debug.h"
 #include "PResourceManager.h"
 #include "PArray.h"
@@ -185,17 +192,6 @@ extern float GRIM_JUMPG;
 extern int HEAD_BUTT_COUNT;
 extern void *mCameraAPI__13EntityManager;
 extern "C" void ShakeScreenUsingTable__9CameraAPIFiUi(void *pThis, int nA, unsigned int nB);
-class Interface {
-public:
-    char _pad000[0x10];
-    void AddAbility(int arg0);
-    void UpdateStatus(unsigned int arg0, bool arg1);
-    char _pad010[0x415];
-    unsigned char m_unk425;
-    enum eFadeColor { eFadeColor_Value0 = 0, eFadeColor_Value1 = 1, eFadeColor_Value2 = 2 };
-    void FadeScreen(float arg0, float arg1, bool arg2, eFadeColor arg3);
-    void SetPlayerData(Player::PlayerData *arg0);
-};
 extern Interface gInterface;
 extern signed char AbilityTable[];
 extern unsigned short HSpin360Attack;
@@ -211,16 +207,6 @@ struct AttackEntry {
 extern AttackEntry AttackTable[42];
 class PAnim;
 class PShadowVolume;
-class Shadow {
-public:
-    enum ShadowType { eShadowNone = 0, eShadowParticle = 1, eShadowMesh = 2 };
-    Shadow(ShadowType arg0, unsigned int arg1);
-    unsigned char m_unk0;
-    char _pad1[3];
-    void *m_unk4;
-    float m_unk8;
-    PShadowVolume *m_unkC;
-};
 extern signed char MaximoArmor[8];
 extern unsigned int FootSound[8];
 class FontManager {
@@ -244,10 +230,6 @@ class RenderSlotObject {
 public:
     virtual void Slot00();
     virtual int Slot04(PLightManager *arg0, int arg1, int arg2);
-};
-class Shield {
-public:
-    void DeleteShield();
 };
 class PlingEffect {
 public:
@@ -399,30 +381,11 @@ public:
     void ResetPhysics(PMeshNode *pNode);
 };
 extern Debug gDebug;
-class Camera {
-public:
-    int SetHeadCam(bool arg0);
-    int ControlledByApp(unsigned int arg0);
-    void SetupShakeScreen(float arg0, float arg1, float arg2, int arg3, int arg4, unsigned int arg5);
-};
-class PSound {
-public:
-    char _pad000[0x18080];
-    void PlaySoundApparition(unsigned int arg0, unsigned int arg1);
-    void TriggerSystemSound(unsigned int arg0, unsigned int arg1, PMNode *arg2);
-    void FadeOutAllMusic(unsigned int arg0);
-    enum EnumMusicSpecialVols { MUSIC_SPECIAL_VOLS_NONE = 0 };
-    void SetMainMusicSpecialVolume(EnumMusicSpecialVols eVol);
-};
 extern PSound gSound;
 class EffectNode {
 public:
     char _pad000[4];
     int m_unk4;
-};
-class Projectile {
-public:
-    void Delete();
 };
 class EffectAPI {
 public:
@@ -517,10 +480,6 @@ public:
     signed char m_unk117;
 };
 extern Pad gPad;
-class MaximoMain {
-public:
-    void RestartGame(bool arg0);
-};
 class ApparitionVirtuals {
 public:
     virtual void Slot00();
@@ -6977,7 +6936,7 @@ extern "C" Player *__ct__6PlayerFv(Player *volatile pThis)
         Shadow *pShadow = (Shadow *)pThis->m_unkD4;
         if (pShadow != 0) {
             pShadow->m_unk0 = 1;
-            char *pPart = (char *)pShadow->m_unkC;
+            char *pPart = (char *)pShadow->mpShadowVolume;
             if (pPart != 0) {
                 *(unsigned char *)(pPart + 0x18) = 1;
             }
