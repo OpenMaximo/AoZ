@@ -1,4 +1,5 @@
 # CodeWarrior: instruction order
+
 - Store order and local declaration order set instruction order; separate early returns or a duplicated tail replace a shared exit.
 - A redundant select is kept: `n = m_x; if (n == 0 || nArg != n) { n = nArg; }`.
 - `sw v0,m; lw a0,m` then field stores is `m_x = f(); p = (T *)m_x;`.

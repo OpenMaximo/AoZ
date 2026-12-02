@@ -1,4 +1,5 @@
 # CodeWarrior: literals
+
 - A string of 7 bytes or less lands in `.sdata`; `// FLAGS: -str readonly` on line 1 gives `lui`/`addiu`.
 - Literal text comes from `tools/draft.py`'s literal comments; `GetClassName` returns the original string.
 - A `.rodata` `@N` is a local's brace initializer with the draft's exact values; never `extern lit_XXXX`.

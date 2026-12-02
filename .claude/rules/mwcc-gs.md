@@ -1,4 +1,5 @@
 # CodeWarrior: GS registers and packets
+
 - `sq zero` then masked `sh/sb` at +0/+1/+7/+8 are `GifTag` bitfield stores (`GsUtils.h`).
 - A GS register word is the SDK SET-macro expression inline, one `(unsigned long)` term per field.
 - `andi`/`sll` merged by `and ~mask`/`or` is a `libgraph.h` bitfield assignment: `((Dispfb *)&m_x)->FBP = w * h;`.

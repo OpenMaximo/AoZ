@@ -1,4 +1,5 @@
 # CodeWarrior: loop entry
+
 - A loop entered by `b` to a bottom test, where ours tests at the top, is `i = 0; goto test; loop: ...; test: if (i < n) goto loop;`.
 - A `for` entry test is `sltu $at,$zero,n; beqz $at`; a `do`/`while` under `if (n != 0)` gives `beqz n`.
 - Counter init in the guard's slot, offset init on the fall-through: `unsigned int i = 0; if (i < n) { unsigned int off = 0; do { ... } while (++i < n); }`.
