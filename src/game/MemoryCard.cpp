@@ -323,43 +323,54 @@ void MemoryCard::DisplayMCText(int nArg) {
 }
 
 // DRAFT: 0x001504F0 SelectSlot__10MemoryCardFUi
-// note: 109 words differ; original uses 0x70 frame saving s0-s5, branch-tree layout for the 0x4000/0x1000/0xF0 tests with s0 shared exit, and re-reads m_unk210 per use. Tried straight-line early returns (118), shared nRet with reloads (109).
+// note: 18 words differ: 0xB constant lands in v0 (orig v1, reused for nRet=0xB), so the div/mod and movz registers shift. Matched frame/branches with opt_common_subs off + FN macros (this+K+idx); tried nB local, m_unk1C8 as nRet, nested-if form (33), bDir temp (worse).
+#define FN(K) (*(FontNode **)((unsigned int)this + (K) + m_unk210 * 8))
+#define FN4(K) (*(PMNode **)((unsigned int)this + (K) + m_unk210 * 4))
+#pragma opt_common_subs off
 int MemoryCard::SelectSlot(unsigned int nArg) {
+    if (m_unk1C8 != 0xB) {
+        return -1;
+    }
     int nRet = -1;
-    if (m_unk1C8 == 0xB) {
-        if (nArg & 0x4000) {
-            nRet = 0xB;
-        } else if (nArg & 0x1000) {
-            m_unk1E6 = 0x1000;
-            nRet = 9;
-        } else if (nArg & 0xF0) {
-            PlaySoundNonPositional__6PSoundFUi(gSound, 0x40);
-            SetColor__8FontNodeF9FontColor(m_unk3F88[m_unk210][0], 7);
-            if (m_unk3F88[m_unk210][1]) {
-                SetColor__8FontNodeF9FontColor(m_unk3F88[m_unk210][1], 7);
-            }
-            SetAnimLoopCount__6PMNodeFib(m_unk3F70[m_unk210], 1, false);
-            int q = m_unk210 / 3;
-            int r = m_unk210 % 3;
-            if (nArg & 0x50) {
-                r += (nArg & 0x10) ? -1 : 1;
-                if ((unsigned int)r >= 3) {
-                    r = (nArg & 0x10) ? 2 : 0;
-                }
-            }
-            if (nArg & 0xA0) {
-                q ^= 1;
-            }
-            m_unk210 = r + q * 3;
-            SetColor__8FontNodeF9FontColor(m_unk3F88[m_unk210][0], 4);
-            if (m_unk3F88[m_unk210][1]) {
-                SetColor__8FontNodeF9FontColor(m_unk3F88[m_unk210][1], 4);
-            }
-            ((PMNodeView *)m_unk3F70[m_unk210])->SetAllAnimFlags(DefaultLoopAnim);
+    if (nArg & 0x4000) {
+        nRet = 0xB;
+    } else if (nArg & 0x1000) {
+        m_unk1E6 = 0x1000;
+        nRet = 9;
+    } else if (nArg & 0xF0) {
+        PlaySoundNonPositional__6PSoundFUi(gSound, 0x40);
+        SetColor__8FontNodeF9FontColor(FN(0x3F88), 7);
+        FontNode *pB7 = FN(0x3F8C);
+        if (pB7) {
+            SetColor__8FontNodeF9FontColor(pB7, 7);
         }
+        SetAnimLoopCount__6PMNodeFib(FN4(0x3F70), 1, false);
+        int nCur = m_unk210;
+        int q = nCur / 3;
+        int r = nCur % 3;
+        if (nArg & 0x50) {
+            r += (nArg & 0x10) ? -1 : 1;
+            if ((unsigned int)r >= 3) {
+                r = (nArg & 0x10) ? 2 : 0;
+            }
+        }
+        if (nArg & 0xA0) {
+            q ^= 1;
+        }
+        m_unk210 = r + q * 3;
+        SetColor__8FontNodeF9FontColor(FN(0x3F88), 4);
+        FontNode *pB4 = FN(0x3F8C);
+        if (pB4) {
+            SetColor__8FontNodeF9FontColor(pB4, 4);
+        }
+        ((PMNodeView *)FN4(0x3F70))->SetAllAnimFlags(DefaultLoopAnim);
     }
     return nRet;
 }
+
+#pragma opt_common_subs reset
+#undef FN
+#undef FN4
 
 // DRAFT: 0x001506D0 ProcessCommand__10MemoryCardFv
 // note: goto state machine from m2c; register allocation and branch layout differ.
