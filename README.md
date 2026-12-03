@@ -65,6 +65,8 @@ You supply the SDK files under `ext/sce/`, which is gitignored. `tools/sdkmatch.
 
 ## Progress
 
+![alt text](image.png)
+
 ```sh
 .venv/bin/python tools/progress.py < /dev/null     # add --json to write build/progress.json
 .venv/bin/python tools/live.py --port 8722         # live treemap at http://127.0.0.1:8722/
