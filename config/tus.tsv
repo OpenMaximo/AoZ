@@ -172,7 +172,8 @@ start	end	category	file	nfuncs	evidence
 00127D20	001297A4	sdk	sdk/libc/vfiprintf.o	6	gcc-marker@00127D20 symbols members=2
 001297A8	00129854	sdk	sdk/libc/vsprintf.o	2	gcc-marker@001297A8 bytes
 00129858	001298B8	sdk	sdk/libc/writer.o	1	gcc-marker@00129858 bytes
-001298B8	0012A670	sdk	sdk/001298B8.c	25	gcc-marker
+001298B8	001299C4	sdk	sdk/libc/wsetup.o	1	gcc-marker@001298B8 bytes
+001299C4	0012A670	sdk	sdk/001299C4.c	24	gcc-marker
 0012A670	0012AA3C	game	main.c	1	sinit
 0012AA40	0012AFE0	game	MemoryManager.cpp	8	class-extends-next
 0012AFE0	0012BD50	game	MemoryPool.cpp	16	file-string
