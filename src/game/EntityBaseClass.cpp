@@ -1822,7 +1822,7 @@ done:
 }
 
 // DRAFT: 0x0014D6D0 AddCollision__15EntityBaseClassFP15EntityBaseClass
-// note: 22 words; goto-entered loop applied (loop shape now matches); store still folds 0x110 into sw (orig: sll a0; addiu v1,s3,0x110; addu; sw a1,0(v1), value loaded first into a1). Tried: m_unk110[i], char-offset, pointer local, array-pointer, inline setter, value local.
+// note: 2 words; both addu operand order (orig addu v1,v1,a0; ours a0,v1) in the same store pattern as RemoveCollision. Fixed: store spelled (i << 2) + (unsigned int)this->m_unk110 and off += 4 before i++. Tried: this+0x110+(i<<2) (6), base-first (6), m_unk110[i], pointer local, inline setter.
 void EntityBaseClass::AddCollision(EntityBaseClass *arg0) {
     unsigned int i;
     unsigned int off;
@@ -1835,16 +1835,16 @@ void EntityBaseClass::AddCollision(EntityBaseClass *arg0) {
 loop:
     target = *(unsigned int *)((char *)this + off + 0x110);
     if (target == 0) {
-        this->m_unk110[i] = arg0->m_unk04;
+        *(int *)((i << 2) + (unsigned int)this->m_unk110) = arg0->m_unk04;
         return;
     }
     pEnt = ((EntityManager *)mpEntMgr__15EntityBaseClass)->GetPtrToApparition(target);
     if (pEnt == 0 || ((unsigned char *)pEnt)[0x163] == 6) {
-        this->m_unk110[i] = arg0->m_unk04;
+        *(int *)((i << 2) + (unsigned int)this->m_unk110) = arg0->m_unk04;
         return;
     }
-    i++;
     off += 4;
+    i++;
 test:
     if (i < 10) goto loop;
 }
@@ -2291,7 +2291,7 @@ void EntityBaseClass::FreezeCheck(EntityBaseClass *arg0, int arg1) {
 }
 
 // DRAFT: 0x0014E370 SetFreeze__15EntityBaseClassFf
-// note: 26 words differ: first-branch b/bnez targets, one extra beqz s0 re-test before IsValid (orig 0x00B0), shared store tail (orig duplicates swc1 in delay slot); tried arg0 == 0.0f form (27), fx!=0 re-test (30), fx!=0 re-test with !arg0 (29), early return (38).
+// note: 26 words differ: first-branch b/bnez targets, one extra beqz s0 re-test before IsValid (orig 0x00B0), shared store tail (orig duplicates swc1 in delay slot); tried arg0 == 0.0f form (27), fx!=0 re-test (30), fx!=0 re-test with !arg0 (29), early return (38). Also (29-39): fx!=0 && IsValid, pm local, split tests, reversed return test.
 void EntityBaseClass::SetFreeze(float arg0) {
     if (arg0 > 0.0f) {
         if (m_unkEB != 0) {
@@ -2460,7 +2460,7 @@ void EntityBaseClass::SetAnimData(AnimData *arg0) {
 }
 
 // DRAFT: 0x0014E930 LoadAnim__15EntityBaseClassFUib
-// note: DIFF 48 words; register allocation differs (original this=s1, arg0=s0, res=s2; ours this=s2, arg0=s1, res=s0) and the prologue save order differs. Tried: pm local for the copy block, if/else with == 5 first (out-of-line printf), res declared at top, buf scoped in the null block; all 48.
+// note: DIFF 18 words, layout now matches via switch (case 5 / default printf; was 48); only callee-saved roles differ (original this=s1, arg0=s0, res=s2; ours this=s2, arg0=s1, res=s0). Tried: local copies of this/arg0, res at declaration, type local, ordering of the store, no gain.
 int EntityBaseClass::LoadAnim(unsigned int arg0, bool arg1) {
     char *res;
     if (this->m_unk3C == 0) {
@@ -2478,18 +2478,22 @@ int EntityBaseClass::LoadAnim(unsigned int arg0, bool arg1) {
         printf("No resource %d for Entity %d\n", arg0, this->m_unk08);
         return 0;
     }
-    if (*(int *)(res + 4) == 5) {
+    switch (*(int *)(res + 4)) {
+    case 5:
         if (((PMNode *)this->m_unk3C)->VirtSlot6(res) == 0) {
             return 0;
         }
+        break;
+    default:
+        printf("%d isn't animation\n", arg0);
+        return 0;
+    }
+    {
         char *pm = this->m_unk3C;
         if (*(int *)(pm + 4) == 1) {
             *(u_long128 *)(pm + 0x110) = *(u_long128 *)(res + 0x10);
             *(u_long128 *)(pm + 0x120) = *(u_long128 *)(res + 0x20);
         }
-    } else {
-        printf("%d isn't animation\n", arg0);
-        return 0;
     }
     this->m_unk154 = arg0;
     return 1;
