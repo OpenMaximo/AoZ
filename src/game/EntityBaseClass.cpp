@@ -1577,7 +1577,7 @@ int EntityBaseClass::MeshNodeCollision(PMNode *arg0, float (*arg1)[2][4], float 
 }
 
 // DRAFT: 0x0014CD10 SkeletonCollision__15EntityBaseClassFP6PMNodeP15EntityBaseClass
-// note: DIFF 39 words; register allocation differs (original ret=s0, flags=s1, arg1=s2; ours s1/s2/s0), the original ORs the call result into ret, and an andi on the u8 flag|0x20 argument is extra. Tried: ret|= (40), int/unsigned int flags (39), hoisted u8 flag|0x20 (42), early return (40), pOther/pNode pointer aliases (39), flags declared before ret (39), int flags with ret|= (39).
+// note: DIFF 19 words (0x94 vs 0x98); single merged MeshNodeCollision call via pa/pb pointers with goto skip matches the layout; remaining: original does `bnez` skip with v0=0 merged into the `or` (ours beqz to the join), and has no andi on flags|0x20. Tried: int flags, (uchar) casts, f2 temp, flags |= 0x20, ok-flag form (27), hit temp (40).
 int EntityBaseClass::SkeletonCollision(PMNode *arg0, EntityBaseClass *arg1) {
     float local40[2][4];
     float local60[4][4];
@@ -1587,13 +1587,18 @@ int EntityBaseClass::SkeletonCollision(PMNode *arg0, EntityBaseClass *arg1) {
         unsigned char flags = arg0->m_3C;
 
         if (flags != 0) {
+            float (*pa)[2][4] = (float (*)[2][4])arg0->m_unk28;
+            float (*pb)[4][4] = &arg0->m_unk40;
+
             if (arg0->m_3E & 4) {
-                if (NormalizedBox(arg0->m_unk28, local40, &arg0->m_unk40, local60)) {
-                    ret = arg1->MeshNodeCollision((PMNode *)arg1->m_unk3C, &local40, local60, flags | 0x20);
+                if (!NormalizedBox(arg0->m_unk28, local40, &arg0->m_unk40, local60)) {
+                    goto skip;
                 }
-            } else {
-                ret = arg1->MeshNodeCollision((PMNode *)arg1->m_unk3C, arg0->m_unk28, arg0->m_unk40, flags | 0x20);
+                pa = &local40;
+                pb = &local60;
             }
+            ret |= arg1->MeshNodeCollision((PMNode *)arg1->m_unk3C, pa, *pb, flags | 0x20);
+        skip:;
         }
     }
     return ret;
