@@ -1115,7 +1115,7 @@ void HudBossMeter::Init(PMeshNode *meshNode, HudData *hud) {
 }
 
 // DRAFT: 0x001417F0 Update__8HudComboFi
-// note: DIFF 2 words; case 3 Slot04 args mtc1 order ($f13 before $f12). Fallthrough case 3 -> default and fCur-1.0f recomputed in the compare fixed the rest (was 27). Tried: fOne/local floats, pragmas.
+// note: DIFF 2 words; case 3 Slot04 args mtc1 order ($f13 before $f12). Fallthrough case 3 -> default and fCur-1.0f recomputed fixed the rest (was 27). Tried: fZero/fOne locals in case 3, at top, in both calls (they flip only the tail call), int result local, !() test, pragmas.
 void HudCombo::Update(int arg0) {
     switch (m_unkF) {
     case 1:
@@ -1196,8 +1196,10 @@ void HudCombo::ComboFinish() {
     }
 }
 
-// DRAFT: 0x141AB0 ComboNumber__8HudComboFv
-// note: 9 words (was 11): local char *pd for mpPlayerData before the do-loop helped; still a nop/lw order at the loop head and a1/a3 swapped in the last loop. Tried: hoisted value, for/do/while forms, reversed compare, int[2] indexing, decl orders, pd earlier (52), arr in loop (33), el decl placement (9).
+// Bounds-checked PArray read; inlined, it takes the array pointer register the original uses.
+static inline void *ArrAt(PArray *a, int i) { return ((unsigned int)i < a->m_unk0) ? a->m_unk8[i] : 0; }
+
+// FUNCTION: 0x141AB0 ComboNumber__8HudComboFv
 void HudCombo::ComboNumber() {
     if (m_unk3C != 0) {
         ((PArray *)((char *)mpNumberBase + 0x14))->Remove(m_unk3C);
@@ -1246,19 +1248,21 @@ void HudCombo::ComboNumber() {
     }
     *(int *)((char *)m_unk48 + 0x2C) = 0x3E99999A;
     *(int *)((char *)mpNumberBase + 0x2C) = 0x3E99999A;
-    PMNode *el;
+    int combo;
     int count = 0;
     char *pd = (char *)GameHud::mpPlayerData;
+    combo = *(int *)(pd + 0x50);
     do {
-        if (*(int *)(pd + 0x50) < *(int *)(ComboLevel + count * 8)) {
+        if (combo < *(int *)(ComboLevel + count * 8)) {
             break;
         }
         count++;
     } while (count < 5);
     int i;
+    PMNode *el;
     PArray *arr = (PArray *)((char *)m_unk48 + 0x14);
     for (i = 0; i < 5; i++) {
-        el = ((unsigned int)i < arr->m_unk0) ? (PMNode *)arr->m_unk8[i] : 0;
+        el = (PMNode *)ArrAt(arr, i);
         if (el != 0) {
             *(int *)((char *)el + 0xC) = (i == count) ? 1 : 0;
         }
@@ -1480,12 +1484,13 @@ void PAnimFrame::SetFrameRate(float value) {
     m_unk30 = value;
 }
 
-// DRAFT: 0x142620 Reset__7GameHudFv
-// note: 4 words; integer pointer arithmetic (unsigned int)ptr + 4 + idx*4 took 31 to 4; only registers differ (original ptr a2, idx*4 a1, sum v1; ours ptr a1, idx*4 v1). Tried: off/base locals, char copy, short value local, inline helper (value and pointer returns, char/int param), hoisted pd (6), off-first order (5), int*/short* typed index, TU size +1..55.
+// FUNCTION: 0x142620 Reset__7GameHudFv
 void GameHud::Reset() {
     int idx = m_unkE;
     if (idx >= 0) {
-        miValue = *(short *)((unsigned int)GameHud::mpPlayerData + 4 + (unsigned char)idx * 4);
+        unsigned int a = (unsigned int)GameHud::mpPlayerData;
+        a = a + 4 + ((unsigned char)idx << 2);
+        miValue = *(short *)a;
         if (miValue == 0) {
             *(int *)((char *)m_unk4 + 0xC) = 0;
             m_unkF = 0;
