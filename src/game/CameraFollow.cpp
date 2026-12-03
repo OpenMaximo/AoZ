@@ -535,11 +535,11 @@ void CameraFollow::ProcessRightAnalogue() {
     m_unk62F1 = 0;
 }
 
-// DRAFT: 0x00174A40 AddTwistEffect__12CameraFollowFv
-// note: 30 words differ; prologue and the 0.01f compare match. In the t = m_unk124 + 0.15f * m_unk16C block the original holds m_unk16C in f2, 0.15f in f3, m_unk124 in f1 (ours f1/f2/f3 in that order) and has no nop before mul.s, so the branch and store shift by one word. Tried: product written as m_unk16C * 0.15f (30), product in its own local (30), 0.15f in a named local (30), t = m_unk124 then t = t + 0.15f * m_unk16C (30).
+// FUNCTION: 0x00174A40 AddTwistEffect__12CameraFollowFv
 void CameraFollow::AddTwistEffect() {
     if (!(m_unk170 <= 0.01f)) {
-        float t = m_unk124 + 0.15f * m_unk16C;
+        float t = 0.15f * m_unk16C;
+        t = m_unk124 + t;
         m_unk124 = t;
         if (!(t <= 180.0f)) {
             m_unk124 = t - 360.0f;
