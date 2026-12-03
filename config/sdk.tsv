@@ -108,10 +108,15 @@ start	end	archive	member	basis
 0011EC10	0011ECB8	libgcc.a	_floatdidf.o	bytes
 0011ECB8	0011EDD0	libgcc.a	_fixunsdfdi.o	bytes
 0011EDD0	001200F8	libgcc.a	_eh.o	bytes
+001200F8	001201C8	libgcc.a	_pack_sf.o	bytes
 001201C8	00120224	libgcc.a	_unpack_sf.o	bytes
 00120228	00120254	libgcc.a	_make_sf.o	bytes
 00120258	00120294	libgcc.a	_sf_to_df.o	bytes
+00120298	001203B0	libgcc.a	_pack_df.o	bytes
+001203B0	0012045C	libgcc.a	_unpack_df.o	bytes
 00120460	0012077C	libgcc.a	_addsub_df.o	bytes
+00120780	00120A2C	libgcc.a	_mul_df.o	bytes
+00120A30	00120BA4	libgcc.a	_div_df.o	bytes
 00120BA8	00120CC8	libgcc.a	_fpcmp_parts_df.o	bytes
 00120CC8	00120D14	libgcc.a	_compare_df.o	bytes
 00120D18	00120DD0	libgcc.a	_si_to_df.o	bytes
@@ -194,10 +199,6 @@ start	end	archive	member	basis
 0012E110	0012EB70	libdbc.a	libdbc.o	bytes
 00158E00	00158E7C	MSLGCC_PS2.LIB	mwutils_ps2.o	bytes
 00158E80	00158E88	MSLGCC_PS2.LIB	mwutils_ps2.o	bytes
-001200F8	001201C8	libgcc.a	fp-bit.o	symbols
-00120298	0012045C	libgcc.a	dp-bit.o	symbols
-00120780	00120A2C	libgcc.a	dp-bit.o	symbols
-00120A30	00120BA4	libgcc.a	dp-bit.o	symbols
 00120F98	00120FDC	libgcc.a	frame.o	symbols
 00120FE0	00121894	libgcc.a	frame.o	symbols
 00121898	00121984	libgcc.a	frame.o	symbols
