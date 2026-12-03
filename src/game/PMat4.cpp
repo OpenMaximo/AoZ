@@ -351,6 +351,13 @@ PVec3 PVec3::operator+(PVec3 &rOther) {
     return *(PVec3 *)tmp;
 }
 
+// FUNCTION: 0x00131550 QwordCopy__FP1P1Ui
+void QwordCopy(u_long128 *pDst, u_long128 *pSrc, unsigned int nCount) {
+    for (unsigned int i = 0; i < nCount; i++) {
+        pDst[i] = pSrc[i];
+    }
+}
+
 // DRAFT: 0x00131600 QwordMemset__FP1Ui1
 // 7 words differ: extra nop before bnez and 3 trailing nops in original; tried while/for/do-break, i++ in body, if(nCount) wrapper, int count (no change).
 void QwordMemset(u_long128 *pDst, unsigned int nCount, u_long128 val) {
@@ -384,4 +391,34 @@ void PBoundBoxToBoundBox(float (*pSrc)[2][4], float (*pDst)[2][4]) {
     d[5] = s[1] + s[5];
     d[6] = s[2] + s[6];
     d[7] = 1.0f;
+}
+
+// DRAFT: 0x001317B0 ShellSort__FPFPvPv_bPPvi
+// note: 92 words under default compiler (original pads loops with nops); with // COMPILER: mwcps2-3.0-011126 file-wide 2 words ($at vs $v1 in the sltu) and QwordMemset matches, but that loses 6 FUNCTIONs.
+void ShellSort(bool (*pCmp)(void *, void *), void **pArr, int nCount) {
+    int i, j, h;
+    void *v;
+    h = 1;
+    while (h <= nCount / 9) {
+        h = h * 3 + 1;
+    }
+    while (h > 0) {
+        for (i = h; i < nCount; i++) {
+            v = pArr[i];
+            j = i;
+            if (pCmp) {
+                while (j >= h && pCmp(pArr[j - h], v)) {
+                    pArr[j] = pArr[j - h];
+                    j -= h;
+                }
+            } else {
+                while (j >= h && (unsigned int)v < (unsigned int)pArr[j - h]) {
+                    pArr[j] = pArr[j - h];
+                    j -= h;
+                }
+            }
+            pArr[j] = v;
+        }
+        h /= 3;
+    }
 }
