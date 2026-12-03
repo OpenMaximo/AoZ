@@ -39,6 +39,7 @@ private:
     int m_unk1004C;                  // 0x1004C
     unsigned int m_unk10050;         // 0x10050
     int m_unk10054;                  // 0x10054
+    char _tail[0x28];                // 0x10058; gPFile is 0x10080 bytes
 };
 
 #endif

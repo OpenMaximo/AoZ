@@ -58,6 +58,7 @@ private:
     int m_unk1C8;                    // 0x1C8 buffer pointer (this + 0x8200)
     char _pad1CC[0x10300 - 0x1CC];   // 0x1CC
     int m_unk10300;                  // 0x10300 magic 0x4946494C
+    char _tail[0x3C];                // 0x10304; fst_PIOPFileTest is 0x10340 bytes
 };
 
 #endif

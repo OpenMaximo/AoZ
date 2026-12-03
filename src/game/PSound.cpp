@@ -94,8 +94,7 @@ extern "C" void SOUND_SetSPUWriteAddress(unsigned int nAddr);
 extern "C" void SOUND_TransferSFX(unsigned int nArg, int nZero, void *pBuf, int nSize);
 extern "C" void SOUND_GetStatus(int nArg1, int nArg2);
 extern char fst_GeneralBuf[9880];
-// DRAFT: 0x002706F0 __sinit_PSound.cpp
-// note: 20 words; PIOPFile/PCDFile headers are 0x3C/0x28 bytes short of the originals (0x10340/0x10080), padded here by PIOPFileFull/PCDFileFull whose __dt__ differ; with +0x3C/+0x28 tail bytes in the headers and plain `static PIOPFile`/`static PCDFile` it is a MATCH.
+// FUNCTION: 0x002706F0 __sinit_PSound.cpp
 static PSound::SpotInfo stADPCM_SpotFXArrayCurrent[400];
 extern int SOUND_STREAM_ON[4];
 extern int SOUND_TRANSFER_DATA_BLOCK_TO_EE_STATUS;
@@ -161,14 +160,8 @@ extern int SOUND_IOP_DISK_TYPE;
 extern int SOUND_STREAM_ID[4];
 extern int SOUND_STREAM_STATUS16[4];
 extern unsigned int gSOUND_EEMainSyncCount3Returned;
-struct PIOPFileFull : PIOPFile {
-    char _tail[0x3C];
-};
-struct PCDFileFull : PCDFile {
-    char _tail[0x28];
-};
-static PIOPFileFull fst_PIOPFileTest;
-static PCDFileFull fst_PCDFileTest;
+static PIOPFile fst_PIOPFileTest;
+static PCDFile fst_PCDFileTest;
 extern char fst_ReadBuf[32768];
 extern int fst_VBCountC;
 extern int fst_VBCountD;
