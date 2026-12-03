@@ -10,7 +10,10 @@ Evidence, strongest first:
   2. A block's own `__FILE__` string literals (`@N` -> "PWorld.cpp") or its
      `__sinit_<file>` name the file. Header names ("Font.h") come from asserts in
      inline code and only name a block that has no source-file string.
-  3. gcc objects (the SCE SDK) carry `.text` section markers: `sdk/<VRAM>.c`.
+  3. gcc objects (the SCE SDK) carry `.text` section markers; each marker run is an
+     `sdk` unit, named after its archive member from config/sdk.tsv
+     (`sdk/libgraph/graph001.o`, evidence `gcc-marker@00100278 bytes`), or
+     `sdk/<VRAM>.c` while no member is known.
   4. Remaining gaps: a gap whose functions all belong to one class with an
      embedded filename takes that file; otherwise `unk_<VRAM>.cpp`, unattributed.
 
@@ -18,7 +21,9 @@ Writes config/tus.tsv: start end category file nfuncs evidence
 
 config/tus.tsv has since been edited by hand (5e7a9ba gave every `unknown` gap a
 game TU or the `lib` category), so a rerun brings the `unk_*` rows back: merge its
-output into the committed file rather than replacing it.
+output into the committed file rather than replacing it. `tumap.py --names` does
+the SDK part of that merge: it renames the `sdk`/`lib` rows of the committed file
+from config/sdk.tsv and touches nothing else.
 """
 
 from __future__ import annotations
@@ -35,6 +40,55 @@ import disasm  # noqa: E402
 ROOT = disasm.ROOT
 TEXT_END = 0x218300
 SRC = re.compile(r"[\w.]+\.(cpp|c|h)")
+
+
+def sdk_name(start: int, end: int, rows: list[tuple[int, int, str, str, str]], evidence: str):
+    """(file, evidence) for the unit [start, end) from config/sdk.tsv rows, or None.
+
+    The unit takes its first member's name; the evidence keeps the unit's address
+    (`gcc-marker@00100278 bytes`), counts further members when it spans several and
+    gives `located=K/N` when members explain only some of its functions. A unit with
+    under half of its functions explained (Metrowerks runtime glued to a library
+    object) stays address-named.
+    """
+    hit = [r for r in rows if r[0] < end and r[1] > start]
+    if not hit:
+        return None
+    funcs = [a for a in FUNC_ADDRS if start <= a < end]
+    found = sum(any(r[0] <= a < r[1] for r in hit) for a in funcs)
+    if 2 * found < len(funcs):
+        return None
+    _, _, arc, mem, basis = hit[0]
+    ev = f"{evidence.split('@')[0]}@{start:08X} {basis}"
+    spanned = len({(r[2], r[3]) for r in hit})
+    if spanned > 1:
+        ev += f" members={spanned}"
+    if found < len(funcs):
+        ev += f" located={found}/{len(funcs)}"
+    return f"sdk/{arc.removesuffix('.a')}/{mem}", ev
+
+
+FUNC_ADDRS = [a for a, _, _ in disasm.functions()]
+
+
+def read_sdk_rows() -> list[tuple[int, int, str, str, str]]:
+    lines = (ROOT / "config/sdk.tsv").read_text().splitlines()[1:]
+    return [(int(a, 16), int(b, 16), arc, mem, basis) for a, b, arc, mem, basis in (l.split("\t") for l in lines)]
+
+
+def name_sdk_rows(rows: list[list]) -> None:
+    """Rename the sdk/lib rows [start, end, category, file, nfuncs, evidence] in place."""
+    sdk_rows = read_sdk_rows()
+    for r in rows:
+        if r[2] in ("sdk", "lib") and (named := sdk_name(r[0], r[1], sdk_rows, r[5])):
+            r[3], r[5] = named
+
+
+def write_rows(rows: list[list]) -> None:
+    with (ROOT / "config/tus.tsv").open("w") as w:
+        w.write("start\tend\tcategory\tfile\tnfuncs\tevidence\n")
+        for a, b, c, f, k, ev in rows:
+            w.write(f"{a:08X}\t{b:08X}\t{c}\t{f}\t{k}\t{ev}\n")
 
 
 def owner_class(name: str) -> str | None:
@@ -56,6 +110,13 @@ def cstring(addr: int) -> str | None:
 
 
 def main() -> int:
+    if sys.argv[1:] == ["--names"]:
+        rows = [[int(a, 16), int(b, 16), c, f, int(k), ev]
+                for a, b, c, f, k, ev in (l.split("\t") for l in (ROOT / "config/tus.tsv").read_text().splitlines()[1:])]
+        name_sdk_rows(rows)
+        write_rows(rows)
+        print(f"{sum(r[2] in ('sdk', 'lib') for r in rows)} sdk/lib units, {sum(r[3].count('/') == 2 for r in rows)} named by member")
+        return 0
     filenames = set((ROOT / "build/info/filenames.txt").read_text().split())
     stems = {f.rsplit(".", 1)[0]: f for f in filenames if not f.endswith(".h")}
     info = {}
@@ -202,11 +263,8 @@ def main() -> int:
             rows[-1][4] += 1
         else:
             rows.append([a, a + s, cat, f, 1, ev])
-    out = ROOT / "config/tus.tsv"
-    with out.open("w") as w:
-        w.write("start\tend\tcategory\tfile\tnfuncs\tevidence\n")
-        for a, b, c, f, k, ev in rows:
-            w.write(f"{a:08X}\t{b:08X}\t{c}\t{f}\t{k}\t{ev}\n")
+    name_sdk_rows(rows)
+    write_rows(rows)
     runs = Counter(r[3] for r in rows)
     split = sorted(f for f, c in runs.items() if c > 1 and not f.startswith("unk_"))
     fc = Counter()

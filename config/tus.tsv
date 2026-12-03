@@ -1,177 +1,177 @@
 start	end	category	file	nfuncs	evidence
 001001E0	00100274	lib	lib/001001E0.c	4	soft-double-compare
-00100278	00100414	sdk	sdk/00100278.c	2	gcc-marker
-00100418	00100480	sdk	sdk/00100418.c	1	gcc-marker
-00100480	001008A4	sdk	sdk/00100480.c	3	gcc-marker
-001008A8	00100964	sdk	sdk/001008A8.c	1	gcc-marker
-00100968	00100A30	sdk	sdk/00100968.c	1	gcc-marker
-00100A30	00100C14	sdk	sdk/00100A30.c	1	gcc-marker
-00100C18	00100D1C	sdk	sdk/00100C18.c	1	gcc-marker
-00100D20	00100E08	sdk	sdk/00100D20.c	1	gcc-marker
-00100E08	001010A0	sdk	sdk/00100E08.c	1	gcc-marker
-001010A0	00101134	sdk	sdk/001010A0.c	1	gcc-marker
-00101138	0010144C	sdk	sdk/00101138.c	1	gcc-marker
-00101450	001014AC	sdk	sdk/00101450.c	1	gcc-marker
-001014B0	001014EC	sdk	sdk/001014B0.c	1	gcc-marker
-001014F0	00101578	sdk	sdk/001014F0.c	1	gcc-marker
-00101578	00101594	sdk	sdk/00101578.c	1	gcc-marker
-00101598	00101DDC	sdk	sdk/00101598.c	19	gcc-marker
-00101DE0	001021EC	sdk	sdk/00101DE0.c	13	gcc-marker
-001021F0	00102748	sdk	sdk/001021F0.c	15	gcc-marker
-00102748	00102A74	sdk	sdk/00102748.c	8	gcc-marker
-00102A78	00102E60	sdk	sdk/00102A78.c	9	gcc-marker
-00102E60	00104734	sdk	sdk/00102E60.c	33	gcc-marker
-00104738	00104748	sdk	sdk/00104738.c	1	gcc-marker
-00104748	00104758	sdk	sdk/00104748.c	1	gcc-marker
-00104758	001047B0	sdk	sdk/00104758.c	1	gcc-marker
-001047B0	001047C4	sdk	sdk/001047B0.c	1	gcc-marker
-001047C8	0010483C	sdk	sdk/001047C8.c	1	gcc-marker
-00104840	001048B4	sdk	sdk/00104840.c	1	gcc-marker
-001048B8	0010495C	sdk	sdk/001048B8.c	1	gcc-marker
-00104960	00104988	sdk	sdk/00104960.c	1	gcc-marker
-00104988	00104998	sdk	sdk/00104988.c	1	gcc-marker
-00104998	001049A8	sdk	sdk/00104998.c	1	gcc-marker
-001049A8	00104A00	sdk	sdk/001049A8.c	1	gcc-marker
-00104A00	00104A14	sdk	sdk/00104A00.c	1	gcc-marker
-00104A18	00104A40	sdk	sdk/00104A18.c	1	gcc-marker
-00104A40	00105784	sdk	sdk/00104A40.c	42	gcc-marker
-00105790	0010A44C	sdk	sdk/00105790.c	65	gcc-marker
-0010A450	0010ABD0	sdk	sdk/0010A450.c	5	gcc-marker
-0010ABD0	0010ADDC	sdk	sdk/0010ABD0.c	7	gcc-marker
-0010ADE0	0010BBE8	sdk	sdk/0010ADE0.c	8	gcc-marker
-0010BBE8	0010C740	sdk	sdk/0010BBE8.c	35	gcc-marker
-0010C740	0010D244	sdk	sdk/0010C740.c	19	gcc-marker
-0010D248	0010D264	sdk	sdk/0010D248.c	2	gcc-marker
-0010D268	0010D5D8	sdk	sdk/0010D268.c	5	gcc-marker
-0010D5D8	0010D878	sdk	sdk/0010D5D8.c	2	gcc-marker
-0010D878	0010D8FC	sdk	sdk/0010D878.c	2	gcc-marker
-0010D900	0010E1A0	sdk	sdk/0010D900.c	138	gcc-marker
-0010E1A0	0010E570	sdk	sdk/0010E1A0.c	16	gcc-marker
-0010E570	0010E7EC	sdk	sdk/0010E570.c	6	gcc-marker
-0010E7F0	0010EA20	sdk	sdk/0010E7F0.c	9	gcc-marker
-0010EA20	0010ED80	sdk	sdk/0010EA20.c	5	gcc-marker
-0010ED80	0010EF5C	sdk	sdk/0010ED80.c	10	gcc-marker
-0010EF60	0010F47C	sdk	sdk/0010EF60.c	7	gcc-marker
-0010F480	0010FE20	sdk	sdk/0010F480.c	8	gcc-marker
-0010FE20	00110568	sdk	sdk/0010FE20.c	16	gcc-marker
-00110568	001114C8	sdk	sdk/00110568.c	22	gcc-marker
-001114C8	00114B70	sdk	sdk/001114C8.c	40	gcc-marker
-00114B70	001150BC	sdk	sdk/00114B70.c	11	gcc-marker
-001150C0	00115E1C	sdk	sdk/001150C0.c	18	gcc-marker
-00115E20	001160D0	sdk	sdk/00115E20.c	4	gcc-marker
-001160D0	001165DC	sdk	sdk/001160D0.c	19	gcc-marker
-00116600	0011695C	sdk	sdk/00116600.c	3	gcc-marker
-00116960	001169C0	sdk	sdk/00116960.c	2	gcc-marker
-001169C0	00116C24	sdk	sdk/001169C0.c	9	gcc-marker
-00116C28	00116DA4	sdk	sdk/00116C28.c	6	gcc-marker
-00116DA8	00117044	sdk	sdk/00116DA8.c	9	gcc-marker
-00117048	00117184	sdk	sdk/00117048.c	5	gcc-marker
-00117188	001174C4	sdk	sdk/00117188.c	4	gcc-marker
-001174C8	0011884C	sdk	sdk/001174C8.c	22	gcc-marker
-00118850	00118A30	sdk	sdk/00118850.c	1	gcc-marker
-00118A30	00118AC8	sdk	sdk/00118A30.c	1	gcc-marker
-00118AC8	00118B60	sdk	sdk/00118AC8.c	1	gcc-marker
-00118B60	00118C18	sdk	sdk/00118B60.c	1	gcc-marker
-00118C18	00118D10	sdk	sdk/00118C18.c	1	gcc-marker
-00118D10	001191F0	sdk	sdk/00118D10.c	10	gcc-marker
-001191F0	0011AA58	sdk	sdk/001191F0.c	28	gcc-marker
-0011AA58	0011AE74	sdk	sdk/0011AA58.c	1	gcc-marker
-0011AE78	0011B29C	sdk	sdk/0011AE78.c	1	gcc-marker
-0011B2A0	0011B640	sdk	sdk/0011B2A0.c	1	gcc-marker
-0011B640	0011B820	sdk	sdk/0011B640.c	1	gcc-marker
-0011B820	0011B9F0	sdk	sdk/0011B820.c	1	gcc-marker
-0011B9F0	0011BDA0	sdk	sdk/0011B9F0.c	1	gcc-marker
-0011BDA0	0011BE6C	sdk	sdk/0011BDA0.c	1	gcc-marker
-0011BE70	0011BFC0	sdk	sdk/0011BE70.c	1	gcc-marker
-0011BFC0	0011C824	sdk	sdk/0011BFC0.c	1	gcc-marker
-0011C828	0011C92C	sdk	sdk/0011C828.c	1	gcc-marker
-0011C930	0011CBB4	sdk	sdk/0011C930.c	1	gcc-marker
-0011CBB8	0011CC00	sdk	sdk/0011CBB8.c	1	gcc-marker
-0011CC00	0011CC3C	sdk	sdk/0011CC00.c	1	gcc-marker
-0011CC40	0011CECC	sdk	sdk/0011CC40.c	1	gcc-marker
-0011CED0	0011CF0C	sdk	sdk/0011CED0.c	1	gcc-marker
-0011CF10	0011CFE4	sdk	sdk/0011CF10.c	1	gcc-marker
-0011CFE8	0011D010	sdk	sdk/0011CFE8.c	1	gcc-marker
-0011D010	0011D0E8	sdk	sdk/0011D010.c	1	gcc-marker
-0011D0E8	0011D1B0	sdk	sdk/0011D0E8.c	1	gcc-marker
-0011D1B0	0011D298	sdk	sdk/0011D1B0.c	1	gcc-marker
-0011D298	0011D310	sdk	sdk/0011D298.c	1	gcc-marker
-0011D310	0011D324	sdk	sdk/0011D310.c	1	gcc-marker
-0011D328	0011D33C	sdk	sdk/0011D328.c	1	gcc-marker
-0011D340	0011D354	sdk	sdk/0011D340.c	1	gcc-marker
-0011D358	0011D36C	sdk	sdk/0011D358.c	1	gcc-marker
-0011D370	0011D384	sdk	sdk/0011D370.c	1	gcc-marker
-0011D388	0011D3FC	sdk	sdk/0011D388.c	1	gcc-marker
-0011D400	0011DA94	sdk	sdk/0011D400.c	1	gcc-marker
-0011DA98	0011E128	sdk	sdk/0011DA98.c	1	gcc-marker
-0011E128	0011E6A4	sdk	sdk/0011E128.c	1	gcc-marker
-0011E6A8	0011EC10	sdk	sdk/0011E6A8.c	1	gcc-marker
-0011EC10	0011ECB8	sdk	sdk/0011EC10.c	1	gcc-marker
-0011ECB8	0011EDD0	sdk	sdk/0011ECB8.c	1	gcc-marker
-0011EDD0	001200F8	sdk	sdk/0011EDD0.c	30	gcc-marker
-001200F8	001201C8	sdk	sdk/001200F8.c	1	gcc-marker
-001201C8	00120224	sdk	sdk/001201C8.c	1	gcc-marker
-00120228	00120254	sdk	sdk/00120228.c	1	gcc-marker
-00120258	00120294	sdk	sdk/00120258.c	1	gcc-marker
-00120298	001203B0	sdk	sdk/00120298.c	1	gcc-marker
-001203B0	0012045C	sdk	sdk/001203B0.c	1	gcc-marker
-00120460	0012077C	sdk	sdk/00120460.c	3	gcc-marker
-00120780	00120A2C	sdk	sdk/00120780.c	1	gcc-marker
-00120A30	00120BA4	sdk	sdk/00120A30.c	1	gcc-marker
-00120BA8	00120CC8	sdk	sdk/00120BA8.c	1	gcc-marker
-00120CC8	00120D14	sdk	sdk/00120CC8.c	1	gcc-marker
-00120D18	00120DD0	sdk	sdk/00120D18.c	1	gcc-marker
-00120DD0	00120E6C	sdk	sdk/00120DD0.c	1	gcc-marker
-00120E70	00120E9C	sdk	sdk/00120E70.c	1	gcc-marker
-00120EA0	00120EF4	sdk	sdk/00120EA0.c	1	gcc-marker
-00120EF8	00120F98	sdk	sdk/00120EF8.c	1	gcc-marker
-00120F98	00122508	sdk	sdk/00120F98.c	19	gcc-marker
-00122508	00122520	sdk	sdk/00122508.c	1	gcc-marker
-00122520	00122534	sdk	sdk/00122520.c	1	gcc-marker
-00122538	00122560	sdk	sdk/00122538.c	1	gcc-marker
-00122560	00122614	sdk	sdk/00122560.c	1	gcc-marker
-00122618	00122670	sdk	sdk/00122618.c	1	gcc-marker
-00122670	00123B04	sdk	sdk/00122670.c	2	gcc-marker
-00123B08	00123B14	sdk	sdk/00123B08.c	1	gcc-marker
-00123B18	00123BC4	sdk	sdk/00123B18.c	1	gcc-marker
-00123BC8	00123CDC	sdk	sdk/00123BC8.c	1	gcc-marker
-00123CE0	00123F7C	sdk	sdk/00123CE0.c	6	gcc-marker
-00123F80	001243E4	sdk	sdk/00123F80.c	2	gcc-marker
-001243E8	00124444	sdk	sdk/001243E8.c	1	gcc-marker
-00124448	00124828	sdk	sdk/00124448.c	1	gcc-marker
-00124828	001248BC	sdk	sdk/00124828.c	1	gcc-marker
-001248C0	001249A4	sdk	sdk/001248C0.c	4	gcc-marker
-001249A8	00124A08	sdk	sdk/001249A8.c	1	gcc-marker
-00124A08	00124B5C	sdk	sdk/00124A08.c	1	gcc-marker
-00124B60	00124C00	sdk	sdk/00124B60.c	2	gcc-marker
-00124C00	00125580	sdk	sdk/00124C00.c	2	gcc-marker
-00125580	001255B4	sdk	sdk/00125580.c	1	gcc-marker
-001255B8	00125698	sdk	sdk/001255B8.c	1	gcc-marker
-00125698	0012572C	sdk	sdk/00125698.c	1	gcc-marker
-00125730	001257E0	sdk	sdk/00125730.c	1	gcc-marker
-001257E0	001258E4	sdk	sdk/001257E0.c	1	gcc-marker
-001258E8	001259A8	sdk	sdk/001258E8.c	1	gcc-marker
-001259A8	00125A74	sdk	sdk/001259A8.c	2	gcc-marker
-00125A78	00126A90	sdk	sdk/00125A78.c	17	gcc-marker
-00126A90	00126B60	sdk	sdk/00126A90.c	2	gcc-marker
-00126B60	00126BDC	sdk	sdk/00126B60.c	2	gcc-marker
-00126BE0	00126C40	sdk	sdk/00126BE0.c	1	gcc-marker
-00126C40	00126C98	sdk	sdk/00126C40.c	1	gcc-marker
-00126C98	00126F80	sdk	sdk/00126C98.c	8	gcc-marker
-00126F80	00126FF4	sdk	sdk/00126F80.c	2	gcc-marker
-00126FF8	00127110	sdk	sdk/00126FF8.c	2	gcc-marker
-00127110	0012727C	sdk	sdk/00127110.c	4	gcc-marker
-00127280	00127358	sdk	sdk/00127280.c	1	gcc-marker
-00127358	00127484	sdk	sdk/00127358.c	1	gcc-marker
-00127488	001275CC	sdk	sdk/00127488.c	1	gcc-marker
-001275D0	001276E4	sdk	sdk/001275D0.c	1	gcc-marker
-001276E8	00127820	sdk	sdk/001276E8.c	1	gcc-marker
-00127820	001278F8	sdk	sdk/00127820.c	1	gcc-marker
-001278F8	00127AB4	sdk	sdk/001278F8.c	1	gcc-marker
-00127AB8	00127D1C	sdk	sdk/00127AB8.c	2	gcc-marker
-00127D20	001297A4	sdk	sdk/00127D20.c	6	gcc-marker
-001297A8	00129854	sdk	sdk/001297A8.c	2	gcc-marker
-00129858	001298B8	sdk	sdk/00129858.c	1	gcc-marker
+00100278	00100414	sdk	sdk/libgraph/graph001.o	2	gcc-marker@00100278 bytes
+00100418	00100480	sdk	sdk/libgraph/graph002.o	1	gcc-marker@00100418 bytes
+00100480	001008A4	sdk	sdk/libgraph/graph003.o	3	gcc-marker@00100480 bytes
+001008A8	00100964	sdk	sdk/libgraph/graph004.o	1	gcc-marker@001008A8 bytes
+00100968	00100A30	sdk	sdk/libgraph/graph005.o	1	gcc-marker@00100968 bytes
+00100A30	00100C14	sdk	sdk/libgraph/graph006.o	1	gcc-marker@00100A30 bytes
+00100C18	00100D1C	sdk	sdk/libgraph/graph007.o	1	gcc-marker@00100C18 bytes
+00100D20	00100E08	sdk	sdk/libgraph/graph008.o	1	gcc-marker@00100D20 bytes
+00100E08	001010A0	sdk	sdk/libgraph/graph009.o	1	gcc-marker@00100E08 bytes
+001010A0	00101134	sdk	sdk/libgraph/graph011.o	1	gcc-marker@001010A0 bytes
+00101138	0010144C	sdk	sdk/libgraph/graph012.o	1	gcc-marker@00101138 bytes
+00101450	001014AC	sdk	sdk/libgraph/graph014.o	1	gcc-marker@00101450 bytes
+001014B0	001014EC	sdk	sdk/libgraph/graph020.o	1	gcc-marker@001014B0 bytes
+001014F0	00101578	sdk	sdk/libgraph/graph021.o	1	gcc-marker@001014F0 bytes
+00101578	00101594	sdk	sdk/libgraph/graph029.o	1	gcc-marker@00101578 bytes
+00101598	00101DDC	sdk	sdk/libdma/libdma.o	19	gcc-marker@00101598 bytes
+00101DE0	001021EC	sdk	sdk/libdev/devvu0.o	13	gcc-marker@00101DE0 bytes
+001021F0	00102748	sdk	sdk/libdev/devvu1.o	15	gcc-marker@001021F0 bytes
+00102748	00102A74	sdk	sdk/libdev/devvif0.o	8	gcc-marker@00102748 bytes
+00102A78	00102E60	sdk	sdk/libdev/devvif1.o	9	gcc-marker@00102A78 bytes
+00102E60	00104734	sdk	sdk/libdev/devfont.o	33	gcc-marker@00102E60 bytes
+00104738	00104748	sdk	sdk/libpkt/gifpk000.o	1	gcc-marker@00104738 bytes
+00104748	00104758	sdk	sdk/libpkt/gifpk001.o	1	gcc-marker@00104748 bytes
+00104758	001047B0	sdk	sdk/libpkt/gifpk002.o	1	gcc-marker@00104758 bytes
+001047B0	001047C4	sdk	sdk/libpkt/gifpk003.o	1	gcc-marker@001047B0 bytes
+001047C8	0010483C	sdk	sdk/libpkt/gifpk005.o	1	gcc-marker@001047C8 bytes
+00104840	001048B4	sdk	sdk/libpkt/gifpk011.o	1	gcc-marker@00104840 bytes
+001048B8	0010495C	sdk	sdk/libpkt/gifpk014.o	1	gcc-marker@001048B8 bytes
+00104960	00104988	sdk	sdk/libpkt/gifpk015.o	1	gcc-marker@00104960 bytes
+00104988	00104998	sdk	sdk/libpkt/vifpk025.o	1	gcc-marker@00104988 bytes
+00104998	001049A8	sdk	sdk/libpkt/vifpk026.o	1	gcc-marker@00104998 bytes
+001049A8	00104A00	sdk	sdk/libpkt/vifpk027.o	1	gcc-marker@001049A8 bytes
+00104A00	00104A14	sdk	sdk/libpkt/vifpk045.o	1	gcc-marker@00104A00 bytes
+00104A18	00104A40	sdk	sdk/libpkt/vifpk053.o	1	gcc-marker@00104A18 bytes
+00104A40	00105784	sdk	sdk/libvu0/libvu0.o	42	gcc-marker@00104A40 bytes
+00105790	0010A44C	sdk	sdk/libmpeg/mpc.o	65	gcc-marker@00105790 bytes
+0010A450	0010ABD0	sdk	sdk/libmpeg/csc.o	5	gcc-marker@0010A450 bytes
+0010ABD0	0010ADDC	sdk	sdk/libmpeg/bit.o	7	gcc-marker@0010ABD0 bytes
+0010ADE0	0010BBE8	sdk	sdk/libmpeg/pack.o	8	gcc-marker@0010ADE0 bytes
+0010BBE8	0010C740	sdk	sdk/libmpeg/mpeg.o	35	gcc-marker@0010BBE8 bytes
+0010C740	0010D244	sdk	sdk/libmpeg/init.o	19	gcc-marker@0010C740 bytes
+0010D248	0010D264	sdk	sdk/libmpeg/defhandler.o	2	gcc-marker@0010D248 bytes
+0010D268	0010D5D8	sdk	sdk/libipu/libipu.o	5	gcc-marker@0010D268 bytes
+0010D5D8	0010D878	sdk	sdk/libipu/ipuinit.o	2	gcc-marker@0010D5D8 bytes
+0010D878	0010D8FC	sdk	sdk/libpc/libpc.o	2	gcc-marker@0010D878 bytes
+0010D900	0010E1A0	sdk	sdk/libkernl/klib.o	138	gcc-marker@0010D900 bytes
+0010E1A0	0010E570	sdk	sdk/libkernl/glue.o	16	gcc-marker@0010E1A0 bytes
+0010E570	0010E7EC	sdk	sdk/libkernl/cache.o	6	gcc-marker@0010E570 bytes
+0010E7F0	0010EA20	sdk	sdk/libkernl/intr.o	9	gcc-marker@0010E7F0 bytes
+0010EA20	0010ED80	sdk	sdk/libkernl/thread.o	5	gcc-marker@0010EA20 symbols
+0010ED80	0010EF5C	sdk	sdk/libkernl/deci2.o	10	gcc-marker@0010ED80 bytes
+0010EF60	0010F47C	sdk	sdk/libkernl/tty.o	7	gcc-marker@0010EF60 bytes
+0010F480	0010FE20	sdk	sdk/libkernl/kprintf.o	8	gcc-marker@0010F480 bytes
+0010FE20	00110568	sdk	sdk/libkernl/sifcmd.o	16	gcc-marker@0010FE20 bytes
+00110568	001114C8	sdk	sdk/libkernl/sifrpc.o	22	gcc-marker@00110568 bytes
+001114C8	00114B70	sdk	sdk/libkernl/filestub.o	40	gcc-marker@001114C8 bytes
+00114B70	001150BC	sdk	sdk/libkernl/iopheap.o	11	gcc-marker@00114B70 bytes
+001150C0	00115E1C	sdk	sdk/libkernl/eeloadfile.o	18	gcc-marker@001150C0 bytes
+00115E20	001160D0	sdk	sdk/libkernl/iopreset.o	4	gcc-marker@00115E20 bytes
+001160D0	001165DC	sdk	sdk/libkernl/tlbfunc.o	19	gcc-marker@001160D0 bytes
+00116600	0011695C	sdk	sdk/libkernl/tlbtrap.o	3	gcc-marker@00116600 bytes
+00116960	001169C0	sdk	sdk/libkernl/diei.o	2	gcc-marker@00116960 bytes
+001169C0	00116C24	sdk	sdk/libkernl/initsys.o	9	gcc-marker@001169C0 bytes
+00116C28	00116DA4	sdk	sdk/libkernl/libosd.o	6	gcc-marker@00116C28 bytes
+00116DA8	00117044	sdk	sdk/libkernl/exit.o	9	gcc-marker@00116DA8 bytes
+00117048	00117184	sdk	sdk/libkernl/alarm.o	5	gcc-marker@00117048 bytes
+00117188	001174C4	sdk	sdk/libsdr/sdr_main.o	4	gcc-marker@00117188 bytes
+001174C8	0011884C	sdk	sdk/libcdvd/cdvd000.o	22	gcc-marker@001174C8 symbols
+00118850	00118A30	sdk	sdk/libcdvd/cdvd005.o	1	gcc-marker@00118850 bytes
+00118A30	00118AC8	sdk	sdk/libcdvd/cdvd014.o	1	gcc-marker@00118A30 bytes
+00118AC8	00118B60	sdk	sdk/libcdvd/cdvd015.o	1	gcc-marker@00118AC8 bytes
+00118B60	00118C18	sdk	sdk/libcdvd/cdvd017.o	1	gcc-marker@00118B60 bytes
+00118C18	00118D10	sdk	sdk/libcdvd/cdvd039.o	1	gcc-marker@00118C18 bytes
+00118D10	001191F0	sdk	sdk/libcdvd/cdvd047.o	10	gcc-marker@00118D10 bytes
+001191F0	0011AA58	sdk	sdk/libmc/libmc.o	28	gcc-marker@001191F0 bytes
+0011AA58	0011AE74	sdk	sdk/libm/e_fmod.o	1	gcc-marker@0011AA58 symbols
+0011AE78	0011B29C	sdk	sdk/libm/ef_acos.o	1	gcc-marker@0011AE78 symbols
+0011B2A0	0011B640	sdk	sdk/libm/ef_asin.o	1	gcc-marker@0011B2A0 symbols
+0011B640	0011B820	sdk	sdk/libm/ef_atan2.o	1	gcc-marker@0011B640 symbols
+0011B820	0011B9F0	sdk	sdk/libm/ef_fmod.o	1	gcc-marker@0011B820 symbols
+0011B9F0	0011BDA0	sdk	sdk/libm/ef_rem_pio2.o	1	gcc-marker@0011B9F0 symbols
+0011BDA0	0011BE6C	sdk	sdk/libm/ef_sqrt.o	1	gcc-marker@0011BDA0 symbols
+0011BE70	0011BFC0	sdk	sdk/libm/kf_cos.o	1	gcc-marker@0011BE70 symbols
+0011BFC0	0011C824	sdk	sdk/libm/kf_rem_pio2.o	1	gcc-marker@0011BFC0 symbols
+0011C828	0011C92C	sdk	sdk/libm/kf_sin.o	1	gcc-marker@0011C828 symbols
+0011C930	0011CBB4	sdk	sdk/libm/kf_tan.o	1	gcc-marker@0011C930 symbols
+0011CBB8	0011CC00	sdk	sdk/libc/s_isinf.o	1	gcc-marker@0011CBB8 symbols
+0011CC00	0011CC3C	sdk	sdk/libc/s_isnan.o	1	gcc-marker@0011CC00 symbols
+0011CC40	0011CECC	sdk	sdk/libm/sf_atan.o	1	gcc-marker@0011CC40 symbols
+0011CED0	0011CF0C	sdk	sdk/libc/sf_copysign.o	1	gcc-marker@0011CED0 symbols
+0011CF10	0011CFE4	sdk	sdk/libm/sf_cos.o	1	gcc-marker@0011CF10 symbols
+0011CFE8	0011D010	sdk	sdk/libm/sf_fabs.o	1	gcc-marker@0011CFE8 symbols
+0011D010	0011D0E8	sdk	sdk/libm/sf_floor.o	1	gcc-marker@0011D010 symbols
+0011D0E8	0011D1B0	sdk	sdk/libc/sf_scalbn.o	1	gcc-marker@0011D0E8 symbols
+0011D1B0	0011D298	sdk	sdk/libm/sf_sin.o	1	gcc-marker@0011D1B0 symbols
+0011D298	0011D310	sdk	sdk/libm/sf_tan.o	1	gcc-marker@0011D298 symbols
+0011D310	0011D324	sdk	sdk/libm/w_fmod.o	1	gcc-marker@0011D310 bytes
+0011D328	0011D33C	sdk	sdk/libm/wf_acos.o	1	gcc-marker@0011D328 bytes
+0011D340	0011D354	sdk	sdk/libm/wf_asin.o	1	gcc-marker@0011D340 bytes
+0011D358	0011D36C	sdk	sdk/libm/wf_atan2.o	1	gcc-marker@0011D358 bytes
+0011D370	0011D384	sdk	sdk/libm/wf_fmod.o	1	gcc-marker@0011D370 bytes
+0011D388	0011D3FC	sdk	sdk/libgcc/_muldi3.o	1	gcc-marker@0011D388 symbols
+0011D400	0011DA94	sdk	sdk/libgcc/_divdi3.o	1	gcc-marker@0011D400 symbols
+0011DA98	0011E128	sdk	sdk/libgcc/_moddi3.o	1	gcc-marker@0011DA98 symbols
+0011E128	0011E6A4	sdk	sdk/libgcc/_udivdi3.o	1	gcc-marker@0011E128 symbols
+0011E6A8	0011EC10	sdk	sdk/libgcc/_umoddi3.o	1	gcc-marker@0011E6A8 symbols
+0011EC10	0011ECB8	sdk	sdk/libgcc/_floatdidf.o	1	gcc-marker@0011EC10 symbols
+0011ECB8	0011EDD0	sdk	sdk/libgcc/_fixunsdfdi.o	1	gcc-marker@0011ECB8 symbols
+0011EDD0	001200F8	sdk	sdk/libgcc/_eh.o	30	gcc-marker@0011EDD0 symbols members=2 located=26/30
+001200F8	001201C8	sdk	sdk/libgcc/fp-bit.o	1	gcc-marker@001200F8 symbols
+001201C8	00120224	sdk	sdk/libgcc/fp-bit.o	1	gcc-marker@001201C8 symbols
+00120228	00120254	sdk	sdk/libgcc/fp-bit.o	1	gcc-marker@00120228 symbols
+00120258	00120294	sdk	sdk/libgcc/fp-bit.o	1	gcc-marker@00120258 symbols
+00120298	001203B0	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120298 symbols
+001203B0	0012045C	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@001203B0 symbols
+00120460	0012077C	sdk	sdk/libgcc/dp-bit.o	3	gcc-marker@00120460 symbols
+00120780	00120A2C	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120780 symbols
+00120A30	00120BA4	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120A30 symbols
+00120BA8	00120CC8	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120BA8 symbols
+00120CC8	00120D14	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120CC8 symbols
+00120D18	00120DD0	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120D18 symbols
+00120DD0	00120E6C	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120DD0 symbols
+00120E70	00120E9C	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120E70 symbols
+00120EA0	00120EF4	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120EA0 symbols
+00120EF8	00120F98	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120EF8 symbols
+00120F98	00122508	sdk	sdk/libgcc/frame.o	19	gcc-marker@00120F98 symbols located=17/19
+00122508	00122520	sdk	sdk/libc/abort.o	1	gcc-marker@00122508 bytes
+00122520	00122534	sdk	sdk/libc/abs.o	1	gcc-marker@00122520 bytes
+00122538	00122560	sdk	sdk/libc/atoi.o	1	gcc-marker@00122538 bytes
+00122560	00122614	sdk	sdk/libc/callocr.o	1	gcc-marker@00122560 symbols
+00122618	00122670	sdk	sdk/libc/closer.o	1	gcc-marker@00122618 symbols
+00122670	00123B04	sdk	sdk/libc/dtoa.o	2	gcc-marker@00122670 symbols
+00123B08	00123B14	sdk	sdk/libc/errno.o	1	gcc-marker@00123B08 symbols
+00123B18	00123BC4	sdk	sdk/libc/exit.o	1	gcc-marker@00123B18 symbols
+00123BC8	00123CDC	sdk	sdk/libc/fflush.o	1	gcc-marker@00123BC8 symbols
+00123CE0	00123F7C	sdk	sdk/libc/findfp.o	6	gcc-marker@00123CE0 symbols
+00123F80	001243E4	sdk	sdk/libc/freer.o	2	gcc-marker@00123F80 symbols
+001243E8	00124444	sdk	sdk/libc/fstatr.o	1	gcc-marker@001243E8 symbols
+00124448	00124828	sdk	sdk/libc/fvwrite.o	1	gcc-marker@00124448 symbols
+00124828	001248BC	sdk	sdk/libc/fwalk.o	1	gcc-marker@00124828 symbols
+001248C0	001249A4	sdk	sdk/libc/locale.o	4	gcc-marker@001248C0 symbols
+001249A8	00124A08	sdk	sdk/libc/lseekr.o	1	gcc-marker@001249A8 symbols
+00124A08	00124B5C	sdk	sdk/libc/makebuf.o	1	gcc-marker@00124A08 symbols
+00124B60	00124C00	sdk	sdk/libc/malloc.o	2	gcc-marker@00124B60 symbols
+00124C00	00125580	sdk	sdk/libc/mallocr.o	2	gcc-marker@00124C00 symbols
+00125580	001255B4	sdk	sdk/libc/mbtowc_r.o	1	gcc-marker@00125580 symbols
+001255B8	00125698	sdk	sdk/libc/memchr.o	1	gcc-marker@001255B8 bytes
+00125698	0012572C	sdk	sdk/libc/memcmp.o	1	gcc-marker@00125698 bytes
+00125730	001257E0	sdk	sdk/libc/memcpy.o	1	gcc-marker@00125730 bytes
+001257E0	001258E4	sdk	sdk/libc/memmove.o	1	gcc-marker@001257E0 bytes
+001258E8	001259A8	sdk	sdk/libc/memset.o	1	gcc-marker@001258E8 bytes
+001259A8	00125A74	sdk	sdk/libc/mlock.o	2	gcc-marker@001259A8 symbols
+00125A78	00126A90	sdk	sdk/libc/mprec.o	17	gcc-marker@00125A78 symbols
+00126A90	00126B60	sdk	sdk/libc/printf.o	2	gcc-marker@00126A90 symbols
+00126B60	00126BDC	sdk	sdk/libc/rand.o	2	gcc-marker@00126B60 symbols
+00126BE0	00126C40	sdk	sdk/libc/readr.o	1	gcc-marker@00126BE0 symbols
+00126C40	00126C98	sdk	sdk/libc/sbrkr.o	1	gcc-marker@00126C40 symbols
+00126C98	00126F80	sdk	sdk/libc/signal.o	8	gcc-marker@00126C98 symbols
+00126F80	00126FF4	sdk	sdk/libc/signalr.o	2	gcc-marker@00126F80 symbols
+00126FF8	00127110	sdk	sdk/libc/sprintf.o	2	gcc-marker@00126FF8 symbols
+00127110	0012727C	sdk	sdk/libc/stdio.o	4	gcc-marker@00127110 symbols
+00127280	00127358	sdk	sdk/libc/strcasecmp.o	1	gcc-marker@00127280 symbols
+00127358	00127484	sdk	sdk/libc/strcat.o	1	gcc-marker@00127358 bytes
+00127488	001275CC	sdk	sdk/libc/strcmp.o	1	gcc-marker@00127488 bytes
+001275D0	001276E4	sdk	sdk/libc/strcpy.o	1	gcc-marker@001275D0 bytes
+001276E8	00127820	sdk	sdk/libc/strlen.o	1	gcc-marker@001276E8 bytes
+00127820	001278F8	sdk	sdk/libc/strncasecmp.o	1	gcc-marker@00127820 symbols
+001278F8	00127AB4	sdk	sdk/libc/strncpy.o	1	gcc-marker@001278F8 bytes
+00127AB8	00127D1C	sdk	sdk/libc/strtol.o	2	gcc-marker@00127AB8 symbols
+00127D20	001297A4	sdk	sdk/libc/vfiprintf.o	6	gcc-marker@00127D20 symbols members=2
+001297A8	00129854	sdk	sdk/libc/vsprintf.o	2	gcc-marker@001297A8 symbols located=1/2
+00129858	001298B8	sdk	sdk/libc/writer.o	1	gcc-marker@00129858 symbols
 001298B8	0012A670	sdk	sdk/001298B8.c	25	gcc-marker
 0012A670	0012AA3C	game	main.c	1	sinit
 0012AA40	0012AFE0	game	MemoryManager.cpp	8	class-extends-next
@@ -179,9 +179,9 @@ start	end	category	file	nfuncs	evidence
 0012BD50	0012BE88	game	Overlay.cpp	2	file-string
 0012BE90	0012CC5C	game	PCDFile.cpp	10	file-string
 0012CC60	0012D744	game	pad.cpp	17	class-extends-next
-0012D748	0012DF9C	sdk	sdk/0012D748.c	13	gcc-marker
-0012DFA0	0012E10C	sdk	sdk/0012DFA0.c	2	gcc-marker
-0012E110	0012EBB0	sdk	sdk/0012E110.c	16	gcc-marker
+0012D748	0012DF9C	sdk	sdk/libpad2/libpad2.o	13	gcc-marker@0012D748 bytes
+0012DFA0	0012E10C	sdk	sdk/libvib/libvib.o	2	gcc-marker@0012DFA0 bytes
+0012E110	0012EBB0	sdk	sdk/libdbc/libdbc.o	16	gcc-marker@0012E110 bytes located=15/16
 0012EBB0	0012F158	game	PArray.cpp	8	file-string
 0012F160	00130030	game	FastMath.c	19	file-string
 00130030	001305E4	game	PHashTable.cpp	9	file-string
