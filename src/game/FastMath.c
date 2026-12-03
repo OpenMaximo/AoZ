@@ -26,6 +26,7 @@ static float *gpCosTable180;
 // note: hand-written VU0 asm in the original: no prologue, t0-t7 used freely, prot3w/vsqrt/vdiv/vwaitq sequence; a whole-asm copy does not count; the original bytes stay linked.
 
 // FUNCTION: 0x0012F2E0 FastMath_PointInSingleMatrixBox__FPfP14tagVuMatrixBox
+// asm glue: the sw consumes the hand-named t1; with the store in C (`qmfc2.i nRes` + `*pRes = nRes`) MWCC allocates v1 (2 words off) and has no register binding
 bool FastMath_PointInSingleMatrixBox(float *pPoint, tagVuMatrixBox *pBox) {
     int nOut;
     int *pRes = &nOut;
