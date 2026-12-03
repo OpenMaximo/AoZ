@@ -542,8 +542,7 @@ int Player::NeedSuperMeter() {
     return m_unk20C < m_unk214;
 }
 
-// DRAFT: 0x00159080 DetachJoint__6PlayerFi
-// note: 30 words differ. Ours hoists lui a0 into the bgez delay slot of the assert (original has nop), which shifts the assert block and every later branch. The tail is fixed by `if (!fTimer)`. Tried the if/else and !(...) assert forms (30, no gain), direct store, local fTimer, fZero, reversed compare.
+// FUNCTION: 0x00159080 DetachJoint__6PlayerFi
 void Player::DetachJoint(int arg0) {
     if (m_pFreeJoints[arg0].m_unk04 == 0) {
         m_pFreeJoints[arg0].pJoint = 0;
@@ -556,6 +555,7 @@ void Player::DetachJoint(int arg0) {
         if (!fTimer) {
             *(float *)&m_unk2F8 = 0.0f;
         }
+        return;
     }
 }
 
@@ -678,29 +678,33 @@ int Player::GetAttachableJoint(int arg0) {
     return m_pFreeJoints[arg0].pJoint;
 }
 
-// DRAFT: 0x001595F0 RefreshAttachableJoints__6PlayerFv
-// note: 9 diff words; goto-entered unsigned loop matches the shape, but the counter takes s0 where the original has s2 (strided offsets s0/s1). Tried int i, late init, uID at top, 4 == i, switch (63), FreeJoint pointer local (72), for loop (32), ++i/<=4 (10), register i (9), hoisted uID default (60), i==4||pad (59).
+// FUNCTION: 0x001595F0 RefreshAttachableJoints__6PlayerFv
 void Player::RefreshAttachableJoints() {
-    unsigned int i = 0;
+    unsigned int o8, o20, i;
+    i = 0; o20 = 0; o8 = 0;
     goto test;
 loop:
     {
-        if (m_pFreeJoints[i].m_unk04 == 0) {
+        class FreeJoint *pJ = (class FreeJoint *)((char *)m_pFreeJoints + o8);
+        unsigned char *pFlag = &pJ->m_unk04;
+        if (*pFlag == 0) {
             unsigned int uID;
             if (i == 4) {
-                uID = m_AttachableJoints[i].m_unk00;
-            } else if (m_pFreeJoints[i]._pad05[1] == 0) {
-                uID = m_AttachableJoints[i].m_unk00;
+                uID = ((AttachableJoint *)((char *)m_AttachableJoints + o20))->m_unk00;
+            } else if (pJ->_pad05[1] == 0) {
+                uID = ((AttachableJoint *)((char *)m_AttachableJoints + o20))->m_unk00;
             } else {
-                uID = m_AttachableJoints[i].m_unk04;
+                uID = ((AttachableJoint *)((char *)m_AttachableJoints + o20))->m_unk04;
             }
-            m_pFreeJoints[i].pJoint = (int)((PMNode *)m_unk3C)->Find(uID);
-            if (m_pFreeJoints[i].pJoint == 0) {
-                m_pFreeJoints[i].m_unk04 = 1;
+            pJ->pJoint = (int)((PMNode *)m_unk3C)->Find(uID);
+            if (pJ->pJoint == 0) {
+                *pFlag = 1;
                 m_iNumFreeJoints += 1;
             }
         }
     }
+    o8 += 8;
+    o20 += 20;
     i++;
 test:
     if (i < 5) goto loop;
@@ -3894,7 +3898,7 @@ int Player::SetAction(int arg0) {
     return nAnim;
 }
 
-// note: 7 words differ: only register choice (compiled idx and the constant 1 use a2, original v0). Tried if/else chains, ternary, switch with 0x6A first (13), int idx = 0 init (11), char/short idx (16), unsigned char idx (12), pointer form.
+// note: 7 words differ (idx/constant 1 in a2, original v0); the same body declared `int GetShieldPass(bool *)` with `return idx;` matches in a standalone class scratch, so this needs a Player.h return-type change; void forms (early return, per-case stores, idx = 0 init) stay at 7-16.
 // DRAFT: 0x00160090 GetShieldPass__6PlayerFPb
 void Player::GetShieldPass(bool *arg0) {
     arg0[0] = 0;
