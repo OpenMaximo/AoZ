@@ -89,9 +89,11 @@ def check_section(secs, tidx: int, msyms, start: int, image: bytes, orel, syms) 
             mask = sdkmatch.MASK.get(typ, 0)
             if have & mask != want & mask:
                 return f"+{off:#x}: bytes"
-            # a local symbol defined in the member (CodeWarrior's `@N` literals) stands for
-            # its section plus an offset, so it is checked like a section relocation
-            own = sym["st_info"]["bind"] == "STB_LOCAL" and isinstance(sym["st_shndx"], int)
+            # a local data symbol defined in the member (CodeWarrior's `@N` literals) stands
+            # for its section plus an offset, so it is checked like a section relocation; a
+            # local function keeps the name check, as a call's target field is masked above
+            own = (sym["st_info"]["bind"] == "STB_LOCAL" and isinstance(sym["st_shndx"], int)
+                   and sym["st_info"]["type"] != "STT_FUNC")
             if sym["st_info"]["type"] != "STT_SECTION" and sym.name and not own:
                 oaddr, _, oname = syms.get(o[1], (None, None, ""))
                 if sym.name != oname and disasm_addr(sym.name) != oaddr:
