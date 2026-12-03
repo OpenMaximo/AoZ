@@ -208,7 +208,7 @@ void PParticleSplineTrail::Render() {
 }
 
 // DRAFT: 0x001F1600 FrustrumTest__20PParticleSplineTrailFP9PFrustrumPfff
-// note: DIFF 26 after 6 attempts (2 of 8 budget left). Differs in the bc1t target (+0x27 orig, +0x25 ours) at the dist<=fB branch and the clamp/store ordering. Tried: early-return dist<=fB (46), fDist>fB/else store (38), fVal-based clamp (28), unconditional store with fClamp (42), fClamp=1.0f init with conditional store (26, kept), fClamp>=1 test (31).
+// note: 19 words differ (was 26). Original clamps via fClamp=min(fVal,1) then writes the result back into fVal (if (fClamp > 0) {if (fVal >= 1) fVal = 1} else fVal = 0), single shared CC=1.0 store; remaining: `this` lands in s0 not s1, inner `fVal>=1` branch shape (bc1t vs bc1f+b), and duplicated CC=1.0 store. Tried: return-based shared store (22), ternary (30).
 void PParticleSplineTrail::FrustrumTest(PFrustrum *pFrustum, float *pVec, float fA, float fB) {
     float vTmp[4];
     float fDist;
@@ -225,14 +225,18 @@ void PParticleSplineTrail::FrustrumTest(PFrustrum *pFrustum, float *pVec, float 
         if (fVal < 1.0f) {
             fClamp = fVal;
         }
-        if (fClamp <= 0.0f) {
-            fClamp = 0.0f;
-        } else if (fVal >= 1.0f) {
-            fClamp = 1.0f;
+        if (fClamp > 0.0f) {
+            if (fVal >= 1.0f) {
+                fVal = 1.0f;
+            }
+        } else {
+            fVal = 0.0f;
         }
-        if (fClamp == 0.0f) {
-            m_unkCC = fClamp;
+        if (fVal == 0.0f) {
+            m_unkCC = fVal;
             m_unkA4 = 0;
+        } else {
+            m_unkCC = 1.0f;
         }
     } else {
         m_unkCC = 1.0f;
@@ -240,12 +244,11 @@ void PParticleSplineTrail::FrustrumTest(PFrustrum *pFrustum, float *pVec, float 
 }
 
 // DRAFT: 0x001F1740 Animate__20PParticleSplineTrailFf
-// note: 14 words differ (5 attempts). Original loads m_unk128 before m_unk160 and subtracts as m160-m128 (sub.s f0,f0,f1); no ordering of the local reproduces both. The fDelta tail compiles as bc1t+jal, original as bc1f+b to a shared exit; empty-then, early-return, else-return, trailing-return, goto-exit and reversed `0.0f == fDelta` forms all gave 14.
+// note: 11 words differ (kept `m_unk160 -= m_unk128`, was 14). Remaining: original's fDelta==0 exit is an explicit `b` with ld ra in the delay slot to a shared jr, with bc1f+jal; ours folds the return away (bc1t+jal). Tried: empty-then, early-return, else-return, trailing-return, goto, switch, nested ifs, != forms, all-early-returns (7 but wrong layout).
 void PParticleSplineTrail::Animate(float fDelta) {
     if ((m_unk18 == 0) || (m_unk17 != 0)) {
-        float fVal = m_unk160 - m_unk128;
-        m_unk160 = fVal;
-        if (fVal <= 0.0f) {
+        m_unk160 -= m_unk128;
+        if (m_unk160 <= 0.0f) {
             m_unk160 = 0.0f;
             m_unk15 = 0;
             m_unk16 = m_unk17;
