@@ -5,7 +5,11 @@
 
 // TODO(header): foreign declarations
 class PPakFile;
-class tagBefEditableVariableData;
+class tagBefEditableVariableData {
+public:
+    tagBefEditableVariableData();
+    char _pad00[0x58];
+};
 extern "C" int Read__7PCDFileFPvUi(void *pThis, void *pBuffer, unsigned int nSize);
 extern "C" void __ct__26tagBefEditableVariableDataFv(void *pThis);
 extern "C" void __dla__FPv(void *pBlock);
@@ -59,4 +63,30 @@ int CBefEntityData::Read(PPakFile *pFile, unsigned int nVersion)
         }
     }
     return 1;
+}
+
+// FUNCTION: 0x00173530 __ct__26tagBefEditableVariableDataFv
+tagBefEditableVariableData::tagBefEditableVariableData() {
+    memset(this, 0, 0x20);
+    memset((char *)this + 0x28, 0, 0x30);
+    *(int *)((char *)this + 0x24) = 0;
+}
+
+// FUNCTION: 0x00173580 __dt__14CBefEntityDataFv
+CBefEntityData::~CBefEntityData() {
+    if (mpEditVarsData != 0) {
+        delete[] mpEditVarsData;
+        mpEditVarsData = 0;
+    }
+    m_unk0 = 0;
+    m_unk88 = 0;
+}
+
+// FUNCTION: 0x001735F0 __ct__14CBefEntityDataFv
+CBefEntityData::CBefEntityData() {
+    m_unk0 = 0;
+    m_unk4 = 0;
+    memset(_pad008, 0, 0x80);
+    m_unk88 = 0;
+    mpEditVarsData = 0;
 }

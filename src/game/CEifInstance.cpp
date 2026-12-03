@@ -105,3 +105,24 @@ int CEifInstance::Read(PPakFile *pFile, unsigned int nVersion)
     }
     return 1;
 }
+
+// FUNCTION: 0x00172D00 __ct__23tagEditableVariableDataFv
+tagEditableVariableData::tagEditableVariableData() {
+    memset((char *)this + 8, 0, 0x30);
+    *(int *)((char *)this + 4) = 0;
+}
+
+// FUNCTION: 0x00172D40 __dt__12CEifInstanceFv
+CEifInstance::~CEifInstance() {
+    if (mpEditVarsData != 0) {
+        delete[] mpEditVarsData;
+        mpEditVarsData = 0;
+    }
+}
+
+// FUNCTION: 0x00172DB0 __ct__12CEifInstanceFv
+CEifInstance::CEifInstance() {
+    memset(this, 0, 0x104);
+    memset(_pad104, 0, 0x24);
+    mpEditVarsData = 0;
+}
