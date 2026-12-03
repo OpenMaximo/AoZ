@@ -55,15 +55,18 @@ void PGrimBarAura::Animate(float fDelta) {
 }
 
 // DRAFT: 0x00213F50 EnableParticle__12PGrimBarAuraFib
-// note: original keeps addiu +0x10/+0x14 before the index addu and reloads mpAuraParticles per block;  Now 6 words via (unsigned int) integer add, index first; remaining diff is v1/a3 swap of base/index regs. Tried: swapped add operand order (8), inline offsets, locals, char* base, nOff local either order, single-expression add (worse). Also tried (still 6+): early return, (unsigned)(ptr+K) inline, nIndex*32, unsigned shift, opt_* pragmas.
+// note: 1 word differs: first-block addu has index/base operands swapped (addu v1,a3,v1 vs v1,v1,a3); second block matches via `b = (b + 0x14) + (int)i`, but that reassign form in block 1 colours the 1.0f constant first (6).
 void PGrimBarAura::EnableParticle(int nIndex, bool bEnable) {
     if (nIndex < (int)m_unk04) {
         if (bEnable) {
-            char *pBase = mpAuraParticles + 0x10;
-            *(float *)((nIndex << 5) + (unsigned int)pBase) = 1.0f;
+            unsigned int a = (unsigned int)mpAuraParticles;
+            unsigned int j = (unsigned int)nIndex << 5;
+            *(float *)((int)j + (a + 0x10)) = 1.0f;
         }
-        char *pByte = mpAuraParticles + 0x14;
-        *(char *)((nIndex << 5) + (unsigned int)pByte) = bEnable;
+        unsigned int b = (unsigned int)mpAuraParticles;
+        unsigned int i = (unsigned int)nIndex << 5;
+        b = (b + 0x14) + (int)i;
+        *(char *)b = bEnable;
     }
 }
 
@@ -74,18 +77,18 @@ void PGrimBarAura::SetParticlePos(int nIndex, float *pPos) {
     }
 }
 
-// DRAFT: 0x00213FD0 Create__12PGrimBarAuraFifffPf
-// note: 9 words differ: original copies nNum to s1 after the beqz (ours hoists it before), so f-reg saves and beqz offset shift by one. Dropping the inner `return 1` (single shared return 1 after the if) took 22 -> 9. Tried: nNum<<=5, nSize/nCount locals (all 9).
+// FUNCTION: 0x00213FD0 Create__12PGrimBarAuraFifffPf
 int PGrimBarAura::Create(int nNum, float fA, float fB, float fC, float *pPos) {
     if (nNum) {
-        if (!PParticleSystem::Create(nNum, false)) {
+        unsigned int n = nNum;
+        if (!PParticleSystem::Create(n, false)) {
             return 0;
         }
-        mpAuraParticles = new char[nNum << 5];
+        mpAuraParticles = new char[n << 5];
         if (mpAuraParticles == 0) {
             CdsAssert("PGrimBarAura.cpp", 0x2D, "mpAuraParticles");
         }
-        memset(mpAuraParticles, 0, nNum << 5);
+        memset(mpAuraParticles, 0, n << 5);
         m_unk100 = fB;
         m_unk104 = fC;
         m_unkF0 = *(u_long128 *)pPos;
