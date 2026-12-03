@@ -1751,3 +1751,47 @@ PGfxEngine::PGfxEngine() {
     *(long long *)(this->m_unk158B00 + 0x50) = 0;
     return;
 }
+
+// FUNCTION: 0x188F90 __ct__5PMat4Fv
+extern "C" void *__ct__5PMat4Fv(void *pThis) {
+    sceVu0UnitMatrix((float (*)[4])pThis);
+    return pThis;
+}
+
+// DRAFT: 0x188FC0 __ct__Q210PGfxEngine22tagBlendedFragmentInfoFv
+// note: DIFF 11 words; original keeps &m_unk20 in a stack slot (0x2C) and reloads it, extern "C" form uses s1 frame 0x20/s0.
+extern "C" void *__ct__Q210PGfxEngine22tagBlendedFragmentInfoFv(void *pThis) {
+    char *pMats = (char *)pThis + 0x20;
+    sceVu0UnitMatrix((float (*)[4])pMats);
+    sceVu0UnitMatrix((float (*)[4])(pMats + 0x40));
+    return pThis;
+}
+
+// TODO(header): foreign declarations (NTSC globals)
+extern int TV_MODE;
+extern int SCREEN_OFFSET_X;
+extern int SCREEN_OFFSET_Y;
+extern float Y_ASPECT;
+extern float FOV_Y;
+extern float XY_ASPECT;
+extern float F_MILLISEC_PER_FRAME;
+extern int U_MILLISEC_PER_FRAME_HI;
+extern int U_MILLISEC_PER_FRAME_LO;
+
+// DRAFT: 0x189000 InitGlobalsForNtscMode__10PGfxEngineFv
+// note: DIFF 11 words; stores/constants right but scheduler hoists the MODE_PAL sb to 0x28 (original at 0x44) and shifts the FOV_Y/GAME_FPS/XY_ASPECT register order; statement order has no effect.
+extern "C" void InitGlobalsForNtscMode__10PGfxEngineFv() {
+    SCREEN_WIDTH = 0x280;
+    TV_MODE = 2;
+    SCREEN_OFFSET_X = 0x6C0;
+    SCREEN_HEIGHT = 0xE0;
+    Y_ASPECT = 0.47f;
+    SCREEN_OFFSET_Y = 0x790;
+    FOV_Y = 67.0f;
+    MODE_PAL = 0;
+    GAME_FPS = 60.0f;
+    XY_ASPECT = 1.345f;
+    F_MILLISEC_PER_FRAME = 16.666666f;
+    U_MILLISEC_PER_FRAME_HI = 0x10;
+    U_MILLISEC_PER_FRAME_LO = 0xAAAAAAAA;
+}
