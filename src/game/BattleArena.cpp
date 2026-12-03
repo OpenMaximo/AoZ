@@ -18,10 +18,15 @@ extern "C" int fptodp(float f);
 extern "C" void memcpy(void *, const void *, unsigned int);
 // Placement new adds a null test the original lacks, so PArray/PList/EntityBaseClass ctors stay mangled.
 // WAVE_TABLE_ELEMENT has no header; its ctor and dtor are passed to __construct_array.
-extern "C" void __ct__18WAVE_TABLE_ELEMENTFv(void *pThis);
-extern "C" void __dt__18WAVE_TABLE_ELEMENTFv(void *pThis, short nFlags);
-extern "C" void __construct_array(void *pArray, void (*pCtor)(void *), void (*pDtor)(void *, short), unsigned int nElemSize, unsigned int nCount);
+extern "C" void *__ct__18WAVE_TABLE_ELEMENTFv(void *pThis);
+extern "C" void *__dt__18WAVE_TABLE_ELEMENTFv(void *pThis, short nFlags);
+extern "C" void __construct_array(void *pArray, void *(*pCtor)(void *), void *(*pDtor)(void *, short), unsigned int nElemSize, unsigned int nCount);
 extern unsigned char __vt__11BattleArena[0x40];
+extern "C" void __dt__6PArrayFv(void *pThis, short nFlags);
+extern "C" void __dt__5PListFv(void *pThis, short nFlags);
+extern "C" void __dt__15EntityBaseClassFv(void *pThis, short nFlags);
+extern "C" void __destroy_arr(void *pArray, void *(*pDtor)(void *, short), unsigned int nElemSize, unsigned int nCount);
+extern "C" void __dl__FPv(void *p);
 class PMNode;
 struct PMNodeHolder {
     PMNode *ptr;
@@ -59,6 +64,33 @@ public:
     virtual void v17();
     virtual void SetArenaRadius(float fRadius);
 };
+
+// FUNCTION: 0x001C7160 __dt__11BattleArenaFv
+extern "C" BattleArena *__dt__11BattleArenaFv(BattleArena *pThis, short nFlags) {
+    if (pThis != 0) {
+        *(void **)pThis = __vt__11BattleArena;
+        __dt__5PListFv(pThis->m_unk3D0, -1);
+        __destroy_arr(pThis->m_unk204, __dt__18WAVE_TABLE_ELEMENTFv, 0x2C, 0xA);
+        __dt__6PArrayFv(&pThis->m_unk1F4, -1);
+        __dt__6PArrayFv(&pThis->m_unk1E4, -1);
+        __dt__15EntityBaseClassFv(pThis, 0);
+        if (nFlags > 0) {
+            __dl__FPv(pThis);
+        }
+    }
+    return pThis;
+}
+
+// FUNCTION: 0x001C7200 __dt__18WAVE_TABLE_ELEMENTFv
+extern "C" void *__dt__18WAVE_TABLE_ELEMENTFv(void *pThis, short nFlags) {
+    if (pThis != 0) {
+        __dt__5PListFv((char *)pThis + 0x1C, -1);
+        if (nFlags > 0) {
+            __dl__FPv(pThis);
+        }
+    }
+    return pThis;
+}
 
 // FUNCTION: 0x001C7260 GetClassName__11BattleArenaFv
 const char *BattleArena::GetClassName() {
@@ -265,5 +297,11 @@ extern "C" BattleArena *__ct__11BattleArenaFv(BattleArena *volatile pThis) {
     pThis->m_unk3F4 = 0;
     pThis->m_unk3F5 = 0;
     pThis->m_unk3EC = 0;
+    return pThis;
+}
+
+// FUNCTION: 0x001C8810 __ct__18WAVE_TABLE_ELEMENTFv
+extern "C" void *__ct__18WAVE_TABLE_ELEMENTFv(void *pThis) {
+    __ct__5PListFv((char *)pThis + 0x1C);
     return pThis;
 }
