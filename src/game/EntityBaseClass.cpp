@@ -1793,8 +1793,7 @@ void EntityBaseClass::RadiusAdjust(float arg0, float (*arg1)[4]) {
     this->m_unkD0 = 0;
 }
 
-// DRAFT: 0x0014D680 RemoveCollision__15EntityBaseClassFP15EntityBaseClass
-// note: 1 word; store as *(int *)((i << 2) + (unsigned int)this->m_unk110) gives sll a1; addiu v1 but addu v1,a1,v1 (orig addu v1,v1,a1). Base-first operand order or i*4 folds/reorders (3 words); casts on either operand, inline setters, base/index temps, sub-struct Clear and p[i] (fold) tried.
+// FUNCTION: 0x0014D680 RemoveCollision__15EntityBaseClassFP15EntityBaseClass
 void EntityBaseClass::RemoveCollision(EntityBaseClass *arg0) {
     int target;
     unsigned int i;
@@ -1808,7 +1807,9 @@ loop:
     {
         int elem = *(int *)((char *)this + off + 0x110);
         if (elem == target) {
-            *(int *)((i << 2) + (unsigned int)this->m_unk110) = 0; goto done;
+            unsigned int a = i << 2;
+            a = (unsigned int)this + 0x110 + a;
+            *(int *)a = 0; goto done;
         }
     }
     off += 4;
@@ -1821,8 +1822,7 @@ done:
     ;
 }
 
-// DRAFT: 0x0014D6D0 AddCollision__15EntityBaseClassFP15EntityBaseClass
-// note: 2 words; both addu operand order (orig addu v1,v1,a0; ours a0,v1) in the same store pattern as RemoveCollision. Fixed: store spelled (i << 2) + (unsigned int)this->m_unk110 and off += 4 before i++. Tried: this+0x110+(i<<2) (6), base-first (6), m_unk110[i], pointer local, inline setter.
+// FUNCTION: 0x0014D6D0 AddCollision__15EntityBaseClassFP15EntityBaseClass
 void EntityBaseClass::AddCollision(EntityBaseClass *arg0) {
     unsigned int i;
     unsigned int off;
@@ -1835,12 +1835,20 @@ void EntityBaseClass::AddCollision(EntityBaseClass *arg0) {
 loop:
     target = *(unsigned int *)((char *)this + off + 0x110);
     if (target == 0) {
-        *(int *)((i << 2) + (unsigned int)this->m_unk110) = arg0->m_unk04;
+        unsigned int a;
+        int v = *(volatile int *)&arg0->m_unk04;
+        a = i << 2;
+        a = (unsigned int)this + 0x110 + a;
+        *(int *)a = v;
         return;
     }
     pEnt = ((EntityManager *)mpEntMgr__15EntityBaseClass)->GetPtrToApparition(target);
     if (pEnt == 0 || ((unsigned char *)pEnt)[0x163] == 6) {
-        *(int *)((i << 2) + (unsigned int)this->m_unk110) = arg0->m_unk04;
+        unsigned int a;
+        int v = *(volatile int *)&arg0->m_unk04;
+        a = i << 2;
+        a = (unsigned int)this + 0x110 + a;
+        *(int *)a = v;
         return;
     }
     off += 4;
@@ -2460,7 +2468,7 @@ void EntityBaseClass::SetAnimData(AnimData *arg0) {
 }
 
 // DRAFT: 0x0014E930 LoadAnim__15EntityBaseClassFUib
-// note: DIFF 18 words, layout now matches via switch (case 5 / default printf; was 48); only callee-saved roles differ (original this=s1, arg0=s0, res=s2; ours this=s2, arg0=s1, res=s0). Tried: local copies of this/arg0, res at declaration, type local, ordering of the store, no gain.
+// note: DIFF 18 words, only callee-saved roles differ (orig this=s1, arg0=s0, res=s2; ours s2/s1/s0); dropping one res u128 copy flips to orig roles, but no copy spelling, res type, decl/copy order, inline helper or switch/if shape keeps both copies and flips.
 int EntityBaseClass::LoadAnim(unsigned int arg0, bool arg1) {
     char *res;
     if (this->m_unk3C == 0) {
