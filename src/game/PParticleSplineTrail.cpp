@@ -25,17 +25,16 @@ extern "C" float sqrtf(float);
 extern "C" int rand(void);
 #define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("PParticleSplineTrail.cpp", line, #cond))
 
-// DRAFT: 0x001F0E20 Start__20PParticleSplineTrailFv
-// note: 7 words differ; the nOffset and nVal registers still swap (orig offset a3, const a1). Tried (8 attempts): nOffset-before-nVal, unsigned nVal, unsigned nOffset, nOffset/i/nVal order, split nVal assignment, nVal in the for-init (7), inline literal (7). Also tried (no gain): opt_propagation off (7), opt_strength_reduction off (7), opt_common_subs off (24), do-while (21), nVal inside loop (10), nOffset-first for-init (9), step in for header (10). Also tried: i,nOffset,nVal split-declared with later nVal (10), initialised decls with for(;;) (8), all three inits in for header (10), while loop (10).
+// 0x20-byte element of the m_unk08 buffer
+struct PSTElem { float x; float y; float z; float w; float pad[4]; };
+
+// FUNCTION: 0x001F0E20 Start__20PParticleSplineTrailFv
 void PParticleSplineTrail::Start() {
     m_unk160 = 1.0f;
-    int nVal = 0xC9742400;
-    int nOffset;
     unsigned int i;
-    for (i = 0, nOffset = 0; i < m_unk04; i++) {
-        *(int *)((char *)m_unk08 + nOffset) = nVal;
-        *(int *)((char *)m_unk08 + nOffset + 8) = nVal;
-        nOffset += 0x20;
+    for (i = 0; i < m_unk04; i++) {
+        ((PSTElem *)m_unk08)[i].x = -1000000.0f;
+        ((PSTElem *)m_unk08)[i].z = -1000000.0f;
     }
     m_unk15 = 1;
     m_unk18 = 1;
