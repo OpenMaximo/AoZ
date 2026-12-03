@@ -34,6 +34,95 @@ extern int SCAN_LINES;
 extern unsigned char MODE_PAL;
 extern signed char gbNoMovieSound;
 
+// FUNCTION: 0x001FEE60 loadImage__FPUi
+void loadImage(unsigned int *pTag) {
+    *(volatile unsigned int *)0x1000A030 = (unsigned int)((unsigned long)pTag & 0xFFFFFFF);
+    *(volatile unsigned int *)0x1000A020 = 0;
+    *(volatile unsigned int *)0x1000A000 = 0x105;
+}
+
+void setGIFad(unsigned int *p, unsigned int reg, unsigned long data);
+
+// FUNCTION: 0x001FEE90 setTRXDIR__FPUiUi
+void setTRXDIR(unsigned int *p, unsigned int dir) {
+    setGIFad(p, 0x53, (unsigned long)dir);
+}
+
+// FUNCTION: 0x001FEEA0 setTRXREG__FPUiUiUi
+void setTRXREG(unsigned int *p, unsigned int w, unsigned int h) {
+    setGIFad(p, 0x52, ((unsigned long)h << 32) | (unsigned long)w);
+}
+
+// FUNCTION: 0x001FEEC0 setTRXPOS__FPUiUiUiUi
+void setTRXPOS(unsigned int *p, unsigned int dir, unsigned int dsax, unsigned int dsay) {
+    setGIFad(p, 0x51, ((unsigned long)dir << 59) | ((unsigned long)dsay << 48) | ((unsigned long)dsax << 32));
+}
+
+// FUNCTION: 0x001FEF00 setBITBLTBUF__FPUiUiUiUi
+void setBITBLTBUF(unsigned int *p, unsigned int dbp, unsigned int dbw, unsigned int dpsm) {
+    setGIFad(p, 0x50, ((unsigned long)dpsm << 56) | ((unsigned long)dbw << 48) | ((unsigned long)dbp << 32));
+}
+
+// FUNCTION: 0x001FEF40 setGIFad__FPUiUiUl
+void setGIFad(unsigned int *p, unsigned int reg, unsigned long data) {
+    p[0] = (unsigned int)(data & 0xFFFFFFFFUL);
+    p[1] = (unsigned int)(data >> 32);
+    p[2] = reg;
+    p[3] = 0;
+}
+
+// FUNCTION: 0x001FEF70 setGIFtag__FPUiUlUiUiUiUiUiUi
+void setGIFtag(unsigned int *p, unsigned long regs, unsigned int nreg, unsigned int flg, unsigned int prim, unsigned int pre, unsigned int eop, unsigned int nloop) {
+    p[0] = (eop << 15) | nloop;
+    p[1] = (pre << 14) | (prim << 15) | (flg << 26) | (nreg << 28);
+    p[2] = (unsigned int)(regs & 0xFFFFFFFFUL);
+    p[3] = (unsigned int)(regs >> 32);
+}
+
+// FUNCTION: 0x001FEFC0 setDMAscTag__FPUiUiPvUiUiUiUi
+void setDMAscTag(unsigned int *p, unsigned int spr, void *addr, unsigned int irq, unsigned int id, unsigned int pce, unsigned int qwc) {
+    *(unsigned long *)p = ((unsigned long)spr << 63) | ((unsigned long)((unsigned int)addr & ~0xF) << 32) | ((unsigned long)irq << 31) | ((unsigned long)id << 28) | ((unsigned long)pce << 26) | (unsigned long)qwc;
+}
+
+// DRAFT: 0x001FF030 setLoadImageTagsYX__FPUiPviiiii
+// note: 64 words; orig keeps dbw in t5 and 0x40 in t3 across the set* calls (callee-clobber aware), masks p with and/lui+ori, and spills a3/t0 at 0xA4/0xA8
+void setLoadImageTagsYX(unsigned int *pBuf, void *pSrc, int stride, int x, int y, int h, int w) {
+    int rows = h >> 4;
+    int cols = w >> 4;
+    unsigned int dbw = ((MAX_WIDTH + 63) / 64 * 64 + 63) / 64;
+    unsigned int *p = (unsigned int *)(((unsigned int)pBuf & 0xFFFFFFF) | 0x20000000);
+    int i, j;
+    setDMAscTag(p, 0, 0, 0, 1, 0, 3);
+    setGIFtag(p + 4, 0xE, 1, 0, 0, 0, 0, 2);
+    setBITBLTBUF(p + 8, 0, dbw, 0);
+    setTRXREG(p + 12, 16, 16);
+    p += 16;
+    for (i = 0; i < rows; i++) {
+        for (j = 0; j < cols; j++) {
+            unsigned int last;
+            if (j == cols - 1 && i == rows - 1) {
+                last = 1;
+            } else {
+                last = 0;
+            }
+            setDMAscTag(p, 0, 0, 0, 1, 0, 4);
+            setGIFtag(p + 4, 0xE, 1, 0, 0, 0, 0, 2);
+            setTRXPOS(p + 8, 0, x + i * 16, y + j * 16);
+            setTRXDIR(p + 12, 0);
+            setGIFtag(p + 16, 0, 0, 2, 0, 0, last, 0x40);
+            setDMAscTag(p + 20, 0, pSrc, 0, 3, 0, 0x40);
+            pSrc = (char *)pSrc + stride;
+            p += 24;
+        }
+    }
+    setDMAscTag(p, 0, 0, 0, 7, 0, 0);
+}
+
+// FUNCTION: 0x001FF2A0 setLoadImageTags__FPUiPviiii
+void setLoadImageTags(unsigned int *pBuf, void *pSrc, int a, int b, int c, int d) {
+    setLoadImageTagsYX(pBuf, pSrc, 0x400, a, b, c, d);
+}
+
 // DRAFT: 0x001FF2C0 UpdateFadeMusicVolume__5MovieFv
 // note: branch structure matches; float loads land in f0/f2 (original f1/f0, zero in f2), and the 0x4F000000 constant is not hoisted into the bnez delay slot. Tried split temp += delta, swapped sum operands, cached locals: all 65+ words.
 void Movie::UpdateFadeMusicVolume() {
