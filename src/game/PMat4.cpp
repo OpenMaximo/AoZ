@@ -30,22 +30,13 @@ public:
 PMat4 gUnitMatrix;
 
 // DRAFT: 0x001305F0 Round180__Ff
-// 22 words differ: original uses likely-branch loops with -180 negated in a delay slot; loop shape not reproduced.
+// 21 words differ: original likely-branch loops (neg.s in delay slot, no nops); tried while/for/do-break, fHalf=-fHalf, separate n=-fHalf; ours emits nop-filled bc1t.
 float Round180(float arg0) {
     float fHalf = 180.0f;
     float fFull = 360.0f;
-    for (;;) {
-        if (arg0 < fHalf) {
-            break;
-        }
-        arg0 -= fFull;
-    }
-    for (;;) {
-        if (arg0 >= -fHalf) {
-            break;
-        }
-        arg0 += fFull;
-    }
+    do { if (arg0 < fHalf) break; arg0 -= fFull; } while (1);
+    float n = -fHalf;
+    do { if (n <= arg0) break; arg0 += fFull; } while (1);
     return arg0;
 }
 
@@ -345,7 +336,7 @@ float PVec3::GetLength() {
 }
 
 // DRAFT: 0x001314B0 __mi__5PVec3FR5PVec3
-// 13 words differ: original sets v0=0 before the copy-out (return value) which this form omits.
+// 13 words differ: original sets v0=0 before the copy-out; tried PVec3 local NRV, loop copy, PVec3* deref, dummy int=0 (no change).
 PVec3 PVec3::operator-(PVec3 &rOther) {
     float tmp[4];
     sceVu0SubVector(tmp, m_v, rOther.m_v);
@@ -361,7 +352,7 @@ PVec3 PVec3::operator+(PVec3 &rOther) {
 }
 
 // DRAFT: 0x00131600 QwordMemset__FP1Ui1
-// 7 words differ: original remainder loop has an extra nop before bnez and 3 trailing nops; loop shape not reproduced.
+// 7 words differ: extra nop before bnez and 3 trailing nops in original; tried while/for/do-break, i++ in body, if(nCount) wrapper, int count (no change).
 void QwordMemset(u_long128 *pDst, unsigned int nCount, u_long128 val) {
     for (unsigned int i = 0; i < nCount; i++) {
         pDst[i] = val;
