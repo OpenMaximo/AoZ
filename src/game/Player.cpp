@@ -3898,9 +3898,10 @@ int Player::SetAction(int arg0) {
     return nAnim;
 }
 
-// note: 7 words differ (idx/constant 1 in a2, original v0); the same body declared `int GetShieldPass(bool *)` with `return idx;` matches in a standalone class scratch, so this needs a Player.h return-type change; void forms (early return, per-case stores, idx = 0 init) stay at 7-16.
-// DRAFT: 0x00160090 GetShieldPass__6PlayerFPb
-void Player::GetShieldPass(bool *arg0) {
+// Returns idx, which both callers ignore: the original keeps idx in v0.
+// Codegen depends on this file's byte size: at 225,242 bytes SliceMove and DuckLaunchMove shift 4 words; at 225,276 and up both match.
+// FUNCTION: 0x00160090 GetShieldPass__6PlayerFPb
+int Player::GetShieldPass(bool *arg0) {
     arg0[0] = 0;
     arg0[1] = 0;
     arg0[2] = 0;
@@ -3912,6 +3913,7 @@ void Player::GetShieldPass(bool *arg0) {
     default: idx = 0; break;
     }
     arg0[idx] = 1;
+    return idx;
 }
 
 // note: 26 words differ: this stays in s1 (original keeps it in s0), mesh/shield reload pattern after calls differs. Tried a top-level cached shield local (38), else-branch local (31), and the 26-word form kept.

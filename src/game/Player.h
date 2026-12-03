@@ -104,7 +104,7 @@ public:
     void SetMaximo(char arg0, bool arg1);
     int LedgeCheck(SurfaceInfo *arg0);
     void EnablePlayerShadow(bool arg0);
-    void GetShieldPass(bool *arg0);
+    int GetShieldPass(bool *arg0);
     void ShieldThrowMove();
     void LandingMove();
     void JogLandMove();
