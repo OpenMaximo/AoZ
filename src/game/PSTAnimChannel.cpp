@@ -8,7 +8,7 @@
 extern "C" void *memcpy(void *, const void *, unsigned int); // libc
 
 // DRAFT: 0x0019A2D0 GetNumFrames__14PSTAnimChannelFv
-// note: 3 words: mpKeyFrameTable[muNumKeyFrames - 1] with an unsigned index local; the original folds the -1 into the table base (addiu -8 on the table) where ours subtracts 1 from the count. Tried direct, pointer, base-minus-one, p--, (q-1)->, char* arithmetic and int-arithmetic indexing (5-8; every -1-on-base form folds -8 into the lwc1 offset), raw member reads (4-5), local declaration order (3), table-first local (3-8), inline accessors taking this/table with the -1 inside or outside (3-8), Prev() helper (8), raw unsigned arithmetic (5), int/short index locals (3/10), (int) cast, `+ -1`, `(t + n)[-1]`, `- 1U` (8/8/8/3), t--/t[n], (t+n)[-1] locals, end-pointer[-1], float*-2 base, long index, `l = t - 1; l += n`, `t -= 1; t += n`, `n = n - 1; *(t + n)` (all 3-10; best stay 3).
+// note: 3 words (re-tried pragmas opt_propagation/opt_common_subs off, ptr/char*/unsigned base arithmetic, end-pointer, int-n locals: all 3-8): mpKeyFrameTable[muNumKeyFrames - 1] with an unsigned index local; the original folds the -1 into the table base (addiu -8 on the table) where ours subtracts 1 from the count. Tried direct, pointer, base-minus-one, p--, (q-1)->, char* arithmetic and int-arithmetic indexing (5-8; every -1-on-base form folds -8 into the lwc1 offset), raw member reads (4-5), local declaration order (3), table-first local (3-8), inline accessors taking this/table with the -1 inside or outside (3-8), Prev() helper (8), raw unsigned arithmetic (5), int/short index locals (3/10), (int) cast, `+ -1`, `(t + n)[-1]`, `- 1U` (8/8/8/3), t--/t[n], (t+n)[-1] locals, end-pointer[-1], float*-2 base, long index, `l = t - 1; l += n`, `t -= 1; t += n`, `n = n - 1; *(t + n)` (all 3-10; best stay 3).
 float PSTAnimChannel::GetNumFrames() {
     if (mpKeyFrameTable == 0) {
         CdsAssert("PSTAnimChannel.cpp", 0x8E, "mpKeyFrameTable");
@@ -20,8 +20,8 @@ float PSTAnimChannel::GetNumFrames() {
     return mpKeyFrameTable[nIdx].mfTime;
 }
 
-// DRAFT: 0x0019A350 EvaluateAnim__14PSTAnimChannelFfRf
-// note: DIFF 53 words; the original's 2-keyframe branch (count == 2 jumps into the lerp) and its loop register layout are missing, and the first branch differs at 0x60.
+// FUNCTION: 0x0019A350 EvaluateAnim__14PSTAnimChannelFfRf
+#pragma opt_propagation off
 void PSTAnimChannel::EvaluateAnim(float fTime, float &fOut) {
     if (mpKeyFrameTable == 0) {
         CdsAssert("PSTAnimChannel.cpp", 0x53, "mpKeyFrameTable");
@@ -29,24 +29,40 @@ void PSTAnimChannel::EvaluateAnim(float fTime, float &fOut) {
     if (muNumKeyFrames == 0) {
         CdsAssert("PSTAnimChannel.cpp", 0x54, "muNumKeyFrames");
     }
-    PSTAnimKeyFrame *pNext = mpKeyFrameTable;
-    int nIdx = 0;
+    PSTAnimKeyFrame *pNext;
+    PSTAnimKeyFrame *pPrev;
+    int nIdx;
+    if (muNumKeyFrames == 2) {
+        pPrev = mpKeyFrameTable;
+        pNext = pPrev + 1;
+        goto lerp;
+    }
+    pNext = 0;
+    nIdx = 0;
+    int nOff = 0;
     while (nIdx < muNumKeyFrames) {
-        pNext = &mpKeyFrameTable[nIdx];
+        pNext = (PSTAnimKeyFrame *)((unsigned int)mpKeyFrameTable + nOff);
         if (pNext->mfTime > fTime) {
             break;
         }
+        nOff += 8;
         nIdx++;
     }
     if (nIdx >= muNumKeyFrames) {
         fOut = pNext->mfValue;
-    } else if (nIdx - 1 >= 0) {
-        PSTAnimKeyFrame *pPrev = &mpKeyFrameTable[nIdx - 1];
-        fOut = pPrev->mfValue + ((fTime - pPrev->mfTime) / (pNext->mfTime - pPrev->mfTime)) * (pNext->mfValue - pPrev->mfValue);
+        return;
+    }
+    if (nIdx - 1 >= 0) {
+        pPrev = &mpKeyFrameTable[nIdx - 1];
     } else {
         fOut = pNext->mfValue;
+        return;
     }
+lerp:
+    float fRatio = (fTime - pPrev->mfTime) / (pNext->mfTime - pPrev->mfTime);
+    fOut = pPrev->mfValue + fRatio * (pNext->mfValue - pPrev->mfValue);
 }
+#pragma opt_propagation reset
 
 // FUNCTION: 0x0019A490 Load__14PSTAnimChannelFP8PPakFile
 int PSTAnimChannel::Load(PPakFile *poFile) {
