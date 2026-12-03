@@ -67,6 +67,11 @@ def check(obj: bytes, start: int, end: int, image: bytes, orel, syms) -> str | N
         have = struct.unpack_from("<I", raw, off)[0]
         want = struct.unpack_from("<I", image, a - disasm.MAIN_VA)[0]
         m, o = mine.get(off), orel.get(a)
+        if m and not o and m[0] in (5, 6) and m[1].name == "_gp":
+            # the linker resolves `_gp` without a .relmain entry (sdkmatch.resolve_gp)
+            if sdkmatch.resolve_gp(have, m[0]) != want:
+                return f"+{off:#x}: _gp bytes"
+            continue
         if bool(m) != bool(o):
             return f"+{off:#x}: reloc {'only in member' if m else 'only in executable'}"
         if m:

@@ -38,6 +38,22 @@ MASK = {2: 0x00000000, 4: 0xFC000000, 5: 0xFFFF0000, 6: 0xFFFF0000, 7: 0xFFFF000
 KEY = 4  # words hashed per candidate position
 
 
+def resolve_gp(word: int, typ: int) -> int:
+    """`word` with its R_MIPS_HI16 (5) / LO16 (6) field resolved against `_gp`.
+
+    The linker resolves `la $gp, _gp` without writing a `.relmain` entry (`_gp` is
+    linker-defined), so these fields are compared as resolved values, not masked.
+    The in-place field is the addend; a pair whose LO16 addend is nonzero fails the
+    comparison rather than matching falsely.
+    """
+    field = word & 0xFFFF
+    if typ == 5:
+        val = (((field << 16) + disasm.GP + 0x8000) >> 16) & 0xFFFF
+    else:
+        val = (field + disasm.GP) & 0xFFFF
+    return (word & 0xFFFF0000) | val
+
+
 def members(path: Path):
     """Yield (name, bytes) for each object in a GNU/SysV ar archive."""
     data = path.read_bytes()
@@ -66,14 +82,18 @@ def text_words(obj: bytes) -> tuple[list[int], list[tuple[int, str]]] | None:
     raw = sec.data()
     words = list(struct.unpack(f"<{len(raw) // 4}I", raw[:len(raw) & ~3]))
     tidx = next(i for i, s in enumerate(elf.iter_sections()) if s.name == ".text")
+    syms = elf.get_section_by_name(".symtab")
     for rs in elf.iter_sections():
         # pyelftools builds a fresh section object per lookup, so compare indices
         if rs.header.sh_type in ("SHT_REL", "SHT_RELA") and rs.header.sh_info == tidx:
             for r in rs.iter_relocations():
-                i = r["r_offset"] // 4
-                if i < len(words):
-                    words[i] &= MASK.get(r["r_info_type"], 0)
-    syms = elf.get_section_by_name(".symtab")
+                i, typ = r["r_offset"] // 4, r["r_info_type"]
+                if i >= len(words):
+                    continue
+                if typ in (5, 6) and syms and syms.get_symbol(r["r_info_sym"]).name == "_gp":
+                    words[i] = resolve_gp(words[i], typ)
+                else:
+                    words[i] &= MASK.get(typ, 0)
     funcs = [(y["st_value"], y.name) for y in (syms.iter_symbols() if syms else ())
              if y["st_info"]["type"] == "STT_FUNC" and y["st_shndx"] == tidx]
     return words, funcs

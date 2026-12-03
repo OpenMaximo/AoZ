@@ -49,7 +49,7 @@ start	end	category	file	nfuncs	evidence
 0010E1A0	0010E570	sdk	sdk/libkernl/glue.o	16	gcc-marker@0010E1A0 bytes
 0010E570	0010E7EC	sdk	sdk/libkernl/cache.o	6	gcc-marker@0010E570 bytes
 0010E7F0	0010EA20	sdk	sdk/libkernl/intr.o	9	gcc-marker@0010E7F0 bytes
-0010EA20	0010ED80	sdk	sdk/libkernl/thread.o	5	gcc-marker@0010EA20 symbols
+0010EA20	0010ED80	sdk	sdk/libkernl/thread.o	5	gcc-marker@0010EA20 bytes
 0010ED80	0010EF5C	sdk	sdk/libkernl/deci2.o	10	gcc-marker@0010ED80 bytes
 0010EF60	0010F47C	sdk	sdk/libkernl/tty.o	7	gcc-marker@0010EF60 bytes
 0010F480	0010FE20	sdk	sdk/libkernl/kprintf.o	8	gcc-marker@0010F480 bytes
@@ -67,7 +67,7 @@ start	end	category	file	nfuncs	evidence
 00116DA8	00117044	sdk	sdk/libkernl/exit.o	9	gcc-marker@00116DA8 bytes
 00117048	00117184	sdk	sdk/libkernl/alarm.o	5	gcc-marker@00117048 bytes
 00117188	001174C4	sdk	sdk/libsdr/sdr_main.o	4	gcc-marker@00117188 bytes
-001174C8	0011884C	sdk	sdk/libcdvd/cdvd000.o	22	gcc-marker@001174C8 symbols
+001174C8	0011884C	sdk	sdk/libcdvd/cdvd000.o	22	gcc-marker@001174C8 bytes
 00118850	00118A30	sdk	sdk/libcdvd/cdvd005.o	1	gcc-marker@00118850 bytes
 00118A30	00118AC8	sdk	sdk/libcdvd/cdvd014.o	1	gcc-marker@00118A30 bytes
 00118AC8	00118B60	sdk	sdk/libcdvd/cdvd015.o	1	gcc-marker@00118AC8 bytes
