@@ -1,3 +1,4 @@
+// COMPILER: mwcps2-3.0.1-020123
 #include "types.h"
 #include "Debug.h"
 #include "PAnimFrame.h"
@@ -139,8 +140,7 @@ float PAnimFrame::Animate(float fTime, float fUnused, float (*pMatrix)[4], float
     return fResult;
 }
 
-// DRAFT: 0x0018D140 AnimateFrame__10PAnimFrameFf
-// note: DIFF 72 words. First-diff at 0x24 (beqz offset); bc1t offsets at 0x74/0x94/0x168/0x178; shared store `b`+`swc1 $f20,0x2C` at 0x18D300 not reproduced; loop-exit mov.s/lh/cvt.s.w/add.s ordering differs. Real cause: loop `c.lt.s` is followed by 4 nops in original, 3 in ours (+1 word, all later words shift); the rest is structurally identical. Tried: plain structure (40 words, overwritten), goto-store tail (72); loop spellings all 72-77: while(>=), while(!(<)), for(;;)break, hoisted float temp, `r<=f` do-while (74), else-first (77), trailing `+=0.0f`.
+// FUNCTION: 0x0018D140 AnimateFrame__10PAnimFrameFf
 float PAnimFrame::AnimateFrame(float fTime) {
     float fResult = m_unk2C;
     if (m_unk2A != 0) {
