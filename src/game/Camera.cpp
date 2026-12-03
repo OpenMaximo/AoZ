@@ -482,7 +482,7 @@ void Camera::UpdateFromApparition() {
 }
 
 // DRAFT: 0x00179930 SetupShakeScreen__6CameraFfffiiUi
-// note: 24 diff lines; original keeps idx*4 in a0 and does addiu/addu/lw(0) without folding the 0x17C displacement, and its bne skip is one insn longer. Tried: m_unk17C[idx], explicit pointer, idx*4 local, this+0x17C base, typed int* base (24), arg3 test (44).
+// note: 4 diff lines (a0/v1 swap: original offset sll in a0, base addiu in v1; ours reversed). Best: off=idx*4; int*p=&m_unk17C[0]; p=(int*)((char*)p+off); *p (4). Also p+=idx (5), m_unk17C[idx]/this+0x17C base/char* p+off/p declared at top (24-49), arg3 test (44).
 void Camera::SetupShakeScreen(float arg0, float arg1, float arg2, int arg3, int iTableIdx, unsigned int arg5) {
     int idx = iTableIdx;
     m_unk179 = 1;
@@ -492,8 +492,10 @@ void Camera::SetupShakeScreen(float arg0, float arg1, float arg2, int arg3, int 
         if (idx >= 3) {
             CdsAssert("Camera.cpp", 0x289, "iTableIdx < CAMERA_SHAKE_TABLE_MAX");
         }
-        int *base = (int *)((char *)this + 0x17C);
-        m_unk14C = base[idx];
+        int off = idx * 4;
+        int *p = &m_unk17C[0];
+        p = (int *)((char *)p + off);
+        m_unk14C = *p;
     } else {
         m_unk14C = 0;
     }
