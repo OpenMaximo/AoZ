@@ -547,19 +547,22 @@ done:
     return 0;
 }
 
-// DRAFT: 0x0014A8F0 OnInnocentAttack__15EntityBaseClassFP15EntityBaseClassi
-// note: 21 differing lines; original keeps a2=3 default in a delay slot and compares m_unk10 against a separate v0 literal, ours reuses a2 and uses branch-form select where original uses movz. Tried: nested if/else with ternary, pre-assigned default, nested plain assignment, if/else-if chain, switch on m_unk10 (23 lines), inverted ternary (21), flipped `!= 3` test (21). The `== 3` test reuses a2 (the hitType 3) where the original loads a separate v0 literal, and no variant produced the movz select.
+// FUNCTION: 0x0014A8F0 OnInnocentAttack__15EntityBaseClassFP15EntityBaseClassi
 void EntityBaseClass::OnInnocentAttack(EntityBaseClass *arg0, int arg1) {
     int hitType;
 
     this->FreezeCheck(arg0, arg1);
-    hitType = 3;
     if (arg0->m_unk10 != 6) {
-        if (arg0->m_unk10 == 3) {
-            hitType = (arg0->m_unk166 == 0) ? 4 : 2;
-        } else {
+        switch (arg0->m_unk10) {
+        case 3:
+            hitType = (arg0->m_unk166 != 0) ? 2 : 4;
+            break;
+        default:
             hitType = 5;
+            break;
         }
+    } else {
+        hitType = 3;
     }
     this->CreateHitMarkFx(0, (eHitObjectType)hitType, (eHitWeaponType)0, false);
 }
@@ -1576,8 +1579,7 @@ int EntityBaseClass::MeshNodeCollision(PMNode *arg0, float (*arg1)[2][4], float 
     return ret;
 }
 
-// DRAFT: 0x0014CD10 SkeletonCollision__15EntityBaseClassFP6PMNodeP15EntityBaseClass
-// note: DIFF 19 words (0x94 vs 0x98); single merged MeshNodeCollision call via pa/pb pointers with goto skip matches the layout; remaining: original does `bnez` skip with v0=0 merged into the `or` (ours beqz to the join), and has no andi on flags|0x20. Tried: int flags, (uchar) casts, f2 temp, flags |= 0x20, ok-flag form (27), hit temp (40).
+// FUNCTION: 0x0014CD10 SkeletonCollision__15EntityBaseClassFP6PMNodeP15EntityBaseClass
 int EntityBaseClass::SkeletonCollision(PMNode *arg0, EntityBaseClass *arg1) {
     float local40[2][4];
     float local60[4][4];
@@ -1592,13 +1594,13 @@ int EntityBaseClass::SkeletonCollision(PMNode *arg0, EntityBaseClass *arg1) {
 
             if (arg0->m_3E & 4) {
                 if (!NormalizedBox(arg0->m_unk28, local40, &arg0->m_unk40, local60)) {
-                    goto skip;
+                    return 0;
                 }
                 pa = &local40;
                 pb = &local60;
             }
-            ret |= arg1->MeshNodeCollision((PMNode *)arg1->m_unk3C, pa, *pb, flags | 0x20);
-        skip:;
+            flags |= 0x20;
+            ret |= arg1->MeshNodeCollision((PMNode *)arg1->m_unk3C, pa, *pb, flags);
         }
     }
     return ret;
@@ -1792,7 +1794,7 @@ void EntityBaseClass::RadiusAdjust(float arg0, float (*arg1)[4]) {
 }
 
 // DRAFT: 0x0014D680 RemoveCollision__15EntityBaseClassFP15EntityBaseClass
-// note: 15 differing lines (0x48 vs 0x50 bytes); original is loop-rotated (entry `b` to the bottom test, `addu v1,a0,a3` in the bnez delay slot), stores through `sll a1; addiu v1,a0,0x110; addu` and compares `bne v1,a1` with the loaded value first. Tried: return vs break, index init order, char-pointer and local-pointer store, compare operand swap (MWCC keeps bne a1,v1), element local, while-loop form, pSlot[i] base-pointer store.
+// note: 1 word; store as *(int *)((i << 2) + (unsigned int)this->m_unk110) gives sll a1; addiu v1 but addu v1,a1,v1 (orig addu v1,v1,a1). Base-first operand order or i*4 folds/reorders (3 words); casts on either operand, inline setters, base/index temps, sub-struct Clear and p[i] (fold) tried.
 void EntityBaseClass::RemoveCollision(EntityBaseClass *arg0) {
     int target;
     unsigned int i;
@@ -1801,12 +1803,22 @@ void EntityBaseClass::RemoveCollision(EntityBaseClass *arg0) {
     target = arg0->m_unk04;
     i = 0;
     off = 0;
-    for (; i < 10; off += 4, i++) {
-        if (*(int *)((char *)this + off + 0x110) == target) {
-            this->m_unk110[i] = 0;
-            break;
+    goto test;
+loop:
+    {
+        int elem = *(int *)((char *)this + off + 0x110);
+        if (elem == target) {
+            *(int *)((i << 2) + (unsigned int)this->m_unk110) = 0; goto done;
         }
     }
+    off += 4;
+    i++;
+test:
+    if (i < 10) {
+        goto loop;
+    }
+done:
+    ;
 }
 
 // DRAFT: 0x0014D6D0 AddCollision__15EntityBaseClassFP15EntityBaseClass
@@ -1864,7 +1876,7 @@ test:
 }
 
 // DRAFT: 0x0014D7E0 ResetCollisions__15EntityBaseClassFv
-// note: DIFF 11 words, size 0x70 vs 0x6c; original keeps a carried byte offset in the remainder loop and has an extra nop before its loop test. Tried: simple loop, unroll-by-8 with i<10 loop, separate offset, unsigned counter, while and for remainder forms, goto orderings C/D/E, pointer temp, for-increment, int offset, COMPILER mwcps2-3.0-011126 (size 0x70, delay slot differs). Goto-entered remainder loop: store-first orders give 10 (the addu moves into the bnez delay slot); off+=4 before the store gives 3 but stores the wrong slot.
+// note: 10 words; hand-unrolled 8x block matches; goto-entered remainder (i++ before the store) lacks orig's nop before sltiu and puts addu in the bnez slot (orig: addu at loop top, nop slot). Plain for/while/do loops over m_unk110[i] (any counter type, inline setters) give 11+ (compiler unroll emits a sltiu/beqz guard instead of the b entry). Earlier: separate offset, goto orders C/D/E, COMPILER 3.0-011126.
 void EntityBaseClass::ResetCollisions() {
     unsigned int i;
     unsigned int off;
@@ -1885,9 +1897,17 @@ void EntityBaseClass::ResetCollisions() {
         i += 8;
     } while (i < 2);
     off = i * 4;
-    for (; i < 10; i++) {
-        *(int *)((char *)this + off + 0x110) = 0;
+    goto test;
+loop:
+    {
+        char *b = (char *)this + off;
+        i++;
+        *(int *)(b + 0x110) = 0;
         off += 4;
+    }
+test:
+    if (i < 10) {
+        goto loop;
     }
 }
 
