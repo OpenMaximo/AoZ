@@ -48,12 +48,15 @@ def archives(sdk: Path) -> dict[str, list[Path]]:
 def check(obj: bytes, start: int, end: int, image: bytes, orel, syms) -> str | None:
     """None when one `.text` section of the member is linked unchanged at [start, end),
     else the first section's reason. CodeWarrior members hold one section per function
-    (sdkmatch.text_units), so the row names a section, found by size and check."""
+    (sdkmatch.text_units), so the row names a section: the one of that size whose function
+    at offset 0 has the executable's name at `start` (the three 12-byte std `what()` bodies
+    differ only in the literal they return)."""
     elf = ELFFile(io.BytesIO(obj))
     secs = list(elf.iter_sections())
     msyms = list(elf.get_section_by_name(".symtab").iter_symbols())
     texts = [i for i, s in enumerate(secs) if s.name == ".text"]
-    fits = [i for i in texts if secs[i].data_size == end - start]
+    heads = {y["st_shndx"]: y.name for y in msyms if y["st_info"]["type"] == "STT_FUNC" and y["st_value"] == 0}
+    fits = [i for i in texts if secs[i].data_size == end - start and heads.get(i, FUNCS.get(start)) == FUNCS.get(start)]
     if not fits:
         return f"size {secs[texts[0]].data_size:#x} vs {end - start:#x}"
     errs = [check_section(secs, i, msyms, start, image, orel, syms) for i in fits]
@@ -99,6 +102,7 @@ def check_section(secs, tidx: int, msyms, start: int, image: bytes, orel, syms) 
 
 
 _GLOBALS: dict[str, int] = {}
+FUNCS = {a: n for a, _, n in disasm.functions()}
 
 
 def disasm_addr(name: str) -> int | None:
