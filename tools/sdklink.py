@@ -108,7 +108,9 @@ def main() -> int:
     cache: dict[Path, dict[str, bytes]] = {}
     rows, ok = [], 0
     for line in (ROOT / "config/sdk.tsv").read_text().splitlines()[1:]:
-        a, b, lib, member = line.split("\t")
+        a, b, lib, member, basis = line.split("\t")
+        if basis != "bytes":
+            continue  # located by symbol names only: another SDK build, nothing to link
         start, end = int(a, 16), int(b, 16)
         if lib not in libs:
             rows.append((start, end, lib, member, "bad", "archive not supplied"))

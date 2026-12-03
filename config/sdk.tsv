@@ -1,95 +1,229 @@
-start	end	archive	member
-00100278	00100414	libgraph.a	graph001.o
-00100418	00100480	libgraph.a	graph002.o
-00100480	001008A4	libgraph.a	graph003.o
-001008A8	00100964	libgraph.a	graph004.o
-00100968	00100A30	libgraph.a	graph005.o
-00100A30	00100C14	libgraph.a	graph006.o
-00100C18	00100D1C	libgraph.a	graph007.o
-00100D20	00100E08	libgraph.a	graph008.o
-00100E08	001010A0	libgraph.a	graph009.o
-001010A0	00101134	libgraph.a	graph011.o
-00101138	0010144C	libgraph.a	graph012.o
-00101450	001014AC	libgraph.a	graph014.o
-001014B0	001014EC	libgraph.a	graph020.o
-001014F0	00101578	libgraph.a	graph021.o
-00101578	00101594	libgraph.a	graph029.o
-00101598	00101DDC	libdma.a	libdma.o
-00101DE0	001021EC	libdev.a	devvu0.o
-001021F0	00102748	libdev.a	devvu1.o
-00102748	00102A74	libdev.a	devvif0.o
-00102A78	00102E60	libdev.a	devvif1.o
-00102E60	00104734	libdev.a	devfont.o
-00104738	00104748	libpkt.a	gifpk000.o
-00104748	00104758	libpkt.a	gifpk001.o
-00104758	001047B0	libpkt.a	gifpk002.o
-001047B0	001047C4	libpkt.a	gifpk003.o
-001047C8	0010483C	libpkt.a	gifpk005.o
-00104840	001048B4	libpkt.a	gifpk011.o
-001048B8	0010495C	libpkt.a	gifpk014.o
-00104960	00104988	libpkt.a	gifpk015.o
-00104988	00104998	libpkt.a	vifpk025.o
-00104998	001049A8	libpkt.a	vifpk026.o
-001049A8	00104A00	libpkt.a	vifpk027.o
-00104A00	00104A14	libpkt.a	vifpk045.o
-00104A18	00104A40	libpkt.a	vifpk053.o
-00104A40	00105784	libvu0.a	libvu0.o
-00105790	0010A44C	libmpeg.a	mpc.o
-0010A450	0010ABD0	libmpeg.a	csc.o
-0010ABD0	0010ADDC	libmpeg.a	bit.o
-0010ADE0	0010BBE8	libmpeg.a	pack.o
-0010BBE8	0010C740	libmpeg.a	mpeg.o
-0010C740	0010D244	libmpeg.a	init.o
-0010D248	0010D264	libmpeg.a	defhandler.o
-0010D268	0010D5D8	libipu.a	libipu.o
-0010D5D8	0010D878	libipu.a	ipuinit.o
-0010D878	0010D8FC	libpc.a	libpc.o
-0010D900	0010E1A0	libkernl.a	klib.o
-0010E1A0	0010E570	libkernl.a	glue.o
-0010E570	0010E7EC	libkernl.a	cache.o
-0010E7F0	0010EA20	libkernl.a	intr.o
-0010ED80	0010EF5C	libkernl.a	deci2.o
-0010EF60	0010F47C	libkernl.a	tty.o
-0010F480	0010FE20	libkernl.a	kprintf.o
-0010FE20	00110568	libkernl.a	sifcmd.o
-00110568	001114C8	libkernl.a	sifrpc.o
-001114C8	00114B70	libkernl.a	filestub.o
-00114B70	001150BC	libkernl.a	iopheap.o
-001150C0	00115E1C	libkernl.a	eeloadfile.o
-00115E20	001160D0	libkernl.a	iopreset.o
-001160D0	001165DC	libkernl.a	tlbfunc.o
-00116600	0011695C	libkernl.a	tlbtrap.o
-00116960	001169C0	libkernl.a	diei.o
-001169C0	00116C24	libkernl.a	initsys.o
-00116C28	00116DA4	libkernl.a	libosd.o
-00116DA8	00117044	libkernl.a	exit.o
-00117048	00117184	libkernl.a	alarm.o
-00117188	001174C4	libsdr.a	sdr_main.o
-00118850	00118A30	libcdvd.a	cdvd005.o
-00118A30	00118AC8	libcdvd.a	cdvd014.o
-00118AC8	00118B60	libcdvd.a	cdvd015.o
-00118B60	00118C18	libcdvd.a	cdvd017.o
-00118C18	00118D10	libcdvd.a	cdvd039.o
-00118D10	001191F0	libcdvd.a	cdvd047.o
-001191F0	0011AA58	libmc.a	libmc.o
-0011D310	0011D328	libm.a	w_fmod.o
-0011D328	0011D340	libm.a	wf_acos.o
-0011D340	0011D358	libm.a	wf_asin.o
-0011D358	0011D370	libm.a	wf_atan2.o
-0011D370	0011D388	libm.a	wf_fmod.o
-00122508	00122520	libc.a	abort.o
-00122520	00122534	libc.a	abs.o
-00122538	00122560	libc.a	atoi.o
-001255B8	00125698	libc.a	memchr.o
-00125698	0012572C	libc.a	memcmp.o
-00125730	001257E0	libc.a	memcpy.o
-001257E0	001258E4	libc.a	memmove.o
-001258E8	001259A8	libc.a	memset.o
-00127358	00127484	libc.a	strcat.o
-00127488	001275CC	libc.a	strcmp.o
-001275D0	001276E4	libc.a	strcpy.o
-001276E8	00127820	libc.a	strlen.o
-001278F8	00127AB8	libc.a	strncpy.o
-0012D748	0012DF9C	libpad2.a	libpad2.o
-0012DFA0	0012E10C	libvib.a	libvib.o
-0012E110	0012EB70	libdbc.a	libdbc.o
+start	end	archive	member	basis
+00100278	00100414	libgraph.a	graph001.o	bytes
+00100418	00100480	libgraph.a	graph002.o	bytes
+00100480	001008A4	libgraph.a	graph003.o	bytes
+001008A8	00100964	libgraph.a	graph004.o	bytes
+00100968	00100A30	libgraph.a	graph005.o	bytes
+00100A30	00100C14	libgraph.a	graph006.o	bytes
+00100C18	00100D1C	libgraph.a	graph007.o	bytes
+00100D20	00100E08	libgraph.a	graph008.o	bytes
+00100E08	001010A0	libgraph.a	graph009.o	bytes
+001010A0	00101134	libgraph.a	graph011.o	bytes
+00101138	0010144C	libgraph.a	graph012.o	bytes
+00101450	001014AC	libgraph.a	graph014.o	bytes
+001014B0	001014EC	libgraph.a	graph020.o	bytes
+001014F0	00101578	libgraph.a	graph021.o	bytes
+00101578	00101594	libgraph.a	graph029.o	bytes
+00101598	00101DDC	libdma.a	libdma.o	bytes
+00101DE0	001021EC	libdev.a	devvu0.o	bytes
+001021F0	00102748	libdev.a	devvu1.o	bytes
+00102748	00102A74	libdev.a	devvif0.o	bytes
+00102A78	00102E60	libdev.a	devvif1.o	bytes
+00102E60	00104734	libdev.a	devfont.o	bytes
+00104738	00104748	libpkt.a	gifpk000.o	bytes
+00104748	00104758	libpkt.a	gifpk001.o	bytes
+00104758	001047B0	libpkt.a	gifpk002.o	bytes
+001047B0	001047C4	libpkt.a	gifpk003.o	bytes
+001047C8	0010483C	libpkt.a	gifpk005.o	bytes
+00104840	001048B4	libpkt.a	gifpk011.o	bytes
+001048B8	0010495C	libpkt.a	gifpk014.o	bytes
+00104960	00104988	libpkt.a	gifpk015.o	bytes
+00104988	00104998	libpkt.a	vifpk025.o	bytes
+00104998	001049A8	libpkt.a	vifpk026.o	bytes
+001049A8	00104A00	libpkt.a	vifpk027.o	bytes
+00104A00	00104A14	libpkt.a	vifpk045.o	bytes
+00104A18	00104A40	libpkt.a	vifpk053.o	bytes
+00104A40	00105784	libvu0.a	libvu0.o	bytes
+00105790	0010A44C	libmpeg.a	mpc.o	bytes
+0010A450	0010ABD0	libmpeg.a	csc.o	bytes
+0010ABD0	0010ADDC	libmpeg.a	bit.o	bytes
+0010ADE0	0010BBE8	libmpeg.a	pack.o	bytes
+0010BBE8	0010C740	libmpeg.a	mpeg.o	bytes
+0010C740	0010D244	libmpeg.a	init.o	bytes
+0010D248	0010D264	libmpeg.a	defhandler.o	bytes
+0010D268	0010D5D8	libipu.a	libipu.o	bytes
+0010D5D8	0010D878	libipu.a	ipuinit.o	bytes
+0010D878	0010D8FC	libpc.a	libpc.o	bytes
+0010D900	0010E1A0	libkernl.a	klib.o	bytes
+0010E1A0	0010E570	libkernl.a	glue.o	bytes
+0010E570	0010E7EC	libkernl.a	cache.o	bytes
+0010E7F0	0010EA20	libkernl.a	intr.o	bytes
+0010ED80	0010EF5C	libkernl.a	deci2.o	bytes
+0010EF60	0010F47C	libkernl.a	tty.o	bytes
+0010F480	0010FE20	libkernl.a	kprintf.o	bytes
+0010FE20	00110568	libkernl.a	sifcmd.o	bytes
+00110568	001114C8	libkernl.a	sifrpc.o	bytes
+001114C8	00114B70	libkernl.a	filestub.o	bytes
+00114B70	001150BC	libkernl.a	iopheap.o	bytes
+001150C0	00115E1C	libkernl.a	eeloadfile.o	bytes
+00115E20	001160D0	libkernl.a	iopreset.o	bytes
+001160D0	001165DC	libkernl.a	tlbfunc.o	bytes
+00116600	0011695C	libkernl.a	tlbtrap.o	bytes
+00116960	001169C0	libkernl.a	diei.o	bytes
+001169C0	00116C24	libkernl.a	initsys.o	bytes
+00116C28	00116DA4	libkernl.a	libosd.o	bytes
+00116DA8	00117044	libkernl.a	exit.o	bytes
+00117048	00117184	libkernl.a	alarm.o	bytes
+00117188	001174C4	libsdr.a	sdr_main.o	bytes
+00118850	00118A30	libcdvd.a	cdvd005.o	bytes
+00118A30	00118AC8	libcdvd.a	cdvd014.o	bytes
+00118AC8	00118B60	libcdvd.a	cdvd015.o	bytes
+00118B60	00118C18	libcdvd.a	cdvd017.o	bytes
+00118C18	00118D10	libcdvd.a	cdvd039.o	bytes
+00118D10	001191F0	libcdvd.a	cdvd047.o	bytes
+001191F0	0011AA58	libmc.a	libmc.o	bytes
+0011D310	0011D328	libm.a	w_fmod.o	bytes
+0011D328	0011D340	libm.a	wf_acos.o	bytes
+0011D340	0011D358	libm.a	wf_asin.o	bytes
+0011D358	0011D370	libm.a	wf_atan2.o	bytes
+0011D370	0011D388	libm.a	wf_fmod.o	bytes
+00122508	00122520	libc.a	abort.o	bytes
+00122520	00122534	libc.a	abs.o	bytes
+00122538	00122560	libc.a	atoi.o	bytes
+001255B8	00125698	libc.a	memchr.o	bytes
+00125698	0012572C	libc.a	memcmp.o	bytes
+00125730	001257E0	libc.a	memcpy.o	bytes
+001257E0	001258E4	libc.a	memmove.o	bytes
+001258E8	001259A8	libc.a	memset.o	bytes
+00127358	00127484	libc.a	strcat.o	bytes
+00127488	001275CC	libc.a	strcmp.o	bytes
+001275D0	001276E4	libc.a	strcpy.o	bytes
+001276E8	00127820	libc.a	strlen.o	bytes
+001278F8	00127AB8	libc.a	strncpy.o	bytes
+0012D748	0012DF9C	libpad2.a	libpad2.o	bytes
+0012DFA0	0012E10C	libvib.a	libvib.o	bytes
+0012E110	0012EB70	libdbc.a	libdbc.o	bytes
+0010EA20	0010EBCC	libkernl.a	thread.o	symbols
+0010EBD0	0010EC64	libkernl.a	thread.o	symbols
+0010EC68	0010ECE4	libkernl.a	thread.o	symbols
+0010ECE8	0010ED80	libkernl.a	thread.o	symbols
+001174C8	001174EC	libcdvd.a	cdvd000.o	symbols
+001174F0	001175B4	libcdvd.a	cdvd000.o	symbols
+001175B8	00117714	libcdvd.a	cdvd000.o	symbols
+00117718	001177EC	libcdvd.a	cdvd000.o	symbols
+001177F0	00117924	libcdvd.a	cdvd000.o	symbols
+00117928	001179BC	libcdvd.a	cdvd000.o	symbols
+001179C0	00117A34	libcdvd.a	cdvd000.o	symbols
+00117A38	00117A74	libcdvd.a	cdvd000.o	symbols
+00117A78	00117E04	libcdvd.a	cdvd000.o	symbols
+00117E08	00117E24	libcdvd.a	cdvd000.o	symbols
+00117E28	0011813C	libcdvd.a	cdvd000.o	symbols
+00118140	0011884C	libcdvd.a	cdvd000.o	symbols
+0011AA58	0011AE74	libm.a	e_fmod.o	symbols
+0011AE78	0011B29C	libm.a	ef_acos.o	symbols
+0011B2A0	0011B640	libm.a	ef_asin.o	symbols
+0011B640	0011B820	libm.a	ef_atan2.o	symbols
+0011B820	0011B9F0	libm.a	ef_fmod.o	symbols
+0011B9F0	0011BDA0	libm.a	ef_rem_pio2.o	symbols
+0011BDA0	0011BE6C	libm.a	ef_sqrt.o	symbols
+0011BE70	0011BFC0	libm.a	kf_cos.o	symbols
+0011BFC0	0011C824	libm.a	kf_rem_pio2.o	symbols
+0011C828	0011C92C	libm.a	kf_sin.o	symbols
+0011C930	0011CBB4	libm.a	kf_tan.o	symbols
+0011CBB8	0011CC00	libc.a	s_isinf.o	symbols
+0011CC00	0011CC3C	libc.a	s_isnan.o	symbols
+0011CC40	0011CECC	libm.a	sf_atan.o	symbols
+0011CED0	0011CF0C	libc.a	sf_copysign.o	symbols
+0011CF10	0011CFE4	libm.a	sf_cos.o	symbols
+0011CFE8	0011D010	libm.a	sf_fabs.o	symbols
+0011D010	0011D0E8	libm.a	sf_floor.o	symbols
+0011D0E8	0011D1B0	libc.a	sf_scalbn.o	symbols
+0011D1B0	0011D298	libm.a	sf_sin.o	symbols
+0011D298	0011D310	libm.a	sf_tan.o	symbols
+0011D388	0011D3FC	libgcc.a	_muldi3.o	symbols
+0011D400	0011DA94	libgcc.a	_divdi3.o	symbols
+0011DA98	0011E128	libgcc.a	_moddi3.o	symbols
+0011E128	0011E6A4	libgcc.a	_udivdi3.o	symbols
+0011E6A8	0011EC10	libgcc.a	_umoddi3.o	symbols
+0011EC10	0011ECB8	libgcc.a	_floatdidf.o	symbols
+0011ECB8	0011EDD0	libgcc.a	_fixunsdfdi.o	symbols
+0011EDD0	0011EDE4	libgcc.a	_eh.o	symbols
+0011EDE8	0011EE2C	libgcc.a	_eh.o	symbols
+0011EE30	0011EE8C	libgcc.a	_eh.o	symbols
+0011EEB8	0011EEDC	libgcc.a	_eh.o	symbols
+0011EEE0	0011EF08	libgcc.a	_eh.o	symbols
+0011F128	0011F18C	libgcc.a	_eh.o	symbols
+0011F190	0011F1F4	libgcc.a	_eh.o	symbols
+0011F280	0011F3F0	libgcc.a	exception.o	symbols
+0011F3F0	0011F904	libgcc.a	_eh.o	symbols
+0011F908	0011F9FC	libgcc.a	_eh.o	symbols
+0011FA00	0011FE44	libgcc.a	_eh.o	symbols
+0011FE48	001200F8	libgcc.a	_eh.o	symbols
+001200F8	00120224	libgcc.a	fp-bit.o	symbols
+00120228	00120254	libgcc.a	fp-bit.o	symbols
+00120258	00120294	libgcc.a	fp-bit.o	symbols
+00120298	0012045C	libgcc.a	dp-bit.o	symbols
+00120460	001206BC	libgcc.a	dp-bit.o	symbols
+001206C0	0012077C	libgcc.a	dp-bit.o	symbols
+00120780	00120A2C	libgcc.a	dp-bit.o	symbols
+00120A30	00120BA4	libgcc.a	dp-bit.o	symbols
+00120BA8	00120D14	libgcc.a	dp-bit.o	symbols
+00120D18	00120E6C	libgcc.a	dp-bit.o	symbols
+00120E70	00120E9C	libgcc.a	dp-bit.o	symbols
+00120EA0	00120EF4	libgcc.a	dp-bit.o	symbols
+00120EF8	00120F98	libgcc.a	dp-bit.o	symbols
+00120F98	00120FDC	libgcc.a	frame.o	symbols
+00120FE0	00121894	libgcc.a	frame.o	symbols
+00121898	00121984	libgcc.a	frame.o	symbols
+001219E0	00121E00	libgcc.a	frame.o	symbols
+00121F20	0012234C	libgcc.a	frame.o	symbols
+00122350	00122508	libgcc.a	frame.o	symbols
+00122560	00122614	libc.a	callocr.o	symbols
+00122618	00122670	libc.a	closer.o	symbols
+00122670	0012289C	libc.a	dtoa.o	symbols
+001228A0	00123B04	libc.a	dtoa.o	symbols
+00123B08	00123B14	libc.a	errno.o	symbols
+00123B18	00123BC4	libc.a	exit.o	symbols
+00123BC8	00123CDC	libc.a	fflush.o	symbols
+00123CE0	00123D3C	libc.a	findfp.o	symbols
+00123D40	00123ECC	libc.a	findfp.o	symbols
+00123ED0	00123EEC	libc.a	findfp.o	symbols
+00123EF0	00123F7C	libc.a	findfp.o	symbols
+00123F80	00124274	libc.a	freer.o	symbols
+00124278	001243E4	libc.a	freer.o	symbols
+001243E8	00124444	libc.a	fstatr.o	symbols
+00124448	00124828	libc.a	fvwrite.o	symbols
+00124828	001248BC	libc.a	fwalk.o	symbols
+001248C0	0012494C	libc.a	locale.o	symbols
+00124950	0012495C	libc.a	locale.o	symbols
+00124960	00124984	libc.a	locale.o	symbols
+00124988	001249A4	libc.a	locale.o	symbols
+001249A8	00124A08	libc.a	lseekr.o	symbols
+00124A08	00124B5C	libc.a	makebuf.o	symbols
+00124B60	00124BB4	libc.a	malloc.o	symbols
+00124BB8	00124C00	libc.a	malloc.o	symbols
+00124C00	00125580	libc.a	mallocr.o	symbols
+00125580	001255B4	libc.a	mbtowc_r.o	symbols
+001259A8	00125A24	libc.a	mlock.o	symbols
+00125A28	00125A74	libc.a	mlock.o	symbols
+00125A78	00125B1C	libc.a	mprec.o	symbols
+00125B20	00125B4C	libc.a	mprec.o	symbols
+00125B50	00125EC4	libc.a	mprec.o	symbols
+00125EC8	0012610C	libc.a	mprec.o	symbols
+00126110	0012620C	libc.a	mprec.o	symbols
+00126210	0012694C	libc.a	mprec.o	symbols
+00126950	00126A1C	libc.a	mprec.o	symbols
+00126A20	00126A90	libc.a	mprec.o	symbols
+00126A90	00126AEC	libc.a	printf.o	symbols
+00126AF0	00126B60	libc.a	printf.o	symbols
+00126B60	00126BDC	libc.a	rand.o	symbols
+00126BE0	00126C40	libc.a	readr.o	symbols
+00126C40	00126C98	libc.a	sbrkr.o	symbols
+00126C98	00126F3C	libc.a	signal.o	symbols
+00126F40	00126F5C	libc.a	signal.o	symbols
+00126F60	00126F80	libc.a	signal.o	symbols
+00126F80	00126FDC	libc.a	signalr.o	symbols
+00126FE0	00126FF4	libc.a	signalr.o	symbols
+00126FF8	00127110	libc.a	sprintf.o	symbols
+00127110	00127174	libc.a	stdio.o	symbols
+00127178	0012725C	libc.a	stdio.o	symbols
+00127260	0012727C	libc.a	stdio.o	symbols
+00127280	00127358	libc.a	strcasecmp.o	symbols
+00127820	001278F8	libc.a	strncasecmp.o	symbols
+00127AB8	00127D1C	libc.a	strtol.o	symbols
+00127D20	00127E1C	libc.a	vfiprintf.o	symbols
+00127E20	00127E94	libc.a	vfprintf.o	symbols
+00127E98	001297A4	libc.a	vfprintf.o	symbols
+001297A8	001297FC	libc.a	vsprintf.o	symbols
+00129858	001298B8	libc.a	writer.o	symbols
+001298B8	001299C4	libc.a	wsetup.o	symbols

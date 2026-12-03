@@ -12,7 +12,10 @@ Archives come from a user-supplied SDK tree (SCE CONFIDENTIAL; never committed):
   ext/sce/x250/sce/ee/lib/*.a        (2.5.0 runtime)
 
 Usage: sdkmatch.py [SDKROOT]
-Writes config/sdk.tsv: start end archive member and prints coverage per tus.tsv category.
+Writes config/sdk.tsv: start end archive member basis and prints coverage per tus.tsv category.
+`basis` is `bytes` for an exact masked match (sdklink links and verifies these) or
+`symbols` for a unit whose bytes match no archive member (another SDK build) but whose
+function names are defined by that member; each run of functions from one member is a row.
 """
 
 from __future__ import annotations
@@ -21,6 +24,7 @@ import io
 import struct
 import sys
 from bisect import bisect_right
+from collections import Counter
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
@@ -87,6 +91,43 @@ def exe_words() -> list[int]:
     return words
 
 
+def symbol_rows(libs, units, byte_rows, funcs):
+    """Rows (start, end, archive, member) for functions of units no member matches byte for byte.
+
+    A function's name is looked up in every archive; when several archives define it
+    (libc.a and libm.a both carry s_isnan.o) the archive defining most of the unplaced
+    functions wins, then the first in search order. Consecutive functions of one member
+    form one row, so a unit spanning members yields several rows.
+    """
+    placed = [(a, b) for a, (b, _, _) in byte_rows]
+    todo = [(a, a + s, n) for a, s, n in funcs
+            if any(u0 <= a < u1 for u0, u1 in units) and not any(p0 <= a < p1 for p0, p1 in placed)]
+    wanted = {n for _, _, n in todo}
+    where: dict[str, list[tuple[str, str]]] = {}  # name -> [(archive, member)] in search order
+    for lib in libs:
+        for name, obj in members(lib):
+            try:
+                w = text_words(obj)
+            except Exception:
+                continue
+            for _, fn in (w[1] if w else ()):
+                if fn in wanted and (lib.name, name) not in where.setdefault(fn, []):
+                    where[fn].append((lib.name, name))
+    weight = Counter(arc for _, _, n in todo for arc in {a for a, _ in where.get(n, ())})
+    out: list[list] = []
+    for a, b, n in todo:
+        cand = where.get(n)
+        if not cand:
+            continue
+        arc = max(dict.fromkeys(x for x, _ in cand), key=lambda x: weight[x])
+        mem = next(m for x, m in cand if x == arc)
+        if out and out[-1][2:] == [arc, mem] and out[-1][1] == a:
+            out[-1][1] = b
+        else:
+            out.append([a, b, arc, mem])
+    return [tuple(r) for r in out]
+
+
 def main() -> int:
     sdk = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "ext/sce"
     libs = sorted((sdk / "x252").rglob("ee/lib/*.a")) + sorted((sdk / "x250").glob("sce/ee/lib/*.a"))
@@ -122,13 +163,16 @@ def main() -> int:
                     if a not in placed:
                         placed[a] = (a + 4 * len(w), lib.name, name)
     rows = sorted(placed.items())
-    with (ROOT / "config/sdk.tsv").open("w") as f:
-        f.write("start\tend\tarchive\tmember\n")
-        for a, (b, l, m) in rows:
-            f.write(f"{a:08X}\t{b:08X}\t{l}\t{m}\n")
-    # coverage of each tus.tsv category by matched objects
     tus = [l.split("\t")[:4] for l in (ROOT / "config/tus.tsv").read_text().splitlines()[1:]]
     tus = [(int(a, 16), int(b, 16), c) for a, b, c, _ in tus]
+    sym_rows = symbol_rows(libs, [(a, b) for a, b, c in tus if c in ("sdk", "lib")], rows, disasm.functions())
+    with (ROOT / "config/sdk.tsv").open("w") as f:
+        f.write("start\tend\tarchive\tmember\tbasis\n")
+        for a, (b, l, m) in rows:
+            f.write(f"{a:08X}\t{b:08X}\t{l}\t{m}\tbytes\n")
+        for a, b, l, m in sym_rows:
+            f.write(f"{a:08X}\t{b:08X}\t{l}\t{m}\tsymbols\n")
+    # coverage of each tus.tsv category by matched objects
     st = [t[0] for t in tus]
     cov: dict[str, int] = {}
     for a, (b, _, _) in rows:
@@ -139,7 +183,7 @@ def main() -> int:
     tot: dict[str, int] = {}
     for a, b, c in tus:
         tot[c] = tot.get(c, 0) + b - a
-    print(f"{len(rows)} objects placed")
+    print(f"{len(rows)} objects placed by bytes, {len(sym_rows)} runs placed by symbols")
     for c in sorted(set(tot) | set(cov)):
         print(f"{c:8} {cov.get(c, 0):8} / {tot.get(c, 0):8} bytes covered by SDK objects")
     return 0
