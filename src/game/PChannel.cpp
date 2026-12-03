@@ -9,8 +9,7 @@ void CdsAssert(char *pFile, int nLine, char *pExpr);
 struct tagAnimationKeyFrameSplineData;
 float GetSpline(float fDt, tagAnimationKeyFrameSplineData *pA, tagAnimationKeyFrameSplineData *pNext);
 
-// DRAFT: 0x0018D4E0 AnimateBox__8PChannelFfRUc
-// note: 4 diff lines (also tried nIndex--/--nIndex, (n<<5)+-32, pragma common_subs/propagation/strength/lifetimes/dead_code off, early returns, 0x10 first, |0 terms (all 4 or worse); earlier:  (muNumKeyFrames[2]<<3) first/last, (n-1)*32 first, &((char*)this)[...], parenthesised base+idx: 6-7); only the v0/v1 register swap of (nIndex-1)<<5 and this+0x10 remains. Kept (unsigned int)this + 0x10 + muNumKeyFrames[2]*8 + ((nIndex-1)<<5) (6->4). Tried: int nCount (20->7), hoisted base (46), local offset, member array base, plain term reorders (7), signed int cast (4), unkA<<3 (4), (nIndex-1)*32 (5), a float (*)[2][4] box pointer indexed by nIndex-1 (5-7), reversed sum (4), nIndex-1 or the shifted offset in a local (4); also tried this-first reorders (6, 21), (char*)this + (n-1)*32 + (A*8+0x10) (6), idx-term before 0x10 (6, 21), (n<<5)-32 (13)
+// FUNCTION: 0x0018D4E0 AnimateBox__8PChannelFfRUc
 void *PChannel::AnimateBox(float fTime, unsigned char &ucMask) {
     void *pResult = 0;
     int nCount = muNumKeyFrames[0];
@@ -30,7 +29,10 @@ void *PChannel::AnimateBox(float fTime, unsigned char &ucMask) {
         if (muNumKeyFrames[1] < nIndex) {
             CdsAssert("PChannel.cpp", 0x218, "iMask <= muNumKeyFrames[1]");
         }
-        pResult = (char *)((unsigned int)this + 0x10 + muNumKeyFrames[2] * 8 + ((nIndex - 1) << 5));
+        unsigned int a = (unsigned int)this + 0x10;
+        a += muNumKeyFrames[2] * 8;
+        a += (nIndex - 1) << 5;
+        pResult = (void *)a;
     }
     return pResult;
 }
