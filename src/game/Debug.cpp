@@ -11,6 +11,7 @@
 #include "PGfxEngine.h"
 #include "Camera.h"
 #include "pad.h"
+#include "PMat4.h"
 
 // TODO(header): foreign declarations
 // libc/SDK and data symbols have no owning header; Apparition and AnimObject have no header
@@ -64,7 +65,18 @@ extern "C" void __dt__7ETimingFv(ETiming *pThis, short nDestroy);
 extern Pad gPad;
 
 extern PGfxEngine gGfxEng;
-extern char mLightCache[0x100];
+// The 0x90-byte cache EntityBaseClass.cpp destroys (its destructor is defined there and skips the matrices).
+struct tagComputedLightCache {
+    PMat4 m_unk00;
+    PMat4 m_unk40;
+    float m_unk80[4];
+    ~tagComputedLightCache();
+};
+struct DebugExportVars {
+    short m_unk0;
+    DebugExportVars();
+};
+extern tagComputedLightCache mLightCache;
 extern void *gpAnimation;
 
 class AnimObject {
@@ -88,6 +100,11 @@ struct DebugTblEntry {
 extern DebugTblEntry DebugTbl[0x1A];
 
 extern short gNoDamage;
+
+// FUNCTION: 0x16A6F0 __ct__15DebugExportVarsFv
+DebugExportVars::DebugExportVars() {
+    m_unk0 = 1;
+}
 
 // FUNCTION: 0x16A700 RenderPerformanceMeters__5DebugFv
 void Debug::RenderPerformanceMeters() {
@@ -335,7 +352,7 @@ void RenderAnimation() {
         t = *(AnimObject **)((char *)gpAnimation + 0x3C);
         if (t != 0) {
             gGfxEng.m_unk158E22 = 1;
-            gGfxEng.UpdateLights((PMat4 *)mLightCache, (PMat4 *)(mLightCache + 0x40), (float (*)[4])(mLightCache + 0x80));
+            gGfxEng.UpdateLights(&mLightCache.m_unk00, &mLightCache.m_unk40, (float (*)[4])mLightCache.m_unk80);
             t->Slot1(0, 0x80, 0);
             gGfxEng.m_unk158E22 = 0;
         }
@@ -507,3 +524,8 @@ Debug::Debug() {
     this->m_unk2C = 0;
     this->m_unk0C = 0;
 }
+
+// FUNCTION: 0x002705F0 __sinit_Debug.cpp
+DebugExportVars gDebugExportVars;
+Debug gDebug;
+tagComputedLightCache mLightCache;

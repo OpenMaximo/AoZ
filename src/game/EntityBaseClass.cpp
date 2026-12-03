@@ -98,6 +98,8 @@ extern EntityBaseClass *mPlayerAPI__13EntityManager;
 // PArray size is unknown; the placeholder member only keeps mBGAnimList__7Physics a complete object.
 class PArray {
 public:
+    PArray();
+    ~PArray();
     void Remove(void *arg0);
     void Add(void *arg0);
     void Allocate(unsigned int arg0);
@@ -117,7 +119,12 @@ class BGCollision {
 public:
     int CheckCeiling(float (*arg0)[4]);
     int CheckIntersect(float (&arg0)[4], float (&arg1)[4], float (*arg2)[4], unsigned int arg3);
-    char _pad000[0x10];
+    BGCollision();
+    ~BGCollision();
+    void Destroy();
+    char _pad000[0x70];
+    PArray m_unk70;
+    char _pad080[0x1B0 - 0x80];
 };
 extern BGCollision mBGCollision__15EntityBaseClass;
 
@@ -2813,3 +2820,21 @@ extern "C" EntityBaseClass *__ct__15EntityBaseClassFQ215EntityBaseClass9LoadClas
     pThis->m_unkF0 = 0.0f;
     return pThis;
 }
+
+// tagComputedLightCache is built in Debug.cpp (mLightCache); only its destructor lives here.
+struct tagComputedLightCache {
+    char _pad000[0x90];
+    ~tagComputedLightCache();
+};
+
+// FUNCTION: 0x0014F570 __dt__21tagComputedLightCacheFv
+tagComputedLightCache::~tagComputedLightCache() {}
+
+// FUNCTION: 0x0014F5C0 __dt__11BGCollisionFv
+BGCollision::~BGCollision() {
+    Destroy();
+}
+
+// FUNCTION: 0x0026EA00 __sinit_EntityBaseClass.cpp
+BGCollision mBGCollision__15EntityBaseClass;
+PArray mTempArray__15EntityBaseClass;
