@@ -3443,7 +3443,7 @@ int PSound::UsageAdd(unsigned int nID) {
 }
 
 // DRAFT: 0x001AAF20 UsageInit__6PSoundFv
-// note: DIFF 6 words; original has three scheduling nops between the loop sltu and bnez and the guard beqz targets one slot further; tried int*, char*, unsigned cursors (15), int stride 5 (6), for-loop (11), while form (6), end as int* + 6000 (6), end declared before cursor (12); remaining diff is the 011126 short-loop padding (one extra nop, size 0x48 vs 0x40), file-wide compiler choice for the coordinator
+// note: DIFF 6 words; whole-file `// COMPILER: mwcps2-3.0-011126` makes it MATCH (short-loop nop padding) but regresses 25 other FUNCTIONs in the file, so it needs a per-function fix not a file switch; spellings tried: int*/char*/unsigned cursor, stride 5, for/while, end forms
 void PSound::UsageInit() {
     int *p = (int *)fst_Usage;
     int *end = (int *)(fst_Usage + 24000);
