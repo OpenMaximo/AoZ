@@ -5,6 +5,6 @@
 
 int strFileOpen(const char *);
 int strFileRead(void *, int);
-void strFileClose();
+int strFileClose();
 
 #endif
