@@ -204,7 +204,7 @@ start	end	category	file	nfuncs	evidence
 001574F0	0015877C	game	MathAPI.cpp	21	class-extends-next
 00158780	00158788	game	PlayerAPI.cpp	1	class-name
 00158790	00158C5C	game	TimerAPI.cpp	5	class-extends-next
-00158C60	00158F34	game	mwOverlay.cpp	7	local-block
+00158C60	00158F34	sdk	sdk/MSLGCC_PS2/mwutils_ps2.o	7	local-block
 00158F40	00166BAC	game	Player.cpp	163	class-extends-next
 00166BB0	0016819C	game	Projectile.cpp	9	class-extends-next
 001681A0	00169594	game	Shield.cpp	12	file-string
