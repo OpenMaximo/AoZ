@@ -76,4 +76,4 @@ A game function counts as matched only when the linker placed compiled bytes equ
 
 ## Contributing and License
 
-See [CONTRIBUTING](./CONTRIBUTING.md)`. Code in this repository is under the Mozilla Public License 2.0 [LICENSE](./LICENSE).
+See [CONTRIBUTING](./CONTRIBUTING.md). Code in this repository is under the Mozilla Public License 2.0 [LICENSE](./LICENSE).
