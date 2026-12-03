@@ -536,6 +536,16 @@ reference-symbols = "build/symbol_addrs.txt"
 env = { MWCIncludes = "." }
 
 [[step]]
+id = "compile.src.game.GameSoundTrigletPawn"
+program = "mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/GameSoundTrigletPawn.o", "${SOURCE}/src/game/GameSoundTrigletPawn.cpp"]
+inputs = ["source/src/game/GameSoundTrigletPawn.cpp"]
+outputs = ["obj/src/game/GameSoundTrigletPawn.o"]
+reference-binary = "original/extracted/SLUS_207.22"
+reference-symbols = "build/symbol_addrs.txt"
+env = { MWCIncludes = "." }
+
+[[step]]
 id = "compile.src.game.GsUtils"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/GsUtils.o", "${SOURCE}/src/game/GsUtils.cpp"]
@@ -851,6 +861,16 @@ program = "decompme/ps2/mwcps2-3.0-011126:mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/PDynamicSplinePatch.o", "${SOURCE}/src/game/PDynamicSplinePatch.cpp"]
 inputs = ["source/src/game/PDynamicSplinePatch.cpp", "source/include/libvu0.h", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/FastMath.h", "source/src/game/PDisplayList.h", "source/src/game/PDynamicSplinePatch.h", "source/src/game/PGfxEngine.h"]
 outputs = ["obj/src/game/PDynamicSplinePatch.o"]
+reference-binary = "original/extracted/SLUS_207.22"
+reference-symbols = "build/symbol_addrs.txt"
+env = { MWCIncludes = "." }
+
+[[step]]
+id = "compile.src.game.PFadeMsecFloat"
+program = "mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/PFadeMsecFloat.o", "${SOURCE}/src/game/PFadeMsecFloat.cpp"]
+inputs = ["source/src/game/PFadeMsecFloat.cpp"]
+outputs = ["obj/src/game/PFadeMsecFloat.o"]
 reference-binary = "original/extracted/SLUS_207.22"
 reference-symbols = "build/symbol_addrs.txt"
 env = { MWCIncludes = "." }
@@ -1766,6 +1786,16 @@ reference-symbols = "build/symbol_addrs.txt"
 env = { MWCIncludes = "." }
 
 [[step]]
+id = "compile.src.game.RemoteVolume"
+program = "mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/RemoteVolume.o", "${SOURCE}/src/game/RemoteVolume.c"]
+inputs = ["source/src/game/RemoteVolume.c", "source/src/game/RemoteVolume.h"]
+outputs = ["obj/src/game/RemoteVolume.o"]
+reference-binary = "original/extracted/SLUS_207.22"
+reference-symbols = "build/symbol_addrs.txt"
+env = { MWCIncludes = "." }
+
+[[step]]
 id = "compile.src.game.ReversibleAnimTrigger"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/ReversibleAnimTrigger.o", "${SOURCE}/src/game/ReversibleAnimTrigger.cpp"]
@@ -1896,6 +1926,16 @@ reference-symbols = "build/symbol_addrs.txt"
 env = { MWCIncludes = "." }
 
 [[step]]
+id = "compile.src.game.Vu1Engine"
+program = "mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/Vu1Engine.o", "${SOURCE}/src/game/Vu1Engine.cpp"]
+inputs = ["source/src/game/Vu1Engine.cpp", "source/include/types.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/Vu1Engine.h"]
+outputs = ["obj/src/game/Vu1Engine.o"]
+reference-binary = "original/extracted/SLUS_207.22"
+reference-symbols = "build/symbol_addrs.txt"
+env = { MWCIncludes = "." }
+
+[[step]]
 id = "compile.src.game.WaypointManager"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/WaypointManager.o", "${SOURCE}/src/game/WaypointManager.cpp"]
@@ -1996,6 +2036,16 @@ reference-symbols = "build/symbol_addrs.txt"
 env = { MWCIncludes = "." }
 
 [[step]]
+id = "compile.src.game.playNTSCtoPAL"
+program = "mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/playNTSCtoPAL.o", "${SOURCE}/src/game/playNTSCtoPAL.cpp"]
+inputs = ["source/src/game/playNTSCtoPAL.cpp", "source/include/types.h", "source/src/game/playNTSCtoPAL.h"]
+outputs = ["obj/src/game/playNTSCtoPAL.o"]
+reference-binary = "original/extracted/SLUS_207.22"
+reference-symbols = "build/symbol_addrs.txt"
+env = { MWCIncludes = "." }
+
+[[step]]
 id = "compile.src.game.playpss"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-lang", "c++", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/playpss.o", "${SOURCE}/src/game/playpss.c"]
@@ -2011,6 +2061,16 @@ program = "decompme/ps2/mwcps2-3.0.1-020123:mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/sound.o", "${SOURCE}/src/game/sound.c"]
 inputs = ["source/src/game/sound.c", "source/src/game/sound.h"]
 outputs = ["obj/src/game/sound.o"]
+reference-binary = "original/extracted/SLUS_207.22"
+reference-symbols = "build/symbol_addrs.txt"
+env = { MWCIncludes = "." }
+
+[[step]]
+id = "compile.src.game.strFile"
+program = "mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-lang", "c++", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/strFile.o", "${SOURCE}/src/game/strFile.c"]
+inputs = ["source/src/game/strFile.c", "source/include/types.h", "source/src/game/PSound.h", "source/src/game/strFile.h"]
+outputs = ["obj/src/game/strFile.o"]
 reference-binary = "original/extracted/SLUS_207.22"
 reference-symbols = "build/symbol_addrs.txt"
 env = { MWCIncludes = "." }
