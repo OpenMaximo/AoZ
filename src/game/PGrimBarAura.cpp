@@ -18,7 +18,7 @@ void PGrimBarAura::FrustrumTest(PFrustrum *, float *, float, float) {
 }
 
 // DRAFT: 0x00213DB0 Animate__12PGrimBarAuraFf
-// note: 58 words differ: register allocation (m_unk108/m_unk10C/m_unk100 f-regs swapped), loop off/pOut registers swapped, element-test c.eq.s operand order, clamp branch layout. Clamp as `v = (v <= 0) ? 0 : v` store-once matches the branch shape. Tried: if/else clamp (77), fLife local (58), 0.0f != m_unk100 / !(==) forms (58), pOut before pElem (60), ternary clamp (77), swapped i/off declarations (60), 0.0f compare operand order (58), unsigned char pElem (58).
+// note: 23 words differ: f-reg numbering of the 0.0f/m_unk100 compare, c.eq.s operand order, add.s dest reg, clamp branch layout (original bc1t to mov.s 0 / store-then-b), off/pOut regs a3/a2 swapped. `fT = fDelta*m_unk108; fT += m_unk10C;` took 58 -> 23. Also tried: opt_propagation/common_subs/strength off, float zero local, ternary clamp, !(==) forms, cond reorder.
 void PGrimBarAura::Animate(float fDelta) {
     if (m_unk15 != 0) {
         m_unk08 = ((PDisplayList *)*(char **)(gGfxEng + 0x154C80))->AllocParticles(m_unk04, 2);
@@ -26,7 +26,8 @@ void PGrimBarAura::Animate(float fDelta) {
             CdsAssert("PGrimBarAura.cpp", 0x63, "mpVuParticles");
         }
         if (m_unk100 != 0.0f) {
-            float fT = m_unk10C + (fDelta * m_unk108);
+            float fT = fDelta * m_unk108;
+            fT += m_unk10C;
             m_unk10C = fT;
             if ((fT <= 0.6f) || !(fT < 1.0f)) {
                 m_unk108 = -m_unk108;
@@ -54,7 +55,7 @@ void PGrimBarAura::Animate(float fDelta) {
 }
 
 // DRAFT: 0x00213F50 EnableParticle__12PGrimBarAuraFib
-// note: original keeps addiu +0x10/+0x14 before the index addu and reloads mpAuraParticles per block;  Now 6 words via (unsigned int) integer add, index first; remaining diff is v1/a3 swap of base/index regs. Tried: swapped add operand order (8), inline offsets, locals, char* base, nOff local either order, single-expression add (worse).
+// note: original keeps addiu +0x10/+0x14 before the index addu and reloads mpAuraParticles per block;  Now 6 words via (unsigned int) integer add, index first; remaining diff is v1/a3 swap of base/index regs. Tried: swapped add operand order (8), inline offsets, locals, char* base, nOff local either order, single-expression add (worse). Also tried (still 6+): early return, (unsigned)(ptr+K) inline, nIndex*32, unsigned shift, opt_* pragmas.
 void PGrimBarAura::EnableParticle(int nIndex, bool bEnable) {
     if (nIndex < (int)m_unk04) {
         if (bEnable) {
@@ -74,9 +75,9 @@ void PGrimBarAura::SetParticlePos(int nIndex, float *pPos) {
 }
 
 // DRAFT: 0x00213FD0 Create__12PGrimBarAuraFifffPf
-// note: 42 words differ (size 0x150 vs 0x154). Original copies nNum after the nonzero branch, and our prologue copies it before; the clamp uses c.le.s/bc1t. Clamp as `t = (t > 2.0f) ? t : 2.0f` took it 42 -> 22. Remaining: nNum copy to s1 is hoisted before the beqz (original copies it after), and the shared tail (original lets nNum==0 skip `return 1`; dropping the final return gives size match but 59 words, nop in bnez delay slot). Tried: early return on nNum==0 (58), local nCount copy (22), if(==0) return 1 + block (77).
+// note: 9 words differ: original copies nNum to s1 after the beqz (ours hoists it before), so f-reg saves and beqz offset shift by one. Dropping the inner `return 1` (single shared return 1 after the if) took 22 -> 9. Tried: nNum<<=5, nSize/nCount locals (all 9).
 int PGrimBarAura::Create(int nNum, float fA, float fB, float fC, float *pPos) {
-    if (nNum != 0) {
+    if (nNum) {
         if (!PParticleSystem::Create(nNum, false)) {
             return 0;
         }
@@ -96,7 +97,6 @@ int PGrimBarAura::Create(int nNum, float fA, float fB, float fC, float *pPos) {
         m_unk10 = ((PParticleManager *)(gGfxEng + 0x154F00))->GetFxTexture(0x84000004);
         m_unk30 = 0x48;
         m_unk15 = 1;
-        return 1;
     }
     return 1;
 }
