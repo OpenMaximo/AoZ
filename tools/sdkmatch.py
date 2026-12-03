@@ -85,7 +85,6 @@ def text_units(obj: bytes) -> list[tuple[list[int], list[tuple[int, str]]]]:
 
     GCC objects carry one `.text`; CodeWarrior objects carry one per function, and its
     linker drops the unreferenced ones (dead stripping), so each section places on its own.
-    Sections shorter than KEY words are skipped.
     """
     elf = ELFFile(io.BytesIO(obj))
     secs = list(elf.iter_sections())
@@ -93,7 +92,7 @@ def text_units(obj: bytes) -> list[tuple[list[int], list[tuple[int, str]]]]:
     allsyms = list(syms.iter_symbols()) if syms else []
     out = []
     for tidx, sec in enumerate(secs):
-        if sec.name != ".text" or sec.data_size < 4 * KEY:
+        if sec.name != ".text" or sec.data_size < 4:
             continue
         raw = sec.data()
         words = list(struct.unpack(f"<{len(raw) // 4}I", raw[:len(raw) & ~3]))
@@ -173,6 +172,9 @@ def main() -> int:
     for i in range(len(ex) - KEY):
         index.setdefault(tuple(ex[i:i + KEY]), []).append(i)
     names = {a: n for a, _, n in disasm.functions()}
+    at: dict[str, list[int]] = {}
+    for a, n in names.items():
+        at.setdefault(n, []).append((a - disasm.MAIN_VA) // 4)
     placed: dict[int, tuple[int, str, str]] = {}
     seen_libs: set[str] = set()
     for lib in arcs:
@@ -186,7 +188,10 @@ def main() -> int:
             except Exception:
                 continue
             for w, funcs in units:
-                for i in index.get(tuple(w[:KEY]), ()):
+                # a body under KEY words is looked up by its function's name in the exe
+                head = [n for o, n in funcs if o == 0]
+                cand = index.get(tuple(w[:KEY]), ()) if len(w) >= KEY else at.get(head[0], ()) if head else ()
+                for i in cand:
                     a = disasm.MAIN_VA + 4 * i
                     # short generic bodies recur in game code; the exe's own symbols confirm the object
                     if ex[i:i + len(w)] == w and all(names.get(a + o) == n for o, n in funcs):

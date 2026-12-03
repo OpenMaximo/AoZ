@@ -10,8 +10,8 @@ its placement address on three points:
             offsets with the same types (no extra or missing relocations)
   targets   a relocation against a named symbol names the same symbol (or an
             alias at the same address) as the executable's relocation
-Relocations against the member's own sections (.data, .rodata, .sdata) are
-accepted on position and type alone: where the linker put those sections is
+Relocations against the member's own sections (.data, .rodata, .sdata), or a
+local symbol defined in one, are accepted on position and type alone: where the linker put those sections is
 what the executable's relocation records.
 
 Usage: sdklink.py [SDKROOT]
@@ -86,7 +86,10 @@ def check_section(secs, tidx: int, msyms, start: int, image: bytes, orel, syms) 
             mask = sdkmatch.MASK.get(typ, 0)
             if have & mask != want & mask:
                 return f"+{off:#x}: bytes"
-            if sym["st_info"]["type"] != "STT_SECTION" and sym.name:
+            # a local symbol defined in the member (CodeWarrior's `@N` literals) stands for
+            # its section plus an offset, so it is checked like a section relocation
+            own = sym["st_info"]["bind"] == "STB_LOCAL" and isinstance(sym["st_shndx"], int)
+            if sym["st_info"]["type"] != "STT_SECTION" and sym.name and not own:
                 oaddr, _, oname = syms.get(o[1], (None, None, ""))
                 if sym.name != oname and disasm_addr(sym.name) != oaddr:
                     return f"+{off:#x}: target {sym.name} vs {oname}"
