@@ -19,6 +19,16 @@ import rbitproj  # noqa: E402
 import srcmeta  # noqa: E402
 
 
+def write_symbol_map(out: Path) -> None:
+    """Write the original's sized functions as `ADDR SIZE NAME` lines, the map `rbit score`
+    carves each step's functions from; unchanged text keeps the file's mtime."""
+    rows = (l.split("\t") for l in (ROOT / "config/symbols.tsv").read_text().splitlines()[1:])
+    text = "".join(f"{r[1]} {int(r[2]):X} {r[7]}\n" for r in rows if r[3] == "STT_FUNC" and int(r[2]) > 0)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if not out.exists() or out.read_text() != text:
+        out.write_text(text)
+
+
 def main() -> int:
     py = ".venv/bin/python"
     srcs = sorted(p for ext in ("*.cpp", "*.c") for p in (ROOT / "src").rglob(ext) if "scratch" not in p.relative_to(ROOT).parts)
@@ -44,13 +54,15 @@ def main() -> int:
     steps: list[str] = []
     ins: list[str] = []
     tools: set[str] = set()
+    ref = ("original/extracted/SLUS_207.22", "build/symbol_addrs.txt")
+    write_symbol_map(ROOT / ref[1])
     for s in srcs:
         rel = s.relative_to(ROOT)
         hdrs = sorted(h.relative_to(ROOT) for h in srcmeta.headers(s))
         allhdrs.update(map(str, hdrs))
         tools.add(srcmeta.compiler(s))
         o = str(rbitproj.obj(s).relative_to(ROOT))
-        steps.append(rbitproj.step(s, rel, hdrs))
+        steps.append(rbitproj.step(s, rel, hdrs, ref))
         ins += [str(rel), *map(str, hdrs)]
         objs.append(o)
         pairs.append(f"{o}:{rel}")

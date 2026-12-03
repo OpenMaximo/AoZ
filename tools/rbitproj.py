@@ -40,8 +40,10 @@ def program(compiler: str) -> str:
     return "mwccps2.exe" if compiler == srcmeta.DEFAULT_COMPILER else f"{CATALOG}{compiler}:mwccps2.exe"
 
 
-def step(src: Path, rel: Path, headers: list[Path]) -> str:
-    """One [[step]] compiling src as the tree path rel, with the headers it reaches as inputs."""
+def step(src: Path, rel: Path, headers: list[Path], ref: tuple[str, str] | None = None) -> str:
+    """One [[step]] compiling src as the tree path rel, with the headers it reaches as inputs.
+
+    ref is (linked original, symbol map), which `rbit score` carves each function from."""
     o = f"obj/{rel.with_suffix('.o').as_posix()}"
     args = [*srcmeta.flags(src), "-c", "-o", f"${{BUILD}}/{o}", f"${{SOURCE}}/{rel.as_posix()}"]
     inputs = [f"source/{rel.as_posix()}", *(f"source/{h.as_posix()}" for h in headers)]
@@ -52,6 +54,7 @@ def step(src: Path, rel: Path, headers: list[Path]) -> str:
         f"args = {json.dumps(args)}",
         f"inputs = {json.dumps(inputs)}",
         f"outputs = {json.dumps([o])}",
+        *([f"reference-binary = {json.dumps(ref[0])}", f"reference-symbols = {json.dumps(ref[1])}"] if ref else []),
         # Silences mwccps2's per-compile "MWCIncludes not found" warning; no source uses <...>.
         'env = { MWCIncludes = "." }',
         "",
