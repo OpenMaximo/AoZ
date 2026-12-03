@@ -3093,3 +3093,6 @@ extern "C" HudHealth *__dt__9HudHealthFv(HudHealth *pThis, short nFlag) {
     }
     return pThis;
 }
+
+// FUNCTION: 0x0026E9C0 __sinit_Interface.cpp
+Interface gInterface;

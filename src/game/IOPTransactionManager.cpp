@@ -101,3 +101,6 @@ IOPTransactionManager::~IOPTransactionManager() {}
 IOPTransactionManager::IOPTransactionManager() {
     InitMembers();
 }
+
+// FUNCTION: 0x00270860 __sinit_IOPTransactionManager.cpp
+IOPTransactionManager gIOPTransactionManager;

@@ -186,3 +186,6 @@ PDynamicBuffer::PDynamicBuffer() {
     m_uCurSize = 0;
     m_uCurOffset = 0;
 }
+
+// FUNCTION: 0x002707E0 __sinit_PDynamicBuffer.cpp
+PDynamicBuffer gPDynamicBuffer;

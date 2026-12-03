@@ -49,3 +49,6 @@ PPakFile *PPakFile::GetData(const char *pFileName) {
 PPakFile::~PPakFile() {
     Close();
 }
+
+// FUNCTION: 0x00270820 __sinit_PPakFile.cpp
+PPakFile gPFile;

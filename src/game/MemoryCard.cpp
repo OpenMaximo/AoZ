@@ -1729,3 +1729,7 @@ MemoryCard::MemoryCard() {
     m_unk200 = 0;
     m_unk1DC = 0;
 }
+
+// DRAFT: 0x0026EA60 __sinit_MemoryCard.cpp
+// note: needs `~MemoryCard();` declared in MemoryCard.h (then __dt__10MemoryCardFv becomes a real dtor) so __register_global_object is emitted.
+MemoryCard gMC;

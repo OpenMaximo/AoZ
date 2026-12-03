@@ -355,3 +355,7 @@ Pad::Pad() {
 Pad::~Pad() {
     DeletePad();
 }
+
+// FUNCTION: 0x0026E8C0 __sinit_pad.cpp
+Pad gPad;
+Pad gPad2;

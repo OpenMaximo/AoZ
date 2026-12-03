@@ -1,5 +1,6 @@
-// FLAGS: -str readonly
+// FLAGS: -lang c++ -str readonly
 #include "main.h"
+#include "MemoryManager.h"
 
 // TODO(header): foreign declarations
 typedef struct MainEngine {
@@ -42,15 +43,15 @@ char *strcat(char *dst, const char *src);
 unsigned int strlen(const char *s);
 int strncasecmp(const char *a, const char *b, unsigned int n);
 void PadInit__Fv(void);
-void InitPad__3PadFi(void *this, int arg0);
-void EngineInit__9MaxEngineFv(void *this);
-void InitDebug__5DebugFv(void *this);
-void Init__9InterfaceFv(void *this);
-void Init__10MemoryCardFv(void *this);
-void Init__13EntityManagerFv(void *this);
-void MainGame__10MaximoMainFv(void *this);
+void InitPad__3PadFi(void *pThis, int arg0);
+void EngineInit__9MaxEngineFv(void *pThis);
+void InitDebug__5DebugFv(void *pThis);
+void Init__9InterfaceFv(void *pThis);
+void Init__10MemoryCardFv(void *pThis);
+void Init__13EntityManagerFv(void *pThis);
+void MainGame__10MaximoMainFv(void *pThis);
 void PadEnd__Fv(void);
-void PSoundShutdown__6PSoundFv(void *this);
+void PSoundShutdown__6PSoundFv(void *pThis);
 
 // DRAFT: 0x0012A670 main
 // note: 155 words differ. Original uses daddiu for dFlag = 1 (ours addiu; long dFlag did not change it), keeps a duplicated argc test, and its switch and block_16 branch forms differ from ours. else-if split gave 164.
@@ -144,3 +145,6 @@ block_16:
     }
     return 0;
 }
+
+// FUNCTION: 0x0026E880 __sinit_main.c
+MemoryManager MemMgr;

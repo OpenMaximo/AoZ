@@ -733,3 +733,6 @@ Physics::Physics()
     *(u_long128 *)((char *)this + 0x80) = *(u_long128 *)DefaultBox;
     *(u_long128 *)((char *)this + 0x90) = *(u_long128 *)&DefaultBox[4];
 }
+
+// FUNCTION: 0x00270670 __sinit_Physics.cpp
+PArray mBGAnimList__7Physics;
