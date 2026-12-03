@@ -12,10 +12,9 @@ extern "C" void __dl__FPv(void *);
 extern unsigned char __vt__17PMidasShieldRings[];
 extern "C" void SetMaterial__10PGfxEngineFPfbUlUl(void *, float *, bool, unsigned long, unsigned long);
 extern "C" void SetMaterial__10PGfxEngineFiPfbUlUl(void *, int, float *, bool, unsigned long, unsigned long);
-extern "C" void BeginFxInstances__10PGfxEngineFPvib(void *, void *, int, bool);
+extern "C" void BeginFxInstances__10PGfxEngineFPvib(void *, void *, int, unsigned char);
 extern "C" void DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(void *, void *, int, bool);
 extern unsigned char gGfxEng[0x10];
-extern unsigned char gDisplayListPtr[0x10];
 extern "C" float FastMath_Sin180__Ff(float);
 extern "C" float FastMath_Cos180__Ff(float);
 extern "C" void *__nwa__FUi(unsigned int);
@@ -138,17 +137,13 @@ void PMidasShieldRings::FadeAndDie(unsigned int uArg) {
     m_unk18 = 0;
 }
 
-// DRAFT: 0x001F8EB0 Render__17PMidasShieldRingsFv
-// note: 49 differing lines; m_unk200 gate uses beqz to the epilogue, original uses bnez to body plus b to epilogue; tried nested gates, early returns, goto done
+// FUNCTION: 0x001F8EB0 Render__17PMidasShieldRingsFv
 void PMidasShieldRings::Render() {
     if (m_unk15 == 0) {
         return;
     }
-    if (m_unk1EC == 0) {
+    if (m_unk1EC == 0 || m_unk200 == 0) {
         return;
-    }
-    if (m_unk200 == 0) {
-        goto done;
     }
     if (m_unk19 != 0) {
         float a[4] = {1.1f, 1.1f, 1.1f, 1.0f};
@@ -158,9 +153,7 @@ void PMidasShieldRings::Render() {
         SetMaterial__10PGfxEngineFiPfbUlUl(gGfxEng, m_unk10, b, true, m_unk30, 0x50000);
     }
     BeginFxInstances__10PGfxEngineFPvib(gGfxEng, mpRingMeshPacket, m_unk1F8, m_unk19);
-    DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)gDisplayListPtr, mpFxInstances, m_unk200, false);
-done:
-    return;
+    DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)(gGfxEng + 0x154C80), mpFxInstances, m_unk200, false);
 }
 
 // DRAFT: 0x001F8FA0 Animate__17PMidasShieldRingsFf
