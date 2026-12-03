@@ -7,7 +7,6 @@
 extern unsigned char gInterface[2656];
 extern "C" void RemoveText__11FontManagerFUs(void *pThis, unsigned short nId);
 extern "C" void RemoveText__11FontManagerFP8FontNode(void *pThis, FontNode *pNode);
-extern "C" void __dl__FPv(void *pMem);
 extern "C" int CheckPlayerData__6PlayerFPQ26Player10PlayerData(void *pThis);
 extern "C" int DisplayString__11FontManagerFiiib(void *pThis, int nX, int nY, int nZ, bool bFlag);
 extern "C" FontNode *DisplayString__11FontManagerFPcffi9FontColor9FontAlign(void *pThis, char *pStr, float fX, float fY, int nZ, int nColor, int nAlign);
@@ -1715,14 +1714,7 @@ void MemoryCard::RemoveMCText() {
 }
 
 // FUNCTION: 0x00152930 __dt__10MemoryCardFv
-extern "C" MemoryCard *__dt__10MemoryCardFv(MemoryCard *pThis, short nFlag) {
-    if (pThis != 0) {
-        if (nFlag > 0) {
-            __dl__FPv(pThis);
-        }
-    }
-    return pThis;
-}
+MemoryCard::~MemoryCard() {}
 
 // FUNCTION: 0x00152980 __ct__10MemoryCardFv
 MemoryCard::MemoryCard() {
@@ -1730,6 +1722,5 @@ MemoryCard::MemoryCard() {
     m_unk1DC = 0;
 }
 
-// DRAFT: 0x0026EA60 __sinit_MemoryCard.cpp
-// note: needs `~MemoryCard();` declared in MemoryCard.h (then __dt__10MemoryCardFv becomes a real dtor) so __register_global_object is emitted.
+// FUNCTION: 0x0026EA60 __sinit_MemoryCard.cpp
 MemoryCard gMC;
