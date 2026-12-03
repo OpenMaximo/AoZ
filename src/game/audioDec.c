@@ -173,6 +173,12 @@ extern "C" int audioDecSendToIOP(AudioDec *ad)
     return count_sent;
 }
 
+// FUNCTION: 0x00201B00 audioDecIsPreset
+extern "C" int audioDecIsPreset(AudioDec *ad)
+{
+    return ad->totalBytesSent >= ad->iopBuffSize;
+}
+
 // DRAFT: 0x00201BB0 audioDecBeginPut
 // note: DIFF 2; t1/t2 swapped for hdrCount and &sshd in the header branch. Tried: sshd-first int add (3), (char*)sshd + hdr (4), (ad+4)+hdr (3), local hdrCount (42).
 extern "C" void audioDecBeginPut(AudioDec *ad, unsigned char **ptr0, int *len0, unsigned char **ptr1, int *len1)
@@ -231,6 +237,12 @@ extern "C" void audioDecReset(AudioDec *ad)
     ad->totalBytesSent = 0;
     ad->iopLastPos = 0;
     ad->iopPausePos = 0;
+}
+
+// FUNCTION: 0x00201CC0 audioDecStart
+extern "C" void audioDecStart(AudioDec *ad)
+{
+    audioDecResume(ad);
 }
 
 // FUNCTION: 0x00201CD0 audioDecResume
