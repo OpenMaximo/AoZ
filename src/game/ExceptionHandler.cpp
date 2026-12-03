@@ -81,6 +81,36 @@ void sceDevConsInit();
 void sceDevConsClose(int nCons);
 int sceDevConsOpen(int x, int y, int w, int h);
 void sceDevConsClear(int nCons);
+void sceDevConsPrintf(int nCons, const char *pFmt, ...);
+void sceDevConsDraw(int nCons);
+}
+
+#include "PGfxEngine.h"
+
+extern int SCREEN_OFFSET_Y;
+extern int giConsole;
+void DrawSprite(int x, int y, int w, int h, int u, int v, int tw, int th, unsigned int nColor, bool bAlpha, bool bIntr);
+void SetDefAlphaEnv(bool bIntr);
+
+// DRAFT: 0x0020C540 DisplayExceptionMessage__FPcbb
+// note: DIFF 3 words: original pads the final wait loop with a short-loop nop before bnez; mwcps2-3.0-011126 and 3.0.1-020123 both MATCH it but each breaks another function in this file (bulk bad 1); do-while (3), goto loop (3), for/break (15)
+void DisplayExceptionMessage(char *pMsg, bool bFatal, bool bIntr)
+{
+    int i;
+    for (i = 0; i < 4; i++) {
+        DrawSprite(0x800, SCREEN_OFFSET_Y + 0x14, 0x280, 0x14, 0, 0, 0x5C, 0x80, 0x3F800000, false, bIntr);
+        gGfxEng.ErrorRefreshDisplay(bIntr);
+    }
+    SetDefAlphaEnv(bIntr);
+    for (i = 0; i < 4; i++) {
+        sceDevConsClear(giConsole);
+        sceDevConsPrintf(giConsole, pMsg);
+        sceDevConsDraw(giConsole);
+        gGfxEng.ErrorRefreshDisplay(bIntr);
+    }
+    while (bFatal) {
+        gGfxEng.ErrorRefreshDisplay(bIntr);
+    }
 }
 
 // FUNCTION: 0x0020C650 ExceptionCleanup__Fv
