@@ -108,8 +108,7 @@ void ESubTimer::GenerateString(char *pOut, unsigned int nArg, unsigned int nArg2
     strcat(pOut, aAcc);
 }
 
-// DRAFT: 0x00169890 StopTimer__9ESubTimerFv
-// note: DIFF 5; first compare loads m_unk004 into a2 (via nTot local) instead of v1 with m_unk008 in a1, and the stores use a2; without the nTot local, 8 (operands swapped); many variants tried.
+// FUNCTION: 0x00169890 StopTimer__9ESubTimerFv
 void ESubTimer::StopTimer() {
     if (m_unk044 != 0) {
         unsigned int nDummy;
@@ -120,10 +119,11 @@ void ESubTimer::StopTimer() {
         }
         m_unk004 += nCounter - m_unk000;
         m_unk044 = 0;
-        unsigned int nTot = m_unk004;
-        if (m_unk008 < m_unk004) {
+        unsigned int nTot;
+        unsigned int nMax;
+        if ((nMax = m_unk008) < (nTot = m_unk004)) {
             m_unk008 = nTot;
-            if (m_unk014 < m_unk004) {
+            if ((nMax = m_unk014) < (nTot = m_unk004)) {
                 m_unk014 = nTot;
             }
         }
