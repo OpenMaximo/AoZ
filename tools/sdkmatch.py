@@ -38,6 +38,14 @@ MASK = {2: 0x00000000, 4: 0xFC000000, 5: 0xFFFF0000, 6: 0xFFFF0000, 7: 0xFFFF000
 KEY = 4  # words hashed per candidate position
 
 
+def libs(sdk: Path) -> list[Path]:
+    """Archives in search order: 2.5.2 before 2.5.0, then every ee-gcc toolchain version
+    (newlib libc/libm, libgcc), then every CodeWarrior runtime (cw*/MSLGCC_PS2.LIB, GNU ar);
+    versions share archive names."""
+    out = sorted((sdk / "x252").rglob("ee/lib/*.a")) + sorted((sdk / "x250").glob("sce/ee/lib/*.a"))
+    return out + sorted(sdk.glob("toolchain*/*.a")) + sorted(sdk.glob("cw*/*.LIB"))
+
+
 def resolve_gp(word: int, typ: int) -> int:
     """`word` with its R_MIPS_HI16 (5) / LO16 (6) field resolved against `_gp`.
 
@@ -72,31 +80,37 @@ def members(path: Path):
         pos += 60 + size + (size & 1)
 
 
-def text_words(obj: bytes) -> tuple[list[int], list[tuple[int, str]]] | None:
-    """Masked little-endian words of an object's .text and its (offset, name) function
-    symbols, or None without one."""
+def text_units(obj: bytes) -> list[tuple[list[int], list[tuple[int, str]]]]:
+    """(masked little-endian words, [(offset, name)] function symbols) per `.text` section.
+
+    GCC objects carry one `.text`; CodeWarrior objects carry one per function, and its
+    linker drops the unreferenced ones (dead stripping), so each section places on its own.
+    Sections shorter than KEY words are skipped.
+    """
     elf = ELFFile(io.BytesIO(obj))
-    sec = elf.get_section_by_name(".text")
-    if sec is None or sec.data_size < 4 * KEY:
-        return None
-    raw = sec.data()
-    words = list(struct.unpack(f"<{len(raw) // 4}I", raw[:len(raw) & ~3]))
-    tidx = next(i for i, s in enumerate(elf.iter_sections()) if s.name == ".text")
+    secs = list(elf.iter_sections())
     syms = elf.get_section_by_name(".symtab")
-    for rs in elf.iter_sections():
-        # pyelftools builds a fresh section object per lookup, so compare indices
-        if rs.header.sh_type in ("SHT_REL", "SHT_RELA") and rs.header.sh_info == tidx:
-            for r in rs.iter_relocations():
-                i, typ = r["r_offset"] // 4, r["r_info_type"]
-                if i >= len(words):
-                    continue
-                if typ in (5, 6) and syms and syms.get_symbol(r["r_info_sym"]).name == "_gp":
-                    words[i] = resolve_gp(words[i], typ)
-                else:
-                    words[i] &= MASK.get(typ, 0)
-    funcs = [(y["st_value"], y.name) for y in (syms.iter_symbols() if syms else ())
-             if y["st_info"]["type"] == "STT_FUNC" and y["st_shndx"] == tidx]
-    return words, funcs
+    allsyms = list(syms.iter_symbols()) if syms else []
+    out = []
+    for tidx, sec in enumerate(secs):
+        if sec.name != ".text" or sec.data_size < 4 * KEY:
+            continue
+        raw = sec.data()
+        words = list(struct.unpack(f"<{len(raw) // 4}I", raw[:len(raw) & ~3]))
+        for rs in secs:
+            if rs.header.sh_type in ("SHT_REL", "SHT_RELA") and rs.header.sh_info == tidx:
+                for r in rs.iter_relocations():
+                    i, typ = r["r_offset"] // 4, r["r_info_type"]
+                    if i >= len(words):
+                        continue
+                    if typ in (5, 6) and allsyms[r["r_info_sym"]].name == "_gp":
+                        words[i] = resolve_gp(words[i], typ)
+                    else:
+                        words[i] &= MASK.get(typ, 0)
+        funcs = [(y["st_value"], y.name) for y in allsyms
+                 if y["st_info"]["type"] == "STT_FUNC" and y["st_shndx"] == tidx]
+        out.append((words, funcs))
+    return out
 
 
 def exe_words() -> list[int]:
@@ -127,10 +141,10 @@ def symbol_rows(libs, units, byte_rows, funcs):
     for lib in libs:
         for name, obj in members(lib):
             try:
-                w = text_words(obj)
+                units = text_units(obj)
             except Exception:
                 continue
-            for _, fn in (w[1] if w else ()):
+            for _, fn in (f for _, fs in units for f in fs):
                 if fn in wanted and (lib.name, name) not in where.setdefault(fn, []):
                     where[fn].append((lib.name, name))
     weight = Counter(arc for _, _, n in todo for arc in {a for a, _ in where.get(n, ())})
@@ -150,10 +164,8 @@ def symbol_rows(libs, units, byte_rows, funcs):
 
 def main() -> int:
     sdk = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "ext/sce"
-    libs = sorted((sdk / "x252").rglob("ee/lib/*.a")) + sorted((sdk / "x250").glob("sce/ee/lib/*.a"))
-    # ee-gcc toolchain runtime (newlib libc/libm, libgcc); every toolchain version is tried
-    libs += sorted(sdk.glob("toolchain*/*.a"))
-    if not libs:
+    arcs = libs(sdk)
+    if not arcs:
         print(f"no SCE archives under {sdk}", file=sys.stderr)
         return 1
     ex = exe_words()
@@ -163,29 +175,27 @@ def main() -> int:
     names = {a: n for a, _, n in disasm.functions()}
     placed: dict[int, tuple[int, str, str]] = {}
     seen_libs: set[str] = set()
-    for lib in libs:
-        if "toolchain" not in lib.parent.name:
+    for lib in arcs:
+        if lib.is_relative_to(sdk / "x252") or lib.is_relative_to(sdk / "x250"):
             if lib.name in seen_libs:
                 continue  # the 2.5.2 copy of an SCE library supersedes the 2.5.0 one
             seen_libs.add(lib.name)
         for name, obj in members(lib):
             try:
-                w = text_words(obj)
+                units = text_units(obj)
             except Exception:
                 continue
-            if not w:
-                continue
-            w, funcs = w
-            for i in index.get(tuple(w[:KEY]), ()):
-                a = disasm.MAIN_VA + 4 * i
-                # short generic bodies recur in game code; the exe's own symbols confirm the object
-                if ex[i:i + len(w)] == w and all(names.get(a + o) == n for o, n in funcs):
-                    if a not in placed:
-                        placed[a] = (a + 4 * len(w), lib.name, name)
+            for w, funcs in units:
+                for i in index.get(tuple(w[:KEY]), ()):
+                    a = disasm.MAIN_VA + 4 * i
+                    # short generic bodies recur in game code; the exe's own symbols confirm the object
+                    if ex[i:i + len(w)] == w and all(names.get(a + o) == n for o, n in funcs):
+                        if a not in placed:
+                            placed[a] = (a + 4 * len(w), lib.name, name)
     rows = sorted(placed.items())
     tus = [l.split("\t")[:4] for l in (ROOT / "config/tus.tsv").read_text().splitlines()[1:]]
     tus = [(int(a, 16), int(b, 16), c) for a, b, c, _ in tus]
-    sym_rows = symbol_rows(libs, [(a, b) for a, b, c in tus if c in ("sdk", "lib")], rows, disasm.functions())
+    sym_rows = symbol_rows(arcs, [(a, b) for a, b, c in tus if c in ("sdk", "lib")], rows, disasm.functions())
     with (ROOT / "config/sdk.tsv").open("w") as f:
         f.write("start\tend\tarchive\tmember\tbasis\n")
         for a, (b, l, m) in rows:

@@ -38,25 +38,30 @@ OUT = ROOT / "build/sdk_link.tsv"
 
 
 def archives(sdk: Path) -> dict[str, list[Path]]:
-    """Archive name -> candidate paths in sdkmatch.py's search order (2.5.2 before 2.5.0,
-    then every ee-gcc toolchain version, whose libc/libm/libgcc share names)."""
+    """Archive name -> candidate paths in sdkmatch.libs' search order."""
     out: dict[str, list[Path]] = {}
-    libs = sorted((sdk / "x252").rglob("ee/lib/*.a")) + sorted((sdk / "x250").glob("sce/ee/lib/*.a"))
-    libs += sorted(sdk.glob("toolchain*/*.a"))
-    for lib in libs:
+    for lib in sdkmatch.libs(sdk):
         out.setdefault(lib.name, []).append(lib)
     return out
 
 
 def check(obj: bytes, start: int, end: int, image: bytes, orel, syms) -> str | None:
+    """None when one `.text` section of the member is linked unchanged at [start, end),
+    else the first section's reason. CodeWarrior members hold one section per function
+    (sdkmatch.text_units), so the row names a section, found by size and check."""
     elf = ELFFile(io.BytesIO(obj))
     secs = list(elf.iter_sections())
-    tidx = next(i for i, s in enumerate(secs) if s.name == ".text")
+    msyms = list(elf.get_section_by_name(".symtab").iter_symbols())
+    texts = [i for i, s in enumerate(secs) if s.name == ".text"]
+    fits = [i for i in texts if secs[i].data_size == end - start]
+    if not fits:
+        return f"size {secs[texts[0]].data_size:#x} vs {end - start:#x}"
+    errs = [check_section(secs, i, msyms, start, image, orel, syms) for i in fits]
+    return None if None in errs else errs[0]
+
+
+def check_section(secs, tidx: int, msyms, start: int, image: bytes, orel, syms) -> str | None:
     raw = secs[tidx].data()
-    if len(raw) != end - start:
-        return f"size {len(raw):#x} vs {end - start:#x}"
-    symtab = elf.get_section_by_name(".symtab")
-    msyms = list(symtab.iter_symbols())
     mine: dict[int, tuple[int, object]] = {}
     for rs in secs:
         if isinstance(rs, RelocationSection) and rs["sh_info"] == tidx:
@@ -110,7 +115,8 @@ def main() -> int:
     for line in (ROOT / "config/symbols.tsv").read_text().splitlines()[1:]:
         f = line.split("\t")
         syms[int(f[0])] = (int(f[1], 16), int(f[2]), f[7])
-    cache: dict[Path, dict[str, bytes]] = {}
+    # an archive may hold several members of one name (CodeWarrior's two `exceptionhandler`)
+    cache: dict[Path, dict[str, list[bytes]]] = {}
     rows, ok = [], 0
     for line in (ROOT / "config/sdk.tsv").read_text().splitlines()[1:]:
         a, b, lib, member, basis = line.split("\t")
@@ -123,14 +129,17 @@ def main() -> int:
         err, src = "member missing", lib
         for path in libs[lib]:
             if path not in cache:
-                cache[path] = dict(sdkmatch.members(path))
-            obj = cache[path].get(member)
-            if obj is not None:
+                cache[path] = {}
+                for name, body in sdkmatch.members(path):
+                    cache[path].setdefault(name, []).append(body)
+            for obj in cache[path].get(member, ()):
                 e = check(obj, start, end, image, orel, syms)
                 if e is None or err == "member missing":
                     err, src = e, str(path.relative_to(sdk))
                 if e is None:
                     break
+            if err is None:
+                break
         rows.append((start, end, src, member, "bad" if err else "lib", err or ""))
         ok += not err
     OUT.parent.mkdir(parents=True, exist_ok=True)

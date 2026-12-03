@@ -65,7 +65,7 @@ def sdk_name(start: int, end: int, rows: list[tuple[int, int, str, str, str]], e
         ev += f" members={spanned}"
     if found < len(funcs):
         ev += f" located={found}/{len(funcs)}"
-    return f"sdk/{arc.removesuffix('.a')}/{mem}", ev
+    return f"sdk/{Path(arc).stem}/{mem}", ev
 
 
 FUNC_ADDRS = [a for a, _, _ in disasm.functions()]
