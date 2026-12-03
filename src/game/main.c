@@ -21,6 +21,7 @@ extern char gSound[0x40];
 extern short gbMusic;
 extern char gbSoundFilesOnDisc;
 extern char gbMoviesOnDisc;
+extern "C" {
 void *memset(void *dst, int c, unsigned int n);
 int mwInit(void);
 int mwExit(void);
@@ -52,6 +53,7 @@ void Init__13EntityManagerFv(void *pThis);
 void MainGame__10MaximoMainFv(void *pThis);
 void PadEnd__Fv(void);
 void PSoundShutdown__6PSoundFv(void *pThis);
+}
 
 // DRAFT: 0x0012A670 main
 // note: 155 words differ. Original uses daddiu for dFlag = 1 (ours addiu; long dFlag did not change it), keeps a duplicated argc test, and its switch and block_16 branch forms differ from ours. else-if split gave 164.
