@@ -54,6 +54,7 @@ public:
     };
 
     PGfxEngine();
+    ~PGfxEngine();
     void EndShadowRender();
     void BeginShadowRender();
     void DrawFxLines(struct tagVuFxLine *pLines, int nCount, float fA, float fB, bool bFlag);
