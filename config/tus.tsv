@@ -78,24 +78,24 @@ start	end	category	file	nfuncs	evidence
 0011AA58	0011AE74	sdk	sdk/libm/e_fmod.o	1	gcc-marker@0011AA58 bytes
 0011AE78	0011B29C	sdk	sdk/libm/ef_acos.o	1	gcc-marker@0011AE78 bytes
 0011B2A0	0011B640	sdk	sdk/libm/ef_asin.o	1	gcc-marker@0011B2A0 bytes
-0011B640	0011B820	sdk	sdk/libm/ef_atan2.o	1	gcc-marker@0011B640 symbols
-0011B820	0011B9F0	sdk	sdk/libm/ef_fmod.o	1	gcc-marker@0011B820 symbols
-0011B9F0	0011BDA0	sdk	sdk/libm/ef_rem_pio2.o	1	gcc-marker@0011B9F0 symbols
-0011BDA0	0011BE6C	sdk	sdk/libm/ef_sqrt.o	1	gcc-marker@0011BDA0 symbols
+0011B640	0011B820	sdk	sdk/libm/ef_atan2.o	1	gcc-marker@0011B640 bytes
+0011B820	0011B9F0	sdk	sdk/libm/ef_fmod.o	1	gcc-marker@0011B820 bytes
+0011B9F0	0011BDA0	sdk	sdk/libm/ef_rem_pio2.o	1	gcc-marker@0011B9F0 bytes
+0011BDA0	0011BE6C	sdk	sdk/libm/ef_sqrt.o	1	gcc-marker@0011BDA0 bytes
 0011BE70	0011BFC0	sdk	sdk/libm/kf_cos.o	1	gcc-marker@0011BE70 bytes
 0011BFC0	0011C824	sdk	sdk/libm/kf_rem_pio2.o	1	gcc-marker@0011BFC0 bytes
 0011C828	0011C92C	sdk	sdk/libm/kf_sin.o	1	gcc-marker@0011C828 bytes
 0011C930	0011CBB4	sdk	sdk/libm/kf_tan.o	1	gcc-marker@0011C930 bytes
 0011CBB8	0011CC00	sdk	sdk/libc/s_isinf.o	1	gcc-marker@0011CBB8 bytes
 0011CC00	0011CC3C	sdk	sdk/libc/s_isnan.o	1	gcc-marker@0011CC00 bytes
-0011CC40	0011CECC	sdk	sdk/libm/sf_atan.o	1	gcc-marker@0011CC40 symbols
+0011CC40	0011CECC	sdk	sdk/libm/sf_atan.o	1	gcc-marker@0011CC40 bytes
 0011CED0	0011CF0C	sdk	sdk/libc/sf_copysign.o	1	gcc-marker@0011CED0 bytes
-0011CF10	0011CFE4	sdk	sdk/libm/sf_cos.o	1	gcc-marker@0011CF10 symbols
+0011CF10	0011CFE4	sdk	sdk/libm/sf_cos.o	1	gcc-marker@0011CF10 bytes
 0011CFE8	0011D010	sdk	sdk/libm/sf_fabs.o	1	gcc-marker@0011CFE8 bytes
-0011D010	0011D0E8	sdk	sdk/libm/sf_floor.o	1	gcc-marker@0011D010 symbols
-0011D0E8	0011D1B0	sdk	sdk/libc/sf_scalbn.o	1	gcc-marker@0011D0E8 symbols
-0011D1B0	0011D298	sdk	sdk/libm/sf_sin.o	1	gcc-marker@0011D1B0 symbols
-0011D298	0011D310	sdk	sdk/libm/sf_tan.o	1	gcc-marker@0011D298 symbols
+0011D010	0011D0E8	sdk	sdk/libm/sf_floor.o	1	gcc-marker@0011D010 bytes
+0011D0E8	0011D1B0	sdk	sdk/libc/sf_scalbn.o	1	gcc-marker@0011D0E8 bytes
+0011D1B0	0011D298	sdk	sdk/libm/sf_sin.o	1	gcc-marker@0011D1B0 bytes
+0011D298	0011D310	sdk	sdk/libm/sf_tan.o	1	gcc-marker@0011D298 bytes
 0011D310	0011D324	sdk	sdk/libm/w_fmod.o	1	gcc-marker@0011D310 bytes
 0011D328	0011D33C	sdk	sdk/libm/wf_acos.o	1	gcc-marker@0011D328 bytes
 0011D340	0011D354	sdk	sdk/libm/wf_asin.o	1	gcc-marker@0011D340 bytes
@@ -108,51 +108,51 @@ start	end	category	file	nfuncs	evidence
 0011E6A8	0011EC10	sdk	sdk/libgcc/_umoddi3.o	1	gcc-marker@0011E6A8 bytes
 0011EC10	0011ECB8	sdk	sdk/libgcc/_floatdidf.o	1	gcc-marker@0011EC10 bytes
 0011ECB8	0011EDD0	sdk	sdk/libgcc/_fixunsdfdi.o	1	gcc-marker@0011ECB8 bytes
-0011EDD0	001200F8	sdk	sdk/libgcc/_eh.o	30	gcc-marker@0011EDD0 symbols members=2 located=26/30
+0011EDD0	001200F8	sdk	sdk/libgcc/_eh.o	30	gcc-marker@0011EDD0 bytes
 001200F8	001201C8	sdk	sdk/libgcc/fp-bit.o	1	gcc-marker@001200F8 symbols
-001201C8	00120224	sdk	sdk/libgcc/fp-bit.o	1	gcc-marker@001201C8 symbols
-00120228	00120254	sdk	sdk/libgcc/fp-bit.o	1	gcc-marker@00120228 symbols
-00120258	00120294	sdk	sdk/libgcc/fp-bit.o	1	gcc-marker@00120258 symbols
+001201C8	00120224	sdk	sdk/libgcc/_unpack_sf.o	1	gcc-marker@001201C8 bytes
+00120228	00120254	sdk	sdk/libgcc/_make_sf.o	1	gcc-marker@00120228 bytes
+00120258	00120294	sdk	sdk/libgcc/_sf_to_df.o	1	gcc-marker@00120258 bytes
 00120298	001203B0	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120298 symbols
 001203B0	0012045C	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@001203B0 symbols
-00120460	0012077C	sdk	sdk/libgcc/dp-bit.o	3	gcc-marker@00120460 symbols
+00120460	0012077C	sdk	sdk/libgcc/_addsub_df.o	3	gcc-marker@00120460 bytes
 00120780	00120A2C	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120780 symbols
 00120A30	00120BA4	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120A30 symbols
-00120BA8	00120CC8	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120BA8 symbols
-00120CC8	00120D14	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120CC8 symbols
-00120D18	00120DD0	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120D18 symbols
-00120DD0	00120E6C	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120DD0 symbols
-00120E70	00120E9C	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120E70 symbols
-00120EA0	00120EF4	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120EA0 symbols
-00120EF8	00120F98	sdk	sdk/libgcc/dp-bit.o	1	gcc-marker@00120EF8 symbols
-00120F98	00122508	sdk	sdk/libgcc/frame.o	19	gcc-marker@00120F98 symbols located=17/19
+00120BA8	00120CC8	sdk	sdk/libgcc/_fpcmp_parts_df.o	1	gcc-marker@00120BA8 bytes
+00120CC8	00120D14	sdk	sdk/libgcc/_compare_df.o	1	gcc-marker@00120CC8 bytes
+00120D18	00120DD0	sdk	sdk/libgcc/_si_to_df.o	1	gcc-marker@00120D18 bytes
+00120DD0	00120E6C	sdk	sdk/libgcc/_df_to_si.o	1	gcc-marker@00120DD0 bytes
+00120E70	00120E9C	sdk	sdk/libgcc/_make_df.o	1	gcc-marker@00120E70 bytes
+00120EA0	00120EF4	sdk	sdk/libgcc/_df_to_sf.o	1	gcc-marker@00120EA0 bytes
+00120EF8	00120F98	sdk	sdk/libgcc/_df_to_usi.o	1	gcc-marker@00120EF8 bytes
+00120F98	00122508	sdk	sdk/libgcc/frame.o	19	gcc-marker@00120F98 symbols members=2
 00122508	00122520	sdk	sdk/libc/abort.o	1	gcc-marker@00122508 bytes
 00122520	00122534	sdk	sdk/libc/abs.o	1	gcc-marker@00122520 bytes
 00122538	00122560	sdk	sdk/libc/atoi.o	1	gcc-marker@00122538 bytes
-00122560	00122614	sdk	sdk/libc/callocr.o	1	gcc-marker@00122560 symbols
+00122560	00122614	sdk	sdk/libc/callocr.o	1	gcc-marker@00122560 bytes
 00122618	00122670	sdk	sdk/libc/closer.o	1	gcc-marker@00122618 bytes
-00122670	00123B04	sdk	sdk/libc/dtoa.o	2	gcc-marker@00122670 symbols
+00122670	00123B04	sdk	sdk/libc/dtoa.o	2	gcc-marker@00122670 bytes
 00123B08	00123B14	sdk	sdk/libc/errno.o	1	gcc-marker@00123B08 symbols
 00123B18	00123BC4	sdk	sdk/libc/exit.o	1	gcc-marker@00123B18 bytes
 00123BC8	00123CDC	sdk	sdk/libc/fflush.o	1	gcc-marker@00123BC8 bytes
 00123CE0	00123F7C	sdk	sdk/libc/findfp.o	6	gcc-marker@00123CE0 bytes
-00123F80	001243E4	sdk	sdk/libc/freer.o	2	gcc-marker@00123F80 symbols
+00123F80	001243E4	sdk	sdk/libc/freer.o	2	gcc-marker@00123F80 bytes
 001243E8	00124444	sdk	sdk/libc/fstatr.o	1	gcc-marker@001243E8 bytes
 00124448	00124828	sdk	sdk/libc/fvwrite.o	1	gcc-marker@00124448 bytes
 00124828	001248BC	sdk	sdk/libc/fwalk.o	1	gcc-marker@00124828 bytes
 001248C0	001249A4	sdk	sdk/libc/locale.o	4	gcc-marker@001248C0 bytes
 001249A8	00124A08	sdk	sdk/libc/lseekr.o	1	gcc-marker@001249A8 bytes
 00124A08	00124B5C	sdk	sdk/libc/makebuf.o	1	gcc-marker@00124A08 bytes
-00124B60	00124C00	sdk	sdk/libc/malloc.o	2	gcc-marker@00124B60 symbols
-00124C00	00125580	sdk	sdk/libc/mallocr.o	2	gcc-marker@00124C00 symbols
+00124B60	00124C00	sdk	sdk/libc/malloc.o	2	gcc-marker@00124B60 bytes
+00124C00	00125580	sdk	sdk/libc/mallocr.o	2	gcc-marker@00124C00 bytes
 00125580	001255B4	sdk	sdk/libc/mbtowc_r.o	1	gcc-marker@00125580 bytes
 001255B8	00125698	sdk	sdk/libc/memchr.o	1	gcc-marker@001255B8 bytes
 00125698	0012572C	sdk	sdk/libc/memcmp.o	1	gcc-marker@00125698 bytes
 00125730	001257E0	sdk	sdk/libc/memcpy.o	1	gcc-marker@00125730 bytes
 001257E0	001258E4	sdk	sdk/libc/memmove.o	1	gcc-marker@001257E0 bytes
 001258E8	001259A8	sdk	sdk/libc/memset.o	1	gcc-marker@001258E8 bytes
-001259A8	00125A74	sdk	sdk/libc/mlock.o	2	gcc-marker@001259A8 symbols
-00125A78	00126A90	sdk	sdk/libc/mprec.o	17	gcc-marker@00125A78 symbols
+001259A8	00125A74	sdk	sdk/libc/mlock.o	2	gcc-marker@001259A8 bytes
+00125A78	00126A90	sdk	sdk/libc/mprec.o	17	gcc-marker@00125A78 bytes
 00126A90	00126B60	sdk	sdk/libc/printf.o	2	gcc-marker@00126A90 bytes
 00126B60	00126BDC	sdk	sdk/libc/rand.o	2	gcc-marker@00126B60 bytes
 00126BE0	00126C40	sdk	sdk/libc/readr.o	1	gcc-marker@00126BE0 bytes
@@ -169,11 +169,11 @@ start	end	category	file	nfuncs	evidence
 00127820	001278F8	sdk	sdk/libc/strncasecmp.o	1	gcc-marker@00127820 bytes
 001278F8	00127AB4	sdk	sdk/libc/strncpy.o	1	gcc-marker@001278F8 bytes
 00127AB8	00127D1C	sdk	sdk/libc/strtol.o	2	gcc-marker@00127AB8 bytes
-00127D20	001297A4	sdk	sdk/libc/vfiprintf.o	6	gcc-marker@00127D20 symbols members=2
+00127D20	001297A4	sdk	sdk/libc/vfprintf.o	6	gcc-marker@00127D20 bytes
 001297A8	00129854	sdk	sdk/libc/vsprintf.o	2	gcc-marker@001297A8 bytes
 00129858	001298B8	sdk	sdk/libc/writer.o	1	gcc-marker@00129858 bytes
 001298B8	001299C4	sdk	sdk/libc/wsetup.o	1	gcc-marker@001298B8 bytes
-001299C4	0012A670	sdk	sdk/001299C4.c	24	gcc-marker
+001299C4	0012A670	sdk	sdk/MSLGCC_PS2/staticinitialize	24	gcc-marker@001299C4 bytes members=9 located=22/24
 0012A670	0012AA3C	game	main.c	1	sinit
 0012AA40	0012AFE0	game	MemoryManager.cpp	8	class-extends-next
 0012AFE0	0012BD50	game	MemoryPool.cpp	16	file-string
