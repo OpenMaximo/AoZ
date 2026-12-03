@@ -136,8 +136,72 @@ extern unsigned char __vt__10EffectNode[0x40];
 extern unsigned char __vt__11GhostEffect[0x20];
 extern unsigned char __vt__13OneshotEffect[0x20];
 extern unsigned char __vt__16MotionBlurEffect[0x20];
-extern "C" int Create__16MotionBlurEffectFP6PMNodeUii(void *pThis, PMNode *arg0, unsigned int arg1, int arg2);
 extern "C" void *__ct__11PMotionBlurFv(void *pThis);
+extern "C" void __dt__11PMotionBlurFv(void *pThis, int nDelete);
+extern "C" void *__dt__10EffectNodeFv(void *pThis, short nFlag);
+extern "C" void __dl__FPv(void *p);
+extern "C" void SetData__11PMotionBlurFP19tagMotionBlurParams(void *pThis, void *pData);
+extern "C" void Enable__11PMotionBlurFb(void *pThis, bool bOn);
+extern "C" void Render__11PMotionBlurFv(void *pThis);
+extern "C" void Update__11PMotionBlurFv(void *pThis);
+extern "C" int Create__11PMotionBlurFP6PMNodeP6PMNodei(void *pThis, PMNode *a, PMNode *b, int n);
+
+// FUNCTION: 0x1557E0 GetType__16MotionBlurEffectFv
+extern "C" int GetType__16MotionBlurEffectFv(void *pThis) {
+    return 5;
+}
+
+// FUNCTION: 0x1557F0 __dt__16MotionBlurEffectFv
+extern "C" void *__dt__16MotionBlurEffectFv(void *pThis, short nDelete) {
+    if (pThis != 0) {
+        *(void **)pThis = __vt__16MotionBlurEffect;
+        __dt__11PMotionBlurFv((char *)pThis + 0x10, -1);
+        __dt__10EffectNodeFv(pThis, 0);
+        if (nDelete > 0) {
+            __dl__FPv(pThis);
+        }
+    }
+    return pThis;
+}
+
+// FUNCTION: 0x155860 GetEntity__10EffectNodeFv
+extern "C" void *GetEntity__10EffectNodeFv(void *pThis) {
+    return 0;
+}
+
+// FUNCTION: 0x155870 SetData__16MotionBlurEffectFPv
+extern "C" void SetData__16MotionBlurEffectFPv(MotionBlurEffect *pThis, void *pData) {
+    if (pData != 0) {
+        SetData__11PMotionBlurFP19tagMotionBlurParams(&pThis->m_unk10, pData);
+        Enable__11PMotionBlurFb(&pThis->m_unk10, true);
+    } else {
+        Enable__11PMotionBlurFb(&pThis->m_unk10, false);
+    }
+}
+
+// FUNCTION: 0x1558C0 Render__16MotionBlurEffectFP13PLightManager
+extern "C" int Render__16MotionBlurEffectFP13PLightManager(void *pThis, PLightManager *pLights) {
+    Render__11PMotionBlurFv((char *)pThis + 0x10);
+    return 0;
+}
+
+// FUNCTION: 0x1558E0 Update__16MotionBlurEffectFf
+extern "C" int Update__16MotionBlurEffectFf(void *pThis, float fDt) {
+    Update__11PMotionBlurFv((char *)pThis + 0x10);
+    return 1;
+}
+
+// FUNCTION: 0x155900 Create__16MotionBlurEffectFP6PMNodeUii
+extern "C" int Create__16MotionBlurEffectFP6PMNodeUii(void *pThis, PMNode *arg0, unsigned int arg1, int arg2) {
+    EffectNode *pNode = (EffectNode *)pThis;
+    if (pNode->mpMeshNode == 0) {
+        pNode->mpMeshNode = (int)mpResMgr__15EntityBaseClass->GetResource(arg1, false);
+    }
+    if (pNode->mpMeshNode != 0 && arg0 != 0) {
+        return Create__11PMotionBlurFP6PMNodeP6PMNodei((char *)pThis + 0x10, arg0, (PMNode *)pNode->mpMeshNode, arg2);
+    }
+    return 0;
+}
 
 // FUNCTION: 0x155980 CreateMotionBlurEffect__9EffectAPIFP6PMNodeUii
 MotionBlurEffect *EffectAPI::CreateMotionBlurEffect(PMNode *arg0, unsigned int arg1, int arg2) {
