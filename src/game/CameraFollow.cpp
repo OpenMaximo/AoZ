@@ -1691,3 +1691,8 @@ extern "C" CameraFollow *__ct__12CameraFollowFP6Camera(CameraFollow *volatile pT
     pThis->m_unk0EC = 1.0f;
     return pThis;
 }
+
+// FUNCTION: 0x00177F70 __ct__5PVec3Fv
+extern "C" void *__ct__5PVec3Fv(void *pThis) {
+    return pThis;
+}
