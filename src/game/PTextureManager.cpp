@@ -115,11 +115,11 @@ void PTextureManager::KickDmaChain(void *pBuf, bool bWait) {
     }
 }
 
-// DRAFT: 0x00189590 PrepareStaticTextureForDma__15PTextureManagerFP1P19tagPs2TexDataHeaderPvPvP23tagGsTextureEnvironment
-// note: 3 words: nWidth goes to t1 in the original (ours t0) at 0x0F8/0x0FC and the 0x128 copy direction is reversed. (unsigned int)unk8 fixed the lw a3/lb t2 order (5->3). Tried nWidth declared last, in the block, initialised, unsigned, as a ternary, separate width/height locals (70), casts on each clut argument (3). Also tried copy local nCw=nWidth in args (3), ternary plus copy (3), copy as height arg (3), two assigned locals nCw/nCh (70). Also tried reusing nW or nH as the clut width and a block-local nWidth, all 3.
+// FUNCTION: 0x00189590 PrepareStaticTextureForDma__15PTextureManagerFP1P19tagPs2TexDataHeaderPvPvP23tagGsTextureEnvironment
 int PTextureManager::PrepareStaticTextureForDma(u_long128 *pDmaChain, tagPs2TexDataHeader *pTexHeader, void *pvTexClutPacket, void *pvTexImagePacket, tagGsTextureEnvironment *pTexEnv) {
     int nQwords = 0;
     int nWidth;
+    int nHeight;
     int nBase;
     int nW;
     int nH;
@@ -136,7 +136,7 @@ int PTextureManager::PrepareStaticTextureForDma(u_long128 *pDmaChain, tagPs2TexD
             nWidth = 0x10;
         }
         nBase = m_unk4 / 256 + pTexHeader->unk28;
-        PrepareImageDmaPacket((tagImageDmaPacket *)pDmaChain, pvTexClutPacket, pTexHeader->unk24, nWidth, nWidth, 0, nBase);
+        PrepareImageDmaPacket((tagImageDmaPacket *)pDmaChain, pvTexClutPacket, pTexHeader->unk24, nHeight = nWidth, nHeight, 0, nBase);
         GsSetClutBaseAddr(pTexEnv, nBase << 8);
     }
     tagImageDmaPacket *pPacket = (tagImageDmaPacket *)(pDmaChain + nQwords);
