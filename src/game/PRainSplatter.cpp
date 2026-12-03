@@ -28,7 +28,7 @@ void PRainSplatter::Render() {
 }
 
 // DRAFT: 0x001D0160 Animate__13PRainSplatterFf
-// note: DIFF 64 words (was 86); integer-address spelling plus opt_strength_reduction off fixed this/pOut sregs and loop shape; remaining: compiler emits lw for xb with the mfc1 dropped (orig lwc1+mfc1), float constant regs f3/f4 swapped, i*32/i*16 sll order; separate mfc1 asm block (69) and volatile xb (error) tried. Before promotion mfc1 must move out of the asm block into C (the compiler emits mfc1).
+// note: DIFF 64 words (was 86); integer-address spelling plus opt_strength_reduction off fixed this/pOut sregs and loop shape; remaining: compiler emits lw for xb with the mfc1 dropped (orig lwc1+mfc1), float constant regs f3/f4 swapped, i*32/i*16 sll order; separate mfc1 asm block (69) and volatile xb (error) tried. mfc1 feeding qmtc2 may stay in the block as glue only with a `// asm glue:` proof (.claude/rules/mwcc-asm.md).
 #pragma opt_strength_reduction off
 void PRainSplatter::Animate(float fDelta) {
     float vec[4];
