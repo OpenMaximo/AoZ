@@ -775,13 +775,13 @@ void PWorld::UpdateTimer() {
     m_1E8 = fResult;
 }
 
-// DRAFT: 0x19BFA0 InitRenderFrame__6PWorldFv
-// note: DIFF 12 words; float constant load order differs (original loads 2048.0f into f14 first, then 0.1f, 1000.0f into f19, m_13794 into f12, 128.0f into f16). Tried named 0.1f/1000.0f locals (12), and all four float constants as locals declared in original load order (12).
+// FUNCTION: 0x19BFA0 InitRenderFrame__6PWorldFv
 void PWorld::InitRenderFrame() {
     gGfxEng.RefreshDisplay();
     UpdateTimer();
     m_8748 = 0;
-    ((PMat4 *)m_Screen)->MakeScreenMatrix2(m_13794, XY_ASPECT, 2048.0f, 2048.0f, 128.0f, m_9EA0, 0.1f, 1000.0f);
+    float n = 0.1f; float f = 1000.0f; float h = 128.0f; float z = m_9EA0; float a = m_13794; float t = 2048.0f;
+    ((PMat4 *)m_Screen)->MakeScreenMatrix2(a, XY_ASPECT, t, t, h, z, n, f);
     gGfxEng.SetScreenMatrix((PMat4 *)m_Screen);
     ((PShadowBuffer *)((char *)&gGfxEng + 0x157000))->SetZBufferRange(128.0f, m_9EA0);
 }
@@ -789,8 +789,8 @@ void PWorld::InitRenderFrame() {
 // FUNCTION: 0x19C060 InitMatrices__6PWorldFv
 void PWorld::InitMatrices() {
     m_13794 = FOV_Y;
-    float a = 128.0f;
-    ((PMat4 *)m_Screen)->MakeScreenMatrix2(m_13794, XY_ASPECT, 2048.0f, 2048.0f, a, 16777216.0f, 0.1f, 1000.0f);
+    float n = 0.1f; float f = 1000.0f;
+    ((PMat4 *)m_Screen)->MakeScreenMatrix2(m_13794, XY_ASPECT, 2048.0f, 2048.0f, 128.0f, 16777216.0f, n, f);
     m_50 = 0xC5000000;
     m_54 = 0xC5000000;
     m_58 = 0xC3FA4000;
