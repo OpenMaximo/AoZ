@@ -238,7 +238,7 @@ void Debug::LineFeed(char *pStr) {
 }
 
 // DRAFT: 0x16ACE0 FrameEnd__5DebugFv
-// note: 13 words; goto-entered loop fixes the shape, but this sits in s0 and the table pointer in s2 where the original swaps them. Tried p/i declaration and init order (13-16), increment order (14), indexed DebugTbl[i] (43), static inline loop helper (44), Debug *self copy (13), p/i declared at function scope in 3 orders (13-16), goto-skip form (14), for loop (44).
+// note: 13 words; goto-entered loop fixes the shape, but this sits in s0 and the table pointer in s2 where the original swaps them. Tried p/i declaration and init order (13-16), increment order (14), indexed DebugTbl[i] (43), static inline loop helper (44), Debug *self copy (13), p/i declared at function scope in 3 orders (13-16), goto-skip form (14), for loop (44); also pragmas opt_propagation/opt_strength_reduction off (13), opt_common_subs off (42), fn=p->pFn local (13), end-pointer loop (46), do/while &DebugTbl[i] (15), for(;;)+break (21), while (i < 0x1A) (42).
 void Debug::FrameEnd() {
     char buf[0x20];
 
@@ -343,7 +343,7 @@ void RenderAnimation() {
 }
 
 // DRAFT: 0x0016B010 ApparitionDisplay__Fv
-// note: 11 words: only nA lands in a0 (original a2) and bDirty in a1 (original a3); gp/gPad addressing differences are relocations. The `if (!gbApparition) return;` early exit fixed the branch. Tried decl orders (bDirty first 66, bDirty before nA 69, nB before nA, nRep first/last, nA/nB swapped), signed nA/nB, unsigned short nA/nB (93), no nRep local (99), aBuf first.
+// note: 11 words: only nA lands in a0 (original a2) and bDirty in a1 (original a3); gp/gPad addressing differences are relocations. The `if (!gbApparition) return;` early exit fixed the branch. Tried decl orders (bDirty first 66, bDirty before nA 69, nB before nA, nRep first/last, nA/nB swapped), signed nA/nB, unsigned short nA/nB (93), no nRep local (99), aBuf first; also decl at first use (11), int bDirty (11), `nB, nA` one statement (65), giRep load first (11), pragmas opt_propagation/opt_strength_reduction/opt_lifetimes off (11), opt_common_subs off (130).
 static void ApparitionDisplay() {
     float *pPos;
     unsigned int nA;
