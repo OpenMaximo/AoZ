@@ -6,5 +6,6 @@ paths:
 # Placeholders into real source
 
 - A rewrite keeps every byte: rescore the function after each site and revert one that changes it.
+- A source file's byte size can move earlier functions: Player.cpp at 225,242 bytes shifted SliceMove 4 words, at 225,276 it matched. Run `bulk.py` on the file after deleting notes or comments.
 - `__nw__FUi` + null test + ctor is `new T(...)`; `__nwa__FUi(n * K)` is `new T[n]`; a `+0x10` cookie array is `new T[n]` once `T` has a ctor and dtor.
 - `__dl__FPv(p)` / `__dla__FPv(p)` are `delete p;` / `delete[] p;`, cast to the real pointee.
