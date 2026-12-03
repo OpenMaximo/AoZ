@@ -220,7 +220,7 @@ void FontManager::RemoveText(unsigned short nId) {
 }
 
 // DRAFT: 0x133350 SetColor__8FontNodeF9FontColor
-// note: 6 words; the original pads the short loop with two nops before bnez and one after its delay slot (0x48 bytes vs our 0x44); 011126 file-wide matches it but loses 0x132E30/0x133030/0x134110/0x134200/0x1346C0 (pragmascan); 3.0.1-020123 matches it and loses only 0x134110/0x134200 (DrawSprites a1/a2 load order; raw-read, cast and local-argument spellings unchanged)
+// note: 6 words; the original pads the short loop with two nops before bnez and one after its delay slot (0x48 bytes vs our 0x44); 011126 file-wide matches it but loses 0x132E30/0x133030/0x134110/0x134200/0x1346C0 (pragmascan); 3.0.1-020123 matches it and loses only 0x134110/0x134200 (DrawSprites a1/a2 load order; raw-read, cast and local-argument spellings unchanged); 3.0.1-020123 file-wide matches it but loses 0x00133F20 (16, gGfxEng/matrix lui order), 0x134110 (2) and 0x134200 (3, lhu count before lw pointer for DrawSprites); about 17 spellings of those left them unchanged.
 void FontNode::SetColor(FontColor arg0) {
     char *p = m_unk0;
     u_long128 *c = (u_long128 *)(FontColors + arg0 * 16);
