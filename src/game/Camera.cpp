@@ -481,8 +481,7 @@ void Camera::UpdateFromApparition() {
     CreateViewMatrix(*(PMat4 *)m_unk30, sp20, sp30);
 }
 
-// DRAFT: 0x00179930 SetupShakeScreen__6CameraFfffiiUi
-// note: 4 diff lines (a0/v1 swap: original offset sll in a0, base addiu in v1; ours reversed). Best: off=idx*4; int*p=&m_unk17C[0]; p=(int*)((char*)p+off); *p (4). Also p+=idx (5), m_unk17C[idx]/this+0x17C base/char* p+off/p declared at top (24-49), arg3 test (44).
+// FUNCTION: 0x00179930 SetupShakeScreen__6CameraFfffiiUi
 void Camera::SetupShakeScreen(float arg0, float arg1, float arg2, int arg3, int iTableIdx, unsigned int arg5) {
     int idx = iTableIdx;
     m_unk179 = 1;
@@ -492,10 +491,9 @@ void Camera::SetupShakeScreen(float arg0, float arg1, float arg2, int arg3, int 
         if (idx >= 3) {
             CdsAssert("Camera.cpp", 0x289, "iTableIdx < CAMERA_SHAKE_TABLE_MAX");
         }
-        int off = idx * 4;
-        int *p = &m_unk17C[0];
-        p = (int *)((char *)p + off);
-        m_unk14C = *p;
+        unsigned int a = (unsigned int)idx << 2;
+        a = (unsigned int)m_unk17C + a;
+        m_unk14C = *(int *)a;
     } else {
         m_unk14C = 0;
     }
