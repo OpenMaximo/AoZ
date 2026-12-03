@@ -109,7 +109,7 @@ void ESubTimer::GenerateString(char *pOut, unsigned int nArg, unsigned int nArg2
 }
 
 // DRAFT: 0x00169890 StopTimer__9ESubTimerFv
-// note: 8 differing words; the compare loads m_unk008 into a1 first and m_unk004 into v1, while ours loads m_unk004 first, so the two compares differ in operand registers. Tried <, > (8), explicit sum temp (8), hoisted declarations (8), nElapsed local, nMax local loaded before the compare, swapped local order, `!(m_unk004 <= m_unk008)`, unsigned casts, expanded sum, `this->` prefix, sum through nCounter (10); all keep the swapped a1/v1 operands. Also tried: inline max-update helpers (8, 17), separate asm statements, int counters, swapped asm locals, > compares (all 8). Also tried: two sequential ifs (9), inner compare against m_unk008 (8), `m_unk004 > m_unk0xx` (8).
+// note: DIFF 5; first compare loads m_unk004 into a2 (via nTot local) instead of v1 with m_unk008 in a1, and the stores use a2; without the nTot local, 8 (operands swapped); many variants tried.
 void ESubTimer::StopTimer() {
     if (m_unk044 != 0) {
         unsigned int nDummy;
@@ -120,10 +120,11 @@ void ESubTimer::StopTimer() {
         }
         m_unk004 += nCounter - m_unk000;
         m_unk044 = 0;
+        unsigned int nTot = m_unk004;
         if (m_unk008 < m_unk004) {
-            m_unk008 = m_unk004;
+            m_unk008 = nTot;
             if (m_unk014 < m_unk004) {
-                m_unk014 = m_unk004;
+                m_unk014 = nTot;
             }
         }
     }
