@@ -180,13 +180,13 @@ extern "C" int audioDecIsPreset(AudioDec *ad)
 }
 
 // DRAFT: 0x00201BB0 audioDecBeginPut
-// note: DIFF 2; t1/t2 swapped for hdrCount and &sshd in the header branch. Tried: sshd-first int add (3), (char*)sshd + hdr (4), (ad+4)+hdr (3), local hdrCount (42).
+// note: DIFF 1; addu operands swapped (target sshd,hdr with sshd in t1). Every spelling puts rs in t2: ptr/int/compound/local/cast/pragma/if-else/permute(131) forms give 1-4.
 extern "C" void audioDecBeginPut(AudioDec *ad, unsigned char **ptr0, int *len0, unsigned char **ptr1, int *len1)
 {
     int len;
 
     if (ad->state == 0) {
-        *ptr0 = (unsigned char *)(ad->hdrCount + (unsigned int)ad->sshd);
+        *ptr0 = (unsigned char *)((int)ad->hdrCount + (unsigned int)ad->sshd);
         *len0 = 0x28 - ad->hdrCount;
         *ptr1 = ad->data;
         *len1 = ad->size;
