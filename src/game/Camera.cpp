@@ -119,13 +119,13 @@ float Camera::Dot(CVector3 arg0, CVector3 arg1) {
 }
 
 // DRAFT: 0x001782F0 Normalize__6CameraF8CVector3
-// note: 21 words; original does load/div/store per component through v1=sp+0x24, a0=sp+0x28 (no reordering); ours hoists all loads. Also tried: member pointers/refs, inline helpers, loops, array/union local, arg in place, non-POD extern "C" CVector3 (32, gets the serial order but via the param pointer).
+// note: 20 words; integer pointer arithmetic for y/z gives the serial load/div/store order, but ours folds them into base v1=sp+0x20 offsets where the original keeps v1=sp+0x24, a0=sp+0x28 (also in the copy-out). Pointer locals fold the same; explicit return copy 22. Earlier (21): member pointers/refs, inline helpers, loops, array/union local, arg in place, non-POD extern "C" CVector3 (32, gets the serial order but via the param pointer).
 CVector3 Camera::Normalize(CVector3 arg0) {
     CVector3 v = arg0;
     float m = Magnitude(v);
     v.m_unk0 /= m;
-    v.m_unk4 /= m;
-    v.m_unk8 /= m;
+    *(float *)((unsigned int)&v + 4) /= m;
+    *(float *)((unsigned int)&v + 8) /= m;
     return v;
 }
 
