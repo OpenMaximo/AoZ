@@ -1,3 +1,4 @@
+// COMPILER: mwcps2-3.0.1-020123
 // FLAGS: -str readonly
 #include "sound.h"
 
@@ -71,7 +72,7 @@ extern int gSOUND_StageCountDone;
 extern int gSOUND_uEECallCntReturned;
 void CdsAssert__FPciPc(char *, int, char *);
 
-static unsigned int fst_uEECallCnt;
+static union { unsigned int w; unsigned short h[2]; } fst_uEECallCnt;
 static int fst_WaitUpdateArray;
 static unsigned int fst_uEECallCntReturned;
 static unsigned char fst_bGetStatusRequested;
@@ -145,7 +146,7 @@ int SOUND_MakeSoundStreamRef(void) {
 
 // FUNCTION: 0x001ADAE0 SOUND_Set_EE_Control
 void SOUND_Set_EE_Control(int arg0) {
-    int cnt = fst_uEECallCnt;
+    int cnt = fst_uEECallCnt.w;
     gSOUND_EEControlReq = arg0;
     IOPCommandData[0] = (short)arg0;
     gSOUND_EEControlReqCallCnt = cnt;
@@ -211,8 +212,7 @@ void SOUND_MusicAddExciteHits(short arg0) {
     SetIOPCommand(0x28, 1);
 }
 
-// DRAFT: 0x001ADC60 SOUND_LevelRestart
-// note: short-loop nop padding differs by 3 words; matches under mwcps2-3.0-011126 and 3.0.1-020123, which lose 0x1ADEC0, 0x1AE060 and 0x1AE0D0 (loop padding in their goto loops; for/while spellings under 011126 give 23). Also failed (all 3 or worse): goto loop, do/while, while, base-pointer, unsigned/long/short/register counter, i<16, ++i, reversed compare, pointer-deref and i[arr] spellings, trailing return; sizescan 0..64 not completed (too slow); also 3 or worse: `i += 1`, temp `char *p`, pragmas opt_strength_reduction/opt_lifetimes off.
+// FUNCTION: 0x001ADC60 SOUND_LevelRestart
 void SOUND_LevelRestart(void) {
     int i;
     SetIOPCommand(0x24, 0);
@@ -221,8 +221,7 @@ void SOUND_LevelRestart(void) {
     }
 }
 
-// DRAFT: 0x001ADCF0 SOUND_StopAllSounds
-// note: short-loop nop padding differs by 3 words; matches under mwcps2-3.0-011126 and 3.0.1-020123, which lose 0x1ADEC0, 0x1AE060 and 0x1AE0D0 (loop padding in their goto loops; for/while spellings under 011126 give 23). Also failed (all 3 or worse): goto loop, do/while, while, base-pointer, unsigned/long/short/register counter, i<16, ++i, reversed compare, pointer-deref and i[arr] spellings, trailing return; sizescan 0..64 not completed (too slow).
+// FUNCTION: 0x001ADCF0 SOUND_StopAllSounds
 void SOUND_StopAllSounds(void) {
     int i;
     SetIOPCommand(0x1E, 0);
@@ -297,8 +296,8 @@ int FlushIOPCommand(int arg0, unsigned int arg1, unsigned int arg2) {
             return -2;
         }
     }
-    if (fst_uEECallCntReturned != 0 && fst_uEECallCntReturned < fst_uEECallCnt) {
-        printf("FlushIOP Waiting sync %d, returned %d\n", fst_uEECallCnt, fst_uEECallCntReturned);
+    if (fst_uEECallCntReturned != 0 && fst_uEECallCntReturned < fst_uEECallCnt.w) {
+        printf("FlushIOP Waiting sync %d, returned %d\n", fst_uEECallCnt.w, fst_uEECallCntReturned);
         return -3;
     }
     FlushCache(0);
@@ -316,10 +315,10 @@ int FlushIOPCommand(int arg0, unsigned int arg1, unsigned int arg2) {
     senddata[5] = (short)arg1;
     senddata[6] = (short)(arg2 >> 16);
     senddata[7] = (short)arg2;
-    fst_uEECallCnt += 1;
-    gSOUND_uEECallCnt = fst_uEECallCnt;
-    senddata[2] = (short)(fst_uEECallCnt >> 16);
-    senddata[3] = *(unsigned short *)&fst_uEECallCnt;
+    fst_uEECallCnt.w += 1;
+    gSOUND_uEECallCnt = fst_uEECallCnt.w;
+    senddata[2] = (short)(fst_uEECallCnt.w >> 16);
+    senddata[3] = fst_uEECallCnt.h[0];
     FlushCache(0);
     asm { sync }
     asm { sync.p }
