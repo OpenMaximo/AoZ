@@ -73,7 +73,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.BlowingLeaves"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/BlowingLeaves.o", "${SOURCE}/src/game/BlowingLeaves.cpp"]
-inputs = ["source/src/game/BlowingLeaves.cpp", "source/include/types.h", "source/src/game/BlowingLeaves.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/PParticleManager.h", "source/src/game/Psx2FileVersion.h"]
+inputs = ["source/src/game/BlowingLeaves.cpp", "source/include/types.h", "source/src/game/BlowingLeaves.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PParticleManager.h", "source/src/game/Psx2FileVersion.h"]
 outputs = ["obj/src/game/BlowingLeaves.o"]
 env = { MWCIncludes = "." }
 
@@ -657,7 +657,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.PCyclocksFx"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/PCyclocksFx.o", "${SOURCE}/src/game/PCyclocksFx.cpp"]
-inputs = ["source/src/game/PCyclocksFx.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PCyclocksFx.h", "source/src/game/PParticleManager.h", "source/src/game/PParticleSplineTrail.h", "source/src/game/PParticleSystem.h", "source/src/game/Psx2FileVersion.h"]
+inputs = ["source/src/game/PCyclocksFx.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/PCyclocksFx.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PParticleManager.h", "source/src/game/PParticleSplineTrail.h", "source/src/game/PParticleSystem.h", "source/src/game/Psx2FileVersion.h"]
 outputs = ["obj/src/game/PCyclocksFx.o"]
 env = { MWCIncludes = "." }
 
@@ -1393,7 +1393,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.Rain"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/Rain.o", "${SOURCE}/src/game/Rain.cpp"]
-inputs = ["source/src/game/Rain.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/PParticleManager.h", "source/src/game/Psx2FileVersion.h", "source/src/game/Rain.h"]
+inputs = ["source/src/game/Rain.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PParticleManager.h", "source/src/game/Psx2FileVersion.h", "source/src/game/Rain.h"]
 outputs = ["obj/src/game/Rain.o"]
 env = { MWCIncludes = "." }
 
@@ -1401,7 +1401,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.RainTrigger"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/RainTrigger.o", "${SOURCE}/src/game/RainTrigger.cpp"]
-inputs = ["source/src/game/RainTrigger.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/MathAPI.h", "source/src/game/PParticleManager.h", "source/src/game/Psx2FileVersion.h", "source/src/game/RainTrigger.h"]
+inputs = ["source/src/game/RainTrigger.cpp", "source/include/types.h", "source/src/game/Debug.h", "source/src/game/EntityBaseClass.h", "source/src/game/EntityManager.h", "source/src/game/MathAPI.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PParticleManager.h", "source/src/game/Psx2FileVersion.h", "source/src/game/RainTrigger.h"]
 outputs = ["obj/src/game/RainTrigger.o"]
 env = { MWCIncludes = "." }
 
