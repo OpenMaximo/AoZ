@@ -74,6 +74,7 @@ start	end	archive	member	basis
 00118C18	00118D10	libcdvd.a	cdvd039.o	bytes
 00118D10	001191F0	libcdvd.a	cdvd047.o	bytes
 001191F0	0011AA58	libmc.a	libmc.o	bytes
+0011AA58	0011AE74	libm.a	e_fmod.o	bytes
 0011AE78	0011B29C	libm.a	ef_acos.o	bytes
 0011B2A0	0011B640	libm.a	ef_asin.o	bytes
 0011BE70	0011BFC0	libm.a	kf_cos.o	bytes
@@ -90,6 +91,12 @@ start	end	archive	member	basis
 0011D358	0011D370	libm.a	wf_atan2.o	bytes
 0011D370	0011D388	libm.a	wf_fmod.o	bytes
 0011D388	0011D3FC	libgcc.a	_muldi3.o	bytes
+0011D400	0011DA94	libgcc.a	_divdi3.o	bytes
+0011DA98	0011E128	libgcc.a	_moddi3.o	bytes
+0011E128	0011E6A4	libgcc.a	_udivdi3.o	bytes
+0011E6A8	0011EC10	libgcc.a	_umoddi3.o	bytes
+0011EC10	0011ECB8	libgcc.a	_floatdidf.o	bytes
+0011ECB8	0011EDD0	libgcc.a	_fixunsdfdi.o	bytes
 00122508	00122520	libc.a	abort.o	bytes
 00122520	00122534	libc.a	abs.o	bytes
 00122538	00122560	libc.a	atoi.o	bytes
@@ -131,7 +138,6 @@ start	end	archive	member	basis
 0012D748	0012DF9C	libpad2.a	libpad2.o	bytes
 0012DFA0	0012E10C	libvib.a	libvib.o	bytes
 0012E110	0012EB70	libdbc.a	libdbc.o	bytes
-0011AA58	0011AE74	libm.a	e_fmod.o	symbols
 0011B640	0011B820	libm.a	ef_atan2.o	symbols
 0011B820	0011B9F0	libm.a	ef_fmod.o	symbols
 0011B9F0	0011BDA0	libm.a	ef_rem_pio2.o	symbols
@@ -142,12 +148,6 @@ start	end	archive	member	basis
 0011D0E8	0011D1B0	libc.a	sf_scalbn.o	symbols
 0011D1B0	0011D298	libm.a	sf_sin.o	symbols
 0011D298	0011D310	libm.a	sf_tan.o	symbols
-0011D400	0011DA94	libgcc.a	_divdi3.o	symbols
-0011DA98	0011E128	libgcc.a	_moddi3.o	symbols
-0011E128	0011E6A4	libgcc.a	_udivdi3.o	symbols
-0011E6A8	0011EC10	libgcc.a	_umoddi3.o	symbols
-0011EC10	0011ECB8	libgcc.a	_floatdidf.o	symbols
-0011ECB8	0011EDD0	libgcc.a	_fixunsdfdi.o	symbols
 0011EDD0	0011EDE4	libgcc.a	_eh.o	symbols
 0011EDE8	0011EE2C	libgcc.a	_eh.o	symbols
 0011EE30	0011EE8C	libgcc.a	_eh.o	symbols

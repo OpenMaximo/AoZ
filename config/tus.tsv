@@ -75,7 +75,7 @@ start	end	category	file	nfuncs	evidence
 00118C18	00118D10	sdk	sdk/libcdvd/cdvd039.o	1	gcc-marker@00118C18 bytes
 00118D10	001191F0	sdk	sdk/libcdvd/cdvd047.o	10	gcc-marker@00118D10 bytes
 001191F0	0011AA58	sdk	sdk/libmc/libmc.o	28	gcc-marker@001191F0 bytes
-0011AA58	0011AE74	sdk	sdk/libm/e_fmod.o	1	gcc-marker@0011AA58 symbols
+0011AA58	0011AE74	sdk	sdk/libm/e_fmod.o	1	gcc-marker@0011AA58 bytes
 0011AE78	0011B29C	sdk	sdk/libm/ef_acos.o	1	gcc-marker@0011AE78 bytes
 0011B2A0	0011B640	sdk	sdk/libm/ef_asin.o	1	gcc-marker@0011B2A0 bytes
 0011B640	0011B820	sdk	sdk/libm/ef_atan2.o	1	gcc-marker@0011B640 symbols
@@ -102,12 +102,12 @@ start	end	category	file	nfuncs	evidence
 0011D358	0011D36C	sdk	sdk/libm/wf_atan2.o	1	gcc-marker@0011D358 bytes
 0011D370	0011D384	sdk	sdk/libm/wf_fmod.o	1	gcc-marker@0011D370 bytes
 0011D388	0011D3FC	sdk	sdk/libgcc/_muldi3.o	1	gcc-marker@0011D388 bytes
-0011D400	0011DA94	sdk	sdk/libgcc/_divdi3.o	1	gcc-marker@0011D400 symbols
-0011DA98	0011E128	sdk	sdk/libgcc/_moddi3.o	1	gcc-marker@0011DA98 symbols
-0011E128	0011E6A4	sdk	sdk/libgcc/_udivdi3.o	1	gcc-marker@0011E128 symbols
-0011E6A8	0011EC10	sdk	sdk/libgcc/_umoddi3.o	1	gcc-marker@0011E6A8 symbols
-0011EC10	0011ECB8	sdk	sdk/libgcc/_floatdidf.o	1	gcc-marker@0011EC10 symbols
-0011ECB8	0011EDD0	sdk	sdk/libgcc/_fixunsdfdi.o	1	gcc-marker@0011ECB8 symbols
+0011D400	0011DA94	sdk	sdk/libgcc/_divdi3.o	1	gcc-marker@0011D400 bytes
+0011DA98	0011E128	sdk	sdk/libgcc/_moddi3.o	1	gcc-marker@0011DA98 bytes
+0011E128	0011E6A4	sdk	sdk/libgcc/_udivdi3.o	1	gcc-marker@0011E128 bytes
+0011E6A8	0011EC10	sdk	sdk/libgcc/_umoddi3.o	1	gcc-marker@0011E6A8 bytes
+0011EC10	0011ECB8	sdk	sdk/libgcc/_floatdidf.o	1	gcc-marker@0011EC10 bytes
+0011ECB8	0011EDD0	sdk	sdk/libgcc/_fixunsdfdi.o	1	gcc-marker@0011ECB8 bytes
 0011EDD0	001200F8	sdk	sdk/libgcc/_eh.o	30	gcc-marker@0011EDD0 symbols members=2 located=26/30
 001200F8	001201C8	sdk	sdk/libgcc/fp-bit.o	1	gcc-marker@001200F8 symbols
 001201C8	00120224	sdk	sdk/libgcc/fp-bit.o	1	gcc-marker@001201C8 symbols
