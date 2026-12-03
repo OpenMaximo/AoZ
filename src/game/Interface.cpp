@@ -1115,7 +1115,7 @@ void HudBossMeter::Init(PMeshNode *meshNode, HudData *hud) {
 }
 
 // DRAFT: 0x001417F0 Update__8HudComboFi
-// note: 27 words differ; case 2 puts m_unk8 in $f2 and 1.0f in $f1 (original is the reverse, so sub.s operands swap); default gets its own epilogue b where the original shares case 3's b at 0x12C, shifting the tail by 2 words. Tried: compound -= (31), fOne local (29), default before case 3 (44), split fStep declaration (29), early return inside case 3 (27, no change).
+// note: DIFF 2 words; case 3 Slot04 args mtc1 order ($f13 before $f12). Fallthrough case 3 -> default and fCur-1.0f recomputed in the compare fixed the rest (was 27). Tried: fOne/local floats, pragmas.
 void HudCombo::Update(int arg0) {
     switch (m_unkF) {
     case 1:
@@ -1127,9 +1127,8 @@ void HudCombo::Update(int arg0) {
     case 2:
         if (arg0 == 0) {
             float fCur = *(float *)&m_unk8;
-            float fStep = fCur - 1.0f;
-            *(float *)&m_unk8 = fStep;
-            if (fStep <= 0.0f) {
+            *(float *)&m_unk8 = fCur - 1.0f;
+            if (fCur - 1.0f <= 0.0f) {
                 m_unkF = 3;
                 m_unk4->EnableAnim(true, false);
                 m_unk4->SetAnimLoopCount(1, false);
@@ -1143,7 +1142,6 @@ void HudCombo::Update(int arg0) {
             m_unkF = 0;
             m_unk4->SetAllFrustrumTest((eBoxIntersect)0);
         }
-        return;
     default:
         return;
     }
