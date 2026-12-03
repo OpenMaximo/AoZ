@@ -9,6 +9,8 @@ extern "C" void *malloc(unsigned int nSize);
 extern "C" int printf(const char *pFmt, ...);
 extern int HeapTbl[2];
 
+#define CDS_ASSERT(line, cond) ((cond) ? (void)0 : CdsAssert("MemoryManager.cpp", line, #cond))
+
 // FUNCTION: 0x0012AA40 __dt__13MemoryManagerFv
 MemoryManager::~MemoryManager() {
 }
@@ -24,9 +26,7 @@ void MemoryManager::DisplayDebug() {
 
 // FUNCTION: 0x0012AAF0 DeletePoolContents__13MemoryManagerFi
 void MemoryManager::DeletePoolContents(int iPID) {
-    if ((unsigned int)iPID >= 3) {
-        CdsAssert("MemoryManager.cpp", 0xC7, "(unsigned int)iPID < MAX_MEMORY_POOL");
-    }
+    CDS_ASSERT(0xC7, (unsigned int)iPID < MAX_MEMORY_POOL);
     m_aoPool[iPID].DeletePoolContents();
 }
 
@@ -65,11 +65,9 @@ void MemoryManager::DeAllocateAligned(void *pMem) {
 
 // FUNCTION: 0x0012ACE0 AllocateAligned__13MemoryManagerFiUi
 void *MemoryManager::AllocateAligned(int nSize, unsigned int nAlign) {
-    if ((unsigned int)m_unk18 >= 3) {
-        CdsAssert("MemoryManager.cpp", 0x81, "(unsigned int)iPoolID < MAX_MEMORY_POOL");
-    }
+    CDS_ASSERT(0x81, (unsigned int)iPoolID < MAX_MEMORY_POOL);
     void *pRef;
-    void *pMem = m_aoPool[m_unk18].AllocateAligned(nSize, m_unk18, nAlign, pRef);
+    void *pMem = m_aoPool[iPoolID].AllocateAligned(nSize, iPoolID, nAlign, pRef);
     m_oAlignedTable.Add(pMem, pRef);
     return pMem;
 }
@@ -79,10 +77,8 @@ void *MemoryManager::New(unsigned int nSize) {
     if (!m_unk1D) {
         CdsAssert("MemoryManager.cpp", 0x73, "0");
     }
-    if ((unsigned int)m_unk18 >= 3) {
-        CdsAssert("MemoryManager.cpp", 0x76, "(unsigned int)iPoolID < MAX_MEMORY_POOL");
-    }
-    return m_aoPool[m_unk18].Allocate(nSize, m_unk18);
+    CDS_ASSERT(0x76, (unsigned int)iPoolID < MAX_MEMORY_POOL);
+    return m_aoPool[iPoolID].Allocate(nSize, iPoolID);
 }
 
 // FUNCTION: 0x0012AE10 __ct__13MemoryManagerFv
@@ -108,7 +104,7 @@ MemoryManager::MemoryManager() {
     pStartFreeMemory = (char *)m_aoPool[2].Init(pStartFreeMemory, 0x700000);
     m_aoPool[1].Init(pStartFreeMemory, 0x200000);
     m_unk1C = 0;
-    m_unk18 = 0;
+    iPoolID = 0;
     if (!m_oAlignedTable.Create(0x11)) {
         CdsAssert("MemoryManager.cpp", 0x68, "0");
     }

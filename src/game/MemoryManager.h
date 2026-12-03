@@ -5,6 +5,8 @@
 #include "MemoryPool.h"
 #include "PHashTable.h"
 
+enum { MAX_MEMORY_POOL = 3 };
+
 class MemoryManager {
 public:
     MemoryManager();
@@ -21,7 +23,7 @@ public:
     int m_unk8;                 // 0x008
     int m_unkC;                 // 0x00C
     char _pad010[0x8];          // 0x010
-    int m_unk18;                // 0x018 pool index for New
+    int iPoolID;                // 0x018 pool index for New
     unsigned char m_unk1C;      // 0x01C enables DisplayDebug
     unsigned char m_unk1D;      // 0x01D checked by New
     char _pad01E[0x2];          // 0x01E

@@ -361,7 +361,7 @@ bool PResourceManager::Load(const char *pszResDataFile, bool bLocal, tagResource
     pTheResData->m_unk67 = bLocal;
     if (pTheResData->m_unk67 != 0) {
         nGroup = 0x68;
-        MemMgr.m_unk18 = 2;
+        MemMgr.iPoolID = 2;
     }
     pFile = gPFile.GetData(pszResDataFile);
     pFile->IsValidFileType(5);
@@ -471,7 +471,7 @@ bool PResourceManager::Load(const char *pszResDataFile, bool bLocal, tagResource
     }
     strcpy(pTheResData->szFileName, pszResDataFile);
     if (pTheResData->m_unk67 != 0) {
-        MemMgr.m_unk18 = 0;
+        MemMgr.iPoolID = 0;
     }
     return true;
 }

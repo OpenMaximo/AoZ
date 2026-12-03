@@ -127,7 +127,7 @@ int Movie::PlayMovie(int movieID, int arg1, unsigned int arg2, bool arg3) {
     GsClearVRAM(0, 0, 0, 0, (short)SCREEN_WIDTH, (short)(SCREEN_HEIGHT * 4), 0);
     sceGsSyncPath(0, 0);
     ((PResourceManager *)(gEng + 0x188A4))->Unload();
-    MemMgr.m_unk18 = 2;
+    MemMgr.iPoolID = 2;
 
     buf.m_unk00 = (void *)MovieMemAlign64((MAX_WIDTH * MAX_HEIGHT * 9) / 2 + 0x1768, "mpeg work area");
     buf.m_unk04 = (MAX_WIDTH * MAX_HEIGHT * 9) / 2 + 0x1768;
@@ -165,7 +165,7 @@ int Movie::PlayMovie(int movieID, int arg1, unsigned int arg2, bool arg3) {
     MemMgr.DeAllocateAligned(buf.m_unk18);
     MemMgr.DeAllocateAligned(buf.m_unk28);
     gSound.ReturnControlOfIOPToMjln();
-    MemMgr.m_unk18 = 0;
+    MemMgr.iPoolID = 0;
     return var_s1;
 }
 

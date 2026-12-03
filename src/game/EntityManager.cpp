@@ -1339,10 +1339,10 @@ block_32:
                             }
                             if (pInst->GetInstanceID() != 0) {
                                 *(unsigned int *)&pEnt->_pad00C[0] = pInst->GetInstanceID();
-                                nSavedMem = MemMgr.m_unk18;
-                                MemMgr.m_unk18 = 0;
+                                nSavedMem = MemMgr.iPoolID;
+                                MemMgr.iPoolID = 0;
                                 ((PHashTable *)m_unk5094)->Add((void *)pInst->GetInstanceID(), pEnt);
-                                MemMgr.m_unk18 = nSavedMem;
+                                MemMgr.iPoolID = nSavedMem;
                             }
                         }
                     }
@@ -1545,7 +1545,7 @@ void EntityManager::LoadResource(char *arg0, bool arg1) {
 void EntityManager::Process() {
     gDebug.StartTimer(0xE);
     ((Camera *)(gEng + 0x19760))->ResetCamBoxCount();
-    MemMgr.m_unk18 = 1;
+    MemMgr.iPoolID = 1;
     ProcessTrigger();
     int i = 0;
     do {
@@ -1559,7 +1559,7 @@ void EntityManager::Process() {
     mTimerAPI.ProcessTimers(this);
     ProcessIcons();
     ((EntityAttackManager *)this)->DisplayDebug();
-    MemMgr.m_unk18 = 0;
+    MemMgr.iPoolID = 0;
     gDebug.StopTimer(0xE);
 }
 
@@ -1727,10 +1727,10 @@ void *EntityManager::Spawn(unsigned int arg0, bool arg1, int arg2) {
         CdsAssert("EntityManager.cpp", 0x11D, "mActiveApparitions.GetCount() < MAX_ACTIVE_APPARITIONS");
     }
     ((PArray *)&m_unk5078)->Add(pEnt);
-    int saved = MemMgr.m_unk18;
-    MemMgr.m_unk18 = 0;
+    int saved = MemMgr.iPoolID;
+    MemMgr.iPoolID = 0;
     ((PHashTable *)m_unk5088)->Add((void *)m_unk5050, pEnt);
-    MemMgr.m_unk18 = saved;
+    MemMgr.iPoolID = saved;
     m_unk5050 += 1;
     return pEnt;
 }
