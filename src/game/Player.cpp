@@ -1227,8 +1227,7 @@ int Player::CheckDuplicate(int arg0) {
     return 0;
 }
 
-// note: 15 words differ: original loads 3 into a0 and 2 into v1 before the loop, compiled code swaps them; the bltz guard on negative bytes is now present. Tried if-chain, switch, case order swap, pointer/counter declaration order and the guard (V1-V6).
-// DRAFT: 0x0015A880 CheckHammer__6PlayerFb
+// FUNCTION: 0x0015A880 CheckHammer__6PlayerFb
 int Player::CheckHammer(bool arg0) {
     signed char *p = m_unk23B;
     int i = 0;
@@ -1236,13 +1235,12 @@ int Player::CheckHammer(bool arg0) {
         int c = *p++;
         if (c >= 0) {
             switch (c) {
+            case 2:
+                if (arg0) {
+                    break;
+                }
             case 3:
                 return 1;
-            case 2:
-                if (!arg0) {
-                    return 1;
-                }
-                break;
             }
         }
         i++;
@@ -1464,18 +1462,12 @@ test:
     return 0;
 }
 
-// DRAFT: 0x0015AE60 SetPowerupMotion__6PlayerFi
-// note: 27 words; original keeps 0x3D in v0 and uses a shared jr-ra exit (size 0x80); ours uses v1/a2 and separate epilogues (size 0x6c). Tried separate returns (28), goto exit (27), nested with result (27), reversed compare (27), switch-form nesting (27), early-return guard with 0x3D/4 tests first (28), swapped && operands (28).
+// FUNCTION: 0x0015AE60 SetPowerupMotion__6PlayerFi
 int Player::SetPowerupMotion(int arg0) {
-    int result = 0;
-    if (m_unk260 != 0x3D && m_unk229 < 4) {
-        if (m_unk335 != 0 || (m_unk264 & 0x30)) {
-            if (m_unk38[0x42] & 1) {
-                result = SetAction(arg0);
-            }
-        }
-    }
-    return result;
+    if (m_unk260 == 0x3D || m_unk229 > 3) return 0;
+    if (m_unk335 == 0 && (m_unk264 & 0x30) == 0) return 0;
+    if (m_unk38[0x42] & 1) return SetAction(arg0);
+    return 0;
 }
 
 // FUNCTION: 0x0015AEE0 GetBoxer__6PlayerFi
@@ -3907,18 +3899,18 @@ int Player::SetAction(int arg0) {
     return nAnim;
 }
 
-// note: 16 words differ: original keeps the constant 1 in v0 for the 0x9F path and loads 2/0 into v0 for the others; compiled code uses a2. Tried if/else chain (16 lines), int idx = 1 (about 14, branch layout differs).
+// note: 7 words differ: only register choice (compiled idx and the constant 1 use a2, original v0). Tried if/else chains, ternary, switch with 0x6A first (13), int idx = 0 init (11), char/short idx (16), unsigned char idx (12), pointer form.
 // DRAFT: 0x00160090 GetShieldPass__6PlayerFPb
 void Player::GetShieldPass(bool *arg0) {
     arg0[0] = 0;
     arg0[1] = 0;
     arg0[2] = 0;
     arg0[3] = 1;
-    int idx = 0;
-    if (m_unk214 == 0x6A) {
-        idx = 2;
-    } else if (m_unk214 == 0x9F) {
-        idx = 1;
+    int idx;
+    switch (m_unk214) {
+    case 0x9F: idx = 1; break;
+    case 0x6A: idx = 2; break;
+    default: idx = 0; break;
     }
     arg0[idx] = 1;
 }
@@ -6500,7 +6492,7 @@ void Player::Kill() {
 
 // note: 31 differing lines; original keeps the row base in a2 and counter in a0 with mbHard loaded first; ours uses a1/a0 and a different loop shape. Tried: first loop form (about 30), base pointer ComboLevel[mb*10] (32), mb/thr locals first (31, kept).
 // DRAFT: 0x00165B90 GetComboLevel__6PlayerFv
-// note: 26 differing words with the goto-entered loop (was 29); original has mb in a2, thr in a1, off in a3, i in a0, and a different tail sum order (ComboLevel+4 then row then i*8). Tried: base pointer, unsigned i, decl orders, &ComboLevel[1] tail, explicit pointer walk, for-loop form.
+// note: 26 differing words with the goto-entered loop (was 29); original has mb in a2, thr in a1, off in a3, i in a0, and a different tail sum order (ComboLevel+4 then row then i*8). Tried: base pointer, unsigned i, decl orders, &ComboLevel[1] tail, explicit pointer walk, for-loop form, ComboEntry struct table (29-33), separate loop pointer q = row + off (28), while/do-while/for loop shapes (29-30), tail expression variants (no change). Original sets v0 = row + off in the bnez delay slot with the row copy in v1.
 int Player::GetComboLevel() {
     unsigned int i = 0;
     int off = 0;
