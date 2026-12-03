@@ -1483,7 +1483,7 @@ void PAnimFrame::SetFrameRate(float value) {
 }
 
 // DRAFT: 0x142620 Reset__7GameHudFv
-// note: 31 words differ; lbu/bltz match, but the original loads the mpPlayerData pointer before andi and folds +4 into addiu before the index add; ours folds +4 into the lh offset and reloads the global after andi. Tried: int local for m_unkE, char* base + 4, int table view, explicit offset variable, unsigned off = (unsigned char)idx (31, no change).
+// note: 31 words differ; lbu/bltz match, but the original loads the mpPlayerData pointer before andi and folds +4 into addiu before the index add; ours folds +4 into the lh offset and reloads the global after andi. Tried: int local for m_unkE, char* base + 4, int table view, explicit offset variable, unsigned off = (unsigned char)idx (31, no change); base=ptr+4 local (30), local struct Ent* ptr+1 then +idx (30).
 void GameHud::Reset() {
     int idx = m_unkE;
     if (idx >= 0) {
@@ -2151,7 +2151,7 @@ itest:
 }
 
 // DRAFT: 0x143D40 WriteHint__7HudHintFv
-// note: 20 differing lines; index load goes to v1 where original uses a1 (addiu v1,s1,0x38 precedes the index scale). Tried: local idx, base pointer m_unk38, pointer arithmetic, pointer-offset form; codegen identical in all four.
+// note: 20 differing lines; index load goes to v1 where original uses a1 (addiu v1,s1,0x38 precedes the index scale). Tried: local idx, base pointer m_unk38, pointer arithmetic, pointer-offset form, tbl/arr/sel locals, &arr[idx] pointer; codegen identical in all.
 void HudHint::WriteHint() {
     FontManager *fm = (FontManager *)((char *)&gInterface + 0x80);
     fm->RemoveText((unsigned short)0x14);
@@ -2702,17 +2702,12 @@ void Interface::InitScreenFadeVars() {
     m_unk424 = 1;
 }
 
-// DRAFT: 0x1453A0 IsTreasureOK__9InterfaceFv
-// note: 11 words differ; original shares one false exit and keeps the 0x80 test as bnez, compiler emits beqz/sltu/xori. Tried bool, int, result-var, nested-guard and inverted-test layouts.
+// FUNCTION: 0x1453A0 IsTreasureOK__9InterfaceFv
 int Interface::IsTreasureOK() {
-    if (m_unk2F7 != 0) {
-        return 0;
-    }
-    if (m_unk1B8 != 0) {
-        return 1;
-    }
-    if (m_unk80 == 0) {
-        return 1;
+    if (m_unk2F7 == 0) {
+        if (m_unk1B8 != 0 || m_unk80 == 0) {
+            return 1;
+        }
     }
     return 0;
 }
