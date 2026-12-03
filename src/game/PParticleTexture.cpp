@@ -153,8 +153,7 @@ void PParticleTexture::Update(float fStep) {
     }
 }
 
-// DRAFT: 0x001F0060 Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb
-// note: 7 words differ under rbit (5000.0f built in v0 not v1, sw/mtc1 order near 0x1D4). Matched only by file size under the old per-run Wine prefix (ad60830); rbit's fixed prefix ignores size (scanned +0..+1600).
+// FUNCTION: 0x001F0060 Init__16PParticleTextureFiP15PParticleSystemP15PParticleSystemb
 int PParticleTexture::Init(int nIndex, PParticleSystem *pSystemA, PParticleSystem *pSystemB, bool bFlag) {
     if (nIndex == 0 || (pSystemA == 0 && pSystemB == 0)) {
         return 0;

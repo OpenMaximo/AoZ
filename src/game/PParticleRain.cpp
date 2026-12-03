@@ -258,7 +258,7 @@ void PParticleRain::Render() {
 }
 
 // DRAFT: 0x001CCB80 Animate__13PParticleRainFf
-// note: 274 words differ (ParticleRand01 for the LCG reads), size 0x4E4 vs 0x524; unsigned-to-float second cvt.s.w in f2 (original f3), lightning ladder compares c.lt.s where original has c.le.s, constant lui/ori hoisting and LCG mult/addu placement differ.
+// note: 278 words differ (274 before PGfxEngine.h declared gGfxEng, 92444f7; the function does not use it) (ParticleRand01 for the LCG reads), size 0x4E4 vs 0x524; unsigned-to-float second cvt.s.w in f2 (original f3), lightning ladder compares c.lt.s where original has c.le.s, constant lui/ori hoisting and LCG mult/addu placement differ.
 void PParticleRain::Animate(float fDt)
 {
     if (fDt != 0.0f) {

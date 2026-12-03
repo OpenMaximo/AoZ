@@ -54,7 +54,7 @@ void PParticleBubbles::SpawnBubble(tagBubble *pBubble) {
 }
 
 // DRAFT: 0x002020E0 Render__16PParticleBubblesFv
-// note: DIFF 156 words, size 0x2a0 vs 0x2b8: nBatches magic-divide order, spill at 0xA0 and vConst copy from 0x4D18B0 (zero-fill, value guessed) differ; tried vConst before/after nBatches (172/158), signed counters (172), hoisted k-loop bounds (156).
+// note: DIFF 161 words (156 before PGfxEngine.h declared gGfxEng, 9543ae2), size 0x2a0 vs 0x2b8: nBatches magic-divide order, spill at 0xA0 and vConst copy from 0x4D18B0 (zero-fill, value guessed) differ; tried vConst before/after nBatches (172/158), signed counters (172), hoisted k-loop bounds (156).
 void PParticleBubbles::Render() {
     static float sRenderConst[4];
     if (m_unk15 == 0) {
