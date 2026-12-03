@@ -20,8 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import disasm  # noqa: E402
 
 ROOT = disasm.ROOT
-# m2c is vendored by the sibling GodHand checkout until OpenGNG pins its own copy.
-M2C = Path(os.environ.get("M2C", ROOT.parent / "GodHand/tools/ext/m2c/m2c.py"))
+# m2c is vendored by the OpenGodHand checkout beside OpenMaximo until AoZ pins its own copy.
+M2C = Path(os.environ.get("M2C", ROOT.parent.parent / "OpenGodHand/OpenGodHand/tools/ext/m2c/m2c.py"))
 
 
 def main() -> int:
