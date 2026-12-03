@@ -306,8 +306,7 @@ FontNode *FontManager::DisplayString(char *pStr, float fX, float fY, int nZ, Fon
     return pNode;
 }
 
-// DRAFT: 0x001335B0 DisplayString__11FontManagerFiiib
-// note: DIFF 35 words: loop-bottom b target (0x58), ctor arg order (movz/movn for FontAlign, lh reuse), exit branch shape and tail store order; tried if-form, hoisted ternary, shared m_unk4 load, inverted ternary (97 words).
+// FUNCTION: 0x001335B0 DisplayString__11FontManagerFiiib
 FontNode *FontManager::DisplayString(int nX, int nY, int nZ, bool bFlag) {
     FontNode *pFirst;
     FontSubtitle *pString;
@@ -343,7 +342,7 @@ FontNode *FontManager::DisplayString(int nX, int nY, int nZ, bool bFlag) {
                 CdsAssert("Font.cpp", 0x2A8, "pString->iID == DIALOG_ID");
             }
         }
-        pNode = new FontNode(this, pString->m_unk0, (float)pString->m_unk4, (float)(pString->m_unk6 + nZ), pString->iID, pString->m_unkA, (FontColor)pString->m_unk8, (FontAlign)(pString->m_unk4 == 0 ? 1 : 0), bNonZero);
+        pNode = new FontNode(this, pString->m_unk0, (float)pString->m_unk4, (float)(pString->m_unk6 + nZ), pString->iID, pString->m_unkA, (FontColor)pString->m_unk8, (pString->m_unk4 != 0) ? (FontAlign)0 : (FontAlign)1, bNonZero);
         if (pNode == 0) {
             CdsAssert("Font.cpp", 0x2AB, "pNode");
         }
@@ -375,12 +374,8 @@ FontNode *FontManager::DisplayString(int nX, int nY, int nZ, bool bFlag) {
         pString++;
     }
     if (nY != 0) {
-        if (nY > 0) {
-            m_unk14 = nY;
-        } else {
-            nY = 0;
-            m_unk14 = nY;
-        }
+        int nT = (nY > 0) ? nY : 0;
+        m_unk14 = nT;
         m_unk18 = pFirst;
         m_unk10 = 0;
         m_unk11 = 2;
@@ -390,10 +385,11 @@ FontNode *FontManager::DisplayString(int nX, int nY, int nZ, bool bFlag) {
 }
 
 // DRAFT: 0x1338A0 AdjustTextBox__8FontNodeFPf
-// note: our code is 0xC0 bytes vs 0xB8; BOXX/BOXY gp offsets and the mpTextBox reload pattern differ, 32 words.
+// note: 14 words (was 32): fW/fH locals and a float *pTB reload help; the original loads BOXX before pBox[3] and does the pBox[3]-pBox[1] sub after the first div, ours hoists fH earlier; inline expressions without locals give 21.
 void FontNode::AdjustTextBox(float *arg0) {
     char *pMesh;
     float *pBox;
+    float *pTB;
 
     pBox = (float *)this;
     if (FontNode::mpTextBox != 0) {
@@ -401,9 +397,12 @@ void FontNode::AdjustTextBox(float *arg0) {
         if (pMesh == 0) {
             CdsAssert("Font.cpp", 0x282, "pMesh");
         }
-        *(float *)(FontNode::mpTextBox + 0x40) = ((BOXX + (pBox[2] - pBox[0])) * 0.5f) / *(float *)(pMesh + 0x20);
-        *(float *)(FontNode::mpTextBox + 0x54) = ((BOXY + (pBox[3] - pBox[1])) * 0.5f) / *(float *)(pMesh + 0x24);
-        *(float *)(FontNode::mpTextBox + 0x74) = 0.5f * (pBox[3] + pBox[1]);
+        float fW = BOXX + (pBox[2] - pBox[0]);
+        float fH = BOXY + (pBox[3] - pBox[1]);
+        pTB = (float *)FontNode::mpTextBox;
+        pTB[0x10] = (fW * 0.5f) / *(float *)(pMesh + 0x20);
+        pTB[0x15] = (fH * 0.5f) / *(float *)(pMesh + 0x24);
+        pTB[0x1D] = 0.5f * (pBox[3] + pBox[1]);
     }
 }
 
@@ -652,10 +651,9 @@ int FontNode::Render(int nId, FontTable *pTable, bool bUnused) {
 }
 
 // DRAFT: 0x134350 Render__11FontManagerFbb
-// note: 133 words differ: m_unk10 decrement keeps the sign-extended value without reload, pNext lives in s0 and is zeroed in the Find delay slot, m_unk8[idx+1] uses a +4 base. Tried: --m_unk10, pNext declared before Find.
+// note: 4 words (was 133): m_unk8[idx+1] loads sll first then base+4 then lw 0(v0) in the original, ours loads base, sll, lw 4(v0) (tried (m_unk8+1)[idx], *(m_unk8+idx+1), (&m_unk8[idx])[1], unsigned n=idx+1, byte-offset casts); fixed so far: nId=-1 before the render loop, char/int temps for the m_unk10/m_unk14 decrements, Scroll if/else nesting, tail block with pBox ternary.
 void FontManager::Render(bool arg0, bool arg1) {
     FontNode *pNode;
-    int nId;
     m_unk4 = 0;
     pNode = (m_unk0 != 0) ? m_unk8[0] : 0;
     if (pNode == 0) {
@@ -663,33 +661,38 @@ void FontManager::Render(bool arg0, bool arg1) {
     }
     if (arg1) {
         int nId = -1;
-        if (pNode != 0) {
-            do {
-                nId = pNode->RenderFMV(nId, (FontTable *)&m_unk104, m_unk12);
-                pNode = ((unsigned int)++m_unk4 < (unsigned int)m_unk0) ? m_unk8[m_unk4] : 0;
-            } while (pNode != 0);
+        if (pNode == 0) {
+            return;
         }
+        do {
+            nId = pNode->RenderFMV(nId, (FontTable *)&m_unk104, m_unk12);
+            pNode = ((unsigned int)++m_unk4 < (unsigned int)m_unk0) ? m_unk8[m_unk4] : 0;
+        } while (pNode != 0);
         return;
     }
     if (m_unk18 != 0) {
-        m_unk10--;
-        if (m_unk10 <= 0) {
+        char nTick = m_unk10 - 1;
+        m_unk10 = nTick;
+        if (nTick <= 0) {
             m_unk10 = m_unk11;
             if (m_unk18->AdvanceText() == 0) {
-                int idx = ((PArray *)this)->Find(m_unk18);
                 FontNode *pNext = 0;
-                if (idx >= 0 && (unsigned int)(idx + 1) < (unsigned int)m_unk0) {
-                    pNext = m_unk8[idx + 1];
-                }
-                if (pNext != 0 && pNext->m_unkC != 0) {
-                    pNext = 0;
+                int idx = ((PArray *)this)->Find(m_unk18);
+                if (idx >= 0) {
+                    if ((unsigned int)(idx + 1) < (unsigned int)m_unk0) {
+                        pNext = m_unk8[idx + 1];
+                    }
+                    if (pNext != 0 && pNext->m_unkC != 0) {
+                        pNext = 0;
+                    }
                 }
                 m_unk18 = pNext;
             }
         }
     } else if (m_unk14 != 0) {
-        m_unk14--;
-        if (m_unk14 <= 0) {
+        int nFade = m_unk14 - 1;
+        m_unk14 = nFade;
+        if (nFade <= 0) {
             m_unk12 = 1;
             FontNode::mbFadeOut = 0;
         }
@@ -703,15 +706,18 @@ void FontManager::Render(bool arg0, bool arg1) {
     gGfxEng.SetClipMatrix((PMat4 *)(gEng + 0x50));
     gGfxEng.SetWorldMatrix((PMat4 *)gUnitMatrix);
     gGfxEng.BeginSprites();
+    int nId = -1;
     if (pNode != 0) {
         do {
-            if (m_unk128 == 0.0f) {
-                nId = pNode->Render(nId, (FontTable *)&m_unk104, m_unk12);
-            } else if (pNode->Scroll(m_unk128) != 0) {
-                nId = pNode->Render(nId, (FontTable *)&m_unk104, m_unk12);
+            if (m_unk128) {
+                if (pNode->Scroll(m_unk128) == 0) {
+                    ((PArray *)this)->RemoveCurrent();
+                    ((PArray *)((char *)this + 0x1C))->Add(pNode);
+                } else {
+                    nId = pNode->Render(nId, (FontTable *)&m_unk104, m_unk12);
+                }
             } else {
-                ((PArray *)this)->RemoveCurrent();
-                ((PArray *)((char *)this + 0x1C))->Add(pNode);
+                nId = pNode->Render(nId, (FontTable *)&m_unk104, m_unk12);
             }
             pNode = ((unsigned int)++m_unk4 < (unsigned int)m_unk0) ? m_unk8[m_unk4] : 0;
         } while (pNode != 0);
@@ -719,12 +725,13 @@ void FontManager::Render(bool arg0, bool arg1) {
     gGfxEng.EndFxRender();
     if (FontNode::mbFadeOut != 0) {
         FontNode::mbFadeOut = 0;
+        m_unk12 = 0;
         RemoveText((unsigned short)9);
+        m_unk120 = 0;
     }
-    m_unk12 = 0;
-    m_unk120 = 0;
-    if (FontNode::mbEnableBox != 0 && FontNode::mpTextBox != 0) {
-        ((TextBoxVtbl *)FontNode::mpTextBox)->Draw(0, 0x80, 0);
+    char *pBox = (FontNode::mbEnableBox != 0) ? FontNode::mpTextBox : 0;
+    if (pBox != 0) {
+        ((TextBoxVtbl *)pBox)->Draw(0, 0x80, 0);
     }
 }
 
