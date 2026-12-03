@@ -420,7 +420,7 @@ void PWorld::RenderWorld() {
 }
 
 // DRAFT: 0x19AF70 Render__6PWorldFv
-// note: DIFF 2; only a1/a2 (0xC0/0xD0) setup order before SetPosAndRot swapped; also tried typed pos/rot locals in either order, Camera local, byte-offset casts, hoisted PlView pointer (worse).
+// note: DIFF 2; a1/a2 (0xC0/0xD0) order before SetPosAndRot swapped; locals, casts, nested/inline accessors, reversed inline wrapper, extern "C" call, CutSlot[] index, opt_* pragmas and 600s permute.py all leave it.
 void PWorld::Render() {
     float sp20[4][4];
     float sp60[4][4];
