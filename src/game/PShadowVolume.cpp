@@ -9,7 +9,7 @@
 #include "PGfxEngine.h"
 #include "PDisplayList.h"
 
-// TODO(header): SDK/libc and data stay as declarations; CreatePerspectiveMatrix is an undecompiled function of this file; PMat4.h declares Mul with another signature and has too many includers to edit
+// TODO(header): SDK/libc and data stay as declarations; PMat4.h declares Mul with another signature and has too many includers to edit
 extern "C" void memcpy(void *, const void *, unsigned int);
 #include "libvu0.h"
 extern "C" void sceVu0CopyVector(float *, float *);
@@ -20,6 +20,28 @@ extern "C" void Mul__5PMat4FP5PMat4(float (*)[4], float (*)[4], float (*)[4]);
 extern float FOV_Y;
 extern float XY_ASPECT;
 extern PGfxEngine gGfxEng; // data symbol; PGfxEngine.h does not declare it
+extern "C" float tanf(float);
+
+// FUNCTION: 0x001D88E0 CreatePerspectiveMatrix__FPA4_fffff
+extern "C" void CreatePerspectiveMatrix__FPA4_fffff(float (*m)[4], float fFov, float fAspect, float fNear, float fFar) {
+    float fCot = 1.0f / tanf(0.017453292f * (fFov / 2.0f));
+    m[0][0] = fCot / fAspect;
+    m[0][1] = 0.0f;
+    m[0][2] = 0.0f;
+    m[0][3] = 0.0f;
+    m[1][0] = 0.0f;
+    m[1][1] = fCot;
+    m[1][2] = 0.0f;
+    m[1][3] = 0.0f;
+    m[2][0] = 0.0f;
+    m[2][1] = 0.0f;
+    m[2][2] = (fFar + fNear) / (fFar - fNear);
+    m[2][3] = 1.0f;
+    m[3][0] = 0.0f;
+    m[3][1] = 0.0f;
+    m[3][2] = -(2.0f * fFar * fNear) / (fFar - fNear);
+    m[3][3] = 0.0f;
+}
 
 // DRAFT: 0x001D89C0 Render__13PShadowVolumeFPfPfPfPfPff
 // note: 267 words differ: frame size 0x4BC vs 0x4D4, matrix block 0x10 low (mWorld 0xB0 vs 0xC0), prologue sq/daddu scheduling differs; a placeholder-local variant gave the same count.
