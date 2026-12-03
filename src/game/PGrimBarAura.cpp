@@ -55,7 +55,7 @@ void PGrimBarAura::Animate(float fDelta) {
 }
 
 // DRAFT: 0x00213F50 EnableParticle__12PGrimBarAuraFib
-// note: 1 word differs: first-block addu has index/base operands swapped (addu v1,a3,v1 vs v1,v1,a3); second block matches via `b = (b + 0x14) + (int)i`, but that reassign form in block 1 colours the 1.0f constant first (6).
+// note: 1 word differs: first-block addu has index/base operands swapped (addu v1,a3,v1 vs v1,v1,a3); second block matches via `b = (b + 0x14) + (int)i`, but that reassign form in block 1 colours the 1.0f constant first (6). Also tried (best 1): 192-form grid of block-1 decl order/types/casts/reassign/temp k, struct GBAP[] access (12-16), static inline address helpers (4-10), shared b/i across blocks (6), float/int constant temps (6), pragmas opt_*/peephole/schedule/optimization_level (12+), goto/volatile (6), permute.py 600s (1).
 void PGrimBarAura::EnableParticle(int nIndex, bool bEnable) {
     if (nIndex < (int)m_unk04) {
         if (bEnable) {
