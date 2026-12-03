@@ -943,21 +943,22 @@ int EntityBaseClass::GetHealth() {
     return 0;
 }
 
-// DRAFT: 0x00147AA0 SaveApparitionData__13EntityManagerFi
-// note: 12 words; best of 120 declaration orders of p, b, i, mask, off (`b, i, mask, off` after p). Orig p in t0, ours a2; loop tail order differs. Tried unsigned char b (25), p declared after i (worse), inner check removed (39), all-decls-before-MID (27).
+// FUNCTION: 0x00147AA0 SaveApparitionData__13EntityManagerFi
 void EntityManager::SaveApparitionData(int arg0) {
     if (arg0 < 0x15) {
-        unsigned char *p = 0;
+        unsigned int b;
+        unsigned int mask;
+        int i;
+        unsigned char *p;
+        p = 0;
         if (arg0 < 0x15) {
-            p = &gMC[arg0 * 0x31];
-            p = p + 0x2B1;
+            p = &gMC[arg0 * 0x31] + 0x2B1;
         }
-        unsigned int b = 0x80;
-        int i = 1;
-        unsigned int mask = 0x40;
-        int off = 4;
+        b = 0x80;
+        mask = 0x40;
+        i = 1;
         do {
-            if (*(signed char *)((char *)this + 0x53A0 + off) > 0) {
+            if (*(signed char *)((char *)this + 0x53A0 + i * 4) > 0) {
                 b |= mask;
             }
             mask = mask >> 1;
@@ -968,7 +969,6 @@ void EntityManager::SaveApparitionData(int arg0) {
                 b = 0;
             }
             i = i + 1;
-            off = off + 4;
         } while (i < 0x180);
         if (i & 7) {
             *p = b;
@@ -976,33 +976,32 @@ void EntityManager::SaveApparitionData(int arg0) {
     }
 }
 
-// DRAFT: 0x00147B40 LoadApparitionData__13EntityManagerFi
-// note: 12 words differ; b/mask declared before p, bit declared in loop: b=a1 (orig a3), p=a3 (orig t1), off t1 (orig t2), bit t2 (orig a1). Tried before: gMC[idx+0x2B1] (27), two-pointer q (22), single pointer p (22), counters before byte load (23), unsigned char cast (23), counters before p (26); now b/mask-before-p (12, kept), all-top decl permutations (best 12).
+// FUNCTION: 0x00147B40 LoadApparitionData__13EntityManagerFi
 void EntityManager::LoadApparitionData(int arg0) {
     if (arg0 < 0x15) {
-        int b;
+        int bit;
         unsigned int mask;
-        unsigned char *p = 0;
+        int b;
+        int i;
+        unsigned char *p;
+        p = 0;
         if (arg0 < 0x15) {
-            p = &gMC[arg0 * 0x31];
-            p = p + 0x2B1;
+            p = &gMC[arg0 * 0x31] + 0x2B1;
         }
         b = *p;
         p = p + 1;
         mask = 0x80;
-        int i = 0;
-        int off = 0;
+        i = 0;
         do {
-            int bit = b & mask;
+            bit = b & mask;
             mask = mask >> 1;
-            *(signed char *)((char *)this + 0x53A0 + off) = bit;
+            *(signed char *)((char *)this + 0x53A0 + i * 4) = bit;
             if (mask == 0) {
                 b = *p;
                 mask = 0x80;
                 p = p + 1;
             }
             i = i + 1;
-            off = off + 4;
         } while (i < 0x180);
     }
 }
@@ -1565,26 +1564,24 @@ void EntityManager::Process() {
     gDebug.StopTimer(0xE);
 }
 
-// DRAFT: 0x001490F0 SetItemCounter__13EntityManagerFQ213EntityManager15ItemCounterTypef
-// note: 1 word differs: addu operand order (0048 original `addu v1,v1,a0`, ours `addu v1,a0,v1`). Tried: base-first sum (3), pointer index (3), signed index, constant-first base, multiply index, shift-assign index (1 each, no gain); all folding spellings from before (9-10).
+// FUNCTION: 0x001490F0 SetItemCounter__13EntityManagerFQ213EntityManager15ItemCounterTypef
 void EntityManager::SetItemCounter(ItemCounterType theType, float value) {
     if (theType >= ITEM_COUNTER_MAX) {
         CdsAssert("EntityManager.cpp", 0x192, "theType < ITEM_COUNTER_MAX");
     }
-    unsigned int idx = (unsigned int)theType << 2;
-    unsigned int base = (unsigned int)this + 0x5F74;
-    *(float *)(idx + base) = value;
+    unsigned int addr = (unsigned int)theType << 2;
+    addr = (unsigned int)this + 0x5F74 + addr;
+    *(float *)addr = value;
 }
 
-// DRAFT: 0x00149160 GetItemCounter__13EntityManagerFQ213EntityManager15ItemCounterType
-// note: 1 word differs: addu operand order (0040 original `addu v0,v0,v1`, ours `addu v0,v1,v0`); the sll-first schedule and the 0x5F74 addiu now match. Tried: m_unk5F74[i], float* and char* bases (8), base-first, constant-first base, pointer index (3 or 1), signed index, multiply index (1 each). Also tried: m_unk5F74 + theType, &m_unk5F74[0], a reference, a float* local, a struct with an inline Get (all 8, they fold 0x5F74 into lwc1); int shift-plus-cast sums (1), unsigned pointer sums (3).; also tried base-first decl, char*/float* bases, theType*4, int/unsigned long sums, float* local (3-15)
+// FUNCTION: 0x00149160 GetItemCounter__13EntityManagerFQ213EntityManager15ItemCounterType
 float EntityManager::GetItemCounter(ItemCounterType theType) {
     if (theType >= ITEM_COUNTER_MAX) {
         CdsAssert("EntityManager.cpp", 0x18A, "theType < ITEM_COUNTER_MAX");
     }
-    unsigned int idx = (unsigned int)theType << 2;
-    unsigned int base = (unsigned int)this + 0x5F74;
-    return *(float *)(idx + base);
+    unsigned int addr = (unsigned int)theType << 2;
+    addr = (unsigned int)this + 0x5F74 + addr;
+    return *(float *)addr;
 }
 
 // FUNCTION: 0x001491C0 CallOnTimerEvent__13EntityManagerFUiUi
@@ -2131,15 +2128,16 @@ void EntityBaseClass::OnTimerEvent(unsigned int) {
 void EntityBaseClass::OutputDebug() {
 }
 
-// DRAFT: 0x0014A220 CameraLookingAtMe__15EntityBaseClassFv
-// note: 6 words, registers only: original has mCameraAPI in a2, m_unk3C in v1, pf in v0; ours cam v0, q a1, pf a2. Tried (9): p first, char* camera inline, if/else p, int/unsigned cam, float* cam, decl reorders; kept char* cam + local q (6).
+// FUNCTION: 0x0014A220 CameraLookingAtMe__15EntityBaseClassFv
 bool EntityBaseClass::CameraLookingAtMe() {
+    float *pf = (float *)((char *)EntityManager::mCameraAPI + 0x20);
     char *cam = (char *)EntityManager::mCameraAPI;
     char *q = m_unk3C;
-    float *pf = (float *)(cam + 0x20);
     float (*p)[4] = q != 0 ? (float (*)[4])(q + 0x80) : (float (*)[4])((char *)this + 0x190);
-    float a = FastMath_Fabs(MathAPI::GetRelAngleYToPoint((float (*)[4])cam, pf[1], p));
-    return a <= 35.0f;
+    if (FastMath_Fabs(MathAPI::GetRelAngleYToPoint((float (*)[4])cam, pf[1], p)) > 35.0f) {
+        return false;
+    }
+    return true;
 }
 
 // FUNCTION: 0x0014A290 PlingInnocent__15EntityBaseClassFv
