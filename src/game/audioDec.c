@@ -49,7 +49,7 @@ extern "C" void audioDecResume(AudioDec *ad);
 extern "C" void audioDecPause(AudioDec *ad);
 
 // DRAFT: 0x00201660 sendToIOP__FiPUci
-// DIFF 10: original DmaStat wait loop has 4 nops before bgez, ours 3 (size 0x7c vs 0x80)
+// note: DIFF 10; original DmaStat wait loop has 4 nops before bgez, ours 3 (size 0x7c vs 0x80). Matches under mwcps2-3.0-011126 but that breaks sendToIOP2area (62, one delay-slot nop). Tried: do-while (10), asm nop in loop body (14).
 static int sendToIOP(int dst, unsigned char *src, int size)
 {
     sceSifDmaData transData;
@@ -174,7 +174,7 @@ extern "C" int audioDecSendToIOP(AudioDec *ad)
 }
 
 // DRAFT: 0x00201BB0 audioDecBeginPut
-// DIFF 2: t1/t2 swapped for hdrCount and &sshd in the header branch
+// note: DIFF 2; t1/t2 swapped for hdrCount and &sshd in the header branch. Tried: sshd-first int add (3), (char*)sshd + hdr (4), (ad+4)+hdr (3), local hdrCount (42).
 extern "C" void audioDecBeginPut(AudioDec *ad, unsigned char **ptr0, int *len0, unsigned char **ptr1, int *len1)
 {
     int len;
