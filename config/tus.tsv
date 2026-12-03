@@ -132,7 +132,7 @@ start	end	category	file	nfuncs	evidence
 00122560	00122614	sdk	sdk/libc/callocr.o	1	gcc-marker@00122560 bytes
 00122618	00122670	sdk	sdk/libc/closer.o	1	gcc-marker@00122618 bytes
 00122670	00123B04	sdk	sdk/libc/dtoa.o	2	gcc-marker@00122670 bytes
-00123B08	00123B14	sdk	sdk/libc/errno.o	1	gcc-marker@00123B08 symbols
+00123B08	00123B14	sdk	sdk/libc/errno.o	1	gcc-marker@00123B08 bytes
 00123B18	00123BC4	sdk	sdk/libc/exit.o	1	gcc-marker@00123B18 bytes
 00123BC8	00123CDC	sdk	sdk/libc/fflush.o	1	gcc-marker@00123BC8 bytes
 00123CE0	00123F7C	sdk	sdk/libc/findfp.o	6	gcc-marker@00123CE0 bytes
@@ -173,7 +173,7 @@ start	end	category	file	nfuncs	evidence
 001297A8	00129854	sdk	sdk/libc/vsprintf.o	2	gcc-marker@001297A8 bytes
 00129858	001298B8	sdk	sdk/libc/writer.o	1	gcc-marker@00129858 bytes
 001298B8	001299C4	sdk	sdk/libc/wsetup.o	1	gcc-marker@001298B8 bytes
-001299C4	0012A670	sdk	sdk/MSLGCC_PS2/staticinitialize	24	gcc-marker@001299C4 bytes members=9 located=22/24
+001299C4	0012A670	sdk	sdk/MSLGCC_PS2/staticinitialize	24	gcc-marker@001299C4 bytes members=9
 0012A670	0012AA3C	game	main.c	1	sinit
 0012AA40	0012AFE0	game	MemoryManager.cpp	8	class-extends-next
 0012AFE0	0012BD50	game	MemoryPool.cpp	16	file-string
@@ -204,7 +204,7 @@ start	end	category	file	nfuncs	evidence
 001574F0	0015877C	game	MathAPI.cpp	21	class-extends-next
 00158780	00158788	game	PlayerAPI.cpp	1	class-name
 00158790	00158C5C	game	TimerAPI.cpp	5	class-extends-next
-00158C60	00158F34	sdk	sdk/MSLGCC_PS2/mwutils_ps2.o	7	local-block
+00158C60	00158F34	sdk	sdk/MSLGCC_PS2/mwutils_ps2.o	7	local-block@00158C60 bytes members=3
 00158F40	00166BAC	game	Player.cpp	163	class-extends-next
 00166BB0	0016819C	game	Projectile.cpp	9	class-extends-next
 001681A0	00169594	game	Shield.cpp	12	file-string

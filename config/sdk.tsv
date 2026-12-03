@@ -125,6 +125,7 @@ start	end	archive	member	basis
 00122560	00122614	libc.a	callocr.o	bytes
 00122618	00122670	libc.a	closer.o	bytes
 00122670	00123B04	libc.a	dtoa.o	bytes
+00123B08	00123B14	libc.a	errno.o	bytes
 00123B18	00123BC4	libc.a	exit.o	bytes
 00123BC8	00123CDC	libc.a	fflush.o	bytes
 00123CE0	00123F7C	libc.a	findfp.o	bytes
@@ -174,6 +175,7 @@ start	end	archive	member	basis
 00129CF0	00129E3C	MSLGCC_PS2.LIB	arraycondes.o	bytes
 00129E40	00129E5C	MSLGCC_PS2.LIB	delarrop.o	bytes
 00129E60	00129EAC	MSLGCC_PS2.LIB	mwrtti.o	bytes
+00129EB0	00129EBC	MSLGCC_PS2.LIB	mwrtti.o	bytes
 00129EC0	00129EDC	MSLGCC_PS2.LIB	newarrop.o	bytes
 00129EE0	0012A144	MSLGCC_PS2.LIB	nmwexception.o	bytes
 0012A150	0012A174	MSLGCC_PS2.LIB	nmwexception.o	bytes
@@ -184,12 +186,14 @@ start	end	archive	member	basis
 0012A240	0012A25C	MSLGCC_PS2.LIB	__ptmf.o	bytes
 0012A260	0012A294	MSLGCC_PS2.LIB	exceptionhandler	bytes
 0012A4C0	0012A520	MSLGCC_PS2.LIB	exceptionhandler	bytes
+0012A520	0012A52C	MSLGCC_PS2.LIB	exceptionhandler	bytes
 0012A530	0012A5D0	MSLGCC_PS2.LIB	compressednumber	bytes
 0012A5D0	0012A670	MSLGCC_PS2.LIB	compressednumber	bytes
 0012D748	0012DF9C	libpad2.a	libpad2.o	bytes
 0012DFA0	0012E10C	libvib.a	libvib.o	bytes
 0012E110	0012EB70	libdbc.a	libdbc.o	bytes
 00158E00	00158E7C	MSLGCC_PS2.LIB	mwutils_ps2.o	bytes
+00158E80	00158E88	MSLGCC_PS2.LIB	mwutils_ps2.o	bytes
 001200F8	001201C8	libgcc.a	fp-bit.o	symbols
 00120298	0012045C	libgcc.a	dp-bit.o	symbols
 00120780	00120A2C	libgcc.a	dp-bit.o	symbols
@@ -202,5 +206,9 @@ start	end	archive	member	basis
 00121E00	00121F20	libgcc.a	frame-dwarf2.o	symbols
 00121F20	0012234C	libgcc.a	frame.o	symbols
 00122350	00122508	libgcc.a	frame.o	symbols
-00123B08	00123B14	libc.a	errno.o	symbols
 0012A2A0	0012A4BC	MSLGCC_PS2.LIB	exceptionhandler	symbols
+00158C60	00158CA8	MSLGCC_PS2.LIB	mwutils_ps2.o	symbols
+00158CB0	00158DFC	MSLGCC_PS2.LIB	mwutils_ps2.o	symbols
+00158E90	00158EB4	MSLGCC_PS2.LIB	mwutils_ps2.o	symbols
+00158EC0	00158ED0	MSLGCC_PS2.LIB	newop.o	symbols
+00158ED0	00158F34	MSLGCC_PS2.LIB	delop.o	symbols
