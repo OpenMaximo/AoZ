@@ -122,6 +122,57 @@ void SOUND_SetEETransferNotifyAdrs(unsigned int arg0, unsigned int arg1) {
     SetIOPCommand(0x35, 4);
 }
 
+// DRAFT: 0x001AD900 SOUND_TranCancels
+// note: 83 words: ours unrolls the loop by 8; the original keeps a guarded single-step loop with separate src/dst offsets. opt_unroll_loops off drops the guard.
+void SOUND_TranCancels(int nId, void *pBuf) {
+    unsigned int *pIds = (unsigned int *)pBuf;
+    unsigned int i;
+    int nCount = 0;
+    if (nId == 0) {
+        return;
+    }
+    for (i = 0; i < (unsigned int)nId; i++) {
+        IOPCommandData[i * 2] = pIds[i] >> 16;
+        IOPCommandData[i * 2 + 1] = pIds[i];
+        nCount += 2;
+    }
+    SetIOPCommand(0x34, nCount);
+}
+
+// DRAFT: 0x001AD980 SOUND_TranAcks
+// note: 83 words: same loop as SOUND_TranCancels.
+void SOUND_TranAcks(int nId, void *pBuf) {
+    unsigned int *pIds = (unsigned int *)pBuf;
+    unsigned int i;
+    int nCount = 0;
+    if (nId == 0) {
+        return;
+    }
+    for (i = 0; i < (unsigned int)nId; i++) {
+        IOPCommandData[i * 2] = pIds[i] >> 16;
+        IOPCommandData[i * 2 + 1] = pIds[i];
+        nCount += 2;
+    }
+    SetIOPCommand(0x33, nCount);
+}
+
+// DRAFT: 0x001ADA00 SOUND_TranAdd
+// note: 27 words: store order and lui scheduling differ.
+void SOUND_TranAdd(int a0, int a1, int a2, int a3, int a4, int a5) {
+    IOPCommandData[10] = a5;
+    IOPCommandData[3] = a1;
+    IOPCommandData[0] = (unsigned int)a0 >> 16;
+    IOPCommandData[5] = a2;
+    IOPCommandData[1] = a0 & 0xFFFF;
+    IOPCommandData[4] = (unsigned int)a2 >> 16;
+    IOPCommandData[2] = (unsigned int)a1 >> 16;
+    IOPCommandData[6] = (unsigned int)a3 >> 16;
+    IOPCommandData[7] = a3;
+    IOPCommandData[8] = (unsigned int)a4 >> 16;
+    IOPCommandData[9] = a4;
+    SetIOPCommand(0x32, 0xB);
+}
+
 // FUNCTION: 0x001ADA80 SOUND_MakeStreamTransactionID
 int SOUND_MakeStreamTransactionID(void) {
     static int st_nextStreamTransactionID;
