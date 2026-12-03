@@ -1,4 +1,4 @@
-# AoZ
+# OpenMaximo: Army of Zin
 
 A byte-matching decompilation of *Maximo: The Army of Zin* (PS2, USA, SLUS-20722). The goal is C++ source that the original compiler turns into the exact bytes of the game executable `SLUS_207.22`.
 
@@ -25,7 +25,7 @@ ninja
 
 The build is correct only if `ninja` ends with:
 
-```
+```text
 build/SLUS_207.22: OK
 ```
 
@@ -54,7 +54,7 @@ Each function carries a tag in its source:
 
 Other helpers: `tools/disasm.py 0xADDR` prints the disassembly, and `tools/draft.py 0xADDR` prints an m2c draft (it needs m2c; set `M2C` to its path). See `CONTRIBUTING.md` for how to work on functions.
 
-## SDK and third-party code
+## SDK and Third-Party Code
 
 Sony SCE libraries, newlib/libgcc and the CodeWarrior MSL runtime are never decompiled. Their code comes from original or rebuilt library objects:
 
@@ -74,6 +74,6 @@ A game function counts as matched only when the linker placed compiled bytes equ
 
 `tools/live.py` shows progress for the committed `HEAD`, not the working tree.
 
-## Contributing and license
+## Contributing and License
 
-See `CONTRIBUTING.md`. Code in this repository is under the Mozilla Public License 2.0 (`LICENSE`).
+See [CONTRIBUTING](./CONTRIBUTING.md)`. Code in this repository is under the Mozilla Public License 2.0 [LICENSE](./LICENSE).

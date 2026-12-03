@@ -12,7 +12,7 @@ Compiler packages and downloadable or compilable SDK and library pieces belong i
 
 Install the ReproBit plugins from the `xsyetopz/reprobit-next` marketplace: `reprobit` and `reprobit-agents`. Match functions with the `reprobit-match` skill. To split work across agents, use `reprobit-coordinate`: give each worker one source file, so two workers never edit the same `src/game/<File>.cpp` or its header.
 
-## Rules for functions
+## Rules for Functions
 
 - Write `// FUNCTION: 0xADDR MANGLED` only when `.venv/bin/python tools/fncmp.py FILE 0xADDR` exits 0 (MATCH).
 - Write `// DRAFT: 0xADDR MANGLED <note>` for code that compiles but does not match. The note is one line.
@@ -22,7 +22,7 @@ Install the ReproBit plugins from the `xsyetopz/reprobit-next` marketplace: `rep
 - Keep functions in address order. File names come from the executable's `__FILE__` strings and `config/tus.tsv`.
 - Before you finish, `ninja` must end with `build/SLUS_207.22: OK`.
 
-## Do not commit game files
+## Game Assets & Third-Party Code
 
 Never commit the ISO, `original/`, `ext/`, or anything extracted from them. SDK and third-party code is not decompiled; see the README.
 
