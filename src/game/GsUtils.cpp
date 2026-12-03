@@ -63,7 +63,7 @@ extern "C" int sceGsPutIMR(int nVal);
 extern "C" volatile unsigned int *gDnCHCR[10];
 
 // DRAFT: 0x0017D2C0 DmaMainMemToScratchPad__FPvPvsbb
-// note: 38 words; original masks the address in place in a0 and reloads each MMIO load as lui/lw, ours masks into a temp, hoists lui 0x1000/ori for the loads and sign-extends the store; tried in-place pointer, int/long casts, mask at use
+// note: 38 words (also tried: do/while, for/break, pointer local, inline reader, unsigned loads); original masks the address in place in a0 and reloads each MMIO load as lui/lw, ours masks into a temp, hoists lui 0x1000/ori for the loads and sign-extends the store; tried in-place pointer, int/long casts, mask at use
 void DmaMainMemToScratchPad(void *pDst, void *pSrc, short nQwc, bool bA, bool bB) {
     while (*(volatile int *)0x1000D400 & 0x100) {
     }
@@ -947,21 +947,21 @@ int GsSwapDBuff(sceGsDBuff *pDBuff, int nIdx) {
 }
 
 // DRAFT: 0x0017FA80 GsSetFrameBufferCopyInfo__FP20tagGsFrameBufferCopyii
-// note: 48 diff words; the compiler copies args into s1/s0/s2 in a different order from the original (pInfo s2, nX s1, nY s0); the 64-bit masks and sign-extension match; tried int-first vs mask-first order (no change)
+// note: 22 words (48->22 via unsigned long casts of the members and ~mask, nH/nV shifts declared up front); original schedules nV>>13 after the 64-bit mask build and nH>>8 later still; tried literal 0xFF..UL/ULL masks, load-then-store temps, declaration order
 void GsSetFrameBufferCopyInfo(tagGsFrameBufferCopy *pInfo, int nX, int nY) {
     CDS_ASSERT(0x18B, pInfo);
     int nV = nY >> 13;
-    pInfo->m_unkC0 &= 0xFFFFFFFFFFFFFE00LL;
+    int nH = nX >> 8;
+    *(unsigned long *)&pInfo->m_unkC0 &= ~0x1FFUL;
     if (nY < 0) {
         nV = (nY + 0x1FFF) >> 13;
     }
-    pInfo->m_unkC0 |= (long long)(nV & 0x1FF);
-    int nH = nX >> 8;
-    pInfo->m_unk40 &= 0xFFFFFFFFFFFFC000LL;
+    *(unsigned long *)&pInfo->m_unkC0 |= (unsigned long)(nV & 0x1FF);
+    *(unsigned long *)&pInfo->m_unk40 &= ~0x3FFFUL;
     if (nX < 0) {
         nH = (nX + 0xFF) >> 8;
     }
-    pInfo->m_unk40 |= (long long)nH & 0x3FFF;
+    *(unsigned long *)&pInfo->m_unk40 |= (unsigned long)nH & 0x3FFF;
 }
 
 // DRAFT: 0x0017FB70 GsInitFrameBufferCopyInfo__FP20tagGsFrameBufferCopyiiiiiiiiiis
@@ -1083,7 +1083,7 @@ void GsSetTexBaseAddr(tagGsTextureEnvironment *pTexEnv, unsigned int nAddr) {
 }
 
 // DRAFT: 0x001801E0 GsGetBufferWidth__FUiUi
-// note: 12 words; branch layout differs (original keeps "b end" after each clamp and hoists sltiu psm<3 into bne delay); tried switch, early returns, ternary, else-return variants
+// note: 12 words (also tried goto, merged conditions, empty-then, return-in-else); branch layout differs (original keeps "b end" after each clamp and hoists sltiu psm<3 into bne delay); tried switch, early returns, ternary, else-return variants
 unsigned int GsGetBufferWidth(unsigned int nWidth, unsigned int nPsm) {
     unsigned int nBw = nWidth >> 6;
     if (nPsm == 0x13 || nPsm == 0x14) {
