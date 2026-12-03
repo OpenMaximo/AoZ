@@ -25,6 +25,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import rabbitizer
@@ -88,7 +89,10 @@ def original_offset(a: int, want: int, ofull, symaddr) -> int | None:
     return None
 
 
-SCRATCH = ROOT / "build/q"
+# Outside ROOT: rbit 0.5.0's header scan walks the whole project, so a scratch project
+# created or removed under it by a concurrent fncmp fails the main build. Resolved, as
+# /tmp is a symlink and the scratch project's relative header links would dangle.
+SCRATCH = Path(tempfile.gettempdir()).resolve() / "aoz-fncmp"
 
 
 def compile_as(src: Path, real: Path) -> Path:
