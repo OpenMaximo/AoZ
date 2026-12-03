@@ -30,25 +30,30 @@ extern "C" float FastMath_IntSin180__Fi(int);
 extern "C" float FastMath_IntCos180__Fi(int);
 
 // DRAFT: 0x001F8980 InitRingMeshPacket__17PMidasShieldRingsFRiib
-// note: frame, call order and arguments match; 86 words differ in local layout and register scheduling; tried direct array indexing and single-expression total
+// note: DIFF 17, sibling PProjectileRipples form (byte-offset pointers, nB = 0 in else); left: second call schedules off into a3 and mtc1s after the t0-t2 sums, p0/p1 base/offset regs swapped; tried float locals (17), int/char* off (89), pointer locals (17), p1 before p0 (17)
 void *PMidasShieldRings::InitRingMeshPacket(int &nCount, int nSegs, bool bFlag) {
     float sA[50][4];
     float sB[50][4];
     float sC[50][4];
     int nA;
     int nTotal;
+    int nB;
     if (bFlag) {
         nA = CreateRingTriStrip(nSegs, 0.3f, 0.4f, 0, 0xFF, sA, sB, sC);
-        nTotal = nA + CreateRingTriStrip(nSegs, 0.4f, 0.5f, 0xFF, 0, sA + nA, sB + nA, sC + nA);
+        unsigned int off = nA << 4;
+        nB = CreateRingTriStrip(nSegs, 0.4f, 0.5f, 0xFF, 0, (float (*)[4])((unsigned int)sA + off), (float (*)[4])((unsigned int)sB + off), (float (*)[4])((unsigned int)sC + off));
     } else {
         nA = CreateRingTriStrip(nSegs, 0.0f, 0.5f, 0x80, 0x80, sA, sB, sC);
-        nTotal = nA;
+        nB = 0;
     }
-    ((int *)sA[nA])[3] |= 0x8000;
-    ((int *)sA[nA + 1])[3] |= 0x8000;
+    nTotal = nA + nB;
     if (nTotal >= 50) {
         CdsAssert("PMidasShieldRings.cpp", 0x184, "iNumVerts < fx_i_instance_max_vertices");
     }
+    unsigned int *p0 = (unsigned int *)((nA << 4) + (unsigned int)sA);
+    unsigned int *p1 = (unsigned int *)(((nA + 1) << 4) + (unsigned int)sA);
+    p0[3] |= 0x8000;
+    p1[3] |= 0x8000;
     int *pHdr = (int *)__nwa__FUi(0x970);
     if (pHdr == 0) {
         CdsAssert("PMidasShieldRings.cpp", 0x18C, "apPacket");
@@ -156,14 +161,31 @@ void PMidasShieldRings::Render() {
     DrawFxInstances__12PDisplayListFP15tagVuFxInstanceib(*(void **)(gGfxEng + 0x154C80), mpFxInstances, m_unk200, false);
 }
 
+static inline void MSRScaleAdd(float *pSrc, float *pAdd, float *pDst, float fScale) {
+    asm {
+        lqc2 vf1, 0x0(pSrc)
+        lqc2 vf2, 0x0(pAdd)
+        mfc1 $t0, fScale
+        qmtc2.i $t0, vf3
+        vmulx.xyzw vf4, vf1, vf3x
+        vnop
+        vnop
+        vnop
+        vadd.xyzw vf5, vf4, vf2
+        vnop
+        vnop
+        vnop
+        sqc2 vf5, 0x0(pDst)
+    }
+}
+
 // DRAFT: 0x001F8FA0 Animate__17PMidasShieldRingsFf
-// note: 266 differing words, size 0x474 vs 0x488; this is copied to s4 (original keeps it in s3, frame saves s0-s3 only) so the gate and slot loads shift; tried f21 scale operand order and pS alias removal, both 266
+// note: DIFF 211, frame/saves/this-in-s3 now match (opt_strength_reduction off, f21 set before the gate, `f22 = f22;` blocks the (int)f22 CSE); left: f0/f1/f2 temp numbering reversed throughout, loop not entered via b-to-test, original reloads slot[0] after each VU block (ours CSEs it); tried compound/explicit forms, named 360 local, optimization_level 1-3, opt_common_subs off (280), .set noreorder (215)
+#pragma opt_strength_reduction off
 void PMidasShieldRings::Animate(float fA) {
     float f20;
     float f21;
     float f22;
-    float fNew;
-    float fProd;
     float sinv;
     float cosv;
     float v60[4];
@@ -172,25 +194,17 @@ void PMidasShieldRings::Animate(float fA) {
     float v90[4];
     float vA0[4];
     float vB0[4];
-    float *pSrc;
-    float *pAdd;
-    float *pDst;
-    float scale;
-    int sb;
     int i;
     char *slot;
     char *s2;
     float *pS;
 
+    f21 = fA;
     if (m_unk15 == 0) {
         return;
     }
-    f21 = fA;
-    if (m_unk18 != 0) {
-        f21 = f21 * 4.0f;
-    }
-    if (m_unk204 != 0) {
-        f21 = f21 * 4.0f;
+    if (m_unk18 == 0 || m_unk204 != 0) {
+        f21 *= 4.0f;
     }
     if (m_unk1EC >= 4) {
         m_unk204 = 0;
@@ -205,16 +219,15 @@ void PMidasShieldRings::Animate(float fA) {
         m_unk15 = m_unk18;
         return;
     }
-    mpFxInstances = AllocParticles__12PDisplayListFii((void *)(gGfxEng + 0x154C80), m_unk1EC, 6);
+    mpFxInstances = AllocParticles__12PDisplayListFii(*(void **)(gGfxEng + 0x154C80), m_unk1EC, 6);
     if (mpFxInstances == 0) {
         CdsAssert("PMidasShieldRings.cpp", 0x93, "mpFxInstances");
     }
     m_unk200 = 0;
     if (m_unk19 != 0) {
-        fProd = 3.0f * f21;
-        *(float *)&m_unk1F0 = *(float *)&m_unk1F0 + fProd;
+        *(float *)&m_unk1F0 += 3.0f * f21;
         if (!(*(float *)&m_unk1F0 < 360.0f)) {
-            *(float *)&m_unk1F0 = *(float *)&m_unk1F0 - 360.0f;
+            *(float *)&m_unk1F0 -= 360.0f;
         }
     }
     f20 = *(float *)&m_unk1F0;
@@ -225,96 +238,22 @@ void PMidasShieldRings::Animate(float fA) {
     for (i = 0; i < 8; i++) {
         slot = (char *)this + 0x14C + i * 0x14;
         if (m_unk19 != 0) {
-            f20 = f20 + 25.0f;
+            f20 += 25.0f;
             if (!(f20 < 360.0f)) {
-                f20 = f20 - 360.0f;
+                f20 -= 360.0f;
             }
         }
-        if (slot[0x10] != 0) {
+        if (((unsigned char *)slot)[0x10] != 0) {
             s2 = (char *)mpFxInstances + m_unk200 * 0x60;
             if (*(float *)slot < 0.5f) {
-                scale = 2.0f * *(float *)slot;
-                asm { mfc1 sb, scale }
-                pSrc = v80;
-                pAdd = &m_unk110;
-                pDst = vA0;
-                asm {
-                    lqc2 vf1, 0x0(pSrc)
-                    lqc2 vf2, 0x0(pAdd)
-                    qmtc2.i sb, vf3
-                    vmulx.xyzw vf4, vf1, vf3x
-                    vnop
-                    vnop
-                    vnop
-                    vadd.xyzw vf5, vf4, vf2
-                    vnop
-                    vnop
-                    vnop
-                    sqc2 vf5, 0x0(pDst)
-                }
-                scale = 2.0f * *(float *)slot;
-                asm { mfc1 sb, scale }
-                pSrc = v60;
-                pAdd = m_unkE0;
-                pDst = vB0;
-                asm {
-                    lqc2 vf1, 0x0(pSrc)
-                    lqc2 vf2, 0x0(pAdd)
-                    qmtc2.i sb, vf3
-                    vmulx.xyzw vf4, vf1, vf3x
-                    vnop
-                    vnop
-                    vnop
-                    vadd.xyzw vf5, vf4, vf2
-                    vnop
-                    vnop
-                    vnop
-                    sqc2 vf5, 0x0(pDst)
-                }
+                MSRScaleAdd(v80, &m_unk110, vA0, 2.0f * *(float *)slot);
+                MSRScaleAdd(v60, m_unkE0, vB0, 2.0f * *(float *)slot);
             } else {
-                scale = (*(float *)slot - 0.5f) * 2.0f;
-                asm { mfc1 sb, scale }
-                pSrc = v90;
-                pAdd = &m_unk120;
-                pDst = vA0;
-                asm {
-                    lqc2 vf1, 0x0(pSrc)
-                    lqc2 vf2, 0x0(pAdd)
-                    qmtc2.i sb, vf3
-                    vmulx.xyzw vf4, vf1, vf3x
-                    vnop
-                    vnop
-                    vnop
-                    vadd.xyzw vf5, vf4, vf2
-                    vnop
-                    vnop
-                    vnop
-                    sqc2 vf5, 0x0(pDst)
-                }
-                scale = (*(float *)slot - 0.5f) * 2.0f;
-                asm { mfc1 sb, scale }
-                pSrc = v70;
-                pAdd = m_unkF0;
-                pDst = vB0;
-                asm {
-                    lqc2 vf1, 0x0(pSrc)
-                    lqc2 vf2, 0x0(pAdd)
-                    qmtc2.i sb, vf3
-                    vmulx.xyzw vf4, vf1, vf3x
-                    vnop
-                    vnop
-                    vnop
-                    vadd.xyzw vf5, vf4, vf2
-                    vnop
-                    vnop
-                    vnop
-                    sqc2 vf5, 0x0(pDst)
-                }
+                MSRScaleAdd(v90, &m_unk120, vA0, (*(float *)slot - 0.5f) * 2.0f);
+                MSRScaleAdd(v70, m_unkF0, vB0, (*(float *)slot - 0.5f) * 2.0f);
             }
-            fProd = *(float *)(slot + 4) * f21;
-            fNew = *(float *)slot + fProd;
-            *(float *)slot = fNew;
-            if (!(fNew < 1.0f)) {
+            *(float *)slot += *(float *)(slot + 4) * f21;
+            if (!(*(float *)slot < 1.0f)) {
                 slot[0x10] = 0;
                 *(int *)&vA0[0] = 0;
                 *(int *)&vB0[3] = 0;
@@ -333,6 +272,7 @@ void PMidasShieldRings::Animate(float fA) {
             if (m_unk19 != 0) {
                 f22 = f20 - 180.0f;
                 sinv = FastMath_IntSin180__Fi((int)f22);
+                f22 = f22;
                 cosv = FastMath_IntCos180__Fi((int)f22);
                 f22 = sinv;
                 *(float *)(s2 + 0x50) = *(float *)(slot + 8) * cosv;
@@ -343,6 +283,7 @@ void PMidasShieldRings::Animate(float fA) {
     }
     asm { sync }
 }
+#pragma opt_strength_reduction reset
 
 // FUNCTION: 0x001F9430 FrustrumTest__17PMidasShieldRingsFP9PFrustrumPfff
 void PMidasShieldRings::FrustrumTest(PFrustrum *, float *, float, float) {
@@ -393,7 +334,7 @@ void PMidasShieldRings::Create(float fA, float fB, float fC, float *pA, float *p
 }
 
 // DRAFT: 0x001F9670 Create__17PMidasShieldRingsFb
-// note: 4 differing words, float constant loads: ours -4,8 vs orig 8,-4 (f12/f15 pair, 5 and 2 match); tried fB as local (4), fB+fD locals (6), fA+fB locals (6), fC local (4), fD local before/after call (6), literal -4 with fB local (best); fA local (6), fE=-4 local (6); fE/fA/fD locals in various declaration orders (6)
+// note: DIFF 13 (4 with the old Animate draft): the arg-constant schedule depends on earlier functions in the file (Animate's pragma and body change it, the source here is unchanged), orig loads 8,-4 first; tried 240 local/literal combos for all six float args, -(4.0f), 2*4.0f, double/int literals, fK-derived forms (4-22)
 void PMidasShieldRings::Create(bool bFlag) {
     float fB = 5.0f;
     float a[4];
