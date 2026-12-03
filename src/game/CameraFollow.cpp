@@ -652,13 +652,12 @@ void CameraFollow::ProcessHeadCam() {
     SetPosAndRot__6CameraFPA4_fPA4_f(m_pCamera, (float (*)[4])m_unk20, (float (*)[4])sp80);
 }
 
-// DRAFT: 0x00174F20 CanDoHeadcam__12CameraFollowFv
-// note: 10 words; abs and float tests now match (if (!(idle chain)) return 0); tail differs: original beqz m_unk2C0 with addiu v0,1 in the slot falling into the shared daddu v0,0, ours bnez + b. Tried tails: return && (14), nested ifs (10), ?: (13), !x (13), int/bool result locals (13, 14), early-return 6290 (12), inlined idle helper (23).
+// FUNCTION: 0x00174F20 CanDoHeadcam__12CameraFollowFv
 int CameraFollow::CanDoHeadcam() {
     if (m_unk62F0 != 0) { return 0; }
     if (!(abs(m_unk1B8) < 0x33 && abs(m_unk1B9) < 0x33 && m_unk1A0 <= 0.01f)) { return 0; }
-    if (m_unk6290 == 0 && m_unk2C0 == 0) { return 1; }
-    return 0;
+    if (m_unk6290 != 0 || m_unk2C0 != 0) { return 0; }
+    return 1;
 }
 
 // DRAFT: 0x00174FC0 CreatePathToPlayer__12CameraFollowFv
@@ -813,10 +812,10 @@ float CameraFollow::GetAngleBetweenCamAndPlayer(float &arg0) {
     return FastMath_Fabs__Ff(ang);
 }
 
-// DRAFT: 0x00175830 PlayerIsIdle__12CameraFollowFv
-// note: 6 words differ; bool return of the && chain gives the original tail (bc1t with addiu v0,1 in the slot). Left: abs tests use v0 not $at, and the 0.01f constant loads into v1 not v0. Tried: <= 0x32 and !(abs>0x32) spellings (6, 12, 24), if-form (11), nested if (12), || early return (25), int locals (31), bool local (30), flipped float compare (8), early-return chain (25). Also tried: nested ifs returning true (11, gives the $at compares but a two-exit tail), ifs around a returned float compare (12), ternary chain (17), bIdle with || (30). This round: 0x33 > abs() (6), 0.01f >= m (8), A && (B && C) (6), inline bool StickIdle helpers (33-38), ?: false (23), !(>= || >) (24), result-in-if (11).
+// FUNCTION: 0x00175830 PlayerIsIdle__12CameraFollowFv
 bool CameraFollow::PlayerIsIdle() {
-    return abs(m_unk1B8) < 0x33 && abs(m_unk1B9) < 0x33 && m_unk1A0 <= 0.01f;
+    if (!(abs(m_unk1B8) < 0x33 && abs(m_unk1B9) < 0x33 && m_unk1A0 <= 0.01f)) { return false; }
+    return true;
 }
 
 // FUNCTION: 0x001758A0 MoveCameraToNewViewpoint__12CameraFollowFv
@@ -866,19 +865,12 @@ void CameraFollow::ResetFromCamBox() {
     m_unk140 = MathAPI::DistanceXZ((float (*)[4])m_unk20, (float (*)[4])m_unk40);
 }
 
-// DRAFT: 0x00175B20 IdleFreezeCheck__12CameraFollowFv
-// note: 24 lines; literal and GAME_FPS registers f0/f1 swapped, m_unk6314 reload sits in bc1t delay slot in original, outer beqz/bnez offsets off by one; swapped-arm form gave 28.
+// FUNCTION: 0x00175B20 IdleFreezeCheck__12CameraFollowFv
 void CameraFollow::IdleFreezeCheck() {
-    unsigned int v;
-    if (PlayerIsIdle() != 0) {
+    if (PlayerIsIdle()) {
         if (m_unk6310 == 0) {
             m_unk6314++;
-            if (2.1474836e9f > GAME_FPS) {
-                v = (unsigned int)(int)GAME_FPS;
-            } else {
-                v = (unsigned int)(int)(GAME_FPS - 2.1474836e9f) | 0x80000000;
-            }
-            if (v < m_unk6314) {
+            if (m_unk6314 > (unsigned int)GAME_FPS) {
                 m_unk6310 = 1;
             }
         }
@@ -1350,18 +1342,13 @@ void CameraFollow::ProcessPlayerIO() {
     }
 }
 
-// DRAFT: 0x00177090 PlayerMovedSinceLastSwing__12CameraFollowFv
-// note: 34 lines; 0.1f pooled via gp where the original builds it inline (lui/ori/mtc1) per test, shifting branch layout. Flat early-return form gave 68.
+// FUNCTION: 0x00177090 PlayerMovedSinceLastSwing__12CameraFollowFv
 int CameraFollow::PlayerMovedSinceLastSwing() {
     sceVu0SubVector(m_unk10, m_unk1C0, m_unk180);
-    if (FastMath_Fabs__Ff(m_unk10[0]) <= 0.1f) {
-        if (!(FastMath_Fabs__Ff(m_unk10[1]) <= 0.1f) || !(FastMath_Fabs__Ff(m_unk10[2]) <= 0.1f)) { return 1; }
-        sceVu0SubVector(m_unk10, m_unk1D0, (float *)m_unk184);
-        if (!(FastMath_Fabs__Ff(m_unk10[0]) <= 0.1f)) { return 1; }
-        if (!(FastMath_Fabs__Ff(m_unk10[1]) <= 0.1f)) { return 1; }
-        if (FastMath_Fabs__Ff(m_unk10[2]) <= 0.1f) { return 0; }
-    }
-    return 1;
+    if (!(FastMath_Fabs__Ff(m_unk10[0]) <= 0.1f && FastMath_Fabs__Ff(m_unk10[1]) <= 0.1f && FastMath_Fabs__Ff(m_unk10[2]) <= 0.1f)) { return 1; }
+    sceVu0SubVector(m_unk10, m_unk1D0, (float *)m_unk184);
+    if (!(FastMath_Fabs__Ff(m_unk10[0]) <= 0.1f && FastMath_Fabs__Ff(m_unk10[1]) <= 0.1f && FastMath_Fabs__Ff(m_unk10[2]) <= 0.1f)) { return 1; }
+    return 0;
 }
 
 // FUNCTION: 0x001771D0 PlayerExitingLevel__12CameraFollowFv
