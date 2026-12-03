@@ -1,3 +1,4 @@
+// COMPILER: mwcps2-3.0.1-020123
 // FLAGS: -lang c++ -str readonly
 #include "types.h"
 #include "movie.h"
@@ -48,8 +49,7 @@ extern "C" void audioDecReset(AudioDec *ad);
 extern "C" void audioDecResume(AudioDec *ad);
 extern "C" void audioDecPause(AudioDec *ad);
 
-// DRAFT: 0x00201660 sendToIOP__FiPUci
-// note: DIFF 10; original DmaStat wait loop has 4 nops before bgez, ours 3 (size 0x7c vs 0x80). Matches under mwcps2-3.0-011126 but that breaks sendToIOP2area (62, one delay-slot nop). Tried: do-while (10), asm nop in loop body (14).
+// FUNCTION: 0x00201660 sendToIOP__FiPUci
 static int sendToIOP(int dst, unsigned char *src, int size)
 {
     sceSifDmaData transData;
