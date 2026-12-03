@@ -3,7 +3,7 @@ name = "AoZ-mwcps2-3.0.3-020716"
 
 [toolchain]
 compiler = "decompme/ps2/mwcps2-3.0.3-020716"
-tools = ["decompme/ps2/mwcps2-3.0-011126"]
+tools = ["decompme/ps2/mwcps2-3.0-011126", "decompme/ps2/mwcps2-3.0.1-020123"]
 
 [[step]]
 id = "compile.src.game.ActionPling"
@@ -737,7 +737,7 @@ env = { MWCIncludes = "." }
 
 [[step]]
 id = "compile.src.game.PAnimFrame"
-program = "mwccps2.exe"
+program = "decompme/ps2/mwcps2-3.0.1-020123:mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/PAnimFrame.o", "${SOURCE}/src/game/PAnimFrame.cpp"]
 inputs = ["source/src/game/PAnimFrame.cpp", "source/include/types.h", "source/src/game/AnimData.h", "source/src/game/Debug.h", "source/src/game/PAnim.h", "source/src/game/PAnimFrame.h"]
 outputs = ["obj/src/game/PAnimFrame.o"]
@@ -1957,7 +1957,7 @@ env = { MWCIncludes = "." }
 
 [[step]]
 id = "compile.src.game.audioDec"
-program = "mwccps2.exe"
+program = "decompme/ps2/mwcps2-3.0.1-020123:mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-lang", "c++", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/audioDec.o", "${SOURCE}/src/game/audioDec.c"]
 inputs = ["source/src/game/audioDec.c", "source/include/types.h", "source/src/game/RemoteVolume.h", "source/src/game/movie.h"]
 outputs = ["obj/src/game/audioDec.o"]
@@ -2007,7 +2007,7 @@ env = { MWCIncludes = "." }
 
 [[step]]
 id = "compile.src.game.sound"
-program = "mwccps2.exe"
+program = "decompme/ps2/mwcps2-3.0.1-020123:mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/sound.o", "${SOURCE}/src/game/sound.c"]
 inputs = ["source/src/game/sound.c", "source/src/game/sound.h"]
 outputs = ["obj/src/game/sound.o"]
