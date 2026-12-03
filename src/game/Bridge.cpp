@@ -74,17 +74,15 @@ const char *Bridge::GetClassName() {
     return "Bridge";
 }
 
-// DRAFT: 0x001DC760 IsEntityOnNode__6BridgeFP15EntityBaseClassP9PMeshNode
-// note: size 0x50 vs 0x58; original tests Find's result with bnez into a return-s0 block and shares one return-0 b. Tried ternary (16 words), early returns (13), result variable (22); nested if is best (12).
+// FUNCTION: 0x001DC760 IsEntityOnNode__6BridgeFP15EntityBaseClassP9PMeshNode
 PMNode *Bridge::IsEntityOnNode(EntityBaseClass *arg0, PMeshNode *arg1) {
     Physics *v = arg0->m_unk38;
     if (v) {
         PMNode *s0 = (PMNode *)v->m_unkCC;
-        if (s0) {
-            if (((PMNode *)arg1)->Find(s0)) {
-                return s0;
-            }
+        if (!s0 || !((PMNode *)arg1)->Find(s0)) {
+            return 0;
         }
+        return s0;
     }
     return 0;
 }
@@ -99,11 +97,19 @@ int Bridge::Render(PLightManager *arg0) {
     return s0;
 }
 
-// DRAFT: 0x001DC850 UpdateBridgeRope__6BridgeFv
-// note: 42 words differ; original ternary has nops at 0x34/0x3C (ours none), which shifts everything after; if-override form gives 46; split temp still 42; aAddHeight gp load is -0x7E38 in original vs 0 in ours.
+// The original reads the position through an inline accessor; the inline return adds nops a bare ternary lacks.
+static inline float *BridgePos(Bridge *b) {
+    return b->m_unk3C ? (float *)((char *)b->m_unk3C + 0x80) : (float *)((char *)b + 0x190);
+}
+
+static inline float *BridgeRot(Bridge *b) {
+    return b->m_unk3C ? (float *)((char *)b->m_unk3C + 0x90) : (float *)((char *)b + 0x1A0);
+}
+
+// FUNCTION: 0x001DC850 UpdateBridgeRope__6BridgeFv
 void Bridge::UpdateBridgeRope() {
     for (int i = 0, off = 0; i < m_unk330; i++) {
-        float *v = m_unk3C ? (float *)((char *)m_unk3C + 0x80) : (float *)((char *)this + 0x190);
+        float *v = BridgePos(this);
         char *t = (char *)this + off;
         float f = *(float *)((char *)*(void **)(t + 0x1E4) + 0x84) + v[1] - *(float *)((char *)m_pBridgeRope + 0x84);
         if (m_unk1B0 == 1) {
@@ -149,8 +155,7 @@ void Bridge::LoadBridgeRope() {
     }
 }
 
-// DRAFT: 0x001DCAD0 LoadBridgeParts__6BridgeFv
-// note: 69 words differ; frame, saves and loop registers match. Remaining: branch layout of the ternaries (original beqz/b/nop placement), beqz offset 0x3F vs 0x3B, and the v[] load order (0x84,0x88,0x80 in original; reordering did not change the count).
+// FUNCTION: 0x001DCAD0 LoadBridgeParts__6BridgeFv
 void Bridge::LoadBridgeParts() {
     if (m_unk3C == 0) {
         CdsAssert("Bridge.cpp", 0x262, "GetMeshNode()");
@@ -164,22 +169,27 @@ void Bridge::LoadBridgeParts() {
         if (*(void **)((char *)this + off + 0x1E0) != 0) {
             *(float *)((char *)this + off + 0x1BC) = *(float *)((char *)*(void **)((char *)this + off + 0x1E0) + 0x84);
             float v[4];
-            v[0] = *(float *)((char *)*(void **)((char *)this + off + 0x1E0) + 0x80);
-            v[1] = *(float *)((char *)*(void **)((char *)this + off + 0x1E0) + 0x84);
-            v[2] = *(float *)((char *)*(void **)((char *)this + off + 0x1E0) + 0x88);
-            float *pv = m_unk3C ? (float *)((char *)m_unk3C + 0x90) : m_unk1A0;
-            MathAPI::VectorRotateY((float (*)[4])v, pv[1]);
-            *(float *)((char *)this + off2 + 0x1F0) = v[0] + (m_unk3C ? (float *)((char *)m_unk3C + 0x80) : m_unk190)[0];
-            *(float *)((char *)this + off2 + 0x1F4) = v[1] + (m_unk3C ? (float *)((char *)m_unk3C + 0x80) : m_unk190)[1];
-            *(float *)((char *)this + off2 + 0x1F8) = v[2] + (m_unk3C ? (float *)((char *)m_unk3C + 0x80) : m_unk190)[2];
+            float y = *(float *)((char *)*(void **)((char *)this + off + 0x1E0) + 0x84);
+            float z = *(float *)((char *)*(void **)((char *)this + off + 0x1E0) + 0x88);
+            float x = *(float *)((char *)*(void **)((char *)this + off + 0x1E0) + 0x80);
+            v[0] = x;
+            v[1] = y;
+            v[2] = z;
+            float *pr = BridgeRot(this);
+            MathAPI::VectorRotateY((float (*)[4])v, pr[1]);
+            float *pos = BridgePos(this);
+            *(float *)((char *)this + off2 + 0x1F0) = v[0] + pos[0];
+            pos = BridgePos(this);
+            *(float *)((char *)this + off2 + 0x1F4) = v[1] + pos[1];
+            pos = BridgePos(this);
+            *(float *)((char *)this + off2 + 0x1F8) = v[2] + pos[2];
             *(int *)((char *)this + off2 + 0x200) = 0;
             *(int *)((char *)this + off2 + 0x204) = 0;
             *(int *)((char *)this + off2 + 0x208) = 0;
             *(int *)((char *)this + off2 + 0x20C) = 0;
         } else {
-            int t = i - 1;
-            if (t < m_unk330) {
-                m_unk330 = t;
+            if (m_unk330 > i - 1) {
+                m_unk330 = i - 1;
             }
         }
         i += 1;
@@ -372,18 +382,10 @@ void Bridge::PushPlank(int arg0, float arg1, float arg2) {
     }
 }
 
-// DRAFT: 0x001DD830 Clamp__6BridgeFRf
-// note: 9 words: original keeps v in f0 and 1.0f/-1.0f in f1, ours uses f1/f2 and one extra mov.s; volatile reload of arg0 in the second compare is the best form (store/reload, volatile first load, volatile pointer reload 18 all worse); also direct arg0 compare-and-assign (12), second local w (13), ternary form (16).
+// FUNCTION: 0x001DD830 Clamp__6BridgeFRf
 void Bridge::Clamp(float &arg0) {
-    float v = arg0;
-    if (1.0f < v) {
-        v = 1.0f;
-    }
-    arg0 = v;
-    if (!(-1.0f <= *(volatile float *)&arg0)) {
-        v = -1.0f;
-    }
-    arg0 = v;
+    arg0 = 1.0f < arg0 ? 1.0f : arg0;
+    arg0 = -1.0f > arg0 ? -1.0f : arg0;
 }
 
 // FUNCTION: 0x001DD890 OnHitEvent__6BridgeFP15EntityBaseClassiUiUi
