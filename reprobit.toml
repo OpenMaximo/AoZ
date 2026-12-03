@@ -6,6 +6,16 @@ compiler = "decompme/ps2/mwcps2-3.0.3-020716"
 tools = ["decompme/ps2/mwcps2-3.0-011126", "decompme/ps2/mwcps2-3.0.1-020123"]
 
 [[step]]
+id = "compile.src.game.API"
+program = "mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/API.o", "${SOURCE}/src/game/API.cpp"]
+inputs = ["source/src/game/API.cpp", "source/include/types.h", "source/src/game/PArray.h", "source/src/game/PList.h"]
+outputs = ["obj/src/game/API.o"]
+reference-binary = "original/extracted/SLUS_207.22"
+reference-symbols = "build/symbol_addrs.txt"
+env = { MWCIncludes = "." }
+
+[[step]]
 id = "compile.src.game.ActionPling"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/ActionPling.o", "${SOURCE}/src/game/ActionPling.cpp"]
@@ -359,7 +369,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.Debug"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/Debug.o", "${SOURCE}/src/game/Debug.cpp"]
-inputs = ["source/src/game/Debug.cpp", "source/include/types.h", "source/src/game/Camera.h", "source/src/game/Debug.h", "source/src/game/EntityManager.h", "source/src/game/FileUtils.h", "source/src/game/MaxEngine.h", "source/src/game/MemoryManager.h", "source/src/game/MemoryPool.h", "source/src/game/PArray.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PHashTable.h", "source/src/game/PSound.h", "source/src/game/Timing.h", "source/src/game/pad.h"]
+inputs = ["source/src/game/Debug.cpp", "source/include/libvu0.h", "source/include/types.h", "source/src/game/Camera.h", "source/src/game/Debug.h", "source/src/game/EntityManager.h", "source/src/game/FileUtils.h", "source/src/game/MaxEngine.h", "source/src/game/MemoryManager.h", "source/src/game/MemoryPool.h", "source/src/game/PArray.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h", "source/src/game/PHashTable.h", "source/src/game/PMat4.h", "source/src/game/PSound.h", "source/src/game/Timing.h", "source/src/game/pad.h"]
 outputs = ["obj/src/game/Debug.o"]
 reference-binary = "original/extracted/SLUS_207.22"
 reference-symbols = "build/symbol_addrs.txt"
@@ -439,7 +449,7 @@ env = { MWCIncludes = "." }
 id = "compile.src.game.ExceptionHandler"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/ExceptionHandler.o", "${SOURCE}/src/game/ExceptionHandler.cpp"]
-inputs = ["source/src/game/ExceptionHandler.cpp", "source/include/types.h"]
+inputs = ["source/src/game/ExceptionHandler.cpp", "source/include/types.h", "source/src/game/PDisplayList.h", "source/src/game/PGfxEngine.h"]
 outputs = ["obj/src/game/ExceptionHandler.o"]
 reference-binary = "original/extracted/SLUS_207.22"
 reference-symbols = "build/symbol_addrs.txt"
@@ -1726,6 +1736,16 @@ reference-symbols = "build/symbol_addrs.txt"
 env = { MWCIncludes = "." }
 
 [[step]]
+id = "compile.src.game.PlayerAPI"
+program = "mwccps2.exe"
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-c", "-o", "${BUILD}/obj/src/game/PlayerAPI.o", "${SOURCE}/src/game/PlayerAPI.cpp"]
+inputs = ["source/src/game/PlayerAPI.cpp"]
+outputs = ["obj/src/game/PlayerAPI.o"]
+reference-binary = "original/extracted/SLUS_207.22"
+reference-symbols = "build/symbol_addrs.txt"
+env = { MWCIncludes = "." }
+
+[[step]]
 id = "compile.src.game.Projectile"
 program = "mwccps2.exe"
 args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/Projectile.o", "${SOURCE}/src/game/Projectile.cpp"]
@@ -2008,8 +2028,8 @@ env = { MWCIncludes = "." }
 [[step]]
 id = "compile.src.game.main"
 program = "mwccps2.exe"
-args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/main.o", "${SOURCE}/src/game/main.c"]
-inputs = ["source/src/game/main.c", "source/src/game/main.h"]
+args = ["-O4,p", "-Cpp_exceptions", "off", "-I${SOURCE}/include", "-I${SOURCE}/src/game", "-lang", "c++", "-str", "readonly", "-c", "-o", "${BUILD}/obj/src/game/main.o", "${SOURCE}/src/game/main.c"]
+inputs = ["source/src/game/main.c", "source/include/types.h", "source/src/game/MemoryManager.h", "source/src/game/MemoryPool.h", "source/src/game/PHashTable.h", "source/src/game/main.h"]
 outputs = ["obj/src/game/main.o"]
 reference-binary = "original/extracted/SLUS_207.22"
 reference-symbols = "build/symbol_addrs.txt"
