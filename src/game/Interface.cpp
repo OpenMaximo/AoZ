@@ -1483,13 +1483,11 @@ void PAnimFrame::SetFrameRate(float value) {
 }
 
 // DRAFT: 0x142620 Reset__7GameHudFv
-// note: 31 words differ; lbu/bltz match, but the original loads the mpPlayerData pointer before andi and folds +4 into addiu before the index add; ours folds +4 into the lh offset and reloads the global after andi. Tried: int local for m_unkE, char* base + 4, int table view, explicit offset variable, unsigned off = (unsigned char)idx (31, no change); base=ptr+4 local (30), local struct Ent* ptr+1 then +idx (30).
+// note: 4 words; integer pointer arithmetic (unsigned int)ptr + 4 + idx*4 took 31 to 4; only registers differ (original ptr a2, idx*4 a1, sum v1; ours ptr a1, idx*4 v1). Tried: off/base locals, char copy, short value local, inline helper (value and pointer returns, char/int param), hoisted pd (6), off-first order (5), int*/short* typed index, TU size +1..55.
 void GameHud::Reset() {
     int idx = m_unkE;
     if (idx >= 0) {
-        char *base = (char *)GameHud::mpPlayerData;
-        int off = (idx & 0xFF) << 2;
-        miValue = *(short *)(base + 4 + off);
+        miValue = *(short *)((unsigned int)GameHud::mpPlayerData + 4 + (unsigned char)idx * 4);
         if (miValue == 0) {
             *(int *)((char *)m_unk4 + 0xC) = 0;
             m_unkF = 0;
@@ -1939,7 +1937,7 @@ void HudInventory::UpdateGroup(int arg0) {
 }
 
 // DRAFT: 0x143510 Reset__12HudInventoryFv
-// note: 8 words differ; the original has an extra nop between the loop's slti and bnez (a single inserted word, so it matches under mwcps2-3.0-011126 short-loop padding, not this compiler). Tried: pointer local for this+4, member m_unk4, for-loop (16 words), UpdateGroup(i++) (12), five loop-shape variants, while(i<4) and while(true)+break (8 each).
+// note: 8 words; only the slti/nop/bnez short-loop pad differs. This function matches as-is under mwcps2-3.0-011126 but that compiler loses 17 of 66 Interface.cpp matches. Tried: pointer local for this+4, member m_unk4, for-loop (16), UpdateGroup(i++) (12), five loop shapes, while(i<4), while(true)+break (8 each).
 void HudInventory::Reset() {
     if (m_unk4 != 0) {
         ((PVirtObj *)m_unk4)->Slot05((int)&DefaultLoopAnim);
@@ -2150,12 +2148,11 @@ itest:
     }
 }
 
-// DRAFT: 0x143D40 WriteHint__7HudHintFv
-// note: 20 differing lines; index load goes to v1 where original uses a1 (addiu v1,s1,0x38 precedes the index scale). Tried: local idx, base pointer m_unk38, pointer arithmetic, pointer-offset form, tbl/arr/sel locals, &arr[idx] pointer; codegen identical in all.
+// FUNCTION: 0x143D40 WriteHint__7HudHintFv
 void HudHint::WriteHint() {
     FontManager *fm = (FontManager *)((char *)&gInterface + 0x80);
     fm->RemoveText((unsigned short)0x14);
-    fm->DisplayString(HintTable[m_unk38[m_unkC]] + 1, 0, 10, false);
+    fm->DisplayString(HintTable[*(int *)((unsigned int)this + 0x38 + m_unkC * 4)] + 1, 0, 10, false);
 }
 
 // DRAFT: 0x00143DC0 DisplayTitle__7HudHintFi
