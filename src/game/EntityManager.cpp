@@ -977,17 +977,19 @@ void EntityManager::SaveApparitionData(int arg0) {
 }
 
 // DRAFT: 0x00147B40 LoadApparitionData__13EntityManagerFi
-// note: 16 words differ; loop body and tail match with `int b` (no unsigned-char cast). Remaining: p sits in a2 (orig t1), bit in t2 (orig a1), off in t1 (orig t2), mask in a3 (orig a2), i in t1 vs t0; branch 0x0004 skip 0x1E vs 0x1C and 2-word extra tail. Tried gMC[idx+0x2B1] (27), two-pointer q (22), single pointer p (22), counters before byte load (23), unsigned char cast removed (23), int b (16, kept), counters declared before p (26).
+// note: 12 words differ; b/mask declared before p, bit declared in loop: b=a1 (orig a3), p=a3 (orig t1), off t1 (orig t2), bit t2 (orig a1). Tried before: gMC[idx+0x2B1] (27), two-pointer q (22), single pointer p (22), counters before byte load (23), unsigned char cast (23), counters before p (26); now b/mask-before-p (12, kept), all-top decl permutations (best 12).
 void EntityManager::LoadApparitionData(int arg0) {
     if (arg0 < 0x15) {
+        int b;
+        unsigned int mask;
         unsigned char *p = 0;
         if (arg0 < 0x15) {
             p = &gMC[arg0 * 0x31];
             p = p + 0x2B1;
         }
-        int b = *p;
+        b = *p;
         p = p + 1;
-        unsigned int mask = 0x80;
+        mask = 0x80;
         int i = 0;
         int off = 0;
         do {
@@ -2130,12 +2132,13 @@ void EntityBaseClass::OutputDebug() {
 }
 
 // DRAFT: 0x0014A220 CameraLookingAtMe__15EntityBaseClassFv
-// note: 9 words, registers only: original loads mCameraAPI into a2 and copies it to a0 in the delay slot; ours uses v0/v1. Static GetRelAngleYToPoint reads only a0/a1; the old 2-word form called it as a member with the camera as this and a fake third argument. Tried p first (23), char* camera (9), pCam[2][1] without pf (23), if/else p (9), p inline (9).
+// note: 6 words, registers only: original has mCameraAPI in a2, m_unk3C in v1, pf in v0; ours cam v0, q a1, pf a2. Tried (9): p first, char* camera inline, if/else p, int/unsigned cam, float* cam, decl reorders; kept char* cam + local q (6).
 bool EntityBaseClass::CameraLookingAtMe() {
-    float (*pCam)[4] = (float (*)[4])EntityManager::mCameraAPI;
-    float *pf = pCam[2];
-    float (*p)[4] = m_unk3C != 0 ? (float (*)[4])(m_unk3C + 0x80) : (float (*)[4])((char *)this + 0x190);
-    float a = FastMath_Fabs(MathAPI::GetRelAngleYToPoint(pCam, pf[1], p));
+    char *cam = (char *)EntityManager::mCameraAPI;
+    char *q = m_unk3C;
+    float *pf = (float *)(cam + 0x20);
+    float (*p)[4] = q != 0 ? (float (*)[4])(q + 0x80) : (float (*)[4])((char *)this + 0x190);
+    float a = FastMath_Fabs(MathAPI::GetRelAngleYToPoint((float (*)[4])cam, pf[1], p));
     return a <= 35.0f;
 }
 
