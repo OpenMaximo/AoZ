@@ -119,7 +119,7 @@ float Camera::Dot(CVector3 arg0, CVector3 arg1) {
 }
 
 // DRAFT: 0x001782F0 Normalize__6CameraF8CVector3
-// note: 21 differing lines; original keeps per-component load/div/store with v1=sp+0x24 and a0=sp+0x28 computed after the call, ours hoists loads and folds to sp+0x20; tried pointer-to-x/y/z, temp x, pointer-first, direct member variants.
+// note: 21 words; original does load/div/store per component through v1=sp+0x24, a0=sp+0x28 (no reordering); ours hoists all loads. Also tried: member pointers/refs, inline helpers, loops, array/union local, arg in place, non-POD extern "C" CVector3 (32, gets the serial order but via the param pointer).
 CVector3 Camera::Normalize(CVector3 arg0) {
     CVector3 v = arg0;
     float m = Magnitude(v);
@@ -665,19 +665,25 @@ void Camera::SetCamMode(short arg0, bool arg1) {
     }
 }
 
-// DRAFT: 0x0017A070 CamCollideCylinder__6CameraF5PVec3ff
-// note: 18 differing words; original keeps the copied PVec3 address in v0 and has no null recheck before the reload of m_unkBC; ours uses v1 and adds a recheck. Tried a temp local and direct m_unkBC access. Non-POD PVec3 (user ctor) matches this but shifts three other FUNCTIONs in this file, so it is reverted. A non-POD PVec3 with an inline `PVec3(const PVec3 &o) { *this = o; }` matches both CamCollide functions and SetCamMode, but UpdateFromApparition (18) and RestoreFollowCamPos (51) then copy their by-value arguments right-to-left where the original goes left-to-right.
-void Camera::CamCollideCylinder(PVec3 arg0, float arg1, float arg2) {
-    if (m_unkBC != 0) {
-        ((CameraFollow *)m_unkBC)->CamCollideCylinder(arg0, arg1, arg2);
+// FUNCTION: 0x0017A070 CamCollideCylinder__6CameraF5PVec3ff
+// PVec3 layout with a user copy ctor: the by-value pass then copies after the null test, as the original does.
+struct PVec3Copy {
+    float m_v[4];
+    PVec3Copy(const PVec3Copy &o) { *this = o; }
+};
+extern "C" void CamCollideCylinder__12CameraFollowF5PVec3ff(void *pThis, PVec3Copy arg0, float arg1, float arg2);
+extern "C" void CamCollideSphere__12CameraFollowF5PVec3f(void *pThis, PVec3Copy arg0, float arg1);
+
+extern "C" void CamCollideCylinder__6CameraF5PVec3ff(Camera *pThis, PVec3Copy arg0, float arg1, float arg2) {
+    if (pThis->m_unkBC != 0) {
+        CamCollideCylinder__12CameraFollowF5PVec3ff((void *)pThis->m_unkBC, arg0, arg1, arg2);
     }
 }
 
-// DRAFT: 0x0017A0C0 CamCollideSphere__6CameraF5PVec3f
-// note: 18 differing lines; ours copies the PVec3 param to sp+0x10 at entry and again before the call, original copies once after the null test. Tried plain if, local copy in the if (frame 0x30), early return (copy hoisted, second null test); plain if is the closest. Non-POD PVec3 (user ctor) matches this but shifts three other FUNCTIONs in this file, so it is reverted. A non-POD PVec3 with an inline `PVec3(const PVec3 &o) { *this = o; }` matches both CamCollide functions and SetCamMode, but UpdateFromApparition (18) and RestoreFollowCamPos (51) then copy their by-value arguments right-to-left where the original goes left-to-right.
-void Camera::CamCollideSphere(PVec3 arg0, float arg1) {
-    if (m_unkBC != 0) {
-        ((CameraFollow *)m_unkBC)->CamCollideSphere(arg0, arg1);
+// FUNCTION: 0x0017A0C0 CamCollideSphere__6CameraF5PVec3f
+extern "C" void CamCollideSphere__6CameraF5PVec3f(Camera *pThis, PVec3Copy arg0, float arg1) {
+    if (pThis->m_unkBC != 0) {
+        CamCollideSphere__12CameraFollowF5PVec3f((void *)pThis->m_unkBC, arg0, arg1);
     }
 }
 
@@ -701,13 +707,15 @@ void Camera::ResetCamBoxCount() {
     }
 }
 
-// DRAFT: 0x0017A190 SetCamBoxValue_FollowHeight__6CameraFf
-// note: 27 differing words; original keeps this in s1 and the 3.0 double in s0 across the fptodp call (constant built before the call); ours evaluates the (double)arg0 call first and rebuilds 3.0 after it. Also tried: split double local before the cast, assign inside the guard, implicit float promotion; all 27.
+// FUNCTION: 0x0017A190 SetCamBoxValue_FollowHeight__6CameraFf
+// Float parameters of an inline helper: 3.0 is converted into s0 before the fptodp call of arg0, as the original does.
+static inline void CamHeightError(float min, float v) {
+    printf("(Camera Error) Camera height box cannot be less that %f above ground. Value passed = %f\n", min, v);
+}
 void Camera::SetCamBoxValue_FollowHeight(float arg0) {
-    double min = 3.0;
     if (m_unkBC != 0) {
         if (arg0 < 3.0f) {
-            printf("(Camera Error) Camera height box cannot be less that %f above ground. Value passed = %f\n", min, (double)arg0);
+            CamHeightError(3.0f, arg0);
         }
         ((CameraFollow *)m_unkBC)->SetCamBoxValue_FollowHeight(arg0);
     }
