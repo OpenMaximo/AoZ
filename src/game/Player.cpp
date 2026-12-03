@@ -2295,13 +2295,10 @@ void Player::MBlowMove() {
     }
 }
 
-// DRAFT: 0x0015CA90 StabDownMove__6PlayerFv
-// note: DIFF 18 words; original hoists the 0x400 constant, keeps var_v1 in $v1, and case 1 reuses the andi result for the tail test. Tried: local pointer for m_unk38, bits local removed, if-chain instead of switch (36 words).
+// FUNCTION: 0x0015CA90 StabDownMove__6PlayerFv
 void Player::StabDownMove() {
-    int temp_a1 = m_unk250;
     int temp_f0 = (int)m_unk3C[13];
-    int var_v1 = temp_f0 < 0x12;
-    switch (temp_a1) {
+    switch (m_unk250) {
     case 0:
         m_unk250 = 1;
         {
@@ -2318,10 +2315,8 @@ void Player::StabDownMove() {
         }
         /* fallthrough */
     case 0x800:
-        var_v1 = temp_f0 < 0x12;
-        /* fallthrough */
     case 0x400:
-        if (var_v1 == 0) {
+        if (temp_f0 >= 0x12) {
             m_unk250 |= 8;
         }
         break;
