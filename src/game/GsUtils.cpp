@@ -1082,6 +1082,11 @@ void GsSetTexBaseAddr(tagGsTextureEnvironment *pTexEnv, unsigned int nAddr) {
     *pTex0 |= nBase & 0x3FFF;
 }
 
+// FUNCTION: 0x001801D0 GsGetTexByteAddr__FP23tagGsTextureEnvironment
+int GsGetTexByteAddr(tagGsTextureEnvironment *pTexEnv) {
+    return (*(int *)((char *)pTexEnv + 0x30) & 0x3FFF) << 8;
+}
+
 // DRAFT: 0x001801E0 GsGetBufferWidth__FUiUi
 // note: 12 words (also tried goto, merged conditions, empty-then, return-in-else); branch layout differs (original keeps "b end" after each clamp and hoists sltiu psm<3 into bne delay); tried switch, early returns, ternary, else-return variants
 unsigned int GsGetBufferWidth(unsigned int nWidth, unsigned int nPsm) {
